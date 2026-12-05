@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZX-V documentation</title>
+<meta name="description" content="ZX-V is a 32-bit hobby computer inspired by the ZX Spectrum: switch it on and you are in BASIC. These pages explain how to use it, how to program it in…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="ZX-V documentation">
+<meta property="og:description" content="ZX-V is a 32-bit hobby computer inspired by the ZX Spectrum: switch it on and you are in BASIC. These pages explain how to use it, how to program it in…">
+<meta property="og:url" content="https://zx-v.org/docs/en/">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" type="image/png" href="../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="basic/reference.html">BASIC reference</a>
 </li>
+<li><a href="basic/spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -107,6 +121,9 @@ BASIC or in C, and how to build the real machine.</p>
   and the options menu.</li>
 <li><strong><a href="basic/reference.html">BASIC reference</a></strong> — every statement, function and
   error message.</li>
+<li><strong><a href="basic/spectrum.html">Coming from the Spectrum</a></strong> — which Sinclair BASIC
+  tricks work the same, which ones now have a better way and what to do with
+  the rest.</li>
 </ul>
 <h2 id="programming-in-c">Programming in C<a class="ancla" href="#programming-in-c" aria-hidden="true">#</a></h2>
 <ul>
@@ -128,10 +145,16 @@ BASIC or in C, and how to build the real machine.</p>
 <li><strong><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a></strong> —
   music for the two AY chips and the sample channels (<code>.zxm</code> songs and PT3
   modules) and AYFX sound effects for BASIC and C programs. It also opens
-  MOD, S3M and XM modules, converted; for one with more than 12 channels, it
-  asks which ones to keep.</li>
+  MOD, S3M and XM modules, converted (for one with more than 12 channels, it
+  asks which ones to keep), and MIDI files, choosing what each channel plays
+  and what it sounds with.</li>
 <li><strong><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a></strong> —
-  converts PT3, TurboSound, MOD, S3M and XM to the own format, <code>.zxm</code>.</li>
+  converts PT3, TurboSound, MOD, S3M, XM and MIDI to the own format, <code>.zxm</code>.</li>
+<li><strong><a href="emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a></strong> —
+  checks a BASIC listing (<code>.bas</code>) without the machine and tells which lines
+  have errors, all at once.</li>
+<li><strong><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a></strong> — creates and fills SD
+  card images for the emulator from the command line.</li>
 <li><strong><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a></strong> —
   they send programs from the PC to the board through the J5 header (or <a href="hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>, with a
@@ -162,43 +185,46 @@ BASIC or in C, and how to build the real machine.</p>
 </ul>
 <h2 id="examples">Examples<a class="ancla" href="#examples" aria-hidden="true">#</a></h2>
 <ul>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/platformer">A platform game in BASIC</a> — sprites, a
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/platformer/README.md">A platform game in BASIC</a> — sprites, a
   tile map, scrolling and music.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/rps">Rock, Paper, Scissors in BASIC</a> — the block IF,
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/rps/README.md">Rock, Paper, Scissors in BASIC</a> — the block IF,
   <code>SELECT CASE</code> and procedures, in a listing you load as text.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/sentry">Sentry, a missile defence game in BASIC</a> —
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/sentry/README.md">Sentry, a missile defence game in BASIC</a> —
   the mouse, fast graphics and chain explosions at 60 frames per second.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/estela">Estela, a shooter in C</a> — a complete native
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/estela/README.md">Estela, a shooter in C</a> — a complete native
   game.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/route128">Route 128, a racing game in C</a> — a pseudo-3D road
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/route128/README.md">Route 128, a racing game in C</a> — a pseudo-3D road
   with bends and crests, and scaled sprites.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/muncher">Muncher in BASIC</a> — a maze with four
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/muncher/README.md">Muncher in BASIC</a> — a maze with four
   chasers, each hunting you in its own way, with a tile map and sprites at 60
   frames per second.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/cascade">Cascade in BASIC</a> — a falling-gems puzzle
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/cascade/README.md">Cascade in BASIC</a> — a falling-gems puzzle
   whose graphics, music and effects are editable files.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/mine">The Mine, a digging game in C</a> — boulders and
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/alicia/README.md">Alicia a través del espejo in BASIC</a> — a text
+  adventure with pictures by José Luis Cebrián, based on Lewis Carroll, brought
+  from the Spectrum 128K with its author's permission (in Spanish).</li>
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/mine/README.md">The Mine, a digging game in C</a> — boulders and
   diamonds that fall and roll, in caves bigger than the screen.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/street">Street Justice, a brawler in C</a> — through the
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/street/README.md">Street Justice, a brawler in C</a> — through the
   streets against the gangs' thugs, with fighters drawn by the engine from a
   skeleton.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/umbra">Umbra, a 3D maze in C</a> — raycast walls, a
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/umbra/README.md">Umbra, a 3D maze in C</a> — raycast walls, a
   mode 7 floor and a lamp whose light shrinks as its oil runs out.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/keep">The Keep, a dungeon adventure in C</a> — four floors
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/keep/README.md">The Keep, a dungeon adventure in C</a> — four floors
   of rooms seen from above, whose maps you can redraw in <code>zxv-gfx</code>.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/chess">ZXV Chess, chess in C</a>, by ximoKom — against
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/chess/README.md">ZXV Chess, chess in C</a>, by ximoKom — against
   the machine or for two players, with the keyboard, a joystick or the mouse.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/gonesilent">Gone Silent, a 3D adventure in C</a> — solid
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/gonesilent/README.md">Gone Silent, a 3D adventure in C</a> — solid
   dithered polygons, pixel-art creatures and a colony to explore in your
   suit.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/zxbasic/stardust">Stardust, a game in ZX Basic</a> — double
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/zxbasic/stardust/README.md">Stardust, a game in ZX Basic</a> — double
   buffering, sprites and collisions with <code>zxv.bas</code>, at 60 frames per second.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/zxbasic/petitsoccer">Petit Soccer, football in ZX Basic</a> — a
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/zxbasic/petitsoccer/README.md">Petit Soccer, football in ZX Basic</a> — a
   pitch bigger than the screen with scroll, teams painted from one set of
   sprites, music and effects, against the machine or for two players.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/zxbasic/fases">Fases, in ZX Basic</a> — two stages of a game,
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/zxbasic/fases/README.md">Fases, in ZX Basic</a> — two stages of a game,
   each with its code in a bank that is loaded when the game gets there.</li>
-<li><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/zxbasic/nave3d">Nave 3D, in ZX Basic</a> — a ship of flat
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/zxbasic/nave3d/README.md">Nave 3D, in ZX Basic</a> — a ship of flat
   faces made as an <code>.obj</code>, turning with light among stars.</li>
 </ul>
 <hr />

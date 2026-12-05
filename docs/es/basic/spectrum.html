@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Si vienes del Spectrum · ZX-V</title>
+<meta name="description" content="El BASIC de ZX-V es el del ZX Spectrum, así que los programas del Spectrum 48K se cargan tal cual, también desde sus cintas (.tap y .tzx, ver Ficheros de…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Si vienes del Spectrum · ZX-V">
+<meta property="og:description" content="El BASIC de ZX-V es el del ZX Spectrum, así que los programas del Spectrum 48K se cargan tal cual, también desde sus cintas (.tap y .tzx, ver Ficheros de…">
+<meta property="og:url" content="https://zx-v.org/docs/es/basic/spectrum.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Índice" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentación</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/es/">Web</a>
+<a class="ir" href="../../en/basic/spectrum.html" hreflang="en" lang="en">English</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Pruébalo en el navegador</a>
+</header>
+<div class="marco">
+<aside>
+<p>Para empezar</p>
+<ul>
+<li><a href="../getting-started.html">Primeros pasos</a>
+</li>
+<li><a href="../emulator.html">El emulador</a>
+</li>
+<li><a href="../machine.html">La máquina</a>
+</li>
+</ul>
+<p>Programar en BASIC</p>
+<ul>
+<li><a href="index.html">Aprende BASIC</a>
+</li>
+<li><a href="editor.html">El editor</a>
+</li>
+<li><a href="reference.html">Referencia del BASIC</a>
+</li>
+<li><a href="spectrum.html" class="aqui">Si vienes del Spectrum</a>
+<ul>
+</ul>
+</li>
+</ul>
+<p>Programar en C</p>
+<ul>
+<li><a href="../sdk/index.html">Programas nativos (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Gráficos</a>
+</li>
+<li><a href="../sdk/libraries.html">Las bibliotecas del SDK</a>
+</li>
+<li><a href="../sdk/reference.html">Referencia de la API</a>
+</li>
+</ul>
+<p>Herramientas para el PC</p>
+<ul>
+<li><a href="../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#la-unidad-ext">unidad <code>EXT:</code></a>
+</li>
+<li><a href="../sdk/web.html">Publicar tu juego en la web</a>
+</li>
+</ul>
+<p>Compilar BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>La máquina real</p>
+<ul>
+<li><a href="../hardware/index.html">Construir el hardware</a>
+</li>
+<li><a href="../hardware/board.html">La placa</a>
+</li>
+<li><a href="../hardware/firmware.html">El firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">En una protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">El protocolo</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="si-vienes-del-spectrum">Si vienes del Spectrum</h1>
+<p>El BASIC de ZX-V es el del ZX Spectrum, así que los programas del Spectrum
+48K se cargan tal cual, también desde sus cintas (<code>.tap</code> y <code>.tzx</code>, ver
+<a href="reference.html#ficheros-de-cinta">Ficheros de cinta</a>). Esta página repasa los
+trucos de entonces: cuáles funcionan igual, cuáles tienen ahora una forma
+mejor y qué hacer con los que no funcionan. Los detalles de cada orden están
+en <a href="reference.html">la referencia</a>.</p>
+<p>Para un programa que use trucos con la ROM del Spectrum (<code>RANDOMIZE USR
+3582</code>, <code>PRINT 65536-USR 7962</code>...), <code>zxv-check --spectrum</code> lo convierte y dice
+lo que no va a funcionar (ver <a href="../emulator.html#convertir-programas-del-spectrum">Convertir programas del
+Spectrum</a>).</p>
+<h2 id="lo-que-funciona-igual">Lo que funciona igual<a class="ancla" href="#lo-que-funciona-igual" aria-hidden="true">#</a></h2>
+<p>Por debajo de la dirección 65536, <code>PEEK</code> y <code>POKE</code> van a una memoria que
+imita la del Spectrum (ver <a href="reference.html#la-memoria-del-spectrum-virtual">La memoria del Spectrum
+virtual</a>), así que funcionan los
+trucos que escriben en la pantalla o en las variables del sistema que ZX-V
+imita.</p>
+<table>
+<thead>
+<tr>
+<th>Truco</th>
+<th>En ZX-V</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dibujar con <code>POKE 16384+...</code> y poner colores con <code>POKE 22528+...</code></td>
+<td>Igual, en los primeros 256 × 192 píxeles y 32 × 24 celdas</td>
+</tr>
+<tr>
+<td>Gráficos propios con <code>POKE USR "a"+i, BIN ...</code></td>
+<td>Igual, de la A a la U (<a href="reference.html#gráficos-definidos-por-el-usuario-udg">UDG</a>)</td>
+</tr>
+<tr>
+<td>Una fuente propia cambiando <code>CHARS</code> (23606)</td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Mayúsculas fijas con <code>POKE 23658,8</code></td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Quitar el <code>scroll?</code> con <code>POKE 23692,255</code></td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Cambiar las líneas de la parte inferior con <code>POKE 23659,n</code></td>
+<td>De 0 a 2</td>
+</tr>
+<tr>
+<td>La última tecla con <code>PEEK 23560</code>, sin esperar</td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Un cronómetro con <code>FRAMES</code> (23672)</td>
+<td>Igual, a 50 por segundo</td>
+</tr>
+<tr>
+<td>El teclado con <code>IN 254</code>, el Kempston con <code>IN 31</code>, el borde y el beeper con <code>OUT 254</code></td>
+<td>Igual (<a href="reference.html#in-out">IN, OUT</a>)</td>
+</tr>
+<tr>
+<td>Códigos de control dentro de las cadenas (<code>CHR$ 22</code> es <code>AT</code>, 16 es <code>INK</code>...)</td>
+<td>Igual (<a href="reference.html#juego-de-caracteres">Juego de caracteres</a>)</td>
+</tr>
+<tr>
+<td>Saltos calculados: <code>GO TO n*100</code>, <code>GO SUB 1000+k*10</code></td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Cuentas con comparaciones: <code>LET x=x+(a$="p")-(a$="o")</code></td>
+<td>Igual: una comparación da 1 o 0</td>
+</tr>
+<tr>
+<td><code>PAUSE 0</code> para esperar una tecla</td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Dibujar y borrar con <code>OVER 1</code></td>
+<td>Igual</td>
+</tr>
+<tr>
+<td><code>SCREEN$</code>, <code>ATTR</code>, <code>POINT</code>, <code>DEF FN</code>, trocear cadenas con <code>a$(2 TO 5)</code></td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Arrancar solo con <code>SAVE "x" LINE 10</code></td>
+<td>Igual; con <code>LINE 10 SCREEN$</code> lleva además pantalla de carga (<a href="reference.html#save">SAVE</a>)</td>
+</tr>
+<tr>
+<td>La música con <code>PLAY</code> del Spectrum 128</td>
+<td>Igual (<a href="reference.html#play">PLAY</a>)</td>
+</tr>
+<tr>
+<td>El resto de una división, con <code>x-INT (x/n)*n</code></td>
+<td>Igual: no hay <code>MOD</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="lo-que-tiene-ahora-una-forma-mejor">Lo que tiene ahora una forma mejor<a class="ancla" href="#lo-que-tiene-ahora-una-forma-mejor" aria-hidden="true">#</a></h2>
+<p>Estos trucos funcionan, pero ZX-V tiene órdenes que lo hacen más fácil, más
+rápido o sin parpadeo:</p>
+<table>
+<thead>
+<tr>
+<th>Truco</th>
+<th>Mejor en ZX-V</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bucles <code>FOR</code> vacíos para esperar</td>
+<td><a href="reference.html#wait"><code>WAIT</code></a>, a un ritmo fijo de 60 frames por segundo. ZX-V va unas 200 veces más deprisa que un Spectrum: para un programa antiguo que espera así, <a href="reference.html#speed"><code>SPEED 0</code></a></td>
+</tr>
+<tr>
+<td>Calcular el tiempo con tres <code>PEEK</code> de <code>FRAMES</code></td>
+<td><a href="reference.html#time"><code>TIME</code></a>, los frames desde que se encendió</td>
+</tr>
+<tr>
+<td><code>INKEY$</code> o <code>IN 254</code> para moverse en un juego</td>
+<td><a href="reference.html#key"><code>KEY</code></a>, que ve varias teclas a la vez, y <a href="reference.html#joy"><code>JOY</code></a> para el mando</td>
+</tr>
+<tr>
+<td>Personajes hechos con UDG y borrados con <code>OVER 1</code></td>
+<td><a href="reference.html#grab"><code>GRAB</code></a> y <a href="reference.html#sprite"><code>SPRITE</code></a>, y <a href="reference.html#hit"><code>HIT</code></a> para los choques. Con <a href="reference.html#page-screen"><code>PAGE</code> y <code>SCREEN</code></a> se dibuja en una página mientras se ve la otra</td>
+</tr>
+<tr>
+<td>Bloques de color con los atributos</td>
+<td>Cada píxel tiene su color: <a href="reference.html#box"><code>BOX</code></a>, <a href="reference.html#disc"><code>DISC</code></a>, <a href="reference.html#poly"><code>POLY</code></a>, <a href="reference.html#pixel"><code>PIXEL</code></a></td>
+</tr>
+<tr>
+<td>Sonidos con bucles de <code>BEEP</code> o <code>OUT 254</code></td>
+<td><a href="reference.html#sound"><code>SOUND</code></a>, <a href="reference.html#sfx"><code>SFX</code></a> y <a href="reference.html#sample"><code>SAMPLE</code></a>; música de fondo con <a href="reference.html#music"><code>MUSIC</code></a></td>
+</tr>
+<tr>
+<td>Subir la pantalla con <code>RANDOMIZE USR 3582</code> o <code>3280</code></td>
+<td><a href="reference.html#scroll"><code>SCROLL LINE</code></a></td>
+</tr>
+<tr>
+<td>La memoria libre con <code>PRINT 65536-USR 7962</code></td>
+<td><a href="reference.html#free"><code>FREE</code></a></td>
+</tr>
+<tr>
+<td>Números con <code>VAL "123"</code>, <code>NOT PI</code> o <code>SGN PI</code> para ahorrar memoria</td>
+<td>No hace falta: hay unos 94 KB para el programa (<a href="reference.html#límites">Límites</a>)</td>
+</tr>
+<tr>
+<td>Nombres de una letra</td>
+<td>Las variables numéricas pueden tener nombres largos (<a href="reference.html#variables">Variables</a>); las de cadena, las matrices y las de <code>FOR</code> siguen siendo de una letra</td>
+</tr>
+<tr>
+<td>Muchos <code>GO SUB</code> y saltos calculados</td>
+<td>Procedimientos con <a href="reference.html#def-proc-proc-end-proc"><code>DEF PROC</code></a> y <a href="reference.html#local"><code>LOCAL</code></a>, <a href="reference.html#etiqueta">etiquetas</a>, <a href="reference.html#select-case"><code>SELECT CASE</code></a>, <a href="reference.html#while-wend"><code>WHILE</code></a> y <a href="reference.html#repeat-until"><code>REPEAT</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="lo-que-no-funciona">Lo que no funciona<a class="ancla" href="#lo-que-no-funciona" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Truco</th>
+<th>Qué hacer en ZX-V</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Código máquina Z80: en un <code>REM</code>, metido con <code>POKE</code> desde <code>DATA</code>, cargado con <code>LOAD "" CODE</code> y llamado con <code>RANDOMIZE USR</code></td>
+<td>Da <code>S Código Z80 no admitido</code>. Casi siempre hay una orden que hace lo mismo (<code>SCROLL LINE</code>, <code>SPRITE</code>, <code>MAP</code>, <code>BOX</code>...). <a href="reference.html#usr"><code>USR</code></a> solo llama a código nativo de ZX-V, de 65536 en adelante</td>
+</tr>
+<tr>
+<td>Llamadas a rutinas de la ROM del Spectrum con <code>RANDOMIZE USR</code></td>
+<td>Las conocidas, <code>zxv-check --spectrum</code> las cambia por su orden (ver <a href="../emulator.html#convertir-programas-del-spectrum">Convertir programas del Spectrum</a>)</td>
+</tr>
+<tr>
+<td>Leer la ROM con <code>PEEK</code> (sus tablas, o como números al azar)</td>
+<td>Por debajo de 15616 lee 0. Para el azar, <a href="reference.html#rnd-randomize"><code>RND</code></a></td>
+</tr>
+<tr>
+<td>Atrapar errores o quitar BREAK cambiando <code>ERR SP</code> con <code>POKE</code></td>
+<td><a href="reference.html#on-error"><code>ON ERROR GO TO</code></a>, que atrapa también BREAK</td>
+</tr>
+<tr>
+<td>Proteger un programa con <code>POKE</code> en sus números de línea, tinta invisible y trucos así</td>
+<td><code>SAVE "x" LINE 10 PROTECT</code> (<a href="reference.html#programas-protegidos">Programas protegidos</a>)</td>
+</tr>
+<tr>
+<td><code>POKE</code> en la ROM o en variables del sistema que ZX-V no imita (<code>PIP</code>, 23609, el clic de las teclas; <code>ERR SP</code>...)</td>
+<td>No hacen nada. Las que funcionan, en <a href="reference.html#la-memoria-del-spectrum-virtual">La memoria del Spectrum virtual</a></td>
+</tr>
+<tr>
+<td>Leer con <code>IN 254</code> un mando que se presenta como teclas</td>
+<td>Funciona, pero <a href="reference.html#key"><code>KEY</code></a> no lo ve: para el mando, <a href="reference.html#joy"><code>JOY</code></a></td>
+</tr>
+</tbody>
+</table>
+<nav class="pasos"><a class="anterior" href="reference.html"><small>Anterior</small>← Referencia del BASIC</a><a class="siguiente" href="../sdk/index.html"><small>Siguiente</small>Programas nativos (SDK) →</a></nav>
+<footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

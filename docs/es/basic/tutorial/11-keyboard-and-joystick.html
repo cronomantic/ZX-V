@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>11. Teclado y mando · ZX-V</title>
+<meta name="description" content="En este capítulo aprenderás a leer el teclado sin parar el programa, con INKEY$ y KEY, a leer un mando (joystick) con JOY, y a llevar una velocidad fija con…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="11. Teclado y mando · ZX-V">
+<meta property="og:description" content="En este capítulo aprenderás a leer el teclado sin parar el programa, con INKEY$ y KEY, a leer un mando (joystick) con JOY, y a llevar una velocidad fija con…">
+<meta property="og:url" content="https://zx-v.org/docs/es/basic/tutorial/11-keyboard-and-joystick.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../../style.css">
 <link rel="icon" type="image/png" href="../../../favicon.png">
 </head>
@@ -52,6 +60,8 @@
 </li>
 <li><a href="../reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="../spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -71,6 +81,10 @@
 <li><a href="../../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="../../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -204,9 +218,10 @@ cuenta en cincuentavos de segundo, como en el Spectrum: <code>PAUSE 50</code> es
 segundo.) Gracias al <code>PAUSE 0</code> de la línea 90, el tiempo se queda en la
 pantalla hasta que pulses otra tecla.</p>
 <h2 id="el-mando-joy">El mando: <code>JOY</code><a class="ancla" href="#el-mando-joy" aria-hidden="true">#</a></h2>
-<p><code>JOY 0</code> lee el primer mando (joystick o gamepad) y <code>JOY 1</code> el segundo. Da 0
-si no se pulsa nada (o no hay nada conectado), y si no, un número que suma
-estos valores:</p>
+<p><code>JOY 0</code> lee el primer mando (joystick o gamepad), <code>JOY 1</code> el segundo, y así
+hasta <code>JOY 3</code>, el cuarto. Da 0 si no se pulsa nada (o no hay nada conectado),
+y si no, un número que suma los valores de los botones pulsados. Estos son
+los de siempre:</p>
 <table>
 <thead>
 <tr>
@@ -237,6 +252,9 @@ estos valores:</p>
 </tr>
 </tbody>
 </table>
+<p>Los mandos con más botones también dan el segundo, el tercer y el cuarto
+disparo, start, select y los gatillos L y R, hasta 4095: los valores están en
+la <a href="../reference.html#joy">referencia de <code>JOY</code></a>.</p>
 <p>Por ejemplo, arriba y disparo a la vez dan 8 + 16 = 24. Para saber si uno de
 esos valores está dentro del número, viene bien esta función: <code>FN b(j,n)</code>
 vale 1 cuando el valor 2^n está incluido en <code>j</code> (n = 0 para derecha, 1
@@ -251,8 +269,8 @@ izquierda, 2 abajo, 3 arriba, 4 disparo):</p>
 80 PAUSE 0
 </code></pre>
 <p>Para manejar un juego con el teclado y con el mando, júntalos con <code>OR</code>:
-<code>IF KEY 9 OR FN b(j,0) THEN ...</code>. En el emulador, un mando conectado al PC
-funciona como el mando 0.</p>
+<code>IF KEY 9 OR FN b(j,0) THEN ...</code>. En el emulador, los mandos que conectas al
+PC, hasta cuatro, son los mandos 0 a 3, en el orden en que los conectas.</p>
 <p><strong>Si conoces el Spectrum:</strong> el mando también se ve como las teclas de los
 números, como hacía el interfaz de Sinclair (6 izquierda, 7 derecha, 8 abajo,
 9 arriba, 0 disparo), así que los programas antiguos que leen el teclado con

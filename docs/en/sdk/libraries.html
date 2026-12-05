@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The SDK libraries · ZX-V</title>
+<meta name="description" content="Besides the ROM routines, the SDK comes with optional libraries in sdk/lib for what nearly every game ends up writing: fixed-point arithmetic, moving things…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="The SDK libraries · ZX-V">
+<meta property="og:description" content="Besides the ROM routines, the SDK comes with optional libraries in sdk/lib for what nearly every game ends up writing: fixed-point arithmetic, moving things…">
+<meta property="og:url" content="https://zx-v.org/docs/en/sdk/libraries.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">BASIC reference</a>
 </li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -57,6 +67,10 @@
 <li><a href="index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -165,7 +179,7 @@ with <code>zxv_m7_project</code>.</p>
 <tr>
 <td><a href="#fonts-zxv_fonth">Fonts</a></td>
 <td><code>zxv_font.h</code></td>
-<td><code>lib/font.c</code>, <code>lib/font_rom.c</code></td>
+<td><code>lib/font.c</code> (and <code>lib/font_rom.c</code>, for <code>zxv_font_rom</code>)</td>
 <td>Text of any size and colour, proportional</td>
 </tr>
 <tr>
@@ -176,11 +190,14 @@ with <code>zxv_m7_project</code>.</p>
 </tr>
 </tbody>
 </table>
-<p>As they are not in the ROM, the entries on this page have no "Since": the
-library goes inside your program. All of them work with a ROM of
-specification 0.1, except the in-between shades of the 3D one, which use
+<p>As they are not in the ROM (the library goes inside your program), their
+"Since" is the SDK version each one arrived in, at its start: all of
+them, 0.11.0. All of them work with a ROM of specification 0.1, except
+the in-between shades of the 3D one, which use
 <a href="reference.html#shapes"><code>zxv_gfx_pattern</code></a> (specification 0.2: with an
-older ROM, those faces come out in the light colour, with no pattern).</p>
+older ROM, those faces come out in the light colour, with no pattern),
+and fire 4, L and R and gamepads 2 and 3 of the input one, which need 0.3
+(with an older ROM they read 0).</p>
 <p>In <a href="../zxbasic.html">ZX Basic</a> they are too: <code>zxvinput.bas</code>,
 <code>zxvsave.bas</code>, <code>zxvfade.bas</code>, <code>zxvfont.bas</code>, <code>zxvinflate.bas</code>, <code>zxvmath.bas</code>,
 <code>zxvmapmove.bas</code>, <code>zxvm7.bas</code> and <code>zxv3d.bas</code>, with the same C.</p>
@@ -203,6 +220,11 @@ do their arithmetic in <strong>fixed point</strong>: an <code>int32_t</code> in 
 </code></pre>
 <p>The macros, <code>zxv_fmul</code> and <code>zxv_fdiv</code> are entirely in the header: if you
 only use those, <code>lib/math.c</code> is not needed.</p>
+<p>The square roots and <code>zxv_atan2</code> are fast: in the emulator, <code>zxv_isqrt</code>
+takes about 20 instructions, <code>zxv_isqrt64</code> about 100 and <code>zxv_atan2</code> about
+200, with one division each (two in <code>zxv_isqrt64</code>). Up to SDK 1.0.0 they
+took about 100, between 550 and 730 and between 300 and 480, with the same
+results.</p>
 <pre><code class="language-c">#include &quot;zxv_math.h&quot;
 
 /* An enemy that goes towards the player at 1.5 pixels per frame. */
@@ -215,6 +237,7 @@ void chase(zxv_fix px, zxv_fix py)
     ey += zxv_fmul(ZXV_FIX(1.5), zxv_sin(a));
 }
 </code></pre>
+<p><strong>Since:</strong> SDK 0.11.0.</p>
 <h3 id="zxv_fix"><code>zxv_fix</code><a class="ancla" href="#zxv_fix" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">typedef int32_t zxv_fix;
 </code></pre>
@@ -281,6 +304,7 @@ does the arithmetic: no floating point is left in the program.</p>
 </table>
 <p><strong>Returns:</strong> <code>n</code> · 65536, with the decimals that do not fit cut towards
 zero (<code>ZXV_FIX(0.00001)</code> is 0).</p>
+<p><strong>Errors:</strong> none.</p>
 <p><strong>Out of range:</strong> with <code>n</code> out of range the result is not valid (it
 overflows). With an integer variable it works (it is <code>n</code> · 65536); with a
 <code>float</code> variable too, but it does the arithmetic in floating point, which
@@ -353,6 +377,7 @@ halves going up.</p>
 </tbody>
 </table>
 <p><strong>Returns:</strong> the integer, from −32768 to 32767.</p>
+<p><strong>Errors:</strong> none.</p>
 <p><strong>Out of range:</strong> <code>ZXV_FIX_ROUND</code> overflows with <code>f</code> from 32767.5 upwards
 (it gives a negative number).</p>
 <p><strong>Example</strong></p>
@@ -398,6 +423,7 @@ zero: <code>ZXV_DEG(90)</code> is 0x4000 and <code>ZXV_DEG(1)</code>, 182 (from 
 </tbody>
 </table>
 <p><strong>Returns:</strong> the angle, in turns of 0x10000.</p>
+<p><strong>Errors:</strong> none.</p>
 <p><strong>Out of range:</strong> with an integer above 32767 (or below −32767), the
 multiplication overflows. With <code>90.0</code> instead of <code>90</code> it does not, and the
 compiler does the arithmetic just the same.</p>
@@ -434,6 +460,7 @@ does not overflow too early: only if the result does not fit in 16.16.</p>
 </table>
 <p><strong>Returns:</strong> <code>a</code> · <code>b</code> in 16.16, rounded down (towards −∞) to the
 1/65536.</p>
+<p><strong>Errors:</strong> none.</p>
 <p><strong>Out of range:</strong> if the result goes beyond ±32768, its bottom 32 bits are
 kept (a number that is not valid). There is no error.</p>
 <p><strong>Example</strong></p>
@@ -473,6 +500,7 @@ zxv_fix brake(zxv_fix speed)
 </table>
 <p><strong>Returns:</strong> <code>a</code> / <code>b</code> in 16.16, with the decimals that do not fit cut
 towards zero.</p>
+<p><strong>Errors:</strong> none.</p>
 <p><strong>Out of range:</strong> <code>b</code> = 0 is not defined: check it first. If the quotient
 goes beyond ±32768, its bottom 32 bits are kept.</p>
 <p><strong>Example</strong></p>
@@ -562,7 +590,7 @@ void velocity(int32_t a, zxv_fix v, zxv_fix *vx, zxv_fix *vy)
 <pre><code class="language-c">int32_t zxv_atan2(int32_t y, int32_t x);
 </code></pre>
 <p>The angle of the vector (x, y): which way to look to go from one point to
-another. It is worked out with CORDIC, with integers only.</p>
+another. It is worked out with CORDIC and one division, with integers only.</p>
 <p><strong>Parameters</strong></p>
 <table>
 <thead>
@@ -584,7 +612,7 @@ another. It is worked out with CORDIC, with integers only.</p>
 towards increasing y (down on the screen), 0x8000 towards decreasing x and
 0xC000 towards decreasing y. <code>zxv_atan2(0, 0)</code> is 0.</p>
 <p>It is off from the exact angle by 0.52/65536 of a turn at most: it gives
-the exact value rounded or, in a few cases (about 3 in 1,000), one more or
+the exact value rounded or, in a few cases (about 2 in 1,000), one more or
 one less. It is just as good with very small or very large vectors.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
@@ -692,6 +720,7 @@ zxv_fix dist(zxv_fix ax, zxv_fix ay, zxv_fix bx, zxv_fix by)
 </table>
 <p><strong>Returns:</strong> the root, rounded down to the 1/65536: <code>zxv_fsqrt(ZXV_FIX(2))</code>
 is 92681 (1.41421). At most, 181.02.</p>
+<p><strong>Errors:</strong> none.</p>
 <p><strong>Out of range:</strong> with <code>v</code> 0 or negative, it gives 0.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_math.h&quot;
@@ -763,6 +792,7 @@ to start.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_api.h&quot;
@@ -876,6 +906,7 @@ to the pixel. Remember: in <code>zxv_m7cam</code>, everything is in 16.16 (<code
 too) except <code>horizon</code>, which is the whole screen line.</p>
 <p>For some objects to hide others, <strong>draw them from far to near</strong>, by their
 <code>depth</code>.</p>
+<p><strong>Since:</strong> SDK 0.11.0.</p>
 <h3 id="zxv_m7pos"><code>zxv_m7pos</code><a class="ancla" href="#zxv_m7pos" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">typedef struct {
     int32_t x, y;
@@ -915,6 +946,7 @@ too) except <code>horizon</code>, which is the whole screen line.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_m7_project"><code>zxv_m7_project</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_m7_project"><code>zxv_m7_project</code></a>.</p>
 <h3 id="zxv_m7_project"><code>zxv_m7_project</code><a class="ancla" href="#zxv_m7_project" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">int zxv_m7_project(const zxv_m7cam *cam, int width, zxv_fix px, zxv_fix py, zxv_fix h, zxv_m7pos *p);
@@ -985,6 +1017,7 @@ itself when drawn.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Errors:</strong> none: what cannot be drawn gives 0 (the table above).</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_m7.h&quot;
 
@@ -1051,6 +1084,7 @@ for the mouse, or to know what a car is driving on.</p>
 negative. With 0, <code>*px</code> and <code>*py</code> do not change.</p>
 <p>The point is not fitted to the size of the texture: if it repeats, the
 texel is <code>(px &gt;&gt; 16) &amp; (side - 1)</code>.</p>
+<p><strong>Errors:</strong> none: with no floor or no camera, it gives 0.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_m7.h&quot;
 
@@ -1118,6 +1152,7 @@ void player_step(const zxv_input *in)
 }
 </code></pre>
 <p>There are no slopes or diagonal tiles.</p>
+<p><strong>Since:</strong> SDK 0.11.0.</p>
 <h3 id="zxv_tile_empty-zxv_tile_solid-zxv_tile_platform"><code>ZXV_TILE_EMPTY</code>, <code>ZXV_TILE_SOLID</code>, <code>ZXV_TILE_PLATFORM</code><a class="ancla" href="#zxv_tile_empty-zxv_tile_solid-zxv_tile_platform" aria-hidden="true">#</a></h3>
 <p>The kinds of tile the library understands. The game gives one to each tile
 number with the <code>kinds</code> table of <a href="#zxv_mapsolid"><code>zxv_mapsolid</code></a>.</p>
@@ -1152,6 +1187,7 @@ number with the <code>kinds</code> table of <a href="#zxv_mapsolid"><code>zxv_ma
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see the one at the start of <a href="#moving-through-a-tile-map-zxv_mapmoveh">Moving through a tile map</a> and <a href="#zxv_mapsolid"><code>zxv_mapsolid</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_mapsolid"><code>zxv_mapsolid</code></a>.</p>
 <h3 id="zxv_mapsolid"><code>zxv_mapsolid</code><a class="ancla" href="#zxv_mapsolid" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">typedef struct {
@@ -1236,6 +1272,7 @@ rectangle that collided.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_map_move"><code>zxv_map_move</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_map_move"><code>zxv_map_move</code></a>.</p>
 <h3 id="zxv_move_through"><code>ZXV_MOVE_THROUGH</code><a class="ancla" href="#zxv_move_through" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">#define ZXV_MOVE_THROUGH  0x01u
@@ -1244,6 +1281,7 @@ rectangle that collided.</p>
 <a href="#zxv_map_on_ground"><code>zxv_map_on_ground</code></a> to go through platforms when
 going down: to get off one (down + jump, in many games). With it,
 platforms stop nothing.</p>
+<p><strong>Example:</strong> see the one at the start of <a href="#moving-through-a-tile-map-zxv_mapmoveh">Moving through a tile map</a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_tile_empty-zxv_tile_solid-zxv_tile_platform"><code>ZXV_TILE_EMPTY</code>, <code>ZXV_TILE_SOLID</code>, <code>ZXV_TILE_PLATFORM</code></a>.</p>
 <h3 id="zxv_map_move"><code>zxv_map_move</code><a class="ancla" href="#zxv_map_move" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">unsigned zxv_map_move(const zxv_mapsolid *ms, zxv_fix *x, zxv_fix *y, int w, int h,
@@ -1514,6 +1552,7 @@ void next_level(int n)
 <li><code>zxv_fade.h</code> does not include <code>zxv.h</code>: for <code>ZXV_RGB</code> (a colour from r,
   g, b from 0 to 255), include it yourself.</li>
 </ul>
+<p><strong>Since:</strong> SDK 0.11.0.</p>
 <h3 id="zxv_fade_all"><code>ZXV_FADE_ALL</code><a class="ancla" href="#zxv_fade_all" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">#define ZXV_FADE_ALL  0x0Fu
 </code></pre>
@@ -1543,6 +1582,7 @@ table, see <a href="graphics.html#the-line-table">The line table</a>).</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_fade_to"><code>zxv_fade_to</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_fade_to"><code>zxv_fade_to</code></a>.</p>
 <h3 id="zxv_fade_to"><code>zxv_fade_to</code><a class="ancla" href="#zxv_fade_to" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">void zxv_fade_to(const uint16_t to[16], int frames, unsigned tables);
@@ -1578,6 +1618,7 @@ nothing changes (except with <code>frames</code> 0).</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_api.h&quot;
@@ -1624,6 +1665,7 @@ black, to white, to red...</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv.h&quot;
@@ -1646,6 +1688,7 @@ fade, it does nothing.</p>
 <p>Call it once per frame: in your loop or in your
 <a href="index.html#the-frame-hook">frame hook</a> (it does not wait for anything, so
 it can go there).</p>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_fade.h&quot;
@@ -1681,6 +1724,7 @@ int can_pause(void) { return !zxv_fade_busy(); }
 no fade, it returns at once. Meanwhile, the game is stopped (the frame
 hook, with the music, carries on). <strong>Do not call it from a frame hook:</strong>
 it waits for the VBLANK.</p>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_fade.h&quot;
@@ -1775,12 +1819,33 @@ void game(void)
 the key just pressed and <a href="#zxv_input_key_name"><code>zxv_input_key_name</code></a> its
 name. The map is data: it can be copied, changed and saved with
 <a href="#zxv_save"><code>zxv_save</code></a>.</p>
+<p><strong>Presses during a long frame.</strong> With a ROM of specification 0.4 or
+later, a key or button pressed and released between two calls to
+<code>zxv_input_update</code> (while the game loads something or prepares a level,
+say) still counts in <code>pressed</code>: the system notes each press
+(<a href="reference.html#input-registers"><code>ZXV_I_KEY_HITS</code> and <code>ZXV_I_JOY0_HITS</code></a>).
+With an older one, only what is still held when it is called counts.</p>
+<p><strong>Since:</strong> SDK 0.11.0; <code>ZXV_IN_FIRE4</code>, <code>ZXV_IN_L</code>, <code>ZXV_IN_R</code> and
+gamepads 2 and 3, since 0.12.0 (and with a ROM of specification 0.3);
+presses during a long frame and <code>zxv_input_key_pressed</code>, since 0.13.0
+(with a ROM of specification 0.4).</p>
 <h3 id="zxv_in_actions-zxv_in_keys"><code>ZXV_IN_ACTIONS</code>, <code>ZXV_IN_KEYS</code><a class="ancla" href="#zxv_in_actions-zxv_in_keys" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">#define ZXV_IN_ACTIONS  16
 #define ZXV_IN_KEYS     3
 </code></pre>
 <p><code>ZXV_IN_ACTIONS</code>: how many actions there are (16; action <code>a</code> is bit
 <code>1 &lt;&lt; a</code>). <code>ZXV_IN_KEYS</code>: how many keys each one can have in a map (3).</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-c">#include &quot;zxv_input.h&quot;
+
+/* Removes every key from a map: only the gamepad is left. */
+void pad_only(zxv_input_map *m)
+{
+    for (int a = 0; a &lt; ZXV_IN_ACTIONS; a++)
+        for (int k = 0; k &lt; ZXV_IN_KEYS; k++)
+            m-&gt;keys[a][k] = 0;
+}
+</code></pre>
 <p><strong>See also:</strong> <a href="#zxv_input_map"><code>zxv_input_map</code></a>.</p>
 <h3 id="zxv_in_right-zxv_in_left-zxv_in_down-zxv_in_up-zxv_in_fire-zxv_in_fire2-zxv_in_fire3-zxv_in_start-zxv_in_select-zxv_in_esc-zxv_in_fire4-zxv_in_l-zxv_in_r"><code>ZXV_IN_RIGHT</code>, <code>ZXV_IN_LEFT</code>, <code>ZXV_IN_DOWN</code>, <code>ZXV_IN_UP</code>, <code>ZXV_IN_FIRE</code>, <code>ZXV_IN_FIRE2</code>, <code>ZXV_IN_FIRE3</code>, <code>ZXV_IN_START</code>, <code>ZXV_IN_SELECT</code>, <code>ZXV_IN_ESC</code>, <code>ZXV_IN_FIRE4</code>, <code>ZXV_IN_L</code>, <code>ZXV_IN_R</code><a class="ancla" href="#zxv_in_right-zxv_in_left-zxv_in_down-zxv_in_up-zxv_in_fire-zxv_in_fire2-zxv_in_fire3-zxv_in_start-zxv_in_select-zxv_in_esc-zxv_in_fire4-zxv_in_l-zxv_in_r" aria-hidden="true">#</a></h3>
 <p>The actions of the <a href="#zxv_input_default">default map</a>. The first nine are
@@ -1880,6 +1945,7 @@ give these whatever meaning it likes.</p>
 </table>
 <p>The letters are those at their place on a US keyboard (on a Spanish one
 they are the same).</p>
+<p><strong>Example:</strong> see <a href="#zxv_input_map"><code>zxv_input_map</code></a> and <a href="#zxv_input_repeat"><code>zxv_input_repeat</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_input_default"><code>zxv_input_default</code></a>.</p>
 <h3 id="zxv_in_keep_queue"><code>ZXV_IN_KEEP_QUEUE</code><a class="ancla" href="#zxv_in_keep_queue" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">#define ZXV_IN_KEEP_QUEUE  0x01u
@@ -1934,8 +2000,8 @@ be copied, changed and saved.</p>
 </tr>
 <tr>
 <td><code>pad</code></td>
-<td>0 or 1; another (−1), none</td>
-<td>The gamepad that is looked at. If it is not connected, only the keys count.</td>
+<td>0 to 3; another (−1), none</td>
+<td>The gamepad that is looked at. If it is not connected, only the keys count. 2 and 3 need a ROM of specification 0.3 (with an older one, as if there were no gamepad).</td>
 </tr>
 <tr>
 <td><code>flags</code></td>
@@ -1996,6 +2062,10 @@ void setup_input(void)
     uint16_t pressed;
     uint16_t released;
     uint16_t frames[ZXV_IN_ACTIONS];
+    /* what the previous call saw, for zxv_input_update (leave alone) */
+    uint8_t hits;
+    uint8_t keymap[32], key_hits[32], keys_new[32];
+    uint16_t joy, joy_hits;
 } zxv_input;
 </code></pre>
 <p>The state of a player. <a href="#zxv_input_init"><code>zxv_input_init</code></a> sets it up and
@@ -2023,27 +2093,35 @@ it.</p>
 <tr>
 <td><code>pressed</code></td>
 <td>action bits</td>
-<td>Those pressed in this frame (they were not in the previous one).</td>
+<td>Those pressed since the previous call to <code>zxv_input_update</code>. With specification 0.4, also those pressed and already released (and those released and pressed again, or moved to another key of the same action); with an older one, those held now that were not before.</td>
 </tr>
 <tr>
 <td><code>released</code></td>
 <td>action bits</td>
-<td>Those released in this frame.</td>
+<td>Those released since the previous call (also those pressed and already released).</td>
 </tr>
 <tr>
 <td><code>frames[a]</code></td>
 <td>0 to 65535</td>
 <td>How many frames action <code>a</code> (that of bit <code>1 &lt;&lt; a</code>) has been held: 1 in the frame it is pressed, 0 if it is not held. It does not go past 65535.</td>
 </tr>
+<tr>
+<td><code>hits</code>, <code>keymap</code>, <code>key_hits</code>, <code>keys_new</code>, <code>joy</code>, <code>joy_hits</code></td>
+<td></td>
+<td>What the previous call saw, to compare. Leave them alone; for the keys just pressed, use <a href="#zxv_input_key_pressed"><code>zxv_input_key_pressed</code></a>.</td>
+</tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_input_update"><code>zxv_input_update</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_input_update"><code>zxv_input_update</code></a>,
 <a href="#zxv_input_repeat"><code>zxv_input_repeat</code></a>.</p>
 <h3 id="zxv_input_init"><code>zxv_input_init</code><a class="ancla" href="#zxv_input_init" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">void zxv_input_init(zxv_input *in, const zxv_input_map *map);
 </code></pre>
 <p>Sets up the state of a player with a map, with nothing held. It can be
-called again to change the map (what was held is forgotten too).</p>
+called again to change the map (what was held is forgotten too). It notes what
+is already held: with specification 0.4 that is not a new press; with an
+older one it is (<code>held</code> starts at 0).</p>
 <p><strong>Parameters</strong></p>
 <table>
 <thead>
@@ -2066,6 +2144,7 @@ called again to change the map (what was held is forgotten too).</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_input.h&quot;
@@ -2089,6 +2168,11 @@ the gamepad connected, any of its buttons.</p>
 <p>Call it <strong>once per frame</strong> and per player (before looking at the state):
 <code>pressed</code> and <code>released</code> compare with the previous call, so with two calls
 in a frame the second would see nothing just pressed.</p>
+<p>With a ROM of specification 0.4, a press between two calls counts even if
+it has already been released (the game took long to call it again): it
+shows in <code>pressed</code> and <code>released</code> at once, without going through <code>held</code>.
+Two presses of the same key or button between two calls count as none
+(the system notes one bit change per press).</p>
 <p>Afterwards, except with <a href="#zxv_in_keep_queue"><code>ZXV_IN_KEEP_QUEUE</code></a> in the
 map, <strong>it empties the key queue</strong>: <code>zxv_key_get</code> will give nothing of what
 was typed in the meantime. With two players, it is enough for one of the
@@ -2110,6 +2194,7 @@ maps not to have the option for it to be emptied.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_api.h&quot;
@@ -2211,7 +2296,56 @@ is for a single key that is not an action (F1 for help, for example).</p>
 
 int help_key(void) { return zxv_input_key_down(0x3A); }      /* F1 */
 </code></pre>
-<p><strong>See also:</strong> <a href="#zxv_input_new_key"><code>zxv_input_new_key</code></a>.</p>
+<p><strong>See also:</strong> <a href="#zxv_input_key_pressed"><code>zxv_input_key_pressed</code></a>,
+<a href="#zxv_input_new_key"><code>zxv_input_new_key</code></a>.</p>
+<h3 id="zxv_input_key_pressed"><code>zxv_input_key_pressed</code><a class="ancla" href="#zxv_input_key_pressed" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">int zxv_input_key_pressed(const zxv_input *in, int hid);
+</code></pre>
+<p>Tells whether a key was pressed between the last two calls to
+<a href="#zxv_input_update"><code>zxv_input_update</code></a> on that <code>in</code>, whether or not it is
+in its map: like <code>pressed</code>, but for a single key (function keys, test
+keys). With specification 0.4, also one pressed and already released; with
+an older one, one held now that was not before.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Values</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>in</code></td>
+<td>a <code>zxv_input</code>, after <code>zxv_input_update</code></td>
+<td>The state.</td>
+</tr>
+<tr>
+<td><code>hid</code></td>
+<td>0 to 255</td>
+<td>The HID code of the key.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> 1 if it was pressed; 0 if not, or if <code>hid</code> is outside 0–255.</p>
+<p><strong>Errors:</strong> none.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-c">#include &quot;zxv_input.h&quot;
+
+static zxv_input in;
+static int map_open;
+
+void frame_keys(void)
+{
+    zxv_input_update(&amp;in);
+    if (zxv_input_key_pressed(&amp;in, 0x3D))       /* F4: the map, once per press */
+        map_open = !map_open;
+}
+</code></pre>
+<p><strong>Since:</strong> SDK 0.13.0.</p>
+<p><strong>See also:</strong> <a href="#zxv_input_key_down"><code>zxv_input_key_down</code></a>,
+<a href="#zxv_input_update"><code>zxv_input_update</code></a>.</p>
 <h3 id="zxv_input_new_key"><code>zxv_input_new_key</code><a class="ancla" href="#zxv_input_new_key" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">int zxv_input_new_key(void);
 </code></pre>
@@ -2219,8 +2353,9 @@ int help_key(void) { return zxv_input_key_down(0x3A); }      /* F1 */
 once per frame while you wait.</p>
 <p>The first time it is called (in the whole program) it only takes note of
 what is already held and gives −1. A key that was already held does not
-count until it is released and pressed again. There is a single state for
-the whole program.</p>
+count until it is released and pressed again. With specification 0.4, a
+key pressed and already released between two calls also counts. There is
+a single state for the whole program.</p>
 <p><strong>Returns:</strong> the HID code of the key just pressed (if there are several,
 the one with the lowest code), or −1 if there is none.</p>
 <p><strong>Errors:</strong> none.</p>
@@ -2418,6 +2553,7 @@ they can give those functions' errors:</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Since:</strong> SDK 0.11.0.</p>
 <h3 id="zxv_save_e_damaged-zxv_save_e_version"><code>ZXV_SAVE_E_DAMAGED</code>, <code>ZXV_SAVE_E_VERSION</code><a class="ancla" href="#zxv_save_e_damaged-zxv_save_e_version" aria-hidden="true">#</a></h3>
 <p>The errors of <a href="#zxv_load"><code>zxv_load</code></a> itself (the rest are the file
 <code>ZXV_E_</code> ones, in <code>zxv.h</code>).</p>
@@ -2442,6 +2578,21 @@ they can give those functions' errors:</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Example</strong></p>
+<pre><code class="language-c">#include &quot;zxv_api.h&quot;
+#include &quot;zxv_save.h&quot;
+
+static struct { uint8_t level, lives; } game;
+
+void load_game(void)
+{
+    int r = zxv_load(&quot;SD:/game.sav&quot;, 3, &amp;game, sizeof game);
+    if (r == ZXV_SAVE_E_VERSION)
+        zxv_print_str(&quot;The saved game is from another version\n&quot;);
+    else if (r == ZXV_SAVE_E_DAMAGED)
+        zxv_print_str(&quot;The saved game is damaged\n&quot;);
+}
+</code></pre>
 <p><strong>See also:</strong> <a href="#zxv_load"><code>zxv_load</code></a>.</p>
 <h3 id="zxv_save"><code>zxv_save</code><a class="ancla" href="#zxv_save" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">int zxv_save(const char *name, uint16_t version, const void *data, uint32_t len);
@@ -2706,6 +2857,7 @@ highest first, which is saved with the rest.</p>
 </table>
 <p>A table that starts as zeros (like that of a global variable) is valid:
 they are lines of 0 points with no name.</p>
+<p><strong>Example:</strong> see <a href="#zxv_score_add"><code>zxv_score_add</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_score_add"><code>zxv_score_add</code></a>.</p>
 <h3 id="zxv_score_add"><code>zxv_score_add</code><a class="ancla" href="#zxv_score_add" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">int zxv_score_add(zxv_score *table, int n, uint32_t score, const char *name);
@@ -2838,6 +2990,7 @@ int unpack_level(void)
   the program, <code>xxd -i nivel1.bin.gz</code> (a C array), or read it from the
   card with <a href="reference.html#zxv_file_load"><code>zxv_file_load</code></a>.</li>
 </ul>
+<p><strong>Since:</strong> SDK 0.11.0.</p>
 <h3 id="zxv_inflate_e_data-zxv_inflate_e_space"><code>ZXV_INFLATE_E_DATA</code>, <code>ZXV_INFLATE_E_SPACE</code><a class="ancla" href="#zxv_inflate_e_data-zxv_inflate_e_space" aria-hidden="true">#</a></h3>
 <p>The errors of the decompressing functions.</p>
 <table>
@@ -2863,6 +3016,7 @@ int unpack_level(void)
 </table>
 <p>With either of them, <code>out</code> may have part of the decompressed data written
 in it, but never beyond <code>out_max</code>.</p>
+<p><strong>Example:</strong> see <a href="#zxv_gunzip_size"><code>zxv_gunzip_size</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_inflate"><code>zxv_inflate</code></a>, <a href="#zxv_gunzip"><code>zxv_gunzip</code></a>.</p>
 <h3 id="zxv_inflate"><code>zxv_inflate</code><a class="ancla" href="#zxv_inflate" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">int zxv_inflate(const void *in, uint32_t in_len, void *out, uint32_t out_max);
@@ -3086,11 +3240,13 @@ accented letters and ñ. A font comes from:</p>
 </ul>
 <pre><code class="language-make">SOURCES := juego.c $(SDK)/lib/font.c $(SDK)/lib/font_rom.c
 </code></pre>
-<p><strong>Always add both files</strong>, even if you do not use the ROM font: <code>font.c</code>
-refers to it and, with the options of the SDK's Makefile, it does not link
-without <code>font_rom.c</code>. (<code>font_rom.c</code> takes a little over 1 KB. If you
-compile with <code>-ffunction-sections</code> and do not call <code>zxv_font_rom</code>, the
-linker removes it and you can leave it out.)</p>
+<p><strong><code>font_rom.c</code> is only needed if you call
+<a href="#zxv_font_rom"><code>zxv_font_rom</code></a></strong> (it takes a little over 1 KB). With the
+options of the SDK's Makefile and of <a href="index.html#a-makefile-for-your-project">your
+project's</a> (<code>-ffunction-sections</code>,
+<code>-fdata-sections</code> and <code>--gc-sections</code>), the linker leaves out what is not
+used, and <code>font.c</code> links without it. If you compile without those
+options, <code>font.c</code> always asks for it: add both.</p>
 <pre><code class="language-c">#include &quot;zxv_font.h&quot;
 
 static zxv_font f;
@@ -3118,6 +3274,7 @@ void game_over_title(void)
   ink and advances its width plus <code>spacing</code> (1 pixel); a character with no
   ink (the space) advances half a cell.</li>
 </ul>
+<p><strong>Since:</strong> SDK 0.11.0.</p>
 <h3 id="zxv_font_chars-zxv_font_fixed-zxv_font_own"><code>ZXV_FONT_CHARS</code>, <code>ZXV_FONT_FIXED</code>, <code>ZXV_FONT_OWN</code><a class="ancla" href="#zxv_font_chars-zxv_font_fixed-zxv_font_own" aria-hidden="true">#</a></h3>
 <table>
 <thead>
@@ -3145,6 +3302,7 @@ void game_over_title(void)
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_font_rom"><code>zxv_font_rom</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_font"><code>zxv_font</code></a>, <a href="#zxv_font_draw"><code>zxv_font_draw</code></a>.</p>
 <h3 id="zxv_font"><code>zxv_font</code><a class="ancla" href="#zxv_font" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">typedef struct {
@@ -3206,6 +3364,7 @@ sheet or the table must go on existing.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_font_draw"><code>zxv_font_draw</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_font_chars-zxv_font_fixed-zxv_font_own"><code>ZXV_FONT_CHARS</code>...</a>.</p>
 <h3 id="zxv_font_rom"><code>zxv_font_rom</code><a class="ancla" href="#zxv_font_rom" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">void zxv_font_rom(zxv_font *f, unsigned flags);
@@ -3235,6 +3394,7 @@ read from the ROM.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_font.h&quot;
@@ -3672,9 +3832,13 @@ shades). Drawing with a pattern costs the same as with a colour.</p>
 </code></pre>
 <p>The in-between shades need a ROM of specification 0.2 (they use
 <a href="reference.html#shapes"><code>zxv_gfx_pattern</code></a>; with an older one, those faces
-come out in the light colour, with no pattern). It takes about 29 KB of
-memory (the frame's tables, fixed). 3D gains a lot from optimisation: the
-Gone Silent example compiles <code>3d.c</code> with <code>-O2</code> instead of the usual <code>-Os</code>.</p>
+come out in the light colour, with no pattern). It takes about 27 KB of
+memory (the frame's tables, fixed). 3D gains a lot from optimisation: if
+it does not keep up, compile with <code>-O2</code> instead of the usual <code>-Os</code> (the
+program gets somewhat bigger). In the Makefile of <a href="index.html#a-makefile-for-your-project">your
+project</a>, after <code>CFLAGS</code>:</p>
+<pre><code class="language-make">CFLAGS += -O2                       # the last -O is the one that counts
+</code></pre>
 <pre><code class="language-c">#include &quot;zxv_3d.h&quot;
 #include &quot;zxv_gfx.h&quot;
 
@@ -3715,7 +3879,23 @@ buffering</a>.)</p>
   faces that overlap others: a large floor is better done with
   <code>zxv_gfx_rect</code> or with mode 7 before the 3D. See also the tips for
   <a href="#models-from-blender-obj2cpy"><code>obj2c.py</code></a>.</li>
+<li><strong>What is not seen costs nothing:</strong> <code>zxv_3d_add</code> first looks at the sphere
+  around the model. If it is entirely outside the view, it does nothing
+  more; if it is entirely inside, it does not clip its faces and projects
+  each vertex only once. Adding every object of the scene without looking
+  where it is, is the normal thing to do.</li>
+<li><strong>To the pixel, nearly:</strong> to be quick, each vertex is projected with a
+  32-bit division; one in a hundred lands one pixel beside the exact one
+  (never more). A vertex shared by several faces lands in the same place
+  in all of them: no cracks are left.</li>
+<li><strong>For what turns in any direction</strong> (a ship in space), give the camera
+  as a matrix: <a href="#zxv_3d_begin_xform"><code>zxv_3d_begin_xform</code></a>. With three
+  angles, when looking straight up roll and yaw get mixed up. And for many
+  points with the frame's camera (stars, dust, shots),
+  <a href="#zxv_3d_point"><code>zxv_3d_point</code></a>.</li>
 </ul>
+<p><strong>Since:</strong> SDK 0.11.0; <a href="#zxv_3d_begin_xform"><code>zxv_3d_begin_xform</code></a> and
+<a href="#zxv_3d_point"><code>zxv_3d_point</code></a>, since 1.0.0.</p>
 <h3 id="zxv_3d_max_faces-zxv_3d_max_verts-zxv_3d_face_sides"><code>ZXV_3D_MAX_FACES</code>, <code>ZXV_3D_MAX_VERTS</code>, <code>ZXV_3D_FACE_SIDES</code><a class="ancla" href="#zxv_3d_max_faces-zxv_3d_max_verts-zxv_3d_face_sides" aria-hidden="true">#</a></h3>
 <table>
 <thead>
@@ -3745,10 +3925,13 @@ buffering</a>.)</p>
 </table>
 <p>The first two are changed when compiling <code>lib/3d.c</code> with <code>-D</code>
 (<code>EXTRA_CFLAGS=-DZXV_3D_MAX_FACES=800</code>): with the usual values, the
-tables take about 29 KB; each extra face, about 43 bytes, and each vertex,
-24. Besides the faces, there is room for 6 points per face on average
+tables take about 27 KB; each extra face, about 43 bytes, and each vertex,
+16 (since SDK 0.13.0; before, 31 KB and 28 bytes per vertex). Besides the faces, there is room for 6 points per face on average
 (clipped ones have more): a frame full of many-sided faces may run out of
 room sooner.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-make">CFLAGS += -DZXV_3D_MAX_FACES=800       # in your Makefile: for lib/3d.c and for your code
+</code></pre>
 <p><strong>See also:</strong> <a href="#zxv_3d_add"><code>zxv_3d_add</code></a>.</p>
 <h3 id="zxv_3d_mat-zxv_3d_two_sided-zxv_3d_flat-zxv_3d_decal"><code>ZXV_3D_MAT</code>, <code>ZXV_3D_TWO_SIDED</code>, <code>ZXV_3D_FLAT</code>, <code>ZXV_3D_DECAL</code><a class="ancla" href="#zxv_3d_mat-zxv_3d_two_sided-zxv_3d_flat-zxv_3d_decal" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">#define ZXV_3D_MAT(dark, light, flags) ((uint16_t)((dark) | (light) &lt;&lt; 4 | (flags)))
@@ -3790,7 +3973,7 @@ number of sides: its two colours and its options.</p>
 <tr>
 <td><code>ZXV_3D_DECAL</code></td>
 <td>0x0400</td>
-<td>It lies on top of another (a door on a wall): it is sorted by its nearest vertex, so it is drawn after the face it is on.</td>
+<td>It lies on top of another (a door on a wall): it is drawn right after the previous face of the model, so it must come after the face it is on (or after another decal on that face). <code>obj2c.py</code> already puts them like that. Before 1.0.0 it was sorted by its nearest vertex, and one on the far half of a slanted face could end up hidden.</td>
 </tr>
 </tbody>
 </table>
@@ -3803,6 +3986,7 @@ number of sides: its two colours and its options.</p>
 </code></pre>
 <p>A point or a vector of the world, in 16.16: x to the right, y up, z
 forwards.</p>
+<p><strong>Example:</strong> see <a href="#zxv_xform_apply"><code>zxv_xform_apply</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_xform_apply"><code>zxv_xform_apply</code></a>, <a href="#zxv_3d_project"><code>zxv_3d_project</code></a>.</p>
 <h3 id="zxv_xform"><code>zxv_xform</code><a class="ancla" href="#zxv_xform" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">typedef struct {
@@ -3833,6 +4017,7 @@ forwards.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_xform_set"><code>zxv_xform_set</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_xform_set"><code>zxv_xform_set</code></a>.</p>
 <h3 id="zxv_model"><code>zxv_model</code><a class="ancla" href="#zxv_model" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">typedef struct {
@@ -3840,6 +4025,7 @@ forwards.</p>
     const uint16_t *faces;
     uint16_t nverts, nfaces;
     zxv_fix scale;
+    const int16_t (*bsp)[2];
 } zxv_model;
 </code></pre>
 <p>A model: what <a href="#models-from-blender-obj2cpy"><code>obj2c.py</code></a> writes, or one
@@ -3878,8 +4064,28 @@ made by hand.</p>
 <td>16.16</td>
 <td>How big one model unit is in the world: with <code>ZXV_FIX_ONE</code>, each unit is one of the world; with <code>ZXV_FIX_ONE / 256</code>, 256 model units are one of the world.</td>
 </tr>
+<tr>
+<td><code>bsp</code></td>
+<td><code>nfaces</code> pairs of <code>int16_t</code>, or <code>NULL</code></td>
+<td>The tree of the faces (<a href="#models-from-blender-obj2cpy"><code>obj2c.py --bsp</code></a>): for each face, the face in front of its plane and the one behind (-1, none); the root is face 0. Since 1.0.0.</td>
+</tr>
 </tbody>
 </table>
+<p><strong>The order of the faces.</strong> Without a tree (<code>bsp</code> set to <code>NULL</code>), each face
+is sorted by the average distance of its vertices, mixed with those of all
+the models (the painter's algorithm): with big faces or pieces on top of
+others, from some angles a face hides another that was in front of it. With
+the tree, the model is drawn in the right order from any side (at each node,
+first the side of the plane the camera is not on, then the face and then
+the other side) and, whole, at the distance of its centre, without mixing
+its faces with those of others. The faces of the tree must be convex and
+not cross the plane of another (<code>obj2c.py --bsp</code> already splits them), and
+the rotation of the position must not distort the model (it may scale it,
+the same on the three axes). A tree that is not valid (a child that does
+not exist, a face that is not reached or comes up twice) is ignored: the
+model is drawn as without a tree. It costs little: finding which side of
+each plane the camera is on, which is what is already worked out to know
+whether a face is seen.</p>
 <p>A face <strong>is seen from the front if its vertices go clockwise when looked
 at from outside</strong>; from behind it is not drawn (except with
 <code>ZXV_3D_TWO_SIDED</code>). The lighting and whether it is seen come from the
@@ -3905,7 +4111,7 @@ static const uint16_t cube_f[] = {
     4, BLUE, 2, 6, 7, 3,                        /* top */
     4, BLUE, 0, 1, 5, 4,                        /* bottom */
 };
-const zxv_model cube = { cube_v, cube_f, 8, 6, ZXV_FIX_ONE };
+const zxv_model cube = { cube_v, cube_f, 8, 6, ZXV_FIX_ONE, NULL };
 </code></pre>
 <p><strong>See also:</strong> <a href="#zxv_3d_add"><code>zxv_3d_add</code></a>, <a href="#models-from-blender-obj2cpy"><code>obj2c.py</code></a>.</p>
 <h3 id="zxv_camera"><code>zxv_camera</code><a class="ancla" href="#zxv_camera" aria-hidden="true">#</a></h3>
@@ -3960,6 +4166,7 @@ const zxv_model cube = { cube_v, cube_f, 8, 6, ZXV_FIX_ONE };
 </tr>
 </tbody>
 </table>
+<p><strong>Example:</strong> see <a href="#zxv_3d_draw"><code>zxv_3d_draw</code></a>.</p>
 <p><strong>See also:</strong> <a href="#zxv_3d_begin"><code>zxv_3d_begin</code></a>, <a href="#zxv_3d_project"><code>zxv_3d_project</code></a>.</p>
 <h3 id="zxv_xform_set"><code>zxv_xform_set</code><a class="ancla" href="#zxv_xform_set" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">void zxv_xform_set(zxv_xform *x, int32_t yaw, int32_t pitch, int32_t roll, zxv_fix px, zxv_fix py, zxv_fix pz);
@@ -4004,6 +4211,7 @@ it is applied, the object is first tilted (<code>roll</code>), then raised or lo
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_3d.h&quot;
@@ -4090,6 +4298,7 @@ then <code>a</code>. It is useful to put one object on another: an arm on a body
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_3d.h&quot;
@@ -4141,6 +4350,7 @@ facing it, 4; and those in between, depending on the angle.</p>
 </table>
 <p>Without calling it, the light comes from above, from the left and from
 the front (from the vector −1, 1.85, −1) with <code>ambient</code> 1.</p>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_3d.h&quot;
@@ -4173,6 +4383,7 @@ game. It stays until it is changed, and counts from the next
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_3d.h&quot;
@@ -4203,9 +4414,73 @@ take their default values; <code>cx</code> and <code>cy</code> do not.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example:</strong> see the one in the <a href="#simple-3d-zxv_3dh">introduction</a>.</p>
-<p><strong>See also:</strong> <a href="#zxv_3d_add"><code>zxv_3d_add</code></a>, <a href="#zxv_camera"><code>zxv_camera</code></a>.</p>
+<p><strong>See also:</strong> <a href="#zxv_3d_add"><code>zxv_3d_add</code></a>, <a href="#zxv_camera"><code>zxv_camera</code></a>,
+<a href="#zxv_3d_begin_xform"><code>zxv_3d_begin_xform</code></a>.</p>
+<h3 id="zxv_3d_begin_xform"><code>zxv_3d_begin_xform</code><a class="ancla" href="#zxv_3d_begin_xform" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">void zxv_3d_begin_xform(const zxv_camera *cam, const zxv_xform *eye);
+</code></pre>
+<p>Like <a href="#zxv_3d_begin"><code>zxv_3d_begin</code></a>, but the camera is where <code>eye</code> says
+and looks as its matrix says, not its angles: the columns of <code>eye-&gt;m</code> are
+the camera's right, up and forward in the world, and <code>eye-&gt;t</code> is its
+position. Of <code>cam</code> only <code>focal</code>, <code>cx</code>, <code>cy</code>, <code>w</code>, <code>h</code> and <code>near</code> count
+(<code>pos</code>, <code>yaw</code>, <code>pitch</code> and <code>roll</code> are ignored).</p>
+<p>It is for what turns in any direction, like a ship in space: keep its
+rotation as a matrix and apply each frame that frame's small turn to it
+(<a href="#zxv_xform_mul"><code>zxv_xform_mul</code></a>). With the three angles of
+<code>zxv_camera</code>, when looking straight up or down roll and yaw become the same
+turn and the camera locks. To look backwards or to a side from the ship,
+multiply its matrix by that turn's.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Values</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cam</code></td>
+<td>a <code>zxv_camera</code></td>
+<td>The view: <code>focal</code>, <code>cx</code>, <code>cy</code>, <code>w</code>, <code>h</code> and <code>near</code>, with the same default values as in <code>zxv_3d_begin</code>. It is copied.</td>
+</tr>
+<tr>
+<td><code>eye</code></td>
+<td>a <code>zxv_xform</code>, or <code>NULL</code></td>
+<td>The camera's rotation and position. The matrix must be a rotation (its columns of length 1 and at right angles); if it drifts over the frames, straighten it again. <code>NULL</code>: the angles and position of <code>cam</code>, like <code>zxv_3d_begin</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> nothing.</p>
+<p><strong>Errors:</strong> none.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-c">#include &quot;zxv_3d.h&quot;
+
+extern const zxv_model station;
+
+/* The view from a ship (rotation: its matrix, at the origin) backwards or
+ * forwards; the station, at 'rel' from the ship. */
+void draw_from_ship(const zxv_xform *ship, int rear, zxv_vec3 rel, const zxv_xform *station_rot)
+{
+    zxv_camera cam = { .focal = 160, .cx = 128, .cy = 72, .w = 256, .h = 144 };
+    zxv_xform back, eye = *ship, st = *station_rot;
+    if (rear) {
+        zxv_xform_set(&amp;back, ZXV_TURN / 2, 0, 0, 0, 0, 0);     /* half a turn */
+        zxv_xform_mul(&amp;eye, ship, &amp;back);
+    }
+    eye.t = (zxv_vec3){ 0, 0, 0 };
+    st.t = rel;
+    zxv_3d_begin_xform(&amp;cam, &amp;eye);
+    zxv_3d_add(&amp;station, &amp;st);
+    zxv_3d_draw();
+}
+</code></pre>
+<p><strong>See also:</strong> <a href="#zxv_3d_begin"><code>zxv_3d_begin</code></a>, <a href="#zxv_xform_mul"><code>zxv_xform_mul</code></a>,
+<a href="#zxv_3d_point"><code>zxv_3d_point</code></a>.</p>
 <h3 id="zxv_3d_add"><code>zxv_3d_add</code><a class="ancla" href="#zxv_3d_add" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">int zxv_3d_add(const zxv_model *m, const zxv_xform *pos);
 </code></pre>
@@ -4283,14 +4558,15 @@ int add_rocks(int n)
 <pre><code class="language-c">void zxv_3d_draw(void);
 </code></pre>
 <p>Draws everything added since <code>zxv_3d_begin</code>, from far to near (by the
-average distance of the vertices of each face; <code>ZXV_3D_DECAL</code> ones, by
-that of the nearest), with <a href="reference.html#shapes"><code>zxv_gfx_poly</code></a> on the
+average distance of the vertices of each face; <code>ZXV_3D_DECAL</code> ones, right
+after the previous face of the model), with <a href="reference.html#shapes"><code>zxv_gfx_poly</code></a> on the
 current target and with its clipping. It does not clear anything first:
 the background is yours.</p>
 <p>If it has used any pattern, when it finishes <strong>it leaves the engine's
 pattern removed</strong> (<code>zxv_gfx_pattern(NULL, 0)</code>): if you draw with a pattern
 afterwards, set it again. The list of faces is not emptied until the next
 <code>zxv_3d_begin</code>: calling it twice draws the same thing twice.</p>
+<p><strong>Returns:</strong> nothing.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">#include &quot;zxv_3d.h&quot;
@@ -4367,7 +4643,63 @@ void draw_blast(const zxv_camera *cam, zxv_vec3 p, const void *spr)
     }
 }
 </code></pre>
-<p><strong>See also:</strong> <a href="#zxv_xform_apply"><code>zxv_xform_apply</code></a>.</p>
+<p><strong>See also:</strong> <a href="#zxv_xform_apply"><code>zxv_xform_apply</code></a>, <a href="#zxv_3d_point"><code>zxv_3d_point</code></a>.</p>
+<h3 id="zxv_3d_point"><code>zxv_3d_point</code><a class="ancla" href="#zxv_3d_point" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">int zxv_3d_point(zxv_vec3 p, int *sx, int *sy, zxv_fix *scale);
+</code></pre>
+<p>The same as <a href="#zxv_3d_project"><code>zxv_3d_project</code></a>, with the frame's camera:
+that of the last <a href="#zxv_3d_begin"><code>zxv_3d_begin</code></a> or
+<a href="#zxv_3d_begin_xform"><code>zxv_3d_begin_xform</code></a>. It does not work out the
+camera's matrix again on each call, so it is the one to use for many
+points: the stars, the passing dust, the shots. Before the program's first
+<code>zxv_3d_begin</code> there is no camera: do not call it.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Values</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p</code></td>
+<td>16.16</td>
+<td>The point, in the world.</td>
+</tr>
+<tr>
+<td><code>sx</code>, <code>sy</code></td>
+<td>pointers, or <code>NULL</code></td>
+<td>Where the pixel is left.</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>pointer, or <code>NULL</code></td>
+<td>Where the pixels that one world unit measures at that distance are left, in 16.16 (at most 32767.99998).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> 1 if the point is in front of the camera (beyond <code>near</code>),
+with the result; 0 if not, or if it falls more than 2³⁰ pixels away, and
+then nothing is filled in. With 1, the point may be outside the view: it
+is not clipped.</p>
+<p><strong>Errors:</strong> none.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-c">#include &quot;zxv_3d.h&quot;
+#include &quot;zxv_gfx.h&quot;
+
+/* The dust: points of the world that pass nearby, after zxv_3d_begin. */
+void draw_dust(const zxv_vec3 *dust, int n)
+{
+    for (int i = 0; i &lt; n; i++) {
+        int x, y;
+        if (zxv_3d_point(dust[i], &amp;x, &amp;y, NULL))
+            zxv_gfx_rect(x, y, 1, 1, 7);
+    }
+}
+</code></pre>
+<p><strong>See also:</strong> <a href="#zxv_3d_project"><code>zxv_3d_project</code></a>.</p>
 <h3 id="models-from-blender-obj2cpy">Models from Blender: <code>obj2c.py</code><a class="ancla" href="#models-from-blender-obj2cpy" aria-hidden="true">#</a></h3>
 <p><code>sdk/tools/obj2c.py</code> converts an <code>.obj</code> model (Blender: File &gt; Export &gt;
 Wavefront) into C:</p>
@@ -4398,6 +4730,11 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&amp;house, where); }
   (1,9: blue).</li>
 <li><code>--mat name=dark,light[,two][,flat][,decal]</code> changes a material;
   <code>--two-sided</code>, all faces two-sided.</li>
+<li><code>--bsp</code> (since 1.0.0) adds the tree of the faces (<code>NAME_bsp</code> and the
+  model's <code>bsp</code> field): it sorts the faces by their planes, splitting the
+  few that cross the plane of another, and with it <code>zxv_3d</code> draws the model
+  right from any side. Not with <code>--bas</code>. Without <code>--bsp</code>, the field is
+  <code>NULL</code>.</li>
 <li>Non-convex faces (an L, a saw, a crown) and faces of more than 32 sides
   are split into triangles, which are then joined into convex pieces of up
   to 32 sides: they draw correctly and faster than if <code>zxv_3d_add</code> had to
@@ -4409,9 +4746,10 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&amp;house, where); }
 <li>With an <code>.obj</code> or options that are not valid (a vertex without its three
   numbers, an option without a value...), a message that says what and
   where. Comments (<code>#</code>) may also go at the end of a line.</li>
-<li><strong>For the painter to get it right:</strong> make the pieces touch without going
-  into each other, and split a big face where a small one stands on it
-  (like the top of the ship of the Nave 3D example, split under the fin).</li>
+<li><strong>For the painter to get it right:</strong> with <code>--bsp</code>, always. Without it,
+  make the pieces touch without going into each other, and split a big face
+  where a small one stands on it (like the top of the ship of the Nave 3D
+  example, split under the fin).</li>
 <li>With <code>--bas</code> it writes ZX Basic for <code>zxv3d.bas</code> instead of C (below).</li>
 </ul>
 <h3 id="in-zx-basic-zxv3dbas">In ZX Basic: <code>zxv3d.bas</code><a class="ancla" href="#in-zx-basic-zxv3dbas" aria-hidden="true">#</a></h3>
@@ -4431,7 +4769,7 @@ FOR a = 0 TO 65535 STEP 256
 NEXT a
 </code></pre>
 <p>The commands (<code>CAMERA3D</code>, <code>LIGHT3D</code>, <code>WIREFRAME3D</code>, <code>BEGIN3D</code>, <code>ADD3D</code>,
-<code>DRAW3D</code>, <code>PROJECT3D</code>, <code>MAT3D</code>, <code>MODEL3D</code>) are the functions of this page
+<code>DRAW3D</code>, <code>PROJECT3D</code>, <code>POINT3D</code> (since v1.19.0-zxv.9 of the fork), <code>MAT3D</code>, <code>MODEL3D</code>) are the functions of this page
 with the coordinates in <code>FIXED</code> and the angles in turns of 65536; the
 arrays of the model are not copied and must be global. Their reference is
 on the <a href="../zxbasic.html">ZX Basic page</a>. A whole example, with double

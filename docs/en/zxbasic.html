@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compiling BASIC with ZX Basic · ZX-V</title>
+<meta name="description" content="ZX Basic is a BASIC compiler for the ZX Spectrum, by José Rodríguez (Boriel), widely used to make games. There is a version with a ZX-V target that turns a…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Compiling BASIC with ZX Basic · ZX-V">
+<meta property="og:description" content="ZX Basic is a BASIC compiler for the ZX Spectrum, by José Rodríguez (Boriel), widely used to make games. There is a version with a ZX-V target that turns a…">
+<meta property="og:url" content="https://zx-v.org/docs/en/zxbasic.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" type="image/png" href="../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="basic/reference.html">BASIC reference</a>
 </li>
+<li><a href="basic/spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -174,13 +188,13 @@ it shows in a few things (explained in <a href="https://github.com/cronomantic/z
   other memory without an error. The list, in <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md#compiler-options">Compiler options</a>.</li>
 </ul>
 <h2 id="the-versions">The versions<a class="ancla" href="#the-versions" aria-hidden="true">#</a></h2>
-<p>This page is the one for <strong>v1.19.0-zxv.8</strong>, which comes out together with
-ZX-V 0.12.0: <code>zxv.bas</code> with the modes, the pages, sprites, shapes, tile maps
+<p>This page is the one for <strong>v1.19.0-zxv.9</strong>, which comes out together with
+ZX-V 0.13.0: <code>zxv.bas</code> with the modes, the pages, sprites, shapes, tile maps
 (<code>TILE</code>, <code>MAPDIM</code>, <code>MAP</code>, <code>CELL</code>...), mode 7 (<code>TEXTURE</code>, <code>FLOOR</code>,
 <code>FLOORMAP</code>, <code>ROTATE</code>, <code>ROTATEMAP</code>), patterns (<code>PATTERN</code>, <code>PATTERNBITS</code>), the
 keyboard, the four joysticks, the AY chips, music (<code>.zxm</code>, PT3, TurboSound,
 VGM...), effects and recorded sounds; <code>SAVE</code>, <code>LOAD</code> and <code>VERIFY</code>; the SDK
-libraries (<code>zxvinput.bas</code>... <code>zxv3d.bas</code>); and the <code>--loading-screen</code>,
+libraries (<code>zxvinput.bas</code>... <code>zxv3d.bas</code>, with <code>POINT3D</code>); and the <code>--loading-screen</code>,
 <code>--embed</code> and <code>--code-bank</code> options. Its programs need ZX-V 0.7.0 or later,
 and recorded sounds (<code>SAMPLE</code>), ZX-V 0.10.0 or later. Each entry of the
 <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md">fork's documentation</a> says which version it exists since; an earlier
@@ -193,10 +207,12 @@ bank stops it with "the ROM has no banks", patterns come out in a plain
 colour and those mode 7 planes are not drawn properly. Each entry of the
 fork's documentation says which ROM it needs. Joysticks 2 and 3, and fire 4,
 L and R, are <strong>specification 0.3</strong>, that of ZX-V 0.12.0 or later: with an
-earlier ROM they read 0.</p>
+earlier ROM they read 0. With <strong>specification 0.4</strong>, that of ZX-V 0.13.0 or
+later, <code>CTRLPRESSED</code> also counts a quick tap that came and went during a long
+frame.</p>
 <h2 id="installing-it">Installing it<a class="ancla" href="#installing-it" aria-hidden="true">#</a></h2>
-<p><strong>On Windows:</strong> download <code>zxbasic-1.19.0-zxv.8-win64.zip</code> from the
-<a href="https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.8">release page</a>
+<p><strong>On Windows:</strong> download <code>zxbasic-1.19.0-zxv.9-win64.zip</code> from the
+<a href="https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.9">release page</a>
 and unzip it anywhere. It has <code>zxbc.exe</code>, which does not need Python.</p>
 <p><strong>On Linux and macOS:</strong> download the source code from that same page, or
 clone the fork's <code>zxv</code> branch (<code>git clone -b zxv https://github.com/cronomantic/zxbasic</code>). You need

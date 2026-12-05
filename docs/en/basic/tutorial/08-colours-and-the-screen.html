@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8. Colours and the screen · ZX-V</title>
+<meta name="description" content="In this chapter you will learn to use the machine&#x27;s colours with INK, PAPER, BORDER and BRIGHT, to make text flash, to write anywhere on the screen with…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="8. Colours and the screen · ZX-V">
+<meta property="og:description" content="In this chapter you will learn to use the machine&#x27;s colours with INK, PAPER, BORDER and BRIGHT, to make text flash, to write anywhere on the screen with…">
+<meta property="og:url" content="https://zx-v.org/docs/en/basic/tutorial/08-colours-and-the-screen.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../../style.css">
 <link rel="icon" type="image/png" href="../../../favicon.png">
 </head>
@@ -52,6 +60,8 @@
 </li>
 <li><a href="../reference.html">BASIC reference</a>
 </li>
+<li><a href="../spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -71,6 +81,10 @@
 <li><a href="../../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="../../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -180,8 +194,8 @@ Inside a <code>PRINT</code>, like in lines 30 to 80, it only changes the colour 
 </ul>
 <p>A useful trick for messages that stand out:</p>
 <pre><code>10 PAPER 7: INK 0: CLS
-20 PRINT AT 10,8; PAPER 2; INK 7;&quot; GAME OVER &quot;
-30 PRINT AT 12,8; INK 1;&quot;Score: &quot;; INK 2;1250
+20 PRINT AT 10,10; PAPER 2; INK 7;&quot; GAME OVER &quot;
+30 PRINT AT 12,10; INK 1;&quot;Score: &quot;; INK 2;1250
 </code></pre>
 <p><strong>If you know the Spectrum:</strong> on ZX-V every pixel has its own colour, so
 there is no <em>colour clash</em>: drawing in one colour never changes the colour
@@ -193,7 +207,7 @@ can write on the top 22 rows, numbered 0 to 21; the bottom two belong to
 before writing:</p>
 <pre><code>10 PAPER 1: INK 6: CLS
 20 PRINT AT 0,0;&quot;Top left&quot;
-30 PRINT AT 10,12;&quot;Middle&quot;
+30 PRINT AT 10,13;&quot;Middle&quot;
 40 PRINT AT 21,20;&quot;Bottom right&quot;
 50 PRINT AT 5,0;&quot;Name&quot;;TAB 16;&quot;Score&quot;
 60 PRINT AT 6,0;&quot;Ada&quot;;TAB 16;&quot;120&quot;

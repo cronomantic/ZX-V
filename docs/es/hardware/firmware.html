@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El firmware · ZX-V</title>
+<meta name="description" content="Cada Pico necesita su propio programa, su firmware. Viene en un fichero .uf2 que se copia en la Pico como un fichero en un pendrive: no hace falta ningún…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="El firmware · ZX-V">
+<meta property="og:description" content="Cada Pico necesita su propio programa, su firmware. Viene en un fichero .uf2 que se copia en la Pico como un fichero en un pendrive: no hace falta ningún…">
+<meta property="og:url" content="https://zx-v.org/docs/es/hardware/firmware.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -122,8 +136,8 @@ es una prueba que enseña unas demos ella sola, sin la Pico CPU.</p>
 <li>En la última versión, baja <strong><code>zxv-uf2.zip</code></strong> y descomprímelo. Lleva todos
    los <code>.uf2</code>: los que necesitas son <code>zxv_cpu.uf2</code> y <code>zxv_ula_link.uf2</code>. Los
    demás son pruebas (ver <a href="#programas-de-prueba">Programas de prueba</a>). Trae
-   también <code>zxv-update.bin</code>, para actualizar una máquina desde su tarjeta
-   (<a href="#cómo-se-actualiza">Cómo se actualiza</a>).</li>
+   también <code>zxv-update.bin</code>, para actualizar una máquina desde su tarjeta o
+   desde el PC por J5 (<a href="#cómo-se-actualiza">Cómo se actualiza</a>).</li>
 </ol>
 <h2 id="cómo-se-carga-en-una-pico">Cómo se carga en una Pico<a class="ancla" href="#cómo-se-carga-en-una-pico" aria-hidden="true">#</a></h2>
 <ol>
@@ -137,8 +151,9 @@ es una prueba que enseña unas demos ella sola, sin la Pico CPU.</p>
 entera de la Pico: el firmware, sitio para una segunda copia (la que usan las
 actualizaciones desde la tarjeta) y, en la Pico CPU, la unidad <code>ROM:</code>.</p>
 <ul>
-<li><strong>Antes de soldarlas.</strong> En la placa de ZX-V lo más cómodo es cargar cada
-  Pico antes de soldarla, y marcarla (CPU o ULA): son iguales. Recuerda: la
+<li><strong>Antes de soldarlas.</strong> Si las Pico van soldadas directamente en la placa
+  de ZX-V (sin zócalos), cárgalas antes de soldarlas: así sabes que cada una
+  funciona antes de que quitarla cueste. Y márcalas (CPU o ULA): son iguales. Recuerda: la
   <strong>Pico ULA va a la izquierda</strong> y la <strong>Pico CPU a la derecha</strong>, vistas desde
   delante.</li>
 <li><strong>Ya en la placa.</strong> El micro-USB y el botón BOOTSEL siguen a mano. Conéctala
@@ -179,8 +194,9 @@ máquina se reinicia dos veces: tras escribir su firmware y al final. Tarda
 dos o tres minutos (J5 es más lento que la tarjeta). <strong>No la apagues ni
 desenchufes el adaptador</strong>; si se corta, es como si fallara la tarjeta (lo de
 abajo). Si había un programa en marcha, antes se para. La primera vez la
-máquina tiene que llevar ya un firmware que sepa hacerlo: si es anterior,
-<code>zxv-link</code> lo dice; actualízala una vez desde la tarjeta o por USB.</p>
+máquina tiene que llevar ya un firmware que sepa hacerlo, el de la 0.11.0 o
+uno posterior: si lleva la 0.10.0 o una anterior, <code>zxv-link</code> lo dice;
+actualízala una vez desde la tarjeta (o por USB).</p>
 <p>Cada Pico guarda <strong>dos copias</strong> de su firmware: la actualización se escribe
 en la que no está en uso, y la Pico solo pasa a ella cuando está escrita y
 comprobada. Así, si se va la corriente a medias o falla la tarjeta, las dos
@@ -210,7 +226,9 @@ tarjeta.</p>
 <h2 id="el-informe">El informe<a class="ancla" href="#el-informe" aria-hidden="true">#</a></h2>
 <p><strong>Cada 5 segundos la Pico CPU escribe un informe</strong>, en el idioma de la
 máquina (el que elige <code>LANGUAGE</code>), sobre el enlace, el sonido, la tarjeta,
-los aparatos USB, el reloj y la ULA. Es lo primero que hay que mirar cuando
+los aparatos USB, el reloj, la ULA y la caché de la flash (los fallos por
+segundo: con la máquina quieta, unos 60.000; cientos de miles quieren decir
+que la ROM va más lenta de lo que debe). Es lo primero que hay que mirar cuando
 algo no va. Sale por J5: se ve con <code>zxv-link log</code> y un adaptador USB-serie
 de 3,3 V (en <a href="#cargar-programas-desde-el-pc-j5">Cargar programas desde el
 PC</a>). Sin adaptador, lo principal está en
@@ -305,8 +323,9 @@ zxv-link --port COM5 update zxv-update.bin
   pulsas Ctrl+C.</li>
 <li><strong><code>update</code></strong> actualiza el firmware de las dos Pico con un <code>zxv-update.bin</code>,
   sin tarjeta (<a href="#cómo-se-actualiza">Cómo se actualiza</a>).</li>
-<li>Explorar la tarjeta y ejecutar directo a la memoria necesitan el
-  protocolo 6 (<code>zxv-link info</code> lo dice).</li>
+<li>Explorar la tarjeta (<code>ls</code>, <code>get</code>, <code>rm</code>, <code>mv</code> y <code>mkdir</code>) necesita el
+  protocolo 6; <code>run --pc</code>, el 4, y <code>update</code>, el 5 (<code>zxv-link info</code> dice el
+  de la máquina).</li>
 </ul>
 <p><strong>Lo que hay en la tarjeta no se pierde sin querer:</strong></p>
 <ul>

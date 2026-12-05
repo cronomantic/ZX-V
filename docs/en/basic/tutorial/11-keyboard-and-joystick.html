@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>11. Keyboard and joystick · ZX-V</title>
+<meta name="description" content="In this chapter you will learn to read the keyboard without stopping the program, with INKEY$ and KEY, to read a joystick with JOY, and to keep a steady…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="11. Keyboard and joystick · ZX-V">
+<meta property="og:description" content="In this chapter you will learn to read the keyboard without stopping the program, with INKEY$ and KEY, to read a joystick with JOY, and to keep a steady…">
+<meta property="og:url" content="https://zx-v.org/docs/en/basic/tutorial/11-keyboard-and-joystick.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../../style.css">
 <link rel="icon" type="image/png" href="../../../favicon.png">
 </head>
@@ -52,6 +60,8 @@
 </li>
 <li><a href="../reference.html">BASIC reference</a>
 </li>
+<li><a href="../spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -71,6 +81,10 @@
 <li><a href="../../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="../../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -205,9 +219,10 @@ counts in fiftieths of a second, as on the Spectrum: <code>PAUSE 50</code> is on
 second.) Thanks to the <code>PAUSE 0</code> in line 90, your time stays on the screen
 until you press another key.</p>
 <h2 id="the-joystick-joy">The joystick: <code>JOY</code><a class="ancla" href="#the-joystick-joy" aria-hidden="true">#</a></h2>
-<p><code>JOY 0</code> reads the first joystick or gamepad, and <code>JOY 1</code> the second. It gives
-0 if nothing is pressed (or nothing is plugged in), and otherwise a number
-that adds up these values:</p>
+<p><code>JOY 0</code> reads the first joystick or gamepad, <code>JOY 1</code> the second, and so on
+up to <code>JOY 3</code>, the fourth. It gives 0 if nothing is pressed (or nothing is
+plugged in), and otherwise a number that adds up the values of the buttons
+pressed. These are the usual ones:</p>
 <table>
 <thead>
 <tr>
@@ -238,6 +253,9 @@ that adds up these values:</p>
 </tr>
 </tbody>
 </table>
+<p>Gamepads with more buttons also give the second, third and fourth fire,
+start, select and the L and R shoulder buttons, up to 4095: the values are in
+the <a href="../reference.html#joy"><code>JOY</code> reference</a>.</p>
 <p>For example, up and fire together give 8 + 16 = 24. To find out whether one
 of those values is in the number, this function is handy: <code>FN b(j,n)</code> is 1
 when the value 2^n is included in <code>j</code> (n = 0 for right, 1 left, 2 down,
@@ -252,8 +270,8 @@ when the value 2^n is included in <code>j</code> (n = 0 for right, 1 left, 2 dow
 80 PAUSE 0
 </code></pre>
 <p>To control a game with the keyboard and the joystick, join them with <code>OR</code>:
-<code>IF KEY 9 OR FN b(j,0) THEN ...</code>. In the emulator, a gamepad plugged into
-the PC works as joystick 0.</p>
+<code>IF KEY 9 OR FN b(j,0) THEN ...</code>. In the emulator, the gamepads you plug
+into the PC, up to four, are joysticks 0 to 3, in the order you plug them in.</p>
 <p><strong>If you know the Spectrum:</strong> the joystick is also seen as the number keys,
 as the Sinclair interface did (6 left, 7 right, 8 down, 9 up, 0 fire), so
 old programs that read the keyboard with <code>INKEY$</code> or <code>IN</code> can be played with

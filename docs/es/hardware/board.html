@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La placa · ZX-V</title>
+<meta name="description" content="La placa de ZX-V lleva las dos Pico y todo lo que necesitan: HDMI, USB-A para el teclado, microSD, jack de audio, USB-C para la corriente, un reloj con su…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="La placa · ZX-V">
+<meta property="og:description" content="La placa de ZX-V lleva las dos Pico y todo lo que necesitan: HDMI, USB-A para el teclado, microSD, jack de audio, USB-C para la corriente, un reloj con su…">
+<meta property="og:url" content="https://zx-v.org/docs/es/hardware/board.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -100,7 +114,8 @@ dos Pico y unas pocas piezas grandes de agujero pasante.</p>
 Pico juntas pasa <code>boardtest</code>, usa la tarjeta microSD, guarda la hora con la
 pila del reloj y carga y se actualiza por J5. Si la pides, comprueba todo lo
 que dice esta página. El diseño está en <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb"><code>pcb/</code></a> (KiCad), como hardware
-abierto: licencia CERN-OHL-W v2.</p>
+abierto: licencia CERN-OHL-W v2. Hay también una <a href="#la-revisión-11-un-diseño-de-referencia-sin-fabricar">revisión 1.1</a>
+con piezas genéricas, para cualquier fabricante: diseñada, pero sin fabricar todavía.</p>
 </blockquote>
 <p><img alt="La cara de arriba de la placa, sin las Pico. El frontal, con los mandos,
 está abajo." src="../../images/hardware-board-top.png" /></p>
@@ -377,15 +392,37 @@ nada enchufado y repasa con lupa que no haya puentes entre pines vecinos.</p>
 micro-USB hacia el frontal</strong> (hacia el USB-A y los pulsadores). La <strong>Pico ULA
 va a la izquierda</strong> y la <strong>Pico CPU a la derecha</strong>, vistas desde delante; la
 placa pone <code>ULA</code> y <code>CPU</code> delante de cada una.</p>
-<p>Las dos Pico son iguales hasta que llevan su firmware. Lo más cómodo es
-<strong>cargar el firmware en cada una antes de soldarla</strong> y marcarla
-(<a href="firmware.html">El firmware</a>). También se puede hacer después: el micro-USB y
-el botón BOOTSEL quedan a mano.</p>
+<p>Las dos Pico son iguales hasta que llevan su firmware. <strong>Si las sueldas
+directamente</strong> (con tiras de pines o por sus bordes), <strong>cárgales el firmware
+antes</strong> y márcalas, CPU o ULA (<a href="firmware.html#cómo-se-carga-en-una-pico">Cómo se carga en una Pico</a>):
+así sabes que cada una arranca y acepta su firmware antes de que quitarla
+cueste, y no tienes que cargarla después con la placa encendida. En zócalos da
+igual: las sacas y las cargas cuando quieras. Ya soldadas también se puede: el
+micro-USB y el botón BOOTSEL quedan a mano.</p>
 <h3 id="la-pila">La pila<a class="ancla" href="#la-pila" aria-hidden="true">#</a></h3>
 <p>Mete una CR2032 en el portapilas (<code>CR2032</code>, en el lateral derecho) con el
 <strong>lado <code>+</code> (el plano, el de las letras) hacia arriba</strong>, como indica el <code>+</code> de
 la placa. Sin ella la máquina funciona, pero al apagarla olvida la hora, el
 idioma y la distribución del teclado.</p>
+<h3 id="un-condensador-en-el-usb-a-recomendado">Un condensador en el USB-A (recomendado)<a class="ancla" href="#un-condensador-en-el-usb-a-recomendado" aria-hidden="true">#</a></h3>
+<p>Con un hub sin alimentación propia, enchufar o quitar algo que tira mucha
+corriente (un mando de Xbox, o el hub entero con lo suyo) puede bajar un
+instante la tensión de la placa y reiniciar la máquina entera. Un condensador
+electrolítico en el USB-A lo evita; está probado en la placa con uno de
+220 µF:</p>
+<ul>
+<li><strong>Cuál:</strong> un electrolítico de 100 a 220 µF y 10 V o más.</li>
+<li><strong>Dónde:</strong> en la cara de arriba, detrás de <code>J4</code> (el USB-A), soldado a las
+  colas de sus patillas 1 (VBUS) y 4 (GND), que quedan a 7 mm. Mirando el
+  puerto de frente, la 1 es la de la izquierda: ahí va la pata <strong>+</strong>; la 4, a
+  la derecha, la <strong>−</strong>. Entre ellas, muy cerca, están las de los datos (2 y
+  3): que el estaño no las toque.</li>
+<li><strong>Con cuidado:</strong> justo detrás de los pads están los diodos de protección
+  <code>D5</code> y <code>D6</code>: tápalos con cinta aislante y apoya el condensador encima. Nada
+  por debajo de la placa (tiene que apoyar plana) ni en las Pico.</li>
+</ul>
+<p>La <a href="#la-revisión-11-un-diseño-de-referencia-sin-fabricar">revisión 1.1</a> ya lo
+lleva en la placa.</p>
 <h2 id="lista-de-comprobación">Lista de comprobación<a class="ancla" href="#lista-de-comprobación" aria-hidden="true">#</a></h2>
 <ul>
 <li>[ ] La placa montada no tiene puentes de estaño a la vista, sobre todo en
@@ -550,6 +587,66 @@ enlace. Si algo no funciona, mira <a href="firmware.html#si-no-hay-imagen-o-no-h
 </table>
 <p>Para arrancar en el modo de vídeo seguro con esta placa, mantén apretado
 <code>MODO</code> mientras enciendes, o mientras pulsas y sueltas <code>RESET</code>.</p>
+<h2 id="la-revisión-11-un-diseño-de-referencia-sin-fabricar">La revisión 1.1: un diseño de referencia, sin fabricar<a class="ancla" href="#la-revisión-11-un-diseño-de-referencia-sin-fabricar" aria-hidden="true">#</a></h2>
+<blockquote>
+<p><strong>Nadie ha fabricado ni probado todavía esta placa.</strong> La revisión 1.1 es
+solo un diseño: sus ficheros pasan las comprobaciones del diseño, pero no se
+ha pedido, montado ni encendido ninguna. Si la haces, nadie la habrá
+probado antes: revísalo todo antes de pedirla.</p>
+</blockquote>
+<p>La revisión 1.1 es el modelo básico, para quien quiera hacer ZX-V <strong>con piezas
+genéricas y cualquier fabricante de placas</strong>. Es la placa de esta página
+(100 × 100 mm, dos capas, los mismos circuitos y el mismo firmware) con estos
+cambios:</p>
+<ul>
+<li><strong>Mejor alimentación del USB:</strong> un fusible rearmable de 2 A y un chip de
+  protección USBLC6-2SC6 en el puerto USB-A, y más condensadores en sus 5 V
+  (220 µF + 22 µF).</li>
+<li><strong>Un reinicio más firme:</strong> un condensador de 100 nF en cada extremo de la
+  línea del reinicio.</li>
+<li><strong>Un LED rojo de encendido</strong> (<code>POWER</code>) junto al interruptor.</li>
+<li><strong>Los pads de depuración (SWD) de cada Pico, unidos a la otra</strong>, para que
+  una Pico pueda reprogramar a la otra por su puerto de depuración.</li>
+<li><strong>Pensada para una caja impresa en 3D:</strong> los conectores llegan a la cara de
+  fuera de una pared de 2 mm. La caja va incluida: base y tapa en STEP y STL,
+  con cuatro tornillos M3 × 10.</li>
+<li><strong>La Pico CPU puede ser una Pico 2 o una Pico 2 W.</strong> Las Pico van soldadas a
+  ras: cárgales el firmware antes de soldarlas (<a href="#las-pico">Las Pico</a>).
+  Una Pico 2 W también puede ir en zócalos, con una tapa más alta para la
+  caja.</li>
+<li><strong>Los mandos cambian de sitio:</strong> <code>MODE</code> y la tira <code>UART</code> (ahora acodada)
+  van detrás; <code>POWER</code>, <code>RESET</code>, <code>SD</code> y <code>LINK</code>, delante. Los rótulos están en
+  inglés.</li>
+<li><strong>Todas las piezas se sueldan a mano</strong> (pasivos de 0805 y 1206, SOT-23,
+  SOIC; lo más fino, el conector HDMI, con las patas a 0,5 mm). Cada una va con el número de su fabricante y al menos dos fuentes
+  (LCSC y Mouser o DigiKey).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proyecto de KiCad</td>
+<td><a href="https://github.com/cronomantic/ZX-V/tree/main/pcb/ZX-V/ZX-V_v1.1"><code>pcb/ZX-V/ZX-V_v1.1/</code></a></td>
+</tr>
+<tr>
+<td>Ficheros para fabricarla</td>
+<td><a href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v1.1"><code>pcb/fabrication_v1.1/</code></a>: los Gerber, la lista de piezas y las posiciones en el formato que pide PCBWay (valen para cualquier montador), el plano de montaje y el esquema. En <code>jlcpcb/</code>, lo mismo para JLCPCB. Su README dice qué es cada fichero</td>
+</tr>
+<tr>
+<td>La caja</td>
+<td><a href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v1.1/caja"><code>pcb/fabrication_v1.1/caja/</code></a></td>
+</tr>
+<tr>
+<td>Los scripts</td>
+<td><a href="https://github.com/cronomantic/ZX-V/tree/main/pcb/tools/rev1_1"><code>pcb/tools/rev1_1/</code></a></td>
+</tr>
+</tbody>
+</table>
 <nav class="pasos"><a class="anterior" href="index.html"><small>Anterior</small>← Construir el hardware</a><a class="siguiente" href="firmware.html"><small>Siguiente</small>El firmware →</a></nav>
 <footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
 </main>

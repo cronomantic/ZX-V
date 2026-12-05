@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentación de ZX-V</title>
+<meta name="description" content="ZX-V es un ordenador de 32 bits para aficionados, inspirado en el ZX Spectrum: lo enciendes y estás en el BASIC. Estas páginas explican cómo usarlo, cómo…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Documentación de ZX-V">
+<meta property="og:description" content="ZX-V es un ordenador de 32 bits para aficionados, inspirado en el ZX Spectrum: lo enciendes y estás en el BASIC. Estas páginas explican cómo usarlo, cómo…">
+<meta property="og:url" content="https://zx-v.org/docs/es/">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" type="image/png" href="../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="basic/reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -107,6 +121,9 @@ programarlo en BASIC o en C y cómo construir la máquina real.</p>
   y el menú de opciones.</li>
 <li><strong><a href="basic/reference.html">Referencia del BASIC</a></strong>: cada orden, cada función y
   cada mensaje de error.</li>
+<li><strong><a href="basic/spectrum.html">Si vienes del Spectrum</a></strong>: qué trucos del Sinclair
+  BASIC funcionan igual, cuáles tienen ahora una forma mejor y qué hacer con
+  los demás.</li>
 </ul>
 <h2 id="programar-en-c">Programar en C<a class="ancla" href="#programar-en-c" aria-hidden="true">#</a></h2>
 <ul>
@@ -128,10 +145,16 @@ programarlo en BASIC o en C y cómo construir la máquina real.</p>
 <li><strong><a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a></strong>:
   música para los dos AY y los canales de muestras (canciones <code>.zxm</code> y
   módulos PT3) y efectos de sonido AYFX para el BASIC y los programas en C.
-  Abre también, convertidos, los MOD, S3M y XM; de uno con más de 12
-  canales, pregunta cuáles van.</li>
+  Abre también, convertidos, los MOD, S3M y XM (de uno con más de 12
+  canales, pregunta cuáles van) y los MIDI, eligiendo qué toca cada canal y
+  con qué suena.</li>
 <li><strong><a href="sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a></strong>:
-  convierte PT3, TurboSound, MOD, S3M y XM al formato propio, <code>.zxm</code>.</li>
+  convierte PT3, TurboSound, MOD, S3M, XM y MIDI al formato propio, <code>.zxm</code>.</li>
+<li><strong><a href="emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a></strong>:
+  comprueba un listado BASIC (<code>.bas</code>) sin la máquina y dice qué líneas tienen
+  errores, todas de una vez.</li>
+<li><strong><a href="emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a></strong>: crea y
+  llena imágenes de tarjeta SD para el emulador desde la línea de órdenes.</li>
 <li><strong><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a></strong>:
   mandan programas del PC a la placa por la tira J5 (o <a href="hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>, con una
@@ -180,6 +203,9 @@ programarlo en BASIC o en C y cómo construir la máquina real.</p>
 <li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/cascade/README.es.md">Cascade en BASIC</a>: un juego de
   gemas que caen, con sus gráficos, su música y sus efectos en ficheros que se
   editan.</li>
+<li><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/basic/alicia/README.es.md">Alicia a través del espejo en BASIC</a>:
+  una aventura de texto con dibujos de José Luis Cebrián, basada en Lewis
+  Carroll, traída del Spectrum 128K con permiso de su autor.</li>
 <li><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/mine/README.es.md">The Mine, un juego de cavar en C</a>:
   piedras y diamantes que caen y ruedan, en cuevas más grandes que la
   pantalla.</li>

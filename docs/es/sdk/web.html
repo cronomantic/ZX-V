@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Publicar tu juego en la web · ZX-V</title>
+<meta name="description" content="Con sdk/tools/mkweb.py conviertes tu juego en una página web que solo tiene ese juego: se sube tal cual a itch.io o a cualquier servidor, y también funciona…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Publicar tu juego en la web · ZX-V">
+<meta property="og:description" content="Con sdk/tools/mkweb.py conviertes tu juego en una página web que solo tiene ese juego: se sube tal cual a itch.io o a cualquier servidor, y también funciona…">
+<meta property="og:url" content="https://zx-v.org/docs/es/sdk/web.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -162,7 +176,7 @@ una partida) va a la tarjeta, <code>SD:</code>, que se guarda en el navegador.</
 <tbody>
 <tr>
 <td><code>--kit CARPETA</code></td>
-<td>La carpeta <code>play/</code> del paquete web (obligatoria)</td>
+<td>La carpeta <code>play/</code> del paquete web. Hace falta siempre, aquí o en el <code>"kit"</code> de <a href="#gamejson">game.json</a> (también con <code>--kit-url</code>: de ella sale <code>index.html</code>)</td>
 </tr>
 <tr>
 <td><code>--title TEXTO</code></td>
@@ -170,7 +184,7 @@ una partida) va a la tarjeta, <code>SD:</code>, que se guarda en el navegador.</
 </tr>
 <tr>
 <td><code>--id NOMBRE</code></td>
-<td>El nombre de su tarjeta en el navegador: letras, números, <code>-</code> y <code>_</code> (por defecto, el del fichero). Cambiarlo es empezar con la tarjeta vacía, sin los récords de antes</td>
+<td>El nombre de su tarjeta en el navegador: letras, números, <code>-</code> y <code>_</code>, hasta 40 (por defecto, el del fichero). Cambiarlo es empezar con la tarjeta vacía, sin los récords de antes</td>
 </tr>
 <tr>
 <td><code>--lang auto\|es\|en</code></td>
@@ -313,8 +327,12 @@ navegador (<code>KeyboardEvent.code</code>: <code>KeyA</code>…<code>KeyZ</code
 </code></pre>
 <pre><code class="language-sh">python3 sdk/tools/mkweb.py web --config game.json --zip minijuego.zip
 </code></pre>
-<p>Las rutas son relativas al propio <code>game.json</code>. Lo que se diga en la línea de
-órdenes manda sobre lo del fichero.</p>
+<p>Los campos son los de las opciones: <code>start</code> (el programa), <code>files</code> (lo que
+necesita), <code>kit</code>, <code>kit_url</code>, <code>title</code>, <code>id</code>, <code>lang</code>, <code>border</code>, <code>fit</code> y
+<code>touch</code>. Las rutas (<code>start</code>, <code>files</code>, <code>kit</code> y un <code>touch</code> en un fichero) son
+relativas al propio <code>game.json</code>; <code>kit_url</code> no, que es una dirección vista
+desde la página. Lo que se diga en la línea de órdenes manda sobre lo del
+fichero.</p>
 <h2 id="subirla-a-itchio">Subirla a itch.io<a class="ancla" href="#subirla-a-itchio" aria-hidden="true">#</a></h2>
 <ol>
 <li>Haz la página con <code>--zip</code>.</li>

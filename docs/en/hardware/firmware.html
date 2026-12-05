@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The firmware · ZX-V</title>
+<meta name="description" content="Each Pico needs its own program, called its firmware. It comes as a .uf2 file that you copy onto the Pico like a file onto a USB stick: no special software…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="The firmware · ZX-V">
+<meta property="og:description" content="Each Pico needs its own program, called its firmware. It comes as a .uf2 file that you copy onto the Pico like a file onto a USB stick: no special software…">
+<meta property="og:url" content="https://zx-v.org/docs/en/hardware/firmware.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">BASIC reference</a>
 </li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -123,8 +137,8 @@ Pico.</p>
 <li>In the latest version, download <strong><code>zxv-uf2.zip</code></strong> and unzip it. It contains
    all the <code>.uf2</code> files: you need <code>zxv_cpu.uf2</code> and <code>zxv_ula_link.uf2</code>. The
    others are tests (see <a href="#test-programs">Test programs</a>). It also has
-   <code>zxv-update.bin</code>, to update a machine from its card
-   (<a href="#updating">Updating</a>).</li>
+   <code>zxv-update.bin</code>, to update a machine from its card or from the PC
+   through J5 (<a href="#updating">Updating</a>).</li>
 </ol>
 <h2 id="putting-the-firmware-on-a-pico">Putting the firmware on a Pico<a class="ancla" href="#putting-the-firmware-on-a-pico" aria-hidden="true">#</a></h2>
 <ol>
@@ -140,8 +154,10 @@ Pico.</p>
 flash: the firmware, room for a second copy of it (used by updates from the
 card), and on the CPU Pico the <code>ROM:</code> drive.</p>
 <ul>
-<li><strong>Before soldering.</strong> On the ZX-V board it is easiest to flash each Pico
-  before soldering it, and to label it (CPU or ULA): the two look identical.
+<li><strong>Before soldering.</strong> If the Picos are soldered directly to the ZX-V board
+  (no sockets), flash them before soldering them: that way you know each one
+  works before it becomes hard to remove. And label them (CPU or ULA): the two
+  look identical.
   Remember: the <strong>ULA Pico goes on the left</strong> and the <strong>CPU Pico on the right</strong>,
   seen from the front.</li>
 <li><strong>Once on the board.</strong> The micro-USB connector and the BOOTSEL button are
@@ -180,8 +196,9 @@ restarts twice: after writing its firmware and at the end. It takes two or
 three minutes (J5 is slower than the card). <strong>Do not switch it off or unplug the
 adapter</strong>; if it is cut off, it is as if the card failed (see below). If a
 program was running, it is stopped first. The first time, the machine must
-already have a firmware that knows how to do it: if it is older, <code>zxv-link</code>
-says so; update it once from the card or over USB.</p>
+already have a firmware that knows how to do it, that of 0.11.0 or later: if
+it has 0.10.0 or older, <code>zxv-link</code> says so; update it once from the card (or
+over USB).</p>
 <p>Each Pico keeps <strong>two copies</strong> of its firmware: the update is written in the
 one that is not in use, and the Pico only moves to it once it has been
 written and checked. So if the power goes off half way, or the card fails,
@@ -212,7 +229,9 @@ Use BOOTSEL or the SD card.</p>
 <h2 id="the-report">The report<a class="ancla" href="#the-report" aria-hidden="true">#</a></h2>
 <p><strong>Every 5 seconds the CPU Pico writes a report</strong>, in the machine's language
 (the one <code>LANGUAGE</code> chooses), about the link, the sound, the SD card, the USB
-devices, the clock and the ULA. It is the best place to look when something
+devices, the clock, the ULA and the flash cache (misses per second: with the
+machine idle, about 60,000; hundreds of thousands mean the ROM is running
+slower than it should). It is the best place to look when something
 does not work. It goes out through J5: see it with <code>zxv-link log</code> and a
 3.3 V USB-serial adapter (see <a href="#loading-programs-from-the-pc-j5">Loading programs from the
 PC</a>). Without an adapter, the main points
@@ -306,8 +325,9 @@ zxv-link --port COM5 update zxv-update.bin
   Ctrl+C.</li>
 <li><strong><code>update</code></strong> updates the firmware of both Picos with a <code>zxv-update.bin</code>,
   with no card (<a href="#updating">Updating</a>).</li>
-<li>Browsing the card and running straight into memory need protocol 6
-  (<code>zxv-link info</code> tells).</li>
+<li>Browsing the card (<code>ls</code>, <code>get</code>, <code>rm</code>, <code>mv</code> and <code>mkdir</code>) needs protocol 6;
+  <code>run --pc</code>, protocol 4, and <code>update</code>, protocol 5 (<code>zxv-link info</code> tells the
+  machine's).</li>
 </ul>
 <p><strong>What is on the card is not lost by accident:</strong></p>
 <ul>

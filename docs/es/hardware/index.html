@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Construir el hardware · ZX-V</title>
+<meta name="description" content="ZX-V no es solo un emulador: puedes construir la máquina de verdad y enchufarla a la tele. Está hecha con dos placas Raspberry Pi Pico 2, unos cuantos…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Construir el hardware · ZX-V">
+<meta property="og:description" content="ZX-V no es solo un emulador: puedes construir la máquina de verdad y enchufarla a la tele. Está hecha con dos placas Raspberry Pi Pico 2, unos cuantos…">
+<meta property="og:url" content="https://zx-v.org/docs/es/hardware/">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -124,6 +138,9 @@ con calma <a href="board.html">La placa</a>.</p>
   placa: con él mandas programas desde el PC y los ejecutas sin sacar la
   tarjeta, depuras el BASIC en la placa y sirves una carpeta del PC como la
   unidad <code>EXT:</code> (<a href="firmware.html#cargar-programas-desde-el-pc-j5">Cargar programas desde el PC</a>).</li>
+<li>Si quieres, <strong>una Pico 2 W</strong> en lugar de la Pico 2 de la CPU: con ella todo
+  eso va también por Wi-Fi, sin cables, con el mismo firmware (<a href="firmware.html#cargar-programas-por-wi-fi-pico-2-w">Cargar
+  programas por Wi-Fi</a>).</li>
 <li>Soldador, estaño, y un ordenador con un cable micro-USB para cargar el
   firmware en las Pico.</li>
 </ul>
@@ -144,7 +161,7 @@ con calma <a href="board.html">La placa</a>.</p>
 </tr>
 <tr>
 <td>Qué se suelda</td>
-<td>Solo las dos Pico, dos pulsadores, un interruptor, dos LED, la pila y, si quieres, la tira J5 para la carga remota: todo de agujero pasante</td>
+<td>Solo las dos Pico, dos pulsadores, un interruptor, dos LED y, si quieres, la tira J5 para la carga remota: todo de agujero pasante (la pila va a presión en su portapilas)</td>
 <td>Muchos cables; el HDMI y el enlace entre las Pico piden cables cortos y ordenados</td>
 </tr>
 <tr>
@@ -206,6 +223,8 @@ aceptar, y la Pico ULA tiene dos modos de salida:</p>
 <ul>
 <li><strong>Una pulsación corta del pulsador MODO</strong> pasa al otro modo. La Pico ULA se
   reinicia con él (el BASIC sigue a lo suyo) y lo recuerda al apagar.</li>
+<li><strong>Apretado un segundo</strong>, enseña o quita la página de diagnóstico (ver
+  <a href="firmware.html#la-página-de-diagnóstico">El firmware</a>).</li>
 <li><strong>Si lo mantienes apretado al encender</strong>, arranca en el modo seguro, solo esa
   vez. Lo acepta cualquier pantalla, también los monitores DVI antiguos que no
   admiten HDMI.</li>
@@ -229,6 +248,11 @@ y la mayoría de los mandos.</p>
 <li><strong>Ctrl+Alt+F12</strong> enseña o quita la página de diagnóstico (ver
   <a href="firmware.html#la-página-de-diagnóstico">El firmware</a>).</li>
 </ul>
+<p>Los aparatos USB se pueden enchufar y quitar con la máquina encendida. Con un
+hub sin alimentación propia, lo que tira mucha corriente (un mando de Xbox, o el hub
+entero con lo suyo) puede reiniciar la máquina entera al enchufarlo o
+quitarlo: conéctalo antes de encender (<a href="../machine.html#los-dispositivos-de-entrada">La
+máquina</a> lo cuenta).</p>
 <p>En <a href="../machine.html">La máquina</a> se explica cómo ven los programas el teclado,
 el ratón y los mandos.</p>
 <h3 id="la-tarjeta-sd">La tarjeta SD<a class="ancla" href="#la-tarjeta-sd" aria-hidden="true">#</a></h3>
@@ -259,7 +283,8 @@ la pila puesta, se recuerda.</p>
 <ul>
 <li><strong><a href="board.html">La placa</a></strong>: cómo pedirla montada a JLCPCB, las piezas que
   sueldas tú, una lista de comprobación, el primer encendido y qué es cada
-  conector y cada mando.</li>
+  conector y cada mando; y la revisión 1.1, con piezas genéricas para
+  cualquier fabricante (diseñada, sin fabricar todavía).</li>
 <li><strong><a href="firmware.html">El firmware</a></strong>: dónde están los <code>.uf2</code>, cómo se cargan en
   cada Pico, cómo se actualizan, cómo compilarlos y qué mirar si no hay imagen
   o no hay sonido.</li>

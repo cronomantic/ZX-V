@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The protocol of the EXT: drive and of remote loading · ZX-V</title>
+<meta name="description" content="This document is for anyone who wants to write a server for the EXT: drive (a program that serves a folder to the ZX-V: on a PC, a Raspberry Pi, a phone…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="The protocol of the EXT: drive and of remote loading · ZX-V">
+<meta property="og:description" content="This document is for anyone who wants to write a server for the EXT: drive (a program that serves a folder to the ZX-V: on a PC, a Raspberry Pi, a phone…">
+<meta property="og:url" content="https://zx-v.org/docs/en/hardware/protocol.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">BASIC reference</a>
 </li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -473,7 +487,7 @@ endian:</p>
 <tr>
 <td><code>f</code></td>
 <td>Machine</td>
-<td>The machine's id (8), its boot (8, random at each power-up), whether it is paired with that PC (u8), the frame version (u16), its name (16, zero-padded: <code>ZX-V-1A2B</code>, from its MAC), the firmware (text: <code>ZX-V 0.12.0</code>), a 0 and the network protocol version (u8)</td>
+<td>The machine's id (8), its boot (8, random at each power-up), whether it is paired with that PC (u8), the frame version (u16), its name (16, zero-padded: <code>ZX-V-1A2B</code>, from its MAC), the firmware (text: <code>ZX-V 0.13.0</code>), a 0 and the network protocol version (u8)</td>
 </tr>
 <tr>
 <td><code>P</code></td>

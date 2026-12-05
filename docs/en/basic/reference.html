@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BASIC reference · ZX-V</title>
+<meta name="description" content="This page describes every statement, function and operator of ZX-V BASIC, plus the error messages, the character set and the limits of the machine. It is a…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="BASIC reference · ZX-V">
+<meta property="og:description" content="This page describes every statement, function and operator of ZX-V BASIC, plus the error messages, the character set and the limits of the machine. It is a…">
+<meta property="og:url" content="https://zx-v.org/docs/en/basic/reference.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -38,6 +46,8 @@
 <ul>
 </ul>
 </li>
+<li><a href="spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -57,6 +67,10 @@
 <li><a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -113,6 +127,8 @@ this order:</p>
    give</a>, which are not repeated in each entry.</li>
 <li><strong>Example</strong>: a few lines you can type as they are.</li>
 <li><strong>See also</strong>: the related entries.</li>
+<li><strong>Since</strong>: the first ZX-V version that has it and, if a form or option
+   came later, since which version.</li>
 </ol>
 <p>The entries that explain an idea and are not a statement (Numbers, Strings,
 Variables...) do not have these parts: they are an explanation.</p>
@@ -173,7 +189,7 @@ typed letter by letter, as on the 128K, not with single keys.</p>
 <li><a href="#streams-and-channels">Streams and channels</a>: <code>OPEN #</code>, <code>CLOSE #</code>,
   text files</li>
 <li><a href="#memory-and-system">Memory and system</a>: <code>PEEK</code>, <code>POKE</code>, <code>USR</code>, <code>IN</code>,
-  <code>OUT</code>, <code>TIME</code>, <code>CLOCK</code>, <code>SPEED</code>, <code>LANGUAGE</code></li>
+  <code>OUT</code>, <code>FREE</code>, <code>TIME</code>, <code>CLOCK</code>, <code>SPEED</code>, <code>LANGUAGE</code></li>
 <li><a href="#editing-commands">Editing commands</a>: <code>LIST</code>, <code>EDIT</code>, <code>AUTO</code>, <code>RENUM</code>,
   <code>DELETE</code>, <code>FIND</code>, <code>REPLACE</code>, <code>NEW</code></li>
 <li><a href="#error-handling">Error handling</a>: reports, <code>ON ERROR</code>, <code>ERR</code>, <code>ERL</code></li>
@@ -563,6 +579,7 @@ is not the first one on its line. You can also type <code>GOTO</code>, as one wo
 <p>Press BREAK (Esc) to stop it.</p>
 <p><strong>See also:</strong> <a href="#go-sub-return">GO SUB</a>, <a href="#label">@label</a>, <a href="#run">RUN</a>,
 <a href="#on-error">ON ERROR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="go-sub-return">GO SUB, RETURN<a class="ancla" href="#go-sub-return" aria-hidden="true">#</a></h3>
 <pre><code>GO SUB line
 GO SUB @label
@@ -636,6 +653,7 @@ can call others, up to 512 pending <code>GO SUB</code>. You can also type <code>
 </code></pre>
 <p><strong>See also:</strong> <a href="#def-proc-proc-end-proc">DEF PROC</a>, which is usually clearer;
 <a href="#go-to">GO TO</a>, <a href="#label">@label</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="if-then-else">IF, THEN, ELSE<a class="ancla" href="#if-then-else" aria-hidden="true">#</a></h3>
 <pre><code>IF condition THEN statements
 IF condition THEN statements ELSE statements
@@ -732,6 +750,7 @@ one part runs; then the program carries on after <code>END IF</code>.</p>
 <p><strong>See also:</strong> <a href="#select-case">SELECT CASE</a>, <a href="#while-wend">WHILE</a>,
 <a href="#expressions-and-operators">Expressions</a>,
 <a href="#true-and-false">True and false</a>.</p>
+<p><strong>Since:</strong> 0.1.0; the block <code>IF</code> (<code>END IF</code>), since 0.2.0.</p>
 <h3 id="select-case">SELECT CASE<a class="ancla" href="#select-case" aria-hidden="true">#</a></h3>
 <pre><code>SELECT CASE value
 CASE values
@@ -833,6 +852,7 @@ END SELECT
 <p>On one line: <code>SELECT CASE n: CASE 1: PRINT "one": CASE ELSE: PRINT
 "other": END SELECT</code>.</p>
 <p><strong>See also:</strong> <a href="#if-then-else">IF</a>.</p>
+<p><strong>Since:</strong> 0.2.0.</p>
 <h3 id="for-next">FOR, NEXT<a class="ancla" href="#for-next" aria-hidden="true">#</a></h3>
 <pre><code>FOR var = first TO last [STEP step]
 NEXT var
@@ -913,6 +933,7 @@ example, 0). <code>NEXT</code> compares with the precision of <code>=</code>, so
 30 FOR i=3 TO 1 STEP -1: PRINT i: NEXT i
 </code></pre>
 <p><strong>See also:</strong> <a href="#while-wend">WHILE</a>, <a href="#repeat-until">REPEAT</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="while-wend">WHILE, WEND<a class="ancla" href="#while-wend" aria-hidden="true">#</a></h3>
 <pre><code>WHILE condition
 WEND
@@ -968,6 +989,7 @@ and procedures, up to 64 one inside another.</p>
 </code></pre>
 <p>shows 128.</p>
 <p><strong>See also:</strong> <a href="#repeat-until">REPEAT</a>, <a href="#for-next">FOR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="repeat-until">REPEAT, UNTIL<a class="ancla" href="#repeat-until" aria-hidden="true">#</a></h3>
 <pre><code>REPEAT
 UNTIL condition
@@ -1020,6 +1042,7 @@ true. The condition is checked at the end, so the loop runs at least once.</p>
 30 UNTIL d=6
 </code></pre>
 <p><strong>See also:</strong> <a href="#while-wend">WHILE</a>, <a href="#for-next">FOR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="def-proc-proc-end-proc">DEF PROC, PROC, END PROC<a class="ancla" href="#def-proc-proc-end-proc" aria-hidden="true">#</a></h3>
 <pre><code>DEF PROC name [(param [, param]...)]
 END PROC
@@ -1102,6 +1125,7 @@ procedure.</p>
 120 END PROC
 </code></pre>
 <p><strong>See also:</strong> <a href="#local">LOCAL</a>, <a href="#go-sub-return">GO SUB</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="local">LOCAL<a class="ancla" href="#local" aria-hidden="true">#</a></h3>
 <pre><code>LOCAL var [, var]...
 </code></pre>
@@ -1160,6 +1184,7 @@ and get their old values back at <code>END PROC</code>.</p>
 130 END PROC
 </code></pre>
 <p><strong>See also:</strong> <a href="#def-proc-proc-end-proc">DEF PROC</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="label">@label<a class="ancla" href="#label" aria-hidden="true">#</a></h3>
 <pre><code>@name
 </code></pre>
@@ -1212,6 +1237,7 @@ when you renumber. If two labels have the same name, the first one counts.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#go-to">GO TO</a>, <a href="#read-data-restore">RESTORE</a>,
 <a href="#renum">RENUM</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="run">RUN<a class="ancla" href="#run" aria-hidden="true">#</a></h3>
 <pre><code>RUN [line | @label]
 </code></pre>
@@ -1272,6 +1298,7 @@ from the first <code>DATA</code>. It does not change the video mode, the colours
 </code></pre>
 <p><strong>See also:</strong> <a href="#continue">CONTINUE</a>, <a href="#stop">STOP</a>, <a href="#clear">CLEAR</a>,
 <a href="#go-to">GO TO</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="stop">STOP<a class="ancla" href="#stop" aria-hidden="true">#</a></h3>
 <pre><code>STOP
 </code></pre>
@@ -1298,6 +1325,7 @@ carries on from the next statement. <code>ON ERROR</code> does not catch <code>S
 </code></pre>
 <p>After <code>9 STOP statement, 10:2</code>, <code>CONTINUE</code> prints <code>two</code>.</p>
 <p><strong>See also:</strong> <a href="#continue">CONTINUE</a>, <a href="#on-error">ON ERROR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="continue">CONTINUE<a class="ancla" href="#continue" aria-hidden="true">#</a></h3>
 <pre><code>CONTINUE
 </code></pre>
@@ -1334,6 +1362,7 @@ is no longer there (the edit line is now the <code>CONTINUE</code> itself), so i
 <p><code>RUN</code> gives <code>2 Variable not found, 10:1</code>; then <code>LET x=5</code> and <code>CONTINUE</code>
 print 5.</p>
 <p><strong>See also:</strong> <a href="#stop">STOP</a>, <a href="#on-error">ON ERROR</a>, <a href="#reports">Reports</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="trace">TRACE<a class="ancla" href="#trace" aria-hidden="true">#</a></h3>
 <pre><code>TRACE ON
 TRACE #stream
@@ -1395,6 +1424,7 @@ not. If the stream is closed, it turns itself off.</p>
 <p><strong>See also:</strong> the <a href="../emulator.html#debugging">BASIC debugger</a>, to stop a
 program at a line and look at its variables from VS Code;
 <a href="#open-close">OPEN #</a>.</p>
+<p><strong>Since:</strong> 0.2.0.</p>
 <h3 id="rem">REM<a class="ancla" href="#rem" aria-hidden="true">#</a></h3>
 <pre><code>REM any text
 </code></pre>
@@ -1405,6 +1435,7 @@ including any <code>:</code> and statements there.</p>
 <pre><code>10 REM Space game, by Ann
 </code></pre>
 <p><strong>See also:</strong> <a href="#program-lines-and-statements">Program lines and statements</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="pause">PAUSE<a class="ancla" href="#pause" aria-hidden="true">#</a></h3>
 <pre><code>PAUSE n
 </code></pre>
@@ -1451,6 +1482,7 @@ pressed after the <code>PAUSE</code> starts count.</p>
 <pre><code>10 PRINT &quot;Press a key&quot;: PAUSE 0: PRINT &quot;Thanks&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#wait">WAIT</a>, <a href="#inkey">INKEY$</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="wait">WAIT<a class="ancla" href="#wait" aria-hidden="true">#</a></h3>
 <pre><code>WAIT [n]
 </code></pre>
@@ -1498,6 +1530,7 @@ steady speed even if some turns of the loop take longer than others:
 <pre><code>10 FOR x=0 TO 200: BOX 0,x,80,8,8: WAIT: NEXT x
 </code></pre>
 <p><strong>See also:</strong> <a href="#pause">PAUSE</a>, <a href="#time">TIME</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="variables-and-data">Variables and data<a class="ancla" href="#variables-and-data" aria-hidden="true">#</a></h2>
 <h3 id="let">LET<a class="ancla" href="#let" aria-hidden="true">#</a></h3>
 <pre><code>LET var = value
@@ -1565,6 +1598,7 @@ or filled with spaces so that the string does not change length.</p>
 </code></pre>
 <p>shows <code>6Z-</code>.</p>
 <p><strong>See also:</strong> <a href="#variables">Variables</a>, <a href="#dim">DIM</a>, <a href="#strings">Strings</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="dim">DIM<a class="ancla" href="#dim" aria-hidden="true">#</a></h3>
 <pre><code>DIM letter(size [, size]...)
 DIM letter$(size [, size]...)
@@ -1629,6 +1663,7 @@ full of zeros and string arrays full of spaces.</p>
 <pre><code>10 DIM s(10): LET s(3)=42: PRINT s(3), s(4)
 </code></pre>
 <p><strong>See also:</strong> <a href="#arrays">Arrays</a>, <a href="#let">LET</a>, <a href="#clear">CLEAR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="read-data-restore">READ, DATA, RESTORE<a class="ancla" href="#read-data-restore" aria-hidden="true">#</a></h3>
 <pre><code>DATA value [, value]...
 READ var [, var]...
@@ -1709,6 +1744,7 @@ does nothing when the program reaches it.</p>
 40 DATA &quot;Ann&quot;, 12, &quot;Bob&quot;, 9, &quot;Eve&quot;, 10+1
 </code></pre>
 <p><strong>See also:</strong> <a href="#let">LET</a>, <a href="#label">@label</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="clear">CLEAR<a class="ancla" href="#clear" aria-hidden="true">#</a></h3>
 <pre><code>CLEAR [address]
 </code></pre>
@@ -1766,6 +1802,7 @@ programs).</p>
 <p>gives <code>2 Variable not found, 10:3</code>.</p>
 <p><strong>See also:</strong> <a href="#run">RUN</a>, <a href="#new">NEW</a>, <a href="#the-virtual-spectrum-memory">The virtual Spectrum
 memory</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="def-fn-fn">DEF FN, FN<a class="ancla" href="#def-fn-fn" aria-hidden="true">#</a></h3>
 <pre><code>DEF FN letter([param [, param]...]) = expression
 DEF FN letter$([param [, param]...]) = string expression
@@ -1849,6 +1886,7 @@ with no parameters: <code>DEF FN r()=INT (RND*6)+1</code> and <code>FN r()</code
 <p>shows <code>5 hi!</code>.</p>
 <p><strong>See also:</strong> <a href="#def-proc-proc-end-proc">DEF PROC</a>,
 <a href="#expressions-and-operators">Expressions</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="maths">Maths<a class="ancla" href="#maths" aria-hidden="true">#</a></h2>
 <p>The functions in this section take a number and return a number. Like all
 functions, they take only the value that follows them: <code>SIN x*2</code> is
@@ -1898,6 +1936,7 @@ number: <code>TAN (PI/2)</code> gives a very large number, not an error).</p>
 </code></pre>
 <p>shows <code>1 0.5</code>.</p>
 <p><strong>See also:</strong> <a href="#asn-acs-atn">ASN, ACS, ATN</a>, <a href="#pi">PI</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="asn-acs-atn">ASN, ACS, ATN<a class="ancla" href="#asn-acs-atn" aria-hidden="true">#</a></h3>
 <pre><code>ASN x     ACS x     ATN x
 </code></pre>
@@ -1946,6 +1985,7 @@ or from 0 to <code>PI</code> (<code>ACS</code>).</p>
 </code></pre>
 <p>shows <code>3.1415927</code>.</p>
 <p><strong>See also:</strong> <a href="#sin-cos-tan">SIN, COS, TAN</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="exp-ln">EXP, LN<a class="ancla" href="#exp-ln" aria-hidden="true">#</a></h3>
 <pre><code>EXP x     LN x
 </code></pre>
@@ -1998,6 +2038,7 @@ logarithm. For a logarithm in base 10, use <code>LN x/LN 10</code>.</p>
 <p>shows <code>2.7182818 2</code>.</p>
 <p><strong>See also:</strong> <a href="#sqr">SQR</a>, <a href="#expressions-and-operators">Expressions</a> (the
 power <code>^</code>).</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="sqr">SQR<a class="ancla" href="#sqr" aria-hidden="true">#</a></h3>
 <pre><code>SQR x
 </code></pre>
@@ -2043,6 +2084,7 @@ power <code>^</code>).</p>
 <pre><code>PRINT SQR 2
 </code></pre>
 <p><strong>See also:</strong> <a href="#exp-ln">EXP, LN</a>, <a href="#abs-sgn-int">ABS, SGN, INT</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="abs-sgn-int">ABS, SGN, INT<a class="ancla" href="#abs-sgn-int" aria-hidden="true">#</a></h3>
 <pre><code>ABS x     SGN x     INT x
 </code></pre>
@@ -2090,6 +2132,7 @@ power <code>^</code>).</p>
 </code></pre>
 <p>shows <code>3 -1 -3</code>.</p>
 <p><strong>See also:</strong> <a href="#whole-number-arguments">Whole-number arguments</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="pi">PI<a class="ancla" href="#pi" aria-hidden="true">#</a></h3>
 <pre><code>PI
 </code></pre>
@@ -2101,6 +2144,7 @@ power <code>^</code>).</p>
 <pre><code>PRINT &quot;Area: &quot;; PI*10^2
 </code></pre>
 <p><strong>See also:</strong> <a href="#sin-cos-tan">SIN, COS, TAN</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="rnd-randomize">RND, RANDOMIZE<a class="ancla" href="#rnd-randomize" aria-hidden="true">#</a></h3>
 <pre><code>RND
 RANDOMIZE [n]
@@ -2159,6 +2203,7 @@ at the same point; neither <code>RUN</code> nor <code>NEW</code> changes it.</p>
 the 48K (<code>RANDOMIZE 1: PRINT RND</code> gives <code>0.0022735596</code> on both).</p>
 </blockquote>
 <p><strong>See also:</strong> <a href="#abs-sgn-int">INT</a>, <a href="#time">TIME</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="bin">BIN<a class="ancla" href="#bin" aria-hidden="true">#</a></h3>
 <pre><code>BIN digits
 </code></pre>
@@ -2194,6 +2239,7 @@ line: <code>LET a=BIN 2</code> gives <code>C Nonsense in BASIC</code> when typin
 <p>shows <code>255 128</code>.</p>
 <p><strong>See also:</strong> <a href="#numbers">Numbers</a>,
 <a href="#user-defined-graphics-udg">UDG</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="text-functions">Text functions<a class="ancla" href="#text-functions" aria-hidden="true">#</a></h2>
 <h3 id="len">LEN<a class="ancla" href="#len" aria-hidden="true">#</a></h3>
 <pre><code>LEN a$
@@ -2236,6 +2282,7 @@ line: <code>LET a=BIN 2</code> gives <code>C Nonsense in BASIC</code> when typin
 <pre><code>PRINT LEN &quot;ZX-V&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#strings">Strings</a>, <a href="#chr-code">CHR$, CODE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="chr-code">CHR$, CODE<a class="ancla" href="#chr-code" aria-hidden="true">#</a></h3>
 <pre><code>CHR$ n     CODE a$
 </code></pre>
@@ -2290,6 +2337,7 @@ if <code>a$</code> is empty.</p>
 <p>shows <code>A 97</code>.</p>
 <p><strong>See also:</strong> <a href="#character-set">Character set</a>,
 <a href="#str-val-val">STR$, VAL</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="str-val-val">STR$, VAL, VAL$<a class="ancla" href="#str-val-val" aria-hidden="true">#</a></h3>
 <pre><code>STR$ x     VAL a$     VAL$ a$
 </code></pre>
@@ -2358,6 +2406,7 @@ is an error. Spaces between the items are ignored: <code>VAL " 12 "</code> is 12
 </code></pre>
 <p>shows <code>1230 42</code>.</p>
 <p><strong>See also:</strong> <a href="#numbers">Numbers</a>, <a href="#len">LEN</a>, <a href="#input">INPUT</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="the-screen-and-printing">The screen and printing<a class="ancla" href="#the-screen-and-printing" aria-hidden="true">#</a></h2>
 <p>The program screen has an <strong>upper part</strong>, where <code>PRINT</code> and the drawing
 commands work, and a <strong>lower part</strong> of two lines at the very bottom, used by
@@ -2490,6 +2539,7 @@ the end. <code>PRINT</code> on its own prints an empty line.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#lprint-llist">LPRINT</a>, <a href="#input">INPUT</a>,
 <a href="#colours">Colours</a>, <a href="#streams-and-channels">Streams</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="cls">CLS<a class="ancla" href="#cls" aria-hidden="true">#</a></h3>
 <pre><code>CLS
 </code></pre>
@@ -2505,6 +2555,7 @@ change the starting point of <code>DRAW</code>.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#ink-paper">INK, PAPER</a>, <a href="#page-screen">PAGE, SCREEN</a>,
 <a href="#clear">CLEAR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="screen-attr">SCREEN$, ATTR<a class="ancla" href="#screen-attr" aria-hidden="true">#</a></h3>
 <pre><code>SCREEN$ (row, column)
 ATTR (row, column)
@@ -2563,6 +2614,7 @@ cell: <code>FLASH</code>×128 + <code>BRIGHT</code>×64 + <code>PAPER</code>×8 
 </code></pre>
 <p>shows <code>A 50</code> (6×8 + 2).</p>
 <p><strong>See also:</strong> <a href="#point">POINT</a>, <a href="#pixel">PIXEL</a>, <a href="#colours">Colours</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="lprint-llist">LPRINT, LLIST<a class="ancla" href="#lprint-llist" aria-hidden="true">#</a></h3>
 <pre><code>LPRINT [items]
 LLIST [#stream [, | ;]] [line]
@@ -2634,6 +2686,7 @@ is lost with no error.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#print">PRINT</a>, <a href="#list">LIST</a>, <a href="#copy">COPY</a>,
 <a href="#streams-and-channels">Streams</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="colours">Colours<a class="ancla" href="#colours" aria-hidden="true">#</a></h2>
 <p>Each character cell of the screen has an ink (<code>INK</code>, the colour of the
 character) and a paper (<code>PAPER</code>, the background). Colours are numbered from
@@ -2772,6 +2825,7 @@ afterwards. Inside a <code>PRINT</code> (<code>PRINT INK 2; "Hello"</code>) they
 </code></pre>
 <p><strong>See also:</strong> <a href="#border">BORDER</a>, <a href="#bright-flash">BRIGHT, FLASH</a>,
 <a href="#screen-attr">ATTR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="border">BORDER<a class="ancla" href="#border" aria-hidden="true">#</a></h3>
 <pre><code>BORDER n
 </code></pre>
@@ -2823,6 +2877,7 @@ white ink on the dark colours (0 to 3) and black on the light ones (4 to 7).</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#raster">RASTER BORDER</a>, for stripes of colour;
 <a href="#ink-paper">INK, PAPER</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="bright-flash">BRIGHT, FLASH<a class="ancla" href="#bright-flash" aria-hidden="true">#</a></h3>
 <pre><code>BRIGHT n
 FLASH n
@@ -2874,6 +2929,7 @@ fiftieths of a second (about a third of a second); <code>FLASH 0</code> turns it
 <pre><code>PRINT FLASH 1; &quot;GAME OVER&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#ink-paper">INK, PAPER</a>, <a href="#screen-attr">ATTR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="inverse-over">INVERSE, OVER<a class="ancla" href="#inverse-over" aria-hidden="true">#</a></h3>
 <pre><code>INVERSE n
 OVER n
@@ -2927,6 +2983,7 @@ it out) and <code>INVERSE 1</code> paints with the paper, that is, rubs out.</p>
 <pre><code>10 PRINT AT 5,5; &quot;X&quot;: PRINT AT 5,5; OVER 1; &quot;O&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#plot">PLOT</a>, <a href="#ink-paper">INK, PAPER</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="drawing-with-plot-and-draw">Drawing with PLOT and DRAW<a class="ancla" href="#drawing-with-plot-and-draw" aria-hidden="true">#</a></h2>
 <p>These commands draw on the drawing page with the ink colour. Their
 coordinates are in pixels, with <strong>(0, 0) at the bottom left</strong> corner: <code>x</code>
@@ -3007,6 +3064,7 @@ of the next <code>DRAW</code>. <code>CLEAR</code> and <code>RUN</code> move it t
 </code></pre>
 <p><strong>See also:</strong> <a href="#draw">DRAW</a>, <a href="#point">POINT</a>, <a href="#box">BOX</a>,
 <a href="#inverse-over">INVERSE, OVER</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="draw">DRAW<a class="ancla" href="#draw" aria-hidden="true">#</a></h3>
 <pre><code>DRAW [colours;] dx, dy [, angle]
 </code></pre>
@@ -3070,6 +3128,7 @@ the next <code>DRAW</code>.</p>
 20 PLOT 150,60: DRAW 60,0,PI
 </code></pre>
 <p><strong>See also:</strong> <a href="#plot">PLOT</a>, <a href="#circle">CIRCLE</a>, <a href="#poly">POLY</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="circle">CIRCLE<a class="ancla" href="#circle" aria-hidden="true">#</a></h3>
 <pre><code>CIRCLE [colours;] x, y, radius
 </code></pre>
@@ -3129,6 +3188,7 @@ starts from a point on its right edge.</p>
 <pre><code>10 FOR r=10 TO 80 STEP 10: CIRCLE INK r/10; 128,88,r: NEXT r
 </code></pre>
 <p><strong>See also:</strong> <a href="#draw">DRAW</a>, <a href="#disc">DISC</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="point">POINT<a class="ancla" href="#point" aria-hidden="true">#</a></h3>
 <pre><code>POINT (x, y)
 </code></pre>
@@ -3182,6 +3242,7 @@ fast graphics commands (use <a href="#pixel"><code>PIXEL</code></a> for those).<
 </code></pre>
 <p>shows <code>10</code>.</p>
 <p><strong>See also:</strong> <a href="#pixel">PIXEL</a>, <a href="#hit">HIT</a>, <a href="#screen-attr">SCREEN$, ATTR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="video-modes-and-screen-effects">Video modes and screen effects<a class="ancla" href="#video-modes-and-screen-effects" aria-hidden="true">#</a></h2>
 <p>These commands change how the whole screen looks: its size, the page that
 is shown, the scrolling and the colours, all without redrawing anything.</p>
@@ -3273,6 +3334,7 @@ column 127 on a 1024-pixel-wide page).</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#page-screen">PAGE, SCREEN</a>, <a href="#scroll">SCROLL</a>,
 <a href="#cls">CLS</a>, <a href="#raster">RASTER</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="page-screen">PAGE, SCREEN<a class="ancla" href="#page-screen" aria-hidden="true">#</a></h3>
 <pre><code>PAGE n
 SCREEN n
@@ -3327,14 +3389,23 @@ drawn there are lost.</p>
 30 PAGE s: LET s=1-s: WAIT 10: GO TO 20
 </code></pre>
 <p><strong>See also:</strong> <a href="#mode">MODE</a>, <a href="#wait">WAIT</a>, <a href="#screen-attr">SCREEN$, ATTR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="scroll">SCROLL<a class="ancla" href="#scroll" aria-hidden="true">#</a></h3>
 <pre><code>SCROLL x, y
 SCROLL
+SCROLL LINE [from, to]
 </code></pre>
 <p>Moves the picture without redrawing it: pixel (<code>x</code>, <code>y</code>) of the page appears
 at the top left corner of the screen, and the page wraps round at the edges.
 <code>SCROLL</code> alone puts it back as it was (0, 0). This is how a game scrolls a
 large <a href="#mode"><code>MODE 0</code></a> page. <code>MODE</code> also removes the scrolling.</p>
+<p><code>SCROLL LINE</code> is something else: it moves what is on the screen up one text
+row, as when <code>PRINT</code> reaches the bottom, but without the <code>scroll?</code> prompt. On
+its own it moves the upper part of the screen; with <code>from, to</code>, only those
+rows (the lower part is allowed too). The top row is lost and the bottom one
+is left empty, with the paper of the program's colours (<code>ATTR P</code>). The
+<code>PRINT</code> position does not change. It does what <code>RANDOMIZE USR 3582</code> and
+<code>RANDOMIZE USR 3280</code> did on the Spectrum.</p>
 <p><strong>Parameters</strong></p>
 <table>
 <thead>
@@ -3350,6 +3421,11 @@ large <a href="#mode"><code>MODE 0</code></a> page. <code>MODE</code> also remov
 <td>0 to 65535</td>
 <td>The pixel of the page that goes to the corner. The remainder of dividing by the width or height of the page is used: on a 256-pixel page, <code>SCROLL 300,0</code> is the same as <code>SCROLL 44,0</code>.</td>
 </tr>
+<tr>
+<td><code>from</code>, <code>to</code></td>
+<td>0–23 (mode 1: 0–47), <code>from</code> not greater than <code>to</code></td>
+<td>The first and last rows that move up. Row 0 is the top one.</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Errors</strong></p>
@@ -3363,7 +3439,15 @@ large <a href="#mode"><code>MODE 0</code></a> page. <code>MODE</code> also remov
 <tbody>
 <tr>
 <td><code>B Integer out of range</code></td>
-<td><code>x</code> or <code>y</code> is negative or greater than 65535.</td>
+<td><code>x</code> or <code>y</code> is negative or greater than 65535; <code>from</code> or <code>to</code>, negative or greater than 255.</td>
+</tr>
+<tr>
+<td><code>5 Out of screen</code></td>
+<td><code>from</code> or <code>to</code> is a row that is not on the screen.</td>
+</tr>
+<tr>
+<td><code>A Invalid argument</code></td>
+<td><code>from</code> is greater than <code>to</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -3371,7 +3455,13 @@ large <a href="#mode"><code>MODE 0</code></a> page. <code>MODE</code> also remov
 <pre><code>10 MODE 0,1024,192: CIRCLE 600,100,50
 20 FOR x=0 TO 1023 STEP 2: SCROLL x,0: WAIT: NEXT x
 </code></pre>
-<p><strong>See also:</strong> <a href="#mode">MODE</a>, <a href="#raster">RASTER</a> (scrolling by lines).</p>
+<pre><code>10 CLS: FOR i=1 TO 50
+20 PRINT AT 21,0; &quot;Line &quot;; i;: SCROLL LINE: PAUSE 5
+30 NEXT i
+</code></pre>
+<p><strong>See also:</strong> <a href="#mode">MODE</a>, <a href="#raster">RASTER</a> (scrolling by lines),
+<a href="#print">PRINT</a>.</p>
+<p><strong>Since:</strong> 0.1.0; <code>SCROLL LINE</code>, 0.13.0.</p>
 <h3 id="remap">REMAP<a class="ancla" href="#remap" aria-hidden="true">#</a></h3>
 <pre><code>REMAP colour, newcolour [; colour, newcolour]...
 REMAP #table; colour, newcolour [; colour, newcolour]...
@@ -3445,6 +3535,7 @@ is set by <a href="#palette"><code>PALETTE</code></a>.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#palette">PALETTE</a>, <a href="#raster">RASTER</a>, <a href="#pixel">PIXEL</a>
 (which ignores <code>REMAP</code>).</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="palette">PALETTE<a class="ancla" href="#palette" aria-hidden="true">#</a></h3>
 <pre><code>PALETTE colour, r, g, b [; colour, r, g, b]...
 PALETTE #table; colour, r, g, b [; colour, r, g, b]...
@@ -3521,6 +3612,7 @@ it (it is not drawn), even if the palette gives it another colour.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#remap">REMAP</a>, <a href="#raster">RASTER</a>,
 <a href="#colours">colour table</a>.</p>
+<p><strong>Since:</strong> 0.7.0.</p>
 <h3 id="raster">RASTER<a class="ancla" href="#raster" aria-hidden="true">#</a></h3>
 <pre><code>RASTER BORDER y1, y2, colour
 RASTER REMAP y1, y2, table
@@ -3611,6 +3703,7 @@ either order.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#border">BORDER</a>, <a href="#remap">REMAP</a>, <a href="#scroll">SCROLL</a>,
 <a href="#mode">MODE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="sprites-tile-maps-and-fast-graphics">Sprites, tile maps and fast graphics<a class="ancla" href="#sprites-tile-maps-and-fast-graphics" aria-hidden="true">#</a></h2>
 <p>These commands use the ROM's graphics engine to draw games quickly: sprites
 with transparency, scrolling tile maps, perspective floors and rotating
@@ -3776,6 +3869,7 @@ GRAB n, width, a$
 20 FOR x=0 TO 240 STEP 16: SPRITE 0,x,80: NEXT x
 </code></pre>
 <p><strong>See also:</strong> <a href="#sprite">SPRITE</a>, <a href="#hit">HIT</a>, <a href="#tile">TILE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="sprite">SPRITE<a class="ancla" href="#sprite" aria-hidden="true">#</a></h3>
 <pre><code>SPRITE n, x, y [, flip [, c$ [, width, height]]]
 </code></pre>
@@ -3846,6 +3940,7 @@ let the background show through.</p>
 20 SPRITE 0,10,10: SPRITE 0,30,10,0,&quot;0a&quot;: SPRITE 0,50,10,0,&quot;&quot;,32,32
 </code></pre>
 <p><strong>See also:</strong> <a href="#grab">GRAB</a>, <a href="#hit">HIT</a>, <a href="#clip">CLIP</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="hit">HIT<a class="ancla" href="#hit" aria-hidden="true">#</a></h3>
 <pre><code>HIT(a, ax, ay, b, bx, by)
 </code></pre>
@@ -3901,6 +3996,7 @@ compares the sprites as they are, without flipping or resizing.</p>
 </code></pre>
 <p>shows <code>10</code>.</p>
 <p><strong>See also:</strong> <a href="#sprite">SPRITE</a>, <a href="#pixel">PIXEL</a>, <a href="#cell">CELL</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="tile">TILE<a class="ancla" href="#tile" aria-hidden="true">#</a></h3>
 <pre><code>TILE size, n, x, y [, width, height [, t]]
 TILE size, n, a$
@@ -3989,6 +4085,7 @@ tiles and one of 16 × 16, each with tiles numbered 0 to 4095.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#map-dim-map-poke">MAP DIM, MAP POKE</a>, <a href="#map">MAP</a>,
 <a href="#grab">GRAB</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="map-dim-map-poke">MAP DIM, MAP POKE<a class="ancla" href="#map-dim-map-poke" aria-hidden="true">#</a></h3>
 <pre><code>MAP DIM m, width, height [, size [, wrap]]
 MAP POKE m, x, y, value
@@ -4105,6 +4202,7 @@ of the map is not set.</p>
 30 MAP POKE 0,5,11,35+8192: MAP 0
 </code></pre>
 <p><strong>See also:</strong> <a href="#map">MAP</a>, <a href="#cell">CELL</a>, <a href="#tile">TILE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="map">MAP<a class="ancla" href="#map" aria-hidden="true">#</a></h3>
 <pre><code>MAP m [, mx, my [, x, y, width, height [, filter]]]
 </code></pre>
@@ -4176,6 +4274,7 @@ stays). <code>MAP</code> is also used after <a href="#floor"><code>FLOOR</code><
 </code></pre>
 <p><strong>See also:</strong> <a href="#map-dim-map-poke">MAP DIM, MAP POKE</a>, <a href="#tile">TILE</a>,
 <a href="#cell">CELL</a>, <a href="#clip">CLIP</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="cell">CELL<a class="ancla" href="#cell" aria-hidden="true">#</a></h3>
 <pre><code>CELL(m, x, y)
 </code></pre>
@@ -4234,6 +4333,7 @@ exist.</p>
 <p>shows <code>8199 0</code>.</p>
 <p><strong>See also:</strong> <a href="#map-dim-map-poke">MAP DIM, MAP POKE</a>, <a href="#hit">HIT</a>,
 <a href="#pixel">PIXEL</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="texture">TEXTURE<a class="ancla" href="#texture" aria-hidden="true">#</a></h3>
 <pre><code>TEXTURE n, x, y, size [, c [, t]]
 </code></pre>
@@ -4316,6 +4416,7 @@ as 0.</p>
 <p>defines a texture with a sun on black, and the black (and the outside) is
 not drawn.</p>
 <p><strong>See also:</strong> <a href="#floor">FLOOR</a>, <a href="#rotate">ROTATE</a>.</p>
+<p><strong>Since:</strong> 0.1.0; the transparent colour <code>t</code>, since 0.11.0.</p>
 <h3 id="floor">FLOOR<a class="ancla" href="#floor" aria-hidden="true">#</a></h3>
 <pre><code>FLOOR n, x, y, height, angle, horizon [, focal]
 FLOOR MAP m, x, y, height, angle, horizon [, focal]
@@ -4411,6 +4512,7 @@ and white kerbs (a pattern) and grass around it:</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#texture">TEXTURE</a>, <a href="#rotate">ROTATE</a>, <a href="#map">MAP</a>,
 <a href="#clip">CLIP</a>.</p>
+<p><strong>Since:</strong> 0.1.0; <code>FLOOR MAP</code>, since 0.11.0.</p>
 <h3 id="rotate">ROTATE<a class="ancla" href="#rotate" aria-hidden="true">#</a></h3>
 <pre><code>ROTATE n, x, y [, angle [, zoom [, cx, cy]]]
 ROTATE MAP m, x, y [, angle [, zoom [, cx, cy]]]
@@ -4493,6 +4595,7 @@ it does so on the hidden page and then shows it (see
 send it to the screen half drawn and the sun would flicker.</p>
 <p><strong>See also:</strong> <a href="#texture">TEXTURE</a>, <a href="#floor">FLOOR</a>, <a href="#map">MAP</a>,
 <a href="#clip">CLIP</a>.</p>
+<p><strong>Since:</strong> 0.11.0.</p>
 <h3 id="pattern">PATTERN<a class="ancla" href="#pattern" aria-hidden="true">#</a></h3>
 <pre><code>PATTERN n [, paper]
 PATTERN b1, b2, b3, b4, b5, b6, b7, b8 [, paper]
@@ -4622,6 +4725,7 @@ or the eight rows and the paper.</p>
 <p>draws a wall of red bricks with white mortar and, on it, a round shadow
 that lets the wall show through by half.</p>
 <p><strong>See also:</strong> <a href="#poly">POLY</a>, <a href="#box">BOX</a>, <a href="#disc">DISC</a>, <a href="#bin">BIN</a>.</p>
+<p><strong>Since:</strong> 0.11.0.</p>
 <h3 id="poly">POLY<a class="ancla" href="#poly" aria-hidden="true">#</a></h3>
 <pre><code>POLY colour, x1, y1 [, x2, y2]...
 </code></pre>
@@ -4681,6 +4785,7 @@ filled polygon. It uses the <a href="#pattern">PATTERN</a> pattern, if there is 
 </code></pre>
 <p><strong>See also:</strong> <a href="#box">BOX</a>, <a href="#disc">DISC</a>, <a href="#pattern">PATTERN</a>,
 <a href="#draw">DRAW</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="box">BOX<a class="ancla" href="#box" aria-hidden="true">#</a></h3>
 <pre><code>BOX colour, x, y, width, height
 </code></pre>
@@ -4738,6 +4843,7 @@ draws nothing.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#disc">DISC</a>, <a href="#poly">POLY</a>, <a href="#pattern">PATTERN</a>,
 <a href="#clip">CLIP</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="disc">DISC<a class="ancla" href="#disc" aria-hidden="true">#</a></h3>
 <pre><code>DISC colour, x, y, radius
 </code></pre>
@@ -4794,6 +4900,7 @@ draws nothing.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#box">BOX</a>, <a href="#poly">POLY</a>, <a href="#circle">CIRCLE</a>,
 <a href="#pattern">PATTERN</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="clip">CLIP<a class="ancla" href="#clip" aria-hidden="true">#</a></h3>
 <pre><code>CLIP x, y, width, height
 CLIP
@@ -4842,6 +4949,7 @@ CLIP
 </code></pre>
 <p><strong>See also:</strong> <a href="#map">MAP</a>, <a href="#floor">FLOOR</a>, <a href="#rotate">ROTATE</a>,
 <a href="#sprite">SPRITE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="pixel">PIXEL<a class="ancla" href="#pixel" aria-hidden="true">#</a></h3>
 <pre><code>PIXEL(x, y)
 </code></pre>
@@ -4886,6 +4994,7 @@ Useful for collisions with anything on the screen.</p>
 20 PRINT PIXEL(15,15); &quot; &quot;; PIXEL(5,5); &quot; &quot;; PIXEL(-1,0)
 </code></pre>
 <p><strong>See also:</strong> <a href="#hit">HIT</a>, <a href="#point">POINT</a>, <a href="#cell">CELL</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="sound-and-music">Sound and music<a class="ancla" href="#sound-and-music" aria-hidden="true">#</a></h2>
 <p>ZX-V has a beeper (a simple speaker, used by <code>BEEP</code>), two AY sound chips
 with three channels each (used by <code>PLAY</code>, <code>SOUND</code>, <code>MUSIC</code> and <code>SFX</code>) and
@@ -4985,6 +5094,7 @@ ends; BREAK cuts it short.</p>
 <pre><code>10 FOR n=0 TO 12: BEEP 0.1,n: NEXT n
 </code></pre>
 <p><strong>See also:</strong> <a href="#play">PLAY</a>, <a href="#sound">SOUND</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="play">PLAY<a class="ancla" href="#play" aria-hidden="true">#</a></h3>
 <pre><code>PLAY a$ [, b$]...
 </code></pre>
@@ -5140,6 +5250,7 @@ mixer with the tone of its voices on and the noise off.</p>
 20 PLAY &quot;O4 3cegC&quot;, &quot;O3 9c&quot;, &quot;O5 V10 3(gfed)&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#beep">BEEP</a>, <a href="#sound">SOUND</a>, <a href="#music">MUSIC</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="sound">SOUND<a class="ancla" href="#sound" aria-hidden="true">#</a></h3>
 <pre><code>SOUND register, value [; register, value]...
 </code></pre>
@@ -5263,6 +5374,7 @@ the <a href="../sdk/reference.html">SDK reference</a>.</p>
 <p>plays a tone on channel A for half a second.</p>
 <p><strong>See also:</strong> <a href="#play">PLAY</a>, <a href="#sample">SAMPLE</a>, <a href="#in-out"><code>IN</code> and <code>OUT</code></a>,
 for the 128K ports.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="music">MUSIC<a class="ancla" href="#music" aria-hidden="true">#</a></h3>
 <pre><code>LOAD name$ MUSIC
 MUSIC PLAY
@@ -5379,6 +5491,7 @@ stopped, paused or there is none.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#sfx">SFX</a>, <a href="#sample">SAMPLE</a>, <a href="#play">PLAY</a>,
 <a href="#load">LOAD</a>.</p>
+<p><strong>Since:</strong> 0.6.0.</p>
 <h3 id="sfx">SFX<a class="ancla" href="#sfx" aria-hidden="true">#</a></h3>
 <pre><code>LOAD name$ SFX
 SFX n [, channel]
@@ -5466,6 +5579,7 @@ another bank replaces it.</p>
 30 GO TO 20
 </code></pre>
 <p><strong>See also:</strong> <a href="#music">MUSIC</a>, <a href="#sample">SAMPLE</a>, <a href="#load">LOAD</a>.</p>
+<p><strong>Since:</strong> 0.6.0.</p>
 <h3 id="sample">SAMPLE<a class="ancla" href="#sample" aria-hidden="true">#</a></h3>
 <pre><code>LOAD name$ SAMPLE n
 SAMPLE n [, pitch [, volume [, pan]]] [; channel]
@@ -5584,6 +5698,7 @@ not.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#music">MUSIC</a>, <a href="#sfx">SFX</a>, <a href="#sound">SOUND</a>,
 <a href="#load">LOAD</a>.</p>
+<p><strong>Since:</strong> 0.10.0.</p>
 <h2 id="keyboard-joystick-and-mouse">Keyboard, joystick and mouse<a class="ancla" href="#keyboard-joystick-and-mouse" aria-hidden="true">#</a></h2>
 <h3 id="input">INPUT<a class="ancla" href="#input" aria-hidden="true">#</a></h3>
 <pre><code>INPUT [items] variable [, variable]...
@@ -5692,6 +5807,7 @@ what is typed in the <code>INPUT</code>: letters lose their accent, so <code>Pe�
 </code></pre>
 <p><strong>See also:</strong> <a href="#print">PRINT</a>, <a href="#inkey">INKEY$</a>, <a href="#key">KEY</a>,
 <a href="#reading-and-writing-text-files">Reading and writing text files</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="inkey">INKEY$<a class="ancla" href="#inkey" aria-hidden="true">#</a></h3>
 <pre><code>INKEY$
 INKEY$ #stream
@@ -5769,6 +5885,7 @@ file, or <code>""</code> at the end of the file or if the stream does not go to 
 </code></pre>
 <p><strong>See also:</strong> <a href="#key">KEY</a>, which is better for games, <a href="#pause">PAUSE</a>,
 <a href="#in-out">IN, OUT</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="key">KEY<a class="ancla" href="#key" aria-hidden="true">#</a></h3>
 <pre><code>KEY n
 </code></pre>
@@ -5857,6 +5974,7 @@ to 511 that is not any key of the keyboard).</p>
 20 LET x=x+KEY 9-KEY 8: PLOT x,88: WAIT: GO TO 20
 </code></pre>
 <p><strong>See also:</strong> <a href="#inkey">INKEY$</a>, <a href="#joy">JOY</a>, <a href="#mouse">MOUSE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="joy">JOY<a class="ancla" href="#joy" aria-hidden="true">#</a></h3>
 <pre><code>JOY n
 JOY n, mode
@@ -6032,6 +6150,7 @@ values in the table); 0 if the joystick is not connected.</p>
 <pre><code>10 PRINT AT 0,0; JOY 0; &quot;   &quot;: GO TO 10
 </code></pre>
 <p><strong>See also:</strong> <a href="#key">KEY</a>, <a href="#inkey">INKEY$</a>, <a href="#in-out">IN, OUT</a>.</p>
+<p><strong>Since:</strong> 0.1.0; <code>JOY 2</code> and <code>JOY 3</code>, and fire 4, L and R in the function, since 0.12.0.</p>
 <h3 id="mouse">MOUSE<a class="ancla" href="#mouse" aria-hidden="true">#</a></h3>
 <pre><code>MOUSE n
 MOUSE x, y
@@ -6113,6 +6232,7 @@ draws it, for example with a sprite.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#sprite">SPRITE</a>, <a href="#key">KEY</a>, <a href="#in-out">IN, OUT</a> (the
 Kempston mouse).</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="files-and-the-sd-card">Files and the SD card<a class="ancla" href="#files-and-the-sd-card" aria-hidden="true">#</a></h2>
 <p>Programs and data are kept on the SD card. There is also a read-only drive,
 <code>ROM:</code>, with the examples that come with the machine, and the external
@@ -6323,6 +6443,7 @@ SAVE &quot;hello&quot; LINE 10
 <a href="#protected-programs">Protected programs</a>,
 <a href="#listings-in-text">Listings in text</a>,
 <a href="#tape-files">Tape files</a>.</p>
+<p><strong>Since:</strong> 0.1.0; <code>PROTECT</code>, since 0.7.0.</p>
 <h3 id="load">LOAD<a class="ancla" href="#load" aria-hidden="true">#</a></h3>
 <pre><code>LOAD name$
 LOAD name$ CODE [start [, length]]
@@ -6466,6 +6587,7 @@ LOAD &quot;ROM:graphics&quot;
 <p><strong>See also:</strong> <a href="#save">SAVE</a>, <a href="#merge">MERGE</a>, <a href="#verify">VERIFY</a>,
 <a href="#tape-files">Tape files</a>,
 <a href="#native-programs">Native programs</a>.</p>
+<p><strong>Since:</strong> 0.1.0; <code>LOAD name$ MUSIC</code> and <code>SFX</code>, since 0.6.0; <code>SAMPLE n</code>, since 0.10.0.</p>
 <h3 id="verify">VERIFY<a class="ancla" href="#verify" aria-hidden="true">#</a></h3>
 <pre><code>VERIFY name$
 VERIFY name$ CODE [start [, length]]
@@ -6510,6 +6632,7 @@ is looked for as <code>.zvb</code> and <code>.tap</code>, not as <code>.zxv</cod
 <pre><code>SAVE &quot;test&quot; CODE 40000,100: VERIFY &quot;test&quot; CODE 40000
 </code></pre>
 <p><strong>See also:</strong> <a href="#save">SAVE</a>, <a href="#load">LOAD</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="merge">MERGE<a class="ancla" href="#merge" aria-hidden="true">#</a></h3>
 <pre><code>MERGE name$
 </code></pre>
@@ -6573,6 +6696,7 @@ editor's <strong>Undo</strong> option.</p>
 <pre><code>MERGE &quot;routines&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#load">LOAD</a>, <a href="#listings-in-text">Listings in text</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="protected-programs">Protected programs<a class="ancla" href="#protected-programs" aria-hidden="true">#</a></h3>
 <pre><code>SAVE name$ LINE line [SCREEN$] PROTECT
 </code></pre>
@@ -6676,6 +6800,7 @@ CAT &quot;*.zvb&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#cd-dir">CD, DIR$</a>, <a href="#file-names-and-drives">File names and
 drives</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="cd-dir">CD, DIR$<a class="ancla" href="#cd-dir" aria-hidden="true">#</a></h3>
 <pre><code>CD folder$
 DIR$
@@ -6735,6 +6860,7 @@ drive, with <code>ROM:</code> or <code>EXT:</code> in front if it is not the car
 <pre><code>CD &quot;ROM:&quot;: PRINT DIR$: CAT
 </code></pre>
 <p><strong>See also:</strong> <a href="#cat">CAT</a>, <a href="#mkdir-rmdir">MKDIR, RMDIR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="mkdir-rmdir">MKDIR, RMDIR<a class="ancla" href="#mkdir-rmdir" aria-hidden="true">#</a></h3>
 <pre><code>MKDIR folder$
 RMDIR folder$
@@ -6800,6 +6926,7 @@ RMDIR folder$
 <pre><code>MKDIR &quot;games&quot;: CD &quot;games&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#cd-dir">CD, DIR$</a>, <a href="#erase">ERASE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="erase">ERASE<a class="ancla" href="#erase" aria-hidden="true">#</a></h3>
 <pre><code>ERASE name$
 </code></pre>
@@ -6854,6 +6981,7 @@ wildcards, the name of an empty folder deletes it too. There is no undo.</p>
 <pre><code>ERASE &quot;scores.dat&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#mkdir-rmdir">MKDIR, RMDIR</a>, <a href="#move">MOVE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="move">MOVE<a class="ancla" href="#move" aria-hidden="true">#</a></h3>
 <pre><code>MOVE from$ TO to$
 </code></pre>
@@ -6924,6 +7052,7 @@ something to another drive, copy it with <code>COPY</code> and delete it with <c
 MOVE &quot;*.zvb&quot; TO &quot;games&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#copy">COPY</a>, <a href="#erase">ERASE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="copy">COPY<a class="ancla" href="#copy" aria-hidden="true">#</a></h3>
 <pre><code>COPY from$ TO to$
 COPY
@@ -7001,6 +7130,7 @@ not a known character comes out as <code>?</code>. In this form it gives no erro
 <pre><code>COPY &quot;ROM:hello.zxv&quot; TO &quot;hello.zxv&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#move">MOVE</a>, <a href="#lprint-llist">LPRINT, LLIST</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="native-programs">Native programs<a class="ancla" href="#native-programs" aria-hidden="true">#</a></h3>
 <p>Programs written in C with the <a href="../sdk/index.html">SDK</a> are <code>.zxv</code> files.
 <code>LOAD "name"</code> runs them (the extension is optional). A native program uses the
@@ -7053,7 +7183,11 @@ its error (for example, <code>V Disk error</code>) and the BASIC program is gone
 <p>ZX-V reads the tape files of Spectrum emulators, <code>.tap</code> and <code>.tzx</code> (their
 standard-speed blocks: programs, <code>CODE</code>, screens and arrays; the other blocks
 of a <code>.tzx</code> are skipped), to use BASIC code made for the Spectrum. Spectrum
-machine code inside them cannot run. ZX-V programs are saved in their own
+machine code inside them cannot run: <a href="spectrum.html">Coming from the Spectrum</a>
+says which tricks work and what to do with the others, and
+<code>zxv-check --spectrum</code> converts the programs that call the Spectrum's ROM (see
+<a href="../emulator.html#converting-spectrum-programs">Converting Spectrum programs</a>).
+ZX-V programs are saved in their own
 format, <code>.zvb</code> (see <a href="#save">SAVE</a>); a <code>.tap</code> is only saved when asked for, to
 take a program to a Spectrum emulator.</p>
 <p>A tape file that has been loaded stays <strong>inserted</strong>, like a cassette in a
@@ -7218,6 +7352,7 @@ that is not open does nothing. <code>RUN</code>, <code>CLEAR</code> and <code>NE
 </code></pre>
 <p><strong>See also:</strong> <a href="#reading-and-writing-text-files">Reading and writing text files</a>,
 <a href="#print">PRINT</a>, <a href="#lprint-llist">LPRINT, LLIST</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="reading-and-writing-text-files">Reading and writing text files<a class="ancla" href="#reading-and-writing-text-files" aria-hidden="true">#</a></h3>
 <pre><code>PRINT #stream; items
 LIST #stream [, line]
@@ -7281,13 +7416,35 @@ INKEY$ #stream
 </code></pre>
 <p><strong>See also:</strong> <a href="#open-close">OPEN, CLOSE</a>, <a href="#input">INPUT</a>,
 <a href="#inkey">INKEY$</a>, <a href="#list">LIST</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="format">FORMAT<a class="ancla" href="#format" aria-hidden="true">#</a></h3>
 <pre><code>FORMAT ...
 </code></pre>
 <p><code>FORMAT</code> exists only for compatibility with old Spectrum programs: whatever
 follows it is not looked at, and when run it always gives
 <code>O Invalid stream</code>.</p>
+<p><strong>Parameters:</strong> none.</p>
+<p><strong>Errors</strong></p>
+<table>
+<thead>
+<tr>
+<th>Report</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>O Invalid stream</code></td>
+<td>Always, when it is run.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example</strong></p>
+<pre><code>10 FORMAT &quot;b:&quot;
+</code></pre>
+<p>With <code>RUN</code>, it gives <code>O Invalid stream, 10:1</code>.</p>
 <p><strong>See also:</strong> <a href="#open-close">OPEN, CLOSE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="memory-and-system">Memory and system<a class="ancla" href="#memory-and-system" aria-hidden="true">#</a></h2>
 <h3 id="peek-poke">PEEK, POKE<a class="ancla" href="#peek-poke" aria-hidden="true">#</a></h3>
 <pre><code>PEEK address
@@ -7303,7 +7460,7 @@ POKE address, value
 <li>Addresses <strong>from 65536 up</strong> read and write the real memory of ZX-V, byte by
   byte (for example the <a href="../machine.html">machine registers</a>). <code>PEEK</code> reads the
   flash up to the end of the ROM (268435456 to 269221887) and the RAM
-  (536870912 to 537333759); <code>POKE</code> only writes in that RAM. Careful: BASIC
+  (536870912 to 537329663); <code>POKE</code> only writes in that RAM. Careful: BASIC
   and your program are there too, and a wrong <code>POKE</code> can hang the machine.</li>
 </ul>
 <p><strong>Parameters</strong></p>
@@ -7318,7 +7475,7 @@ POKE address, value
 <tbody>
 <tr>
 <td><code>address</code></td>
-<td>0–65535 (the virtual Spectrum); 268435456–269221887 (<code>PEEK</code> only) and 536870912–537333759 (the RAM)</td>
+<td>0–65535 (the virtual Spectrum); 268435456–269221887 (<code>PEEK</code> only) and 536870912–537329663 (the RAM)</td>
 <td>The byte.</td>
 </tr>
 <tr>
@@ -7351,6 +7508,7 @@ POKE address, value
 Spectrum's, <code>FRAMES</code>, is at 23672).</p>
 <p><strong>See also:</strong> <a href="#the-virtual-spectrum-memory">The virtual Spectrum
 memory</a>, <a href="#usr">USR</a>, <a href="#in-out">IN, OUT</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="the-virtual-spectrum-memory">The virtual Spectrum memory<a class="ancla" href="#the-virtual-spectrum-memory" aria-hidden="true">#</a></h3>
 <table>
 <thead>
@@ -7388,7 +7546,12 @@ memory</a>, <a href="#usr">USR</a>, <a href="#in-out">IN, OUT</a>.</p>
 </table>
 <p>Only the first 256 × 192 pixels of the screen and the first 32 × 24 cells are
 visible at these addresses.</p>
-<p>System variables that work: <code>LAST K</code> (23560, the last key), <code>CHARS</code>
+<p>System variables that work: <code>LAST K</code> (23560, the last key pressed, with
+its Spectrum code: the cursor keys, 8 to 11; Backspace, 12; Enter, 13; the
+letters, in capitals with Caps Lock on. Since 0.13.0 it changes with every
+key while the program runs too, as on the Spectrum, so it can be read without
+waiting, with <code>PEEK 23560</code>; the keys it sees belong to the program and do not
+reach the editor afterwards), <code>CHARS</code>
 (23606, where the character set is, minus 256; you can point it to your own
 font in virtual memory), <code>BORDCR</code> (23624), <code>PROG</code> (23635, always 23755),
 <code>FLAGS2</code> (23658, bit 3 is Caps Lock), <code>DF SZ</code> (23659, can be set from 0 to
@@ -7482,6 +7645,7 @@ address of the graphic.</p>
 <p><strong>See also:</strong> <a href="#peek-poke">PEEK, POKE</a>,
 <a href="#user-defined-graphics-udg">User-defined graphics</a>,
 <a href="#native-programs">Native programs</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="in-out">IN, OUT<a class="ancla" href="#in-out" aria-hidden="true">#</a></h3>
 <pre><code>IN port
 OUT port, value
@@ -7574,6 +7738,22 @@ off with <code>KEY</code>, <code>JOY</code>, <code>MOUSE</code>, <code>BORDER</c
 </code></pre>
 <p><strong>See also:</strong> <a href="#key">KEY</a>, <a href="#joy">JOY</a>, <a href="#mouse">MOUSE</a>,
 <a href="#border">BORDER</a>, <a href="#sound">SOUND</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
+<h3 id="free">FREE<a class="ancla" href="#free" aria-hidden="true">#</a></h3>
+<pre><code>FREE
+</code></pre>
+<p>A function: the bytes free for the program and the variables, the same ones
+the editor's bar shows. It goes down as you add lines or create variables. On
+the Spectrum it was <code>PRINT 65536-USR 7962</code>, which does not work on ZX-V (it is
+code in the Spectrum's ROM).</p>
+<p><strong>Parameters:</strong> none.</p>
+<p><strong>Returns:</strong> the number of bytes, from 0 to about 94,000.</p>
+<p><strong>Errors:</strong> none.</p>
+<p><strong>Example</strong></p>
+<pre><code>10 LET f=FREE: DIM m(1000): PRINT f-FREE; &quot; bytes for the array&quot;
+</code></pre>
+<p><strong>See also:</strong> <a href="#clear">CLEAR</a>, <a href="#limits">Limits</a>.</p>
+<p><strong>Since:</strong> 0.13.0.</p>
 <h3 id="time">TIME<a class="ancla" href="#time" aria-hidden="true">#</a></h3>
 <pre><code>TIME
 </code></pre>
@@ -7586,6 +7766,7 @@ second. To time something, subtract two readings.</p>
 <pre><code>10 LET t=TIME: PAUSE 100: PRINT (TIME-t)/60; &quot; seconds&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#pause">PAUSE</a>, <a href="#wait">WAIT</a>, <a href="#clock">CLOCK</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="clock">CLOCK<a class="ancla" href="#clock" aria-hidden="true">#</a></h3>
 <pre><code>CLOCK n
 CLOCK year, month, day, hour, minutes [, seconds]
@@ -7667,6 +7848,7 @@ time</a>.</p>
 PRINT CLOCK 2; &quot;/&quot;; CLOCK 1; &quot;/&quot;; CLOCK 0; &quot; &quot;; CLOCK 3; &quot;:&quot;; CLOCK 4
 </code></pre>
 <p><strong>See also:</strong> <a href="#time">TIME</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="speed">SPEED<a class="ancla" href="#speed" aria-hidden="true">#</a></h3>
 <pre><code>SPEED n
 </code></pre>
@@ -7714,6 +7896,7 @@ full speed. The new commands (sprites, maps...) are not slowed down.</p>
 <pre><code>10 SPEED 0: FOR i=1 TO 100: PRINT i: NEXT i: SPEED 1
 </code></pre>
 <p><strong>See also:</strong> <a href="#pause">PAUSE</a>, <a href="#wait">WAIT</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="language">LANGUAGE<a class="ancla" href="#language" aria-hidden="true">#</a></h3>
 <pre><code>LANGUAGE code$
 </code></pre>
@@ -7764,6 +7947,7 @@ codes of the two letters, in lower case).</p>
 <pre><code>LANGUAGE &quot;es&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#error-messages">Error messages</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="monitor">MONITOR<a class="ancla" href="#monitor" aria-hidden="true">#</a></h3>
 <pre><code>MONITOR
 </code></pre>
@@ -7779,6 +7963,7 @@ program is lost.</p>
 <pre><code>MONITOR
 </code></pre>
 <p><strong>See also:</strong> <a href="#native-programs">Native programs</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="editing-commands">Editing commands<a class="ancla" href="#editing-commands" aria-hidden="true">#</a></h2>
 <p>These commands are mostly typed as direct commands while you write a program.
 See <a href="editor.html">the editor</a> for the full picture. Those that change the
@@ -7849,6 +8034,7 @@ it.</p>
 <pre><code>LIST #2, 100
 </code></pre>
 <p><strong>See also:</strong> <a href="#lprint-llist">LLIST</a>, <a href="#edit">EDIT</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="edit">EDIT<a class="ancla" href="#edit" aria-hidden="true">#</a></h3>
 <pre><code>EDIT [line]
 </code></pre>
@@ -7892,6 +8078,7 @@ editor at that line, with no report. Not to be confused with the EDIT key
 <pre><code>EDIT 100
 </code></pre>
 <p><strong>See also:</strong> <a href="#list">LIST</a>, <a href="#find">FIND</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="auto">AUTO<a class="ancla" href="#auto" aria-hidden="true">#</a></h3>
 <pre><code>AUTO [first [, step]]
 </code></pre>
@@ -7946,6 +8133,7 @@ direct command.</p>
 <pre><code>AUTO 100, 5
 </code></pre>
 <p><strong>See also:</strong> <a href="#renum">RENUM</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="renum">RENUM<a class="ancla" href="#renum" aria-hidden="true">#</a></h3>
 <pre><code>RENUM [first [, step]]
 </code></pre>
@@ -8006,6 +8194,7 @@ undone.</p>
 <pre><code>RENUM 100, 10
 </code></pre>
 <p><strong>See also:</strong> <a href="#auto">AUTO</a>, <a href="#delete">DELETE</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="delete">DELETE<a class="ancla" href="#delete" aria-hidden="true">#</a></h3>
 <pre><code>DELETE first [, last]
 </code></pre>
@@ -8057,6 +8246,7 @@ undone.</p>
 <pre><code>DELETE 100, 190
 </code></pre>
 <p><strong>See also:</strong> <a href="#renum">RENUM</a>, <a href="#new">NEW</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="find">FIND<a class="ancla" href="#find" aria-hidden="true">#</a></h3>
 <pre><code>FIND [text$]
 </code></pre>
@@ -8103,6 +8293,7 @@ direct command.</p>
 <pre><code>FIND &quot;score&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#replace">REPLACE</a>.</p>
+<p><strong>Since:</strong> 0.2.0.</p>
 <h3 id="replace">REPLACE<a class="ancla" href="#replace" aria-hidden="true">#</a></h3>
 <pre><code>REPLACE old$, new$
 </code></pre>
@@ -8156,6 +8347,7 @@ unchanged. Only as a direct command; it can be undone.</p>
 <pre><code>REPLACE &quot;lives&quot;, &quot;energy&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#find">FIND</a>.</p>
+<p><strong>Since:</strong> 0.2.0.</p>
 <h3 id="new">NEW<a class="ancla" href="#new" aria-hidden="true">#</a></h3>
 <pre><code>NEW
 </code></pre>
@@ -8175,6 +8367,7 @@ can no longer be undone. So it is better to save first.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#clear">CLEAR</a>, <a href="#delete">DELETE</a>,
 <a href="editor.html#undo">Undo</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="error-handling">Error handling<a class="ancla" href="#error-handling" aria-hidden="true">#</a></h2>
 <h3 id="reports">Reports<a class="ancla" href="#reports" aria-hidden="true">#</a></h3>
 <p>When a program stops, a report appears at the bottom of the program screen:</p>
@@ -8265,6 +8458,7 @@ off, as do <code>RUN</code>, <code>CLEAR</code> and <code>NEW</code>.</p>
 </code></pre>
 <p><strong>See also:</strong> <a href="#err-erl">ERR, ERL</a>, <a href="#continue">CONTINUE</a>,
 <a href="#error-messages">Error messages</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h3 id="err-erl">ERR, ERL<a class="ancla" href="#err-erl" aria-hidden="true">#</a></h3>
 <pre><code>ERR
 ERL
@@ -8284,6 +8478,7 @@ yet.</p>
 30 PRINT ERR; &quot; &quot;; ERL
 </code></pre>
 <p><strong>See also:</strong> <a href="#on-error">ON ERROR</a>.</p>
+<p><strong>Since:</strong> 0.1.0.</p>
 <h2 id="error-messages">Error messages<a class="ancla" href="#error-messages" aria-hidden="true">#</a></h2>
 <p>The reports in English and Spanish, with the number that <code>ERR</code> gives:</p>
 <table>
@@ -8764,11 +8959,11 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td>Nested brackets in an expression</td>
-<td>about 170 (20 nested <code>FN</code>)</td>
+<td>about 190 (20 nested <code>FN</code>)</td>
 </tr>
 <tr>
 <td>Memory for program and variables</td>
-<td>about 94 KB (shown in the editor's bar)</td>
+<td>about 94 KB (shown in the editor's bar and by <a href="#free"><code>FREE</code></a>)</td>
 </tr>
 <tr>
 <td>Open files</td>
@@ -9084,6 +9279,11 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 <td><a href="#format">FORMAT</a></td>
 </tr>
 <tr>
+<td><code>FREE</code></td>
+<td>function</td>
+<td><a href="#free">FREE</a></td>
+</tr>
+<tr>
 <td><code>GO SUB</code></td>
 <td>statement</td>
 <td><a href="#go-sub-return">GO SUB, RETURN</a></td>
@@ -9170,8 +9370,8 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>LINE</code></td>
-<td>in <code>INPUT</code>, <code>SAVE</code></td>
-<td><a href="#input">INPUT</a>, <a href="#save">SAVE</a></td>
+<td>in <code>INPUT</code>, <code>SAVE</code>, <code>SCROLL</code></td>
+<td><a href="#input">INPUT</a>, <a href="#save">SAVE</a>, <a href="#scroll">SCROLL</a></td>
 </tr>
 <tr>
 <td><code>LIST</code></td>
@@ -9595,7 +9795,7 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 </tbody>
 </table>
-<nav class="pasos"><a class="anterior" href="editor.html"><small>Previous</small>← The editor</a><a class="siguiente" href="../sdk/index.html"><small>Next</small>Native programs (SDK) →</a></nav>
+<nav class="pasos"><a class="anterior" href="editor.html"><small>Previous</small>← The editor</a><a class="siguiente" href="spectrum.html"><small>Next</small>Coming from the Spectrum →</a></nav>
 <footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
 </main>
 </div>

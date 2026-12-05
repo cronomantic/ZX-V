@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La máquina · ZX-V</title>
+<meta name="description" content="Esta página describe cómo es ZX-V: lo que ves en la pantalla, lo que oyes, cómo lo manejas y cuánto sitio tienen tus programas. Es la misma máquina en el…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="La máquina · ZX-V">
+<meta property="og:description" content="Esta página describe cómo es ZX-V: lo que ves en la pantalla, lo que oyes, cómo lo manejas y cuánto sitio tienen tus programas. Es la misma máquina en el…">
+<meta property="og:url" content="https://zx-v.org/docs/es/machine.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" type="image/png" href="../favicon.png">
 </head>
@@ -38,6 +46,8 @@
 </li>
 <li><a href="basic/reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -57,6 +67,10 @@
 <li><a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -289,7 +303,8 @@ dibuja todo en la página, muy deprisa. Sabe dibujar:</p>
   baldosas cuadradas pequeñas (de 8 × 8 o 16 × 16 píxeles);</li>
 <li><strong>suelos en modo 7</strong>: una imagen plana vista en perspectiva, para juegos de
   carreras o paisajes en 3D;</li>
-<li>líneas, rectángulos rellenos, círculos, triángulos y polígonos.</li>
+<li>líneas, rectángulos rellenos, círculos, triángulos y polígonos, de un color
+  o con una trama de dos (con el fondo transparente, si quieres).</li>
 </ul>
 <p>Las capas salen del orden en que se dibuja: un juego típico dibuja el fondo
 del mapa, luego los sprites y luego las partes del mapa marcadas como
@@ -413,18 +428,22 @@ salida analógica de línea.</p>
   (<code>JOY</code>).</li>
 </ul>
 <p>En la máquina real, el teclado, el ratón y los mandos se conectan a un hub USB.
-Caben hasta seis aparatos USB a la vez, sin contar los hubs.</p>
-<p><strong>Conecta los aparatos USB con la máquina apagada.</strong> Enchufar o quitar algo
-en caliente, sobre todo lo que tira mucha corriente (un mando de Xbox, o el
-hub entero con lo suyo), puede hacer que el hub se quede un momento sin
-tensión: el USB deja de responder unos segundos y vuelve solo, o la
-máquina se reinicia entera (se pierde lo que no hayas guardado).</p>
+Caben hasta seis aparatos USB a la vez y hasta tres hubs.</p>
+<p><strong>Los aparatos USB se pueden enchufar y quitar con la máquina encendida.</strong> Si
+el hub se queda un momento sin tensión, la máquina lo vuelve a buscar sola y el
+USB vuelve en unos segundos. Lo que sí puede pasar, con un hub sin
+alimentación propia, es que enchufar o quitar algo que tira mucha corriente
+(un mando de Xbox, o el hub entero con lo suyo) baje un instante la tensión de
+la placa y la máquina se reinicie entera (se pierde lo que no hayas guardado).
+Si te pasa, conecta eso con la máquina apagada: encendiéndola con todo ya
+puesto, va bien. En la placa, un condensador en el USB-A lo evita (ver
+<a href="hardware/board.html#un-condensador-en-el-usb-a-recomendado">La placa</a>).</p>
 <p><strong>Ctrl+Alt+Supr</strong> es el reset de emergencia: esté en marcha lo que esté,
 incluso un programa colgado, la máquina se reinicia entera, como al
 encenderla, y vuelve al BASIC. La memoria se borra, así que el programa BASIC
 que no hayas guardado se pierde; el idioma y el clic de las teclas se quedan.</p>
 <h2 id="la-memoria">La memoria<a class="ancla" href="#la-memoria" aria-hidden="true">#</a></h2>
-<p>El procesador tiene 520 KB de RAM. La mayor parte se reparte así:</p>
+<p>El procesador tiene 520 KB de RAM, que se reparten así:</p>
 <table>
 <thead>
 <tr>
@@ -446,7 +465,7 @@ que no hayas guardado se pierde; el idioma y el clic de las teclas se quedan.</p
 </tr>
 <tr>
 <td>Sistema</td>
-<td>84 KB</td>
+<td>88 KB</td>
 <td>Las variables y los buffers de la propia máquina</td>
 </tr>
 </tbody>

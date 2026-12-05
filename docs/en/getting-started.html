@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Getting started · ZX-V</title>
+<meta name="description" content="This page takes you from nothing to typing and running your first program in about five minutes. You do not need to know anything about the ZX Spectrum or…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Getting started · ZX-V">
+<meta property="og:description" content="This page takes you from nothing to typing and running your first program in about five minutes. You do not need to know anything about the ZX Spectrum or…">
+<meta property="og:url" content="https://zx-v.org/docs/en/getting-started.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" type="image/png" href="../favicon.png">
 </head>
@@ -38,6 +46,8 @@
 </li>
 <li><a href="basic/reference.html">BASIC reference</a>
 </li>
+<li><a href="basic/spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -57,6 +67,10 @@
 <li><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -129,6 +143,7 @@ Everything on this page works the same in all of them.</p>
 </tr>
 </tbody>
 </table>
+<p>There is no package for macOS: on a Mac, use <a href="emulator.html#the-web-version">the web version</a>.</p>
 <h2 id="download">Download<a class="ancla" href="#download" aria-hidden="true">#</a></h2>
 <p>Everything is on the project's GitHub page, under
 <a href="https://github.com/cronomantic/ZX-V/releases"><strong>Releases</strong></a>. The latest
@@ -295,6 +310,10 @@ what is on it, type:</p>
 <td><em>Cascade</em>, line up three gems of a colour before the well fills up, in BASIC (with <code>cascade.gfx</code>, <code>cascade.pt3</code> and <code>cascade.afb</code>)</td>
 </tr>
 <tr>
+<td><code>alicia.bas</code></td>
+<td><em>Alicia a través del espejo</em>, a text adventure by José Luis Cebrián, in Spanish, in BASIC (with <code>alicia.gfx</code> and the pictures <code>alicia01.gfx</code> to <code>alicia19.gfx</code>)</td>
+</tr>
+<tr>
 <td><code>mine.zxv</code></td>
 <td><em>The Mine</em>, dig and gather diamonds among falling boulders</td>
 </tr>
@@ -361,6 +380,10 @@ what is on it, type:</p>
 <tr>
 <td><code>player.zxv</code></td>
 <td>A player for the music (<code>.zxm</code>, PT3, VGM...) and sound effects (AYFX) on the card</td>
+</tr>
+<tr>
+<td><code>fases.zxv</code></td>
+<td>Two stages of a game, each with its code and its background in banks inside the file, loaded when the game gets there</td>
 </tr>
 </tbody>
 </table>

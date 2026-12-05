@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Publishing your game on the web · ZX-V</title>
+<meta name="description" content="With sdk/tools/mkweb.py you turn your game into a web page that has only that game: it can be uploaded as it is to itch.io or to any server, and it also…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Publishing your game on the web · ZX-V">
+<meta property="og:description" content="With sdk/tools/mkweb.py you turn your game into a web page that has only that game: it can be uploaded as it is to itch.io or to any server, and it also…">
+<meta property="og:url" content="https://zx-v.org/docs/en/sdk/web.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">BASIC reference</a>
 </li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
 </ul>
 <p>Programming in C</p>
 <ul>
@@ -55,6 +65,10 @@
 <li><a href="index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
 </li>
@@ -161,7 +175,7 @@ score, a saved game) goes to the card, <code>SD:</code>, which is kept in the br
 <tbody>
 <tr>
 <td><code>--kit FOLDER</code></td>
-<td>The <code>play/</code> folder of the web package (required)</td>
+<td>The <code>play/</code> folder of the web package. Always needed, here or as <code>"kit"</code> in <a href="#gamejson">game.json</a> (also with <code>--kit-url</code>: <code>index.html</code> comes from it)</td>
 </tr>
 <tr>
 <td><code>--title TEXT</code></td>
@@ -169,7 +183,7 @@ score, a saved game) goes to the card, <code>SD:</code>, which is kept in the br
 </tr>
 <tr>
 <td><code>--id NAME</code></td>
-<td>The name of its card in the browser: letters, digits, <code>-</code> and <code>_</code> (by default, the file's). Changing it starts with an empty card, without the old high scores</td>
+<td>The name of its card in the browser: letters, digits, <code>-</code> and <code>_</code>, up to 40 (by default, the file's). Changing it starts with an empty card, without the old high scores</td>
 </tr>
 <tr>
 <td><code>--lang auto\|es\|en</code></td>
@@ -312,8 +326,11 @@ With <code>--touch</code> you choose how:</p>
 </code></pre>
 <pre><code class="language-sh">python3 sdk/tools/mkweb.py web --config game.json --zip minigame.zip
 </code></pre>
-<p>Paths are relative to the <code>game.json</code> itself. What you give on the command
-line wins over the file.</p>
+<p>The fields are those of the options: <code>start</code> (the program), <code>files</code> (what
+it needs), <code>kit</code>, <code>kit_url</code>, <code>title</code>, <code>id</code>, <code>lang</code>, <code>border</code>, <code>fit</code> and
+<code>touch</code>. Paths (<code>start</code>, <code>files</code>, <code>kit</code> and a <code>touch</code> in a file) are
+relative to the <code>game.json</code> itself; <code>kit_url</code> is not, as it is an address
+seen from the page. What you give on the command line wins over the file.</p>
 <h2 id="uploading-it-to-itchio">Uploading it to itch.io<a class="ancla" href="#uploading-it-to-itchio" aria-hidden="true">#</a></h2>
 <ol>
 <li>Make the page with <code>--zip</code>.</li>

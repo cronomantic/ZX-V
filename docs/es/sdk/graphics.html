@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gráficos · ZX-V</title>
+<meta name="description" content="ZX-V no tiene hardware de sprites ni de tiles. En su lugar, la ROM trae un motor gráfico: rutinas que funcionan en el procesador principal y dibujan…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Gráficos · ZX-V">
+<meta property="og:description" content="ZX-V no tiene hardware de sprites ni de tiles. En su lugar, la ROM trae un motor gráfico: rutinas que funcionan en el procesador principal y dibujan…">
+<meta property="og:url" content="https://zx-v.org/docs/es/sdk/graphics.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -36,6 +44,8 @@
 </li>
 <li><a href="../basic/reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -57,6 +67,10 @@
 <li><a href="index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -458,7 +472,7 @@ int main(void)
 }
 </code></pre>
 <p>Redibujar la pantalla entera de tiles en cada frame está bien en el modo 0
-(cerca del 11 % del frame si el mapa no cae en tiles enteros). Para
+(un 13 % del frame si el mapa no cae en tiles enteros). Para
 escenas grandes, y en el modo 1, es mejor dejar el scroll al hardware.</p>
 <h2 id="scroll-por-hardware">Scroll por hardware<a class="ancla" href="#scroll-por-hardware" aria-hidden="true">#</a></h2>
 <p>Los registros <code>ZXV_V_SCROLL_X</code> y <code>ZXV_V_SCROLL_Y</code> (de 16 bits) mueven la
@@ -792,7 +806,7 @@ zxv_m7_affine(rows, 192, &amp;a);
 zxv_m7_draw(&amp;tex, rows, 0, 192);
 </code></pre>
 <p>El modo 7 con una textura cuesta unas 15 instrucciones por píxel: la
-pantalla entera en el modo 0 es un cuarto del frame, y en el modo 1 no
+pantalla entera en el modo 0 es casi un tercio del frame, y en el modo 1 no
 cabe en un frame, así que dibuja solo el suelo. Con un mapa cuesta más,
 unos 33 ciclos por píxel en la placa (algo menos con tiles de 16 × 16, que
 cambian menos de celda): un suelo de 120 líneas en el modo 0 se lleva unos

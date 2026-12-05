@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El editor · ZX-V</title>
+<meta name="description" content="Al encender ZX-V estás en el editor, donde se teclean y se cambian los programas en BASIC y se dan las órdenes. Esta página explica cómo funciona y qué hace…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="El editor · ZX-V">
+<meta property="og:description" content="Al encender ZX-V estás en el editor, donde se teclean y se cambian los programas en BASIC y se dan las órdenes. Esta página explica cómo funciona y qué hace…">
+<meta property="og:url" content="https://zx-v.org/docs/es/basic/editor.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css">
 <link rel="icon" type="image/png" href="../../favicon.png">
 </head>
@@ -38,6 +46,8 @@
 </li>
 <li><a href="reference.html">Referencia del BASIC</a>
 </li>
+<li><a href="spectrum.html">Si vienes del Spectrum</a>
+</li>
 </ul>
 <p>Programar en C</p>
 <ul>
@@ -57,6 +67,10 @@
 <li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
 <li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
 </li>
@@ -406,7 +420,11 @@ la pantalla:</p>
 </tr>
 <tr>
 <td>Actualizar firmware</td>
-<td>En la máquina real, actualiza su firmware desde el fichero <code>zxv-update.bin</code> de la tarjeta SD: ver <a href="../hardware/firmware.html#cómo-se-actualiza">El firmware</a>. En el emulador solo dice que no hay nada que actualizar</td>
+<td>En la máquina real, actualiza su firmware desde el fichero <code>zxv-update.bin</code> de la tarjeta SD: ver <a href="../hardware/firmware.html#cómo-se-actualiza">El firmware</a>. En el emulador, el cuadro dice que solo funciona en la máquina real</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>Con una Pico 2 W como CPU, une la máquina a una red Wi-Fi y empareja los PC que le mandan programas: ver <a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">Cargar programas por Wi-Fi</a>. Sin radio (con una Pico 2) o en el emulador, el cuadro dice por qué no</td>
 </tr>
 <tr>
 <td>Copiar aquí, Mover aquí, Borrar líneas</td>
@@ -462,8 +480,8 @@ editor vuelve al modo 1.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>© 2026 Cronomantic  ZX-V 0.12.0</code></td>
-<td>Al arrancar ZX-V, y después de <code>NEW</code>: el copyright y la versión de la ROM</td>
+<td><code>© 2026 Cronomantic  ZX-V</code> y la versión de la ROM (por ejemplo, <code>ZX-V 0.13.0</code>)</td>
+<td>Al arrancar ZX-V, y después de <code>NEW</code></td>
 </tr>
 <tr>
 <td><code>El reloj no tiene hora: EDIT &gt; Fecha y hora</code></td>
