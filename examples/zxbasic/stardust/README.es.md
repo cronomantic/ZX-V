@@ -16,6 +16,10 @@ siguen saliendo igual por segundo, así que hay algunas menos en la pantalla.
 |---|---|
 | `stardust.bas` | El programa, en ZX Basic |
 
+Los textos van en el idioma de la máquina, español o inglés: `tr$` elige uno
+de los dos por la variable del sistema LANG (`PEEK(ULONG, 536872736)`, 29541
+para `es`), como en Petit Soccer.
+
 ## Compilarlo
 
 Hace falta el fork de ZX Basic (`cronomantic/zxbasic`) y el

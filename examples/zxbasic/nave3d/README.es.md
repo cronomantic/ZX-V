@@ -32,6 +32,9 @@ formato de Blender) con el conversor del SDK.
   de la cámara y `PROJ3DX` y `PROJ3DY`, en qué píxel caen.
 - **El doble buffer:** se dibuja con `SCREEN` en la página oculta y se enseña
   con `PAGE`, como en Stardust.
+- **El idioma:** los textos van en el de la máquina, español o inglés: `tr$`
+  elige uno de los dos por la variable del sistema LANG (`PEEK(ULONG,
+  536872736)`, 29541 para `es`), como en Petit Soccer.
 
 Para cambiar la nave, edita `nave.obj` (o haz otra en Blender y expórtala
 como `.obj`) y vuelve a sacar `nave.bas`:

@@ -117,7 +117,11 @@ carretera) está en `art.c`.
   y con los sprites preparados no cabe en la RAM de usuario. Pero en el modo
   0 la pantalla solo usa 24 KB de cada página de vídeo de 96: el resto es
   memoria como la otra, y ahí van los sprites preparados, las músicas de la
-  tarjeta y el paisaje de la etapa.
+  tarjeta y el paisaje de la etapa. Las colocan las macros del SDK
+  (`ZXV_VRAM0_DATA`, `ZXV_VRAM1_DATA`): si algo no cupiera o se pisara, el
+  programa no enlazaría. Las dos zonas van llenas, y los gráficos de dentro
+  caben con unos 4,5 KB de sobra; si alguna vez no cupieran, el juego lo
+  diría al empezar en vez de dejar de dibujar algo.
 - **El paisaje:** nubes, montañas y el mar, las dunas o las lomas, en tres
   capas de 512 píxeles que se repiten y se desplazan a distinta velocidad
   con las curvas. Al llegar a una etapa se copian las suyas del fichero.

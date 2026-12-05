@@ -108,7 +108,8 @@ everything into the page, very quickly. It can draw:
   or 16 × 16 pixels);
 - **mode 7 floors**: a flat picture seen in perspective, for racing games or
   3D landscapes;
-- lines, filled rectangles, circles, triangles and polygons.
+- lines, filled rectangles, circles, triangles and polygons, in one colour or
+  with a two-colour pattern (with a see-through background, if you like).
 
 Layers come from the order of drawing: a typical game draws the background of
 the map, then the sprites, then the parts of the map marked as *in front*,
@@ -219,14 +220,18 @@ also through an analogue line output.
   (`JOY`).
 
 On the real machine, the keyboard, mouse and gamepads plug into a USB hub.
-Up to six USB devices work at once, not counting the hubs.
+Up to six USB devices and up to three hubs work at once.
 
-**Connect USB devices with the machine switched off.** Plugging or
-unplugging something while it is on, above all something that draws a lot
-of current (an Xbox controller, or the whole hub with what is on it), can
-leave the hub without power for a moment: USB stops responding for a few
-seconds and comes back by itself, or the whole machine restarts (whatever
-you have not saved is lost).
+**USB devices can be plugged in and out with the machine on.** If the hub is
+left without power for a moment, the machine finds it again by itself and USB
+comes back within a few seconds. What can still happen, with a hub that has no
+power of its own, is that plugging or unplugging something that draws a lot of
+current (an Xbox controller, or the whole hub with what is on it) makes the
+board's voltage dip for an instant and the whole machine restarts (whatever you
+have not saved is lost). If that happens to you, connect it with the machine
+off: switching on with everything already plugged in works fine. On the board,
+a capacitor on the USB-A port prevents it (see
+[The board](hardware/board.md#a-capacitor-on-the-usb-a-port-recommended)).
 
 **Ctrl+Alt+Del** is the emergency reset: whatever is running, even a program
 that has hung, the whole machine restarts, as if switched off and on, and
@@ -235,13 +240,13 @@ is lost; the language and the key click are kept.
 
 ## Memory
 
-The processor has 520 KB of RAM. Most of it is shared like this:
+The processor has 520 KB of RAM, shared like this:
 
 | Area | Size | Contents |
 |---|---|---|
 | Video pages | 2 × 96 KB | The two screens |
 | User memory | 240 KB | Your program and its data |
-| System | 84 KB | The machine's own variables and buffers |
+| System | 88 KB | The machine's own variables and buffers |
 
 **From BASIC**, about 94 KB are free for your program, its variables and its
 graphics (sprites, tiles and maps): the editor shows the exact number,

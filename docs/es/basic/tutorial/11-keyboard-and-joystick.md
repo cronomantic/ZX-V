@@ -107,9 +107,10 @@ pantalla hasta que pulses otra tecla.
 
 ## El mando: `JOY`
 
-`JOY 0` lee el primer mando (joystick o gamepad) y `JOY 1` el segundo. Da 0
-si no se pulsa nada (o no hay nada conectado), y si no, un número que suma
-estos valores:
+`JOY 0` lee el primer mando (joystick o gamepad), `JOY 1` el segundo, y así
+hasta `JOY 3`, el cuarto. Da 0 si no se pulsa nada (o no hay nada conectado),
+y si no, un número que suma los valores de los botones pulsados. Estos son
+los de siempre:
 
 | Valor | Dirección o botón |
 |---|---|
@@ -118,6 +119,10 @@ estos valores:
 | 4 | abajo |
 | 8 | arriba |
 | 16 | disparo |
+
+Los mandos con más botones también dan el segundo, el tercer y el cuarto
+disparo, start, select y los gatillos L y R, hasta 4095: los valores están en
+la [referencia de `JOY`](../reference.md#joy).
 
 Por ejemplo, arriba y disparo a la vez dan 8 + 16 = 24. Para saber si uno de
 esos valores está dentro del número, viene bien esta función: `FN b(j,n)`
@@ -136,8 +141,8 @@ izquierda, 2 abajo, 3 arriba, 4 disparo):
 ```
 
 Para manejar un juego con el teclado y con el mando, júntalos con `OR`:
-`IF KEY 9 OR FN b(j,0) THEN ...`. En el emulador, un mando conectado al PC
-funciona como el mando 0.
+`IF KEY 9 OR FN b(j,0) THEN ...`. En el emulador, los mandos que conectas al
+PC, hasta cuatro, son los mandos 0 a 3, en el orden en que los conectas.
 
 **Si conoces el Spectrum:** el mando también se ve como las teclas de los
 números, como hacía el interfaz de Sinclair (6 izquierda, 7 derecha, 8 abajo,

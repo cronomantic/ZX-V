@@ -38,6 +38,9 @@ software for both Picos comes ready to copy onto them.
   it you send programs from the PC and run them without taking the card out,
   debug BASIC on the board and serve a folder on the PC as the `EXT:` drive
   ([Loading programs from the PC](firmware.md#loading-programs-from-the-pc-j5)).
+- Optionally, **a Pico 2 W** instead of the CPU's Pico 2: with it all of that
+  also works over Wi-Fi, with no cables, with the same firmware ([Loading
+  programs over Wi-Fi](firmware.md#loading-programs-over-wi-fi-pico-2-w)).
 - A soldering iron, solder, and a computer with a micro-USB cable to put the
   firmware on the Picos.
 
@@ -46,7 +49,7 @@ software for both Picos comes ready to copy onto them.
 | | The PCB (recommended) | A protoboard or breadboard |
 |---|---|---|
 | What it is | A 100 × 100 mm board with everything on it | The two Picos and modules wired by hand |
-| Soldering | Only the two Picos, two buttons, a switch, two LEDs, the coin cell and, optionally, the J5 header for remote loading: all through-hole | Many wires; HDMI and the link between the Picos need short, tidy wiring |
+| Soldering | Only the two Picos, two buttons, a switch, two LEDs and, optionally, the J5 header for remote loading: all through-hole (the coin cell clips into its holder) | Many wires; HDMI and the link between the Picos need short, tidy wiring |
 | Connectors | HDMI, USB-A, microSD, audio jack, USB-C for power, real-time clock | Breakout boards and modules |
 | Status | **Works**: the first board passes `boardtest`, uses the microSD card, keeps the time with the coin cell and loads and updates through J5 | Each Pico tested on its own; the wiring of the two together on a protoboard, **not yet** (together they work on the board) |
 | Guide | [The board](board.md) | [On a protoboard](protoboard.md) |
@@ -81,6 +84,8 @@ Pico has two output modes:
 - **A short press of the MODE button** switches to the other mode. The ULA
   Pico restarts with it (the BASIC carries on) and remembers it when you
   switch off.
+- **Holding it for a second** shows or hides the diagnostic page (see
+  [The firmware](firmware.md#the-diagnostic-page)).
 - **Holding MODE down while you switch on** starts in the safe mode, just that
   once. Every screen should accept it, including old DVI monitors that reject
   HDMI.
@@ -106,6 +111,12 @@ mice and most gamepads.
   not saved is lost.
 - **Ctrl+Alt+F12** shows or hides the diagnostic page (see
   [The firmware](firmware.md#the-diagnostic-page)).
+
+USB devices can be plugged in and out with the machine on. With a hub that has
+no power of its own, something that draws a lot of current (an Xbox controller,
+or the whole hub with what is on it) can restart the whole machine when you
+plug it in or out: connect it before switching on ([The
+machine](../machine.md#input-devices) explains it).
 
 [The machine](../machine.md) explains how the keyboard, mouse and gamepads are
 seen by programs.
@@ -147,7 +158,8 @@ with the coin cell in place it is remembered.
 
 - **[The board](board.md)**: ordering the PCB assembled from JLCPCB, the parts
   you solder, a checklist, the first power-on, and what every connector and
-  control is.
+  control is; and revision 1.1, with generic parts for any maker (designed,
+  not built yet).
 - **[The firmware](firmware.md)**: getting the `.uf2` files, putting them on
   each Pico, updating, building them yourself, and what to check if there is
   no picture or no sound.

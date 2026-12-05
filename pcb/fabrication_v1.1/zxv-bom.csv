@@ -1,0 +1,40 @@
+Item,Qty,Designator,Part Number,Description,Package,Type,Manufacturer,Manufacturer Part Number,Distributor,Distributor Part Number,Alt Manufacturer,Alt Manufacturer Part Number,Alt Distributor,Alt Distributor Part Number,Notes
+1,1,BT1,CR2032-BS-6,"CR2032 coin cell holder, SMD, end tabs (BS-6 type)",BatteryHolder_CR2032-BS-6-1,SMD,Lian Xin,CR2032-BS-6,LCSC,C22363833,Keystone,1060TR,Mouser,,
+2,5,C1 C4 C11 C14 C15,CL21A106KAYNNNE,"Ceramic capacitor 10 uF 25 V X5R, 0805",C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,SMD,Samsung,CL21A106KAYNNNE,LCSC,C15850,Samsung,CL21A106KAYNNNE,Mouser,,
+3,7,C2 C3 C7 C8 C16 C25 C26,CC0805KRX7R9BB104,"Ceramic capacitor 100 nF 50 V X7R, 0805",C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,SMD,Yageo,CC0805KRX7R9BB104,LCSC,C49678,Yageo,CC0805KRX7R9BB104,Mouser,,
+4,1,C5,CL31A226KAHNNNE,"Ceramic capacitor 22 uF 25 V X5R, 1206",C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,SMD,Samsung,CL31A226KAHNNNE,LCSC,C12891,Samsung,CL31A226KAHNNNE,Mouser,,
+5,2,C9 C12,CL21B103KBANNNC,"Ceramic capacitor 10 nF 50 V X7R, 0805",C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,SMD,Samsung,CL21B103KBANNNC,LCSC,C1710,Samsung,CL21B103KBANNNC,Mouser,,
+6,2,C10 C13,CL21B102KBCNNNC,"Ceramic capacitor 1 nF 50 V X7R, 0805",C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,SMD,Samsung,CL21B102KBCNNNC,LCSC,C46653,Samsung,CL21B102KBCNNNC,Mouser,,
+7,1,C22,UWT1C221MCL1GS,"Aluminium electrolytic capacitor 220 uF 16 V, SMD 6.3x7.7 mm",CP_Elec_6.3x7.7,SMD,Nichicon,UWT1C221MCL1GS,LCSC,C125979,Nichicon,UWT1C221MCL1GS,Mouser,,
+8,3,D1 D2 D3,B5819W,"Schottky diode 1 A 40 V, SOD-123 (or SOD-123F/FL)",D_SOD-123,SMD,Changjing,B5819W,LCSC,C8598,onsemi,MBR140SFT1G,Mouser,863-MBR140SFT1G,
+9,1,D4,"BAT54C,215","Dual Schottky diode, common cathode, BAT54C, SOT-23",SOT-23,SMD,Nexperia,"BAT54C,215",LCSC,C37704,onsemi,SBAT54CLT1G,Mouser,863-SBAT54CLT1G,
+10,1,D5,USBLC6-2SC6,"USB ESD protection, 2 lines, SOT-23-6",SOT-23-6,SMD,ST,USBLC6-2SC6,LCSC,C7519,ST,USBLC6-2SC6,Mouser,511-USBLC6-2SC6,
+11,1,F1,MF-NSMF200-2,"PTC resettable fuse, 2 A hold, 6 V, 1206",Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder,SMD,Bourns,MF-NSMF200-2,LCSC,C89656,Bourns,MF-NSMF200-2,Mouser,,
+12,1,F2,0805L020YR,"PTC resettable fuse, 200 mA hold, 0805",Fuse_0805_2012Metric_Pad1.15x1.40mm_HandSolder,SMD,Littelfuse,0805L020YR,LCSC,C126816,Littelfuse,0805L020YR,Mouser,,
+13,1,J1,USB4125-GF-A,"USB-C receptacle, 6 pins, power only, horizontal (GCT USB4125 footprint)",USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal,Hybrid,GCT,USB4125-GF-A,LCSC,C3151650,GCT,USB4125-GF-A,Mouser,,
+14,1,J3,DM3AT-SF-PEJM5,"microSD socket, push-push, card detect",microSD_HC_Hirose_DM3AT-SF-PEJM5,SMD,Hirose,DM3AT-SF-PEJM5,LCSC,C114218,Hirose,DM3AT-SF-PEJM5,Mouser,,
+15,1,J4,87520-0010BLF,"USB-A receptacle, THT, right angle, standard footprint (pins 0/2.5/4.5/7 mm, shell 13.14 mm)",USB_A_Molex_67643_Horizontal,THT,Amphenol,87520-0010BLF,LCSC,C599115,Amphenol,87520-0010BLF,Mouser,,
+16,1,J5,UART0,"Pin header 1x3, 2.54 mm, right angle (UART0)",PinHeader_1x03_P2.54mm_Horizontal,THT,Generic,,LCSC,C32713262,Generic,,Any,,Not placed: fitted by the builder (pins through the case slot)
+17,1,J6,I2C,"Pin header 1x4, 2.54 mm (I2C, not fitted)",PinHeader_1x04_P2.54mm_Vertical,THT,Generic,,Any,,,,,,Not fitted (optional)
+18,1,J7,HC-HDMI0019T-1,"HDMI type A receptacle, right angle, SMD (Molex 208658-1001 footprint)",HDMI_A_Molex_208658-1001_Horizontal,Hybrid,Hong Cheng,HC-HDMI0019T-1,LCSC,C7501809,Molex,208658-1001,Mouser,,
+19,1,J8,SJ1-3523N,"3.5 mm stereo jack, THT, right angle (TRS)",Jack_3.5mm_CUI_SJ1-3523N_Horizontal,THT,Same Sky,SJ1-3523N,LCSC,C20182914,Same Sky,SJ1-3523N,Mouser,,
+20,1,LED1,LTL-4231N,"LED 3 mm THT, green, diffused",LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm,THT,Lite-On,LTL-4231N,LCSC,C125082,Lite-On,LTL-4231N,Mouser,859-LTL-4231N,"Not placed: fitted by the builder (legs bent 90 deg, 2 mm above the board; tip 1 mm out of the case)"
+21,1,LED2,TZ-L2-03YYBB2BCJ30-001,"LED 3 mm THT, blue",LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm,THT,Tuozhan,TZ-L2-03YYBB2BCJ30-001,LCSC,C779435,Kingbright,WP710A10QBD/D,Mouser,,"Not placed: fitted by the builder (legs bent 90 deg, 2 mm above the board; tip 1 mm out of the case)"
+22,1,LED3,LTL-4221N,"LED 3 mm THT, red, diffused",LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm,THT,Lite-On,LTL-4221N,Mouser,859-LTL-4221N,Everlight,204-10SURD/S530-A3-L,LCSC,C99771,"Not placed: fitted by the builder (legs bent 90 deg, 2 mm above the board; tip 1 mm out of the case)"
+23,1,Q1,AO3401A,"P-channel MOSFET, -30 V, ~60 mOhm at -4.5 V, SOT-23 (pin 1 G, 2 S, 3 D)",SOT-23,SMD,AOS,AO3401A,LCSC,C15127,Diodes,DMG3401LSN-7,Mouser,621-DMG3401LSN-7,
+24,2,R1 R2,0805W8F5101T5E,"Resistor 5.1 kOhm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F5101T5E,LCSC,C27834,Yageo,RC0805FR-075K1L,Mouser,603-RC0805FR-075K1L,
+25,8,R3 R4 R5 R6 R7 R34 R37 R41,0805W8F1002T5E,"Resistor 10 kOhm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F1002T5E,LCSC,C17414,Yageo,RC0805FR-0710KL,Mouser,,
+26,12,R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R31 R32,0805W8F330JT5E,"Resistor 33 Ohm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F330JT5E,LCSC,C17634,Yageo,RC0805FR-0733RL,Mouser,603-RC0805FR-0733RL,
+27,2,R18 R19,0805W8F220JT5E,"Resistor 22 Ohm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F220JT5E,LCSC,C17561,Yageo,RC0805FR-0722RL,Mouser,603-RC0805FR-0722RL,
+28,2,R20 R21,0805W8F4701T5E,"Resistor 4.7 kOhm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F4701T5E,LCSC,C17673,Yageo,RC0805FR-074K7L,Mouser,,
+29,2,R22 R39,0805W8F3300T5E,"Resistor 330 Ohm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F3300T5E,LCSC,C17630,Yageo,RC0805FR-07330RL,Mouser,603-RC0805FR-07330RL,
+30,8,R23 R24 R25 R26 R27 R28 R29 R30,0805W8F2400T5E,"Resistor 240 Ohm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F2400T5E,LCSC,C17572,Yageo,RC0805FR-07240RL,Mouser,,
+31,4,R33 R36 R42 R44,0805W8F1001T5E,"Resistor 1 kOhm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F1001T5E,LCSC,C17513,Yageo,RC0805FR-071KL,Mouser,,
+32,4,R35 R38 R40 R43,0805W8F1003T5E,"Resistor 100 kOhm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F1003T5E,LCSC,C149504,Yageo,RC0805FR-07100KL,Mouser,,
+33,2,R51 R52,0805W8F1000T5E,"Resistor 100 Ohm, 1 %, 1/8 W, 0805",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,SMD,UNI-ROYAL,0805W8F1000T5E,LCSC,C17408,Yageo,RC0805FR-07100RL,Mouser,,
+34,2,SW1 SW2,B3F-3152,"Tactile switch 6x6 mm, THT, right angle (Omron B3F-315x footprint)",SW_SPST_Omron_B3F-315x_Angled,THT,Omron,B3F-3152,LCSC,C231320,Omron,B3F-3152,Mouser,,
+35,1,SW3,OS102011MA1QN1,"Slide switch SPDT, THT, right angle, 2 mm pitch (power)",SW_Slide_SPDT_Angled_CK_OS102011MA1Q,THT,C&K,OS102011MA1QN1,LCSC,C226259,C&K,OS102011MA1QN1,Mouser,,
+36,1,U1,SC1631 (Pico 2),Raspberry Pi Pico 2 or Pico 2 W (CPU); a Pico 2 W is best in sockets (two 1x20 female headers),RaspberryPi_Pico2_Pico2W_SWD,THT,Raspberry Pi,SC1631 (Pico 2),Raspberry Pi resellers,,Raspberry Pi,SC1633 (Pico 2 W),Raspberry Pi resellers,,"Not placed: Raspberry Pi Pico 2 or Pico 2 W, fitted by the builder (soldered flush or in sockets)"
+37,1,U2,SC1631,Raspberry Pi Pico 2 (ULA),RaspberryPi_Pico2_SWD,THT,Raspberry Pi,SC1631,Raspberry Pi resellers,,,,,,"Not placed: Raspberry Pi Pico 2, fitted by the builder (soldered flush or in sockets)"
+38,1,U3,"PCF8563T/5,518","Real-time clock PCF8563, I2C, SO-8",SOIC-8_3.9x4.9mm_P1.27mm,SMD,NXP,"PCF8563T/5,518",LCSC,C7440,NXP,"PCF8563T/5,518",Mouser,771-PCF8563T/5518,
+39,1,Y1,"Q13FC13500004 (FC-135, 12,5 pF)","Crystal 32.768 kHz, 12.5 pF load, 3215 (2 pads)",Crystal_SMD_3215-2Pin_3.2x1.5mm_HandSolder,SMD,Epson,"Q13FC13500004 (FC-135, 12,5 pF)",LCSC,C32346,Epson,FC-135 32.7680KA-A,Mouser,,

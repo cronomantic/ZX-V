@@ -16,9 +16,20 @@ pone la masa: un plano en cada cara y vías de cosido. DRC: paridad con el
 esquema, 0; nada sin conectar, sin errores de margen ni de serigrafía. Solo
 queda el aviso de que las Pico no coinciden con su huella de la biblioteca: es
 la marca *DNP* que les pone el esquema. Las dos Pico 2 y todo lo de la
-protoboard en una placa. Los pines, los valores y por qué son los que son
-están en dev/hardware-pico.md; aquí, lo propio de
-la placa. El proyecto de KiCad (10) está en `ZX-V/ZX-V/`.
+protoboard en una placa. Los pines y los valores, para montarla
+sin la placa, están en [En una protoboard](../docs/es/hardware/protoboard.md);
+aquí, lo propio de la placa. El proyecto de KiCad (10) está en `ZX-V/ZX-V/`.
+
+**Revisión 1.1, diseño de referencia sin fabricar ni probar:** esta placa con
+piezas genéricas para cualquier fabricante, un fusible de 2 A y un
+USBLC6-2SC6 en el USB-A, más condensadores en sus 5 V y en el reinicio, un LED
+de encendido, los pads SWD de cada Pico unidos a la otra, la CPU para una
+Pico 2 o una Pico 2 W, y pensada para una caja impresa en 3D (incluida). Su
+proyecto está en `ZX-V/ZX-V_v1.1/`, sus scripts en `tools/rev1_1/` y sus
+ficheros, con la caja, en [`fabrication_v1.1/`](fabrication_v1.1/README.md).
+Lo que cambia, en la guía de la placa
+([English](../docs/en/hardware/board.md#revision-11-a-reference-design-not-built) ·
+[Español](../docs/es/hardware/board.md#la-revisión-11-un-diseño-de-referencia-sin-fabricar)).
 
 ---
 
@@ -119,7 +130,7 @@ la placa. El proyecto de KiCad (10) está en `ZX-V/ZX-V/`.
 |---|---|---|
 | microSD (SPI0, GP0–GP3) | Zócalo *push-push* Hirose DM3AT (J3), 10 kΩ de *pull-up* en CMD, DAT0–DAT3, 100 nF y 10 µF | El contacto de detección, a GP21 (§3) |
 | USB host (GP14 D+, GP15 D−) | USB-A hembra SMD en ángulo recto (J4), 22 Ω en serie en cada línea y un TVS de protección sobre cada una, justo antes del conector (D5, D6; SOD-323) | El par, diferencial (§4.6). Las *pull-down* son las de la Pico. Primero era un SRV05-4, pero con sus patas una línea tenía que cruzar a la otra |
-| Reloj (I2C0, GP16 SDA, GP17 SCL) | PCF8563 o BM8563 (U3, SOIC-8), cristal de 32,768 kHz de 12,5 pF, BAT54C, 100 nF, portapilas CR2032 (BT1), 4,7 kΩ de *pull-up* en SDA y SCL | dev/hardware-pico.md §7. Cristal de 3,2 × 1,5 mm (§2). CLKOUT e INT, sin conectar |
+| Reloj (I2C0, GP16 SDA, GP17 SCL) | PCF8563 o BM8563 (U3, SOIC-8), cristal de 32,768 kHz de 12,5 pF, BAT54C, 100 nF, portapilas CR2032 (BT1), 4,7 kΩ de *pull-up* en SDA y SCL | [En una protoboard](../docs/es/hardware/protoboard.md#el-reloj-opcional). Cristal de 3,2 × 1,5 mm (§2). CLKOUT e INT, sin conectar |
 | LED de la tarjeta (GP22) | LED THT de 3 mm, verde, tumbado, y 330 Ω | |
 | Carga remota (UART0: GP12 TX, GP13 RX) | Tira de 3 pines con GND (J5), sin montar | Programas desde el PC con `zxv-link` y un adaptador USB-serie de 3,3 V (D101) |
 | Tira I2C | 4 pines (J6), sin montar | §3 |
@@ -128,8 +139,8 @@ la placa. El proyecto de KiCad (10) está en `ZX-V/ZX-V/`.
 
 | Bloque | Piezas | Notas |
 |---|---|---|
-| HDMI (GP12–GP19, HSTX) | Conector HDMI tipo A, SMD (J7), una resistencia en serie por señal (8) | 240 Ω, como en dev/hardware-pico.md. Junto a la Pico, pares juntos y cortos. GND en 2, 5, 8, 11 y 17; 5 V en 18 (§4.1); HPD (19) a GP22 de la ULA (1 kΩ, R42, y 100 kΩ a masa, R43: GP22 admite 5 V); CEC (13) y DDC (15, 16), sin conectar |
-| Audio PWM (GP2 izquierda, GP3 derecha) | Por canal: 1 kΩ, 10 nF, 10 kΩ, 1 nF, 10 µF en serie y 100 kΩ a masa; jack estéreo de 3,5 mm PJ-320D (J8, SMD de pads grandes) | dev/hardware-pico.md §6.2. Lejos del HDMI y de la fuente de la Pico, con su masa |
+| HDMI (GP12–GP19, HSTX) | Conector HDMI tipo A, SMD (J7), una resistencia en serie por señal (8) | 240 Ω, como en [la protoboard](../docs/es/hardware/protoboard.md#el-hdmi). Junto a la Pico, pares juntos y cortos. GND en 2, 5, 8, 11 y 17; 5 V en 18 (§4.1); HPD (19) a GP22 de la ULA (1 kΩ, R42, y 100 kΩ a masa, R43: GP22 admite 5 V); CEC (13) y DDC (15, 16), sin conectar |
+| Audio PWM (GP2 izquierda, GP3 derecha) | Por canal: 1 kΩ, 10 nF, 10 kΩ, 1 nF, 10 µF en serie y 100 kΩ a masa; jack estéreo de 3,5 mm PJ-320D (J8, SMD de pads grandes) | [En una protoboard](../docs/es/hardware/protoboard.md#el-audio). Lejos del HDMI y de la fuente de la Pico, con su masa |
 | Pulsador del modo (GP0) | Pulsador THT de 6 × 6 mm en ángulo recto (SW2) a masa | La *pull-up* es la interna |
 | LED del enlace (GP1) | LED THT de 3 mm, rojo, tumbado, y 330 Ω | Unos 4 mA: lo que da el GPIO con su fuerza por defecto |
 
@@ -241,7 +252,7 @@ kicad-cli pcb drc --schematic-parity --refill-zones --save-board pcb/ZX-V/ZX-V/Z
 
 ## 5. Los pines de la Pico
 
-Los mismos números de GPIO en las dos (dev/hardware-pico.md §2):
+Los mismos números de GPIO en las dos ([En una protoboard](../docs/es/hardware/protoboard.md#los-pines-de-la-pico)):
 
 | Pin | CPU | ULA | Pin | CPU | ULA |
 |---|---|---|---|---|---|

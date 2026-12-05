@@ -108,9 +108,10 @@ until you press another key.
 
 ## The joystick: `JOY`
 
-`JOY 0` reads the first joystick or gamepad, and `JOY 1` the second. It gives
-0 if nothing is pressed (or nothing is plugged in), and otherwise a number
-that adds up these values:
+`JOY 0` reads the first joystick or gamepad, `JOY 1` the second, and so on
+up to `JOY 3`, the fourth. It gives 0 if nothing is pressed (or nothing is
+plugged in), and otherwise a number that adds up the values of the buttons
+pressed. These are the usual ones:
 
 | Value | Direction or button |
 |---|---|
@@ -119,6 +120,10 @@ that adds up these values:
 | 4 | down |
 | 8 | up |
 | 16 | fire |
+
+Gamepads with more buttons also give the second, third and fourth fire,
+start, select and the L and R shoulder buttons, up to 4095: the values are in
+the [`JOY` reference](../reference.md#joy).
 
 For example, up and fire together give 8 + 16 = 24. To find out whether one
 of those values is in the number, this function is handy: `FN b(j,n)` is 1
@@ -137,8 +142,8 @@ when the value 2^n is included in `j` (n = 0 for right, 1 left, 2 down,
 ```
 
 To control a game with the keyboard and the joystick, join them with `OR`:
-`IF KEY 9 OR FN b(j,0) THEN ...`. In the emulator, a gamepad plugged into
-the PC works as joystick 0.
+`IF KEY 9 OR FN b(j,0) THEN ...`. In the emulator, the gamepads you plug
+into the PC, up to four, are joysticks 0 to 3, in the order you plug them in.
 
 **If you know the Spectrum:** the joystick is also seen as the number keys,
 as the Sinclair interface did (6 left, 7 right, 8 down, 9 up, 0 fire), so

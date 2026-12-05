@@ -359,7 +359,7 @@ int main(void)
 ```
 
 Redrawing the whole screen of tiles every frame is fine in mode 0 (about
-11 % of the frame when the map is not aligned to whole tiles). For large
+13 % of the frame when the map is not aligned to whole tiles). For large
 scenes, and in mode 1, it is better to let the hardware scroll.
 
 ## Hardware scrolling
@@ -661,7 +661,7 @@ zxv_m7_draw(&tex, rows, 0, 192);
 ```
 
 Mode 7 with a texture costs about 15 instructions per pixel: a full screen
-in mode 0 is a quarter of the frame, and in mode 1 it does not fit in a
+in mode 0 is almost a third of the frame, and in mode 1 it does not fit in a
 frame, so draw only the floor. With a map it costs more, about 33 cycles
 per pixel on the board (a little less with 16 × 16 tiles, which change cell
 less often): a 120-line floor in mode 0 takes about two fifths of the

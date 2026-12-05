@@ -60,8 +60,8 @@ A useful trick for messages that stand out:
 
 ```
 10 PAPER 7: INK 0: CLS
-20 PRINT AT 10,8; PAPER 2; INK 7;" GAME OVER "
-30 PRINT AT 12,8; INK 1;"Score: "; INK 2;1250
+20 PRINT AT 10,10; PAPER 2; INK 7;" GAME OVER "
+30 PRINT AT 12,10; INK 1;"Score: "; INK 2;1250
 ```
 
 **If you know the Spectrum:** on ZX-V every pixel has its own colour, so
@@ -78,7 +78,7 @@ before writing:
 ```
 10 PAPER 1: INK 6: CLS
 20 PRINT AT 0,0;"Top left"
-30 PRINT AT 10,12;"Middle"
+30 PRINT AT 10,13;"Middle"
 40 PRINT AT 21,20;"Bottom right"
 50 PRINT AT 5,0;"Name";TAB 16;"Score"
 60 PRINT AT 6,0;"Ada";TAB 16;"120"

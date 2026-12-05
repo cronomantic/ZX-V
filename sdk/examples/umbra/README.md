@@ -164,7 +164,7 @@ The effects play on the second AY; the music plays on the first.
   column goes straight into video memory, one byte per line: both pixels of
   the byte in the same colour.
 - **Floor and ceiling with mode 7:** the same camera as the rays gives the
-  floor's lines (`zxv_m7_camera`, with the engine's own sine table). The
+  floor's lines (`zxv_m7_camera`, with the sine of `zxv_math.h`, which is the engine's). The
   ceiling uses the lines on the other side of the horizon. Only lines that
   some wall leaves visible are drawn.
 - **The colours, with palettes (D90):** with the per-line table, each line
@@ -212,6 +212,10 @@ The effects play on the second AY; the music plays on the first.
   video page.
   - Page 0's spare memory holds the textures, ready for the engine.
   - Page 1's holds the prepared sprites and whatever is loaded from the card.
+  - The SDK macros place them (`ZXV_VRAM0_DATA`, `ZXV_VRAM1_DATA`): if
+    something did not fit or overlapped, the program would not link. And if
+    the built-in graphics did not fit, the game would say so at start-up
+    instead of leaving something undrawn.
 - **No floating point:** positions are 16.16 fixed point, in cells; angles
   are in 1/1024 of a turn.
 - **At 60 frames per second:** speeds are per second (`ZXV_FRAME_HZ`), and

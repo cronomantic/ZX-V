@@ -475,6 +475,10 @@ and tone</translation>
         <translation>Cannot open %1.</translation>
     </message>
     <message>
+        <source>no es una canción que se pueda abrir (.zxm, PT3, MOD, S3M, XM o MIDI)</source>
+        <translation>is not a song that can be opened (.zxm, PT3, MOD, S3M, XM or MIDI)</translation>
+    </message>
+    <message>
         <source>está cortado o dañado</source>
         <translation>it is cut short or damaged</translation>
     </message>
@@ -485,6 +489,18 @@ and tone</translation>
     <message>
         <source>Abierto %1</source>
         <translation>Opened %1</translation>
+    </message>
+    <message>
+        <source>No se pueden guardar los ajustes en %1.</source>
+        <translation>The settings cannot be saved to %1.</translation>
+    </message>
+    <message>
+        <source>%1: no es un MIDI que se pueda convertir (%2).</source>
+        <translation>%1: not a MIDI file that can be converted (%2).</translation>
+    </message>
+    <message>
+        <source>Música (*.zxm *.pt3 *.mod *.s3m *.xm *.mid *.midi);;Canciones de ZX-V (*.zxm);;Módulos PT3 (*.pt3);;Módulos MOD, S3M y XM (*.mod *.s3m *.xm);;MIDI (*.mid *.midi);;Efectos AYFX (*.afb *.afx);;Todos los ficheros (*)</source>
+        <translation>Music (*.zxm *.pt3 *.mod *.s3m *.xm *.mid *.midi);;ZX-V songs (*.zxm);;PT3 modules (*.pt3);;MOD, S3M and XM modules (*.mod *.s3m *.xm);;MIDI (*.mid *.midi);;AYFX effects (*.afb *.afx);;All files (*)</translation>
     </message>
     <message>
         <source>No se ha podido guardar %1.</source>
@@ -690,10 +706,6 @@ and tone</translation>
         <translation>The song cannot be played:</translation>
     </message>
     <message>
-        <source>no es una canción que se pueda abrir (.zxm, PT3, MOD, S3M o XM)</source>
-        <translation>it is not a song that can be opened (.zxm, PT3, MOD, S3M or XM)</translation>
-    </message>
-    <message>
         <source>Convertido %1: guárdalo como .zxm</source>
         <translation>Converted %1: save it as .zxm</translation>
     </message>
@@ -708,10 +720,6 @@ and tone</translation>
     <message>
         <source>Al abrir %1:</source>
         <translation>Opening %1:</translation>
-    </message>
-    <message>
-        <source>Música (*.zxm *.pt3 *.mod *.s3m *.xm);;Canciones de ZX-V (*.zxm);;Módulos PT3 (*.pt3);;Módulos MOD, S3M y XM (*.mod *.s3m *.xm);;Efectos AYFX (*.afb *.afx);;Todos los ficheros (*)</source>
-        <translation>Music (*.zxm *.pt3 *.mod *.s3m *.xm);;ZX-V songs (*.zxm);;PT3 modules (*.pt3);;MOD, S3M and XM modules (*.mod *.s3m *.xm);;AYFX effects (*.afb *.afx);;All files (*)</translation>
     </message>
     <message>
         <source>La canción ya no cabe en un PT3 (%1). ¿Guardarla como %2?</source>
@@ -1060,6 +1068,385 @@ and tone</translation>
     <message>
         <source>%1  las muestras %2</source>
         <translation>%1  samples %2</translation>
+    </message>
+</context>
+<context>
+    <name>MidiDialog</name>
+    <message>
+        <source>pianos</source>
+        <translation>pianos</translation>
+    </message>
+    <message>
+        <source>percusión afinada</source>
+        <translation>chromatic percussion</translation>
+    </message>
+    <message>
+        <source>órganos</source>
+        <translation>organs</translation>
+    </message>
+    <message>
+        <source>guitarras</source>
+        <translation>guitars</translation>
+    </message>
+    <message>
+        <source>bajos</source>
+        <translation>basses</translation>
+    </message>
+    <message>
+        <source>cuerdas</source>
+        <translation>strings</translation>
+    </message>
+    <message>
+        <source>conjuntos</source>
+        <translation>ensembles</translation>
+    </message>
+    <message>
+        <source>metales</source>
+        <translation>brass</translation>
+    </message>
+    <message>
+        <source>lengüetas</source>
+        <translation>reeds</translation>
+    </message>
+    <message>
+        <source>flautas</source>
+        <translation>pipes</translation>
+    </message>
+    <message>
+        <source>solistas</source>
+        <translation>synth leads</translation>
+    </message>
+    <message>
+        <source>fondos</source>
+        <translation>synth pads</translation>
+    </message>
+    <message>
+        <source>efectos</source>
+        <translation>synth effects</translation>
+    </message>
+    <message>
+        <source>étnicos</source>
+        <translation>ethnic</translation>
+    </message>
+    <message>
+        <source>percusión</source>
+        <translation>percussive</translation>
+    </message>
+    <message>
+        <source>efectos de sonido</source>
+        <translation>sound effects</translation>
+    </message>
+    <message>
+        <source>Nota plana</source>
+        <translation>Flat note</translation>
+    </message>
+    <message>
+        <source>Ataque y caída</source>
+        <translation>Attack and decay</translation>
+    </message>
+    <message>
+        <source>Pulsación</source>
+        <translation>Pluck</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Vibrato</translation>
+    </message>
+    <message>
+        <source>Bombo</source>
+        <translation>Kick</translation>
+    </message>
+    <message>
+        <source>Toms</source>
+        <translation>Toms</translation>
+    </message>
+    <message>
+        <source>Caja</source>
+        <translation>Snare</translation>
+    </message>
+    <message>
+        <source>Charles</source>
+        <translation>Hi-hat</translation>
+    </message>
+    <message>
+        <source>Platos</source>
+        <translation>Cymbals</translation>
+    </message>
+    <message>
+        <source>Sonidos WAV (*.wav);;Todos los ficheros (*)</source>
+        <translation>WAV sounds (*.wav);;All files (*)</translation>
+    </message>
+    <message>
+        <source>SoundFont (*.sf2);;Todos los ficheros (*)</source>
+        <translation>SoundFont (*.sf2);;All files (*)</translation>
+    </message>
+    <message>
+        <source>Convertir un MIDI</source>
+        <translation>Convert a MIDI file</translation>
+    </message>
+    <message>
+        <source>%1: %2 notas. ZX-V tiene seis voces en sus dos AY y doce pistas de muestras: elige con qué suena y qué toca cada canal, y escúchalo antes de convertirlo. Lo que elijas se guarda junto al MIDI (%3), para la próxima vez y para zxv-music.</source>
+        <translation>%1: %2 notes. ZX-V has six voices on its two AY chips and twelve sample tracks: choose what each channel sounds with and plays, and listen to it before converting it. What you choose is saved next to the MIDI file (%3), for next time and for zxv-music.</translation>
+    </message>
+    <message>
+        <source>SoundFont…</source>
+        <translation>SoundFont…</translation>
+    </message>
+    <message>
+        <source>Una SoundFont (.sf2) de General MIDI: los canales con «SoundFont» cogen de ella el sonido de su programa, y el kit, lo que no tenga WAV, de su batería.</source>
+        <translation>A General MIDI SoundFont (.sf2): channels set to “SoundFont” take the sound of their program from it, and the kit takes whatever has no WAV from its drums.</translation>
+    </message>
+    <message>
+        <source>Sin SoundFont</source>
+        <translation>No SoundFont</translation>
+    </message>
+    <message>
+        <source>Sonido</source>
+        <translation>Sound</translation>
+    </message>
+    <message>
+        <source>Tecla del WAV</source>
+        <translation>WAV key</translation>
+    </message>
+    <message>
+        <source>Instrumento AY</source>
+        <translation>AY instrument</translation>
+    </message>
+    <message>
+        <source>SoundFont</source>
+        <translation>SoundFont</translation>
+    </message>
+    <message>
+        <source>En las voces de los AY, o en las pistas de muestras: con un WAV tuyo, con una onda que hace el conversor o con el sonido de su programa en la SoundFont.</source>
+        <translation>On the AY voices, or on the sample tracks: with a WAV of your own, with a wave the converter makes or with its program's sound in the SoundFont.</translation>
+    </message>
+    <message>
+        <source>Cuántas notas a la vez puede tocar (hasta 6 en el AY y 12 en las muestras): las de un acorde que no caben no suenan (se pierden las de en medio).</source>
+        <translation>How many notes it can play at once (up to 6 on the AY and 12 on the samples): the notes of a chord that don&apos;t fit are not played (the middle ones are lost).</translation>
+    </message>
+    <message>
+        <source>Sus teclas son las de la batería de General MIDI: bombo, caja, charles, toms y platos, con el kit o con el ruido del AY.</source>
+        <translation>Its keys are General MIDI drum keys: kick, snare, hi-hat, toms and cymbals, with the kit or with the AY&apos;s noise.</translation>
+    </message>
+    <message>
+        <source>La SoundFont</source>
+        <translation>The SoundFont</translation>
+    </message>
+    <message>
+        <source>Lo que no tenga WAV, de la batería de la SoundFont</source>
+        <translation>Whatever has no WAV, from the SoundFont's drums</translation>
+    </message>
+    <message>
+        <source>Kit de batería (%1)…</source>
+        <translation>Drum kit (%1)…</translation>
+    </message>
+    <message>
+        <source>SoundFont: %1</source>
+        <translation>SoundFont: %1</translation>
+    </message>
+    <message>
+        <source>Usa %1 de las 6 voces</source>
+        <translation>Uses %1 of the 6 voices</translation>
+    </message>
+    <message>
+        <source> y %1 de las 12 pistas de muestras (las muestras, %2 KB de %3)</source>
+        <translation> and %1 of the 12 sample tracks (the samples, %2 KB of %3)</translation>
+    </message>
+    <message>
+        <source>. Rejilla de %1 por negra</source>
+        <translation>. Grid of %1 per quarter note</translation>
+    </message>
+    <message>
+        <source>Rejilla:</source>
+        <translation>Grid:</translation>
+    </message>
+    <message>
+        <source>%1 filas por negra</source>
+        <translation>%1 rows per quarter note</translation>
+    </message>
+    <message>
+        <source>Cuántas filas tiene una negra: 4 son semicorcheas; 3, 6 y 12 dan tresillos. Cada nota empieza y acaba en la fila más cercana.</source>
+        <translation>How many rows a quarter note has: 4 are sixteenth notes; 3, 6 and 12 give triplets. Each note starts and ends on the nearest row.</translation>
+    </message>
+    <message>
+        <source>Al tempo de un PT3 (50 pasos por segundo)</source>
+        <translation>At a PT3 tempo (50 steps per second)</translation>
+    </message>
+    <message>
+        <source>Para guardarla luego como .pt3: el tempo, el del PT3, y la velocidad que más se acerca al del MIDI.</source>
+        <translation>To save it as .pt3 later: the PT3&apos;s tempo, and the speed that comes closest to the MIDI file&apos;s.</translation>
+    </message>
+    <message>
+        <source>Libres para SAMPLE:</source>
+        <translation>Free for SAMPLE:</translation>
+    </message>
+    <message>
+        <source> KB</source>
+        <translation> KB</translation>
+    </message>
+    <message>
+        <source>Lo que dejan libre las muestras de la canción de los 96 KB de la memoria de sonido, para los sonidos de SAMPLE.</source>
+        <translation>What the song&apos;s samples leave free of the 96 KB of sound memory, for SAMPLE sounds.</translation>
+    </message>
+    <message>
+        <source>Kit de batería…</source>
+        <translation>Drum kit…</translation>
+    </message>
+    <message>
+        <source>Un WAV para el bombo, los toms, la caja, los charles y los platos: suenan en las pistas de muestras; lo que no tenga WAV, con el ruido del AY.</source>
+        <translation>A WAV for the kick, toms, snare, hi-hats and cymbals: they play on the sample tracks; whatever has no WAV, with the AY&apos;s noise.</translation>
+    </message>
+    <message>
+        <source>Canal</source>
+        <translation>Channel</translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Programa</source>
+        <translation>Program</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>A la vez</source>
+        <translation>At once</translation>
+    </message>
+    <message>
+        <source>Voces</source>
+        <translation>Voices</translation>
+    </message>
+    <message>
+        <source>Octava</source>
+        <translation>Octave</translation>
+    </message>
+    <message>
+        <source>Batería</source>
+        <translation>Drums</translation>
+    </message>
+    <message>
+        <source>canal de batería</source>
+        <translation>drum channel</translation>
+    </message>
+    <message>
+        <source>1 · %1</source>
+        <translation>1 · %1</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>AY</source>
+        <translation>AY</translation>
+    </message>
+    <message>
+        <source>WAV…</source>
+        <translation>WAV…</translation>
+    </message>
+    <message>
+        <source>Seno</source>
+        <translation>Sine</translation>
+    </message>
+    <message>
+        <source>Sierra</source>
+        <translation>Saw</translation>
+    </message>
+    <message>
+        <source>Triangular</source>
+        <translation>Triangle</translation>
+    </message>
+    <message>
+        <source>la suya</source>
+        <translation>its own</translation>
+    </message>
+    <message>
+        <source>La tecla (60, el C central) que suena a la frecuencia del WAV; «la suya», la que dice el WAV, o el C central.</source>
+        <translation>The key (60, middle C) that plays at the WAV&apos;s rate; “its own”, the one the WAV says, or middle C.</translation>
+    </message>
+    <message>
+        <source>Ninguna</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>Por la familia: %1</source>
+        <translation>By family: %1</translation>
+    </message>
+    <message>
+        <source>Octavas arriba (o abajo).</source>
+        <translation>Octaves up (or down).</translation>
+    </message>
+    <message>
+        <source>Convertir</source>
+        <translation>Convert</translation>
+    </message>
+    <message>
+        <source>Escuchar</source>
+        <translation>Listen</translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>Por defecto</source>
+        <translation>Defaults</translation>
+    </message>
+    <message>
+        <source>WAV: %1</source>
+        <translation>WAV: %1</translation>
+    </message>
+    <message>
+        <source>El WAV del canal %1</source>
+        <translation>The WAV for channel %1</translation>
+    </message>
+    <message>
+        <source>Kit de batería</source>
+        <translation>Drum kit</translation>
+    </message>
+    <message>
+        <source>Un WAV por pieza: suena en las pistas de muestras, a su altura (los toms, según la tecla). Lo que no tenga WAV suena con el ruido del AY.</source>
+        <translation>One WAV per piece: it plays on the sample tracks, at its pitch (the toms, by key). Whatever has no WAV plays with the AY&apos;s noise.</translation>
+    </message>
+    <message>
+        <source>Elegir…</source>
+        <translation>Choose…</translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>(con el AY)</source>
+        <translation>(with the AY)</translation>
+    </message>
+    <message>
+        <source>No se puede convertir.</source>
+        <translation>It cannot be converted.</translation>
+    </message>
+    <message>
+        <source>Automática (%1 por negra)</source>
+        <translation>Automatic (%1 per quarter note)</translation>
+    </message>
+    <message>
+        <source>Automáticas (%1)</source>
+        <translation>Automatic (%1)</translation>
+    </message>
+    <message>
+        <source> (%1 notas fuera, van a la fila más cercana)</source>
+        <translation> (%1 notes off it, moved to the nearest row)</translation>
+    </message>
+    <message>
+        <source>. Velocidad %1 y tempo %2 (el MIDI empieza a %3 negras por minuto).</source>
+        <translation>. Speed %1 and tempo %2 (the MIDI file starts at %3 quarter notes per minute).</translation>
+    </message>
+    <message>
+        <source> %1 notas no caben y no suenan.</source>
+        <translation> %1 notes don&apos;t fit and are not played.</translation>
     </message>
 </context>
 <context>

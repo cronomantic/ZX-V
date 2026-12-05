@@ -102,13 +102,13 @@ cosas (las explica [How it works][how]):
 
 ## Las versiones
 
-Esta página es la de la **v1.19.0-zxv.8**, que sale junto con ZX-V 0.12.0:
+Esta página es la de la **v1.19.0-zxv.9**, que sale junto con ZX-V 0.13.0:
 `zxv.bas` con los modos, las páginas, los sprites, las figuras, los mapas de
 tiles (`TILE`, `MAPDIM`, `MAP`, `CELL`...), el modo 7 (`TEXTURE`, `FLOOR`,
 `FLOORMAP`, `ROTATE`, `ROTATEMAP`), las tramas (`PATTERN`, `PATTERNBITS`),
 el teclado, los cuatro mandos, los AY, la música (`.zxm`, PT3, TurboSound, VGM...),
 los efectos y los sonidos grabados; `SAVE`, `LOAD` y `VERIFY`; las
-bibliotecas del SDK (`zxvinput.bas`... `zxv3d.bas`); y las opciones
+bibliotecas del SDK (`zxvinput.bas`... `zxv3d.bas`, con `POINT3D`); y las opciones
 `--loading-screen`, `--embed` y `--code-bank`. Sus programas necesitan ZX-V
 0.7.0 o posterior, y los sonidos grabados (`SAMPLE`), ZX-V 0.10.0 o
 posterior. Cada entrada de la [documentación del fork][fork] dice desde qué
@@ -123,12 +123,14 @@ con «the ROM has no banks», las tramas salen de color liso y esos planos del
 modo 7 no se dibujan bien. Cada entrada de la documentación del fork dice
 qué ROM necesita. Los mandos 2 y 3, y el fuego 4, L y R, son de la
 **especificación 0.3**, la de ZX-V 0.12.0 o posterior: con una ROM anterior se
-leen a 0.
+leen a 0. Con la **especificación 0.4**, la de ZX-V 0.13.0 o posterior,
+`CTRLPRESSED` cuenta también un toque rápido que llegó y se fue durante un
+frame largo.
 
 ## Instalarlo
 
-**En Windows:** descarga `zxbasic-1.19.0-zxv.8-win64.zip` de la
-[página de la versión](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.8)
+**En Windows:** descarga `zxbasic-1.19.0-zxv.9-win64.zip` de la
+[página de la versión](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.9)
 y descomprímelo donde quieras. Trae `zxbc.exe`, que no necesita Python.
 
 **En Linux y macOS:** descarga el código de esa misma página, o clona la

@@ -66,3 +66,6 @@ parte: `LOAD "platformer"` lo carga y `RUN` lo arranca.
 
 En el emulador, una vuelta del bucle del juego (unas 60 sentencias) cabe de
 sobra en dos frames.
+
+Los mensajes van en el idioma de la máquina, español o inglés (`PEEK
+536872736` y `PEEK 536872737`, sus dos letras).

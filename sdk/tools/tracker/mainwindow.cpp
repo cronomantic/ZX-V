@@ -38,6 +38,7 @@
 
 #include "audio.h"
 #include "channels.h"
+#include "midi.h"
 #include "editor.h"
 #include "ayresult.h"
 #include "lines.h"
@@ -1768,6 +1769,8 @@ bool MainWindow::open(const QString &path, uint64_t channels, bool ask)
         return false;
     }
     std::vector<uint8_t> bytes(data.begin(), data.end());
+    if (isMidi(bytes))
+        return openMidi(path, bytes, ask);
     /* De más de 12 canales con notas, cuáles van. */
     if (!channels && ask) {
         ModuleChannels ch = moduleChannels(bytes);
@@ -1783,7 +1786,7 @@ bool MainWindow::open(const QString &path, uint64_t channels, bool ask)
     TuneFormat format = FORMAT_NONE;
     int r = loadTune(bytes, t, w, &format, channels);
     if (r != TUNE_OK) {
-        QString why = r == TUNE_UNKNOWN ? tr("no es una canción que se pueda abrir (.zxm, PT3, MOD, S3M o XM)")
+        QString why = r == TUNE_UNKNOWN ? tr("no es una canción que se pueda abrir (.zxm, PT3, MOD, S3M, XM o MIDI)")
                                         : tr("está cortado o dañado");
         QMessageBox::warning(this, tr("Abrir"), tr("%1: %2.").arg(QFileInfo(path).fileName(), why));
         return false;
@@ -1821,14 +1824,60 @@ bool MainWindow::open(const QString &path, uint64_t channels, bool ask)
     return true;
 }
 
+/* Un MIDI se convierte (D126): con el diálogo, o sin preguntar con lo
+ * guardado junto a él (cancion.mid.json) o lo de por defecto. Lo elegido en
+ * el diálogo se guarda ahí. Se guarda como .zxm (otro fichero). */
+bool MainWindow::openMidi(const QString &path, const std::vector<uint8_t> &bytes, bool ask)
+{
+    QString name = QFileInfo(path).fileName();
+    zxm_midi_opts_t o;
+    loadMidiMap(path, o);
+    if (ask) {
+        MidiDialog d(path, bytes, o, this);
+        connect(&d, &MidiDialog::play, this, [this](const std::vector<uint8_t> &zxm) {
+            engine_.stop();
+            engine_.stopPreview();
+            Engine::Play p;
+            p.data = zxm;
+            playing_ = engine_.play(p);
+        });
+        connect(&d, &MidiDialog::stop, this, &MainWindow::stop);
+        if (d.exec() != QDialog::Accepted)
+            return false;
+        o = d.opts();
+        if (!saveMidiMap(path, bytes, o))
+            QMessageBox::warning(this, tr("Abrir"),
+                                 tr("No se pueden guardar los ajustes en %1.")
+                                     .arg(QDir::toNativeSeparators(path + QStringLiteral(".json"))));
+    }
+    Warnings w;
+    std::vector<uint8_t> zxm = midiToZxm(path, bytes, o, w);
+    Tune t;
+    Warnings w2;
+    if (zxm.empty() || loadTune(zxm, t, w2) != TUNE_OK) {
+        QStringList why;
+        for (const std::string &x : w)
+            why << QString::fromStdString(x);
+        QMessageBox::warning(this, tr("Abrir"),
+                             tr("%1: no es un MIDI que se pueda convertir (%2).").arg(name, why.join(QStringLiteral("; "))));
+        return false;
+    }
+    stop();
+    ed_->setTune(t, QString(), FORMAT_NONE);
+    message(tr("Convertido %1: guárdalo como .zxm").arg(QDir::toNativeSeparators(path)));
+    showWarnings(tr("Abrir"), tr("Al convertir %1:").arg(name), w);
+    return true;
+}
+
 void MainWindow::openDialog()
 {
     if (!maybeSave())
         return;
     QString path = QFileDialog::getOpenFileName(
         this, tr("Abrir"), settings_->value("files/dir").toString(),
-        tr("Música (*.zxm *.pt3 *.mod *.s3m *.xm);;Canciones de ZX-V (*.zxm);;Módulos PT3 (*.pt3);;"
-           "Módulos MOD, S3M y XM (*.mod *.s3m *.xm);;Efectos AYFX (*.afb *.afx);;Todos los ficheros (*)"));
+        tr("Música (*.zxm *.pt3 *.mod *.s3m *.xm *.mid *.midi);;Canciones de ZX-V (*.zxm);;Módulos PT3 (*.pt3);;"
+           "Módulos MOD, S3M y XM (*.mod *.s3m *.xm);;MIDI (*.mid *.midi);;Efectos AYFX (*.afb *.afx);;"
+           "Todos los ficheros (*)"));
     if (path.isEmpty())
         return;
     settings_->setValue("files/dir", QFileInfo(path).absolutePath());

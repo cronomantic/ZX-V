@@ -21,6 +21,10 @@ goes to the banks. The variables of each stage (the `DIM`s outside its
 functions) stay in the resident part, like those of `fases.bas`: the whole
 program sees them and they are not lost when the other bank loads.
 
+The texts follow the machine's language, Spanish or English: `tr$` picks one
+of the two by the system variable LANG (`PEEK(ULONG, 536872736)`, 29541 for
+`es`), as in Petit Soccer.
+
 ## Building it
 
 You need the ZX Basic fork (`cronomantic/zxbasic`), v1.19.0-zxv.7 or later

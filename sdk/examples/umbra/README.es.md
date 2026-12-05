@@ -158,7 +158,7 @@ segundo AY; la música, en el primero.
   la columna de la textura. Se escribe directamente en la página de vídeo,
   un byte por línea: los dos píxeles del byte, del mismo color.
 - **El suelo y el techo, con el modo 7:** la misma cámara que los rayos
-  (`zxv_m7_camera`, con la misma tabla de senos que el motor) da las líneas
+  (`zxv_m7_camera`, con el seno de `zxv_math.h`, que es el del motor) da las líneas
   del suelo; el techo usa las del otro lado del horizonte. Solo se dibujan
   las líneas que alguna pared deja ver.
 - **Los colores, con paletas (D90):** con la tabla por línea, cada línea de
@@ -204,7 +204,10 @@ segundo AY; la música, en el primero.
 - **La memoria de vídeo que no se ve:** en el modo 0 la pantalla solo usa
   24 KB de cada página de vídeo de 96. Ahí van las texturas, ya listas para
   el motor (la página 0), y los sprites preparados y lo que se cargue de la
-  tarjeta (la página 1).
+  tarjeta (la página 1). Las colocan las macros del SDK (`ZXV_VRAM0_DATA`,
+  `ZXV_VRAM1_DATA`): si algo no cupiera o se pisara, el programa no
+  enlazaría. Y si los gráficos de dentro no cupieran, el juego lo diría al
+  empezar en vez de dejar algo sin dibujar.
 - **Sin coma flotante:** las posiciones van en coma fija 16.16, en celdas;
   los ángulos, en 1/1024 de vuelta.
 - **A 60 imágenes por segundo:** las velocidades van por segundo

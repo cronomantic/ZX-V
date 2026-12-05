@@ -243,7 +243,8 @@ anything.
 | Mode 0 / Mode 1 | Switches the editor to the other mode: see [The editor in mode 0](#the-editor-in-mode-0) |
 | Key click off / Key click on | Every key in the editor clicks, as on the 128K. This option turns the click off or back on; the machine remembers it when switched off |
 | Date and time | Sets the machine's clock: see [The date and time](#the-date-and-time) |
-| Update firmware | On the real machine, updates its firmware from the `zxv-update.bin` file on the SD card: see [The firmware](../hardware/firmware.md#updating). In the emulator it only says that there is nothing to update |
+| Update firmware | On the real machine, updates its firmware from the `zxv-update.bin` file on the SD card: see [The firmware](../hardware/firmware.md#updating). In the emulator, the box says that it only works on the real machine |
+| Wi-Fi | With a Pico 2 W as the CPU, joins the machine to a Wi-Fi network and pairs the PCs that send it programs: see [Loading programs over Wi-Fi](../hardware/firmware.md#loading-programs-over-wi-fi-pico-2-w). Without a radio (with a Pico 2) or in the emulator, the box says why not |
 | Copy here, Move here, Delete lines | Only with a block marked: see [Blocks of lines](#blocks-of-lines) |
 
 Renumber and Print work with the stored program: if the line you are on has
@@ -296,7 +297,7 @@ The line just above the bar shows:
 
 | Message | When |
 |---|---|
-| `© 2026 Cronomantic  ZX-V 0.12.0` | When ZX-V starts, and after `NEW`: the copyright and the ROM version |
+| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 0.13.0`) | When ZX-V starts, and after `NEW` |
 | `The clock is not set: EDIT > Date and time` | Instead of the copyright when ZX-V starts, if the clock has no time: see [The date and time](#the-date-and-time) |
 | An error in red, such as `C Nonsense in BASIC` | When a line you tried to store or run has a mistake |
 | `Program renumbered`, `Cannot renumber` | After the Renumber option |

@@ -25,11 +25,19 @@ Los colores de cada cara salen de su material (usemtl):
     oscuro;
   - --mat NOMBRE=OSCURO,CLARO[,two][,flat][,decal] para cambiar uno: two, se
     ve por los dos lados; flat, sin luz; decal, va pegado encima de otra
-    cara (una puerta en una pared) y se dibuja después de ella;
+    cara (una puerta en una pared) y se dibuja después de ella (sale justo
+    detrás de su cara, la del mismo lado y en su plano, aunque en el .obj
+    esté en otro sitio);
   - sin material, --default OSCURO,CLARO (por defecto 1,9: azul).
 
 Opciones: --size S, --keep-origin, --mat ..., --default ..., --two-sided
-(todas las caras, de los dos lados).
+(todas las caras, de los dos lados), --bsp.
+
+Con --bsp, el árbol de las caras (zxv_model.bsp): las caras se ordenan en
+un árbol por sus planos (partiendo las que se cruzan con el plano de otra),
+y zxv_3d dibuja el modelo en el orden correcto desde cualquier lado, aunque
+tenga caras grandes o no sea convexo, y sin mezclarlo con los demás. No
+vale con --bas.
 
 Con --bas, sale ZX Basic para zxv3d.bas (en el fork de ZX Basic, ZX-V D111)
 en lugar de C: las matrices NOMBRE_v (x, y, z de cada vértice, Integer) y
@@ -226,6 +234,197 @@ class Flat:
         return None
 
 
+def place_decals(out_faces, iverts, src):
+    """Cada calca, justo detrás de su cara (zxv_3d la dibuja después de la
+    cara anterior del modelo): la del mismo lado, en su plano (o un poco por
+    debajo de la calca) y con el centro de la calca dentro; si hay varias,
+    la más cercana por debajo, que puede ser otra calca. Las que no tienen
+    cara se quedan donde estaban, con un aviso."""
+    def plane(idx):
+        p = [iverts[k] for k in idx]
+        n = [0.0, 0.0, 0.0]
+        for i, a in enumerate(p):
+            b = p[(i + 1) % len(p)]
+            n[0] += (a[1] - b[1]) * (a[2] + b[2])
+            n[1] += (a[2] - b[2]) * (a[0] + b[0])
+            n[2] += (a[0] - b[0]) * (a[1] + b[1])
+        ln = math.sqrt(sum(x * x for x in n)) or 1.0
+        n = [x / ln for x in n]
+        c = [sum(v[k] for v in p) / len(p) for k in range(3)]
+        return n, sum(n[k] * c[k] for k in range(3)), c, p
+
+    def inside(pt, poly, n):
+        drop = max(range(3), key=lambda k: abs(n[k]))
+        i0, i1 = [k for k in range(3) if k != drop]
+        x, y, ins = pt[i0], pt[i1], False
+        for i, a in enumerate(poly):
+            b = poly[(i + 1) % len(poly)]
+            if (a[i1] > y) != (b[i1] > y) and a[i0] + (y - a[i1]) * (b[i0] - a[i0]) / (b[i1] - a[i1]) > x:
+                ins = not ins
+        return ins
+    span = max(max(v[k] for v in iverts) - min(v[k] for v in iverts) for k in range(3)) or 1
+    tol = span * 0.02                                   # lo que se puede levantar una calca
+    info = [plane(f[1]) for f in out_faces]
+    host = {}
+    for i, (c, idx, decal, lineno) in enumerate(out_faces):
+        if not decal:
+            continue
+        n, d, cen, _ = info[i]
+        best = None
+        for j, (nj, dj, _, pj) in enumerate(info):
+            if j == i or sum(n[k] * nj[k] for k in range(3)) < 0.99:
+                continue
+            lift = d - dj
+            # La más cercana por debajo; en el mismo plano, mejor una cara que otra calca.
+            key = (lift if lift > 1 else 0, 1 if out_faces[j][2] else 0)
+            if -1 <= lift <= tol and inside(cen, pj, nj) and (best is None or key < best[0]):
+                best = (key, j)
+        if best is None:
+            print(f"obj2c: aviso: {src}:{lineno}: una calca (decal) que no está sobre ninguna cara",
+                  file=sys.stderr)
+        else:
+            host[i] = best[1]
+    after = {}
+    for i, j in host.items():
+        after.setdefault(j, []).append(i)
+    out = []
+
+    def emit(i):
+        out.append(out_faces[i][:2])
+        for k in after.get(i, []):
+            emit(k)
+    for i, f in enumerate(out_faces):
+        if i not in host:
+            emit(i)
+    if len(out) != len(out_faces):                     # un ciclo (dos calcas una sobre otra, en el mismo plano)
+        return [f[:2] for f in out_faces]
+    return out
+
+
+def build_bsp(faces, iverts, corner_first):
+    """El árbol de las caras (convexas): cada cara parte el espacio por su
+    plano; las de delante (hacia donde mira su normal, la de sus vértices en
+    orden) y las de detrás, en dos subárboles. Una cara que se cruza con el
+    plano se parte en dos (con vértices nuevos en iverts). Devuelve las caras
+    en el orden del árbol (la raíz, la 0) y, por cada una, sus hijos de
+    delante y de detrás (-1: ninguno)."""
+    index = {tuple(v): i for i, v in enumerate(iverts)}
+
+    def vid(p):
+        key = tuple(int(round(c)) for c in p)
+        if key not in index:
+            index[key] = len(iverts)
+            iverts.append(list(key))
+        return index[key]
+
+    def plane(idx):
+        p = [iverts[k] for k in idx]
+        n = [0.0, 0.0, 0.0]
+        for i, a in enumerate(p):
+            b = p[(i + 1) % len(p)]
+            n[0] += (a[1] - b[1]) * (a[2] + b[2])
+            n[1] += (a[2] - b[2]) * (a[0] + b[0])
+            n[2] += (a[0] - b[0]) * (a[1] + b[1])
+        ln = math.sqrt(sum(x * x for x in n)) or 1.0
+        n = [x / ln for x in n]
+        c = [sum(v[j] for v in p) / len(p) for j in range(3)]
+        return n, sum(n[j] * c[j] for j in range(3))
+
+    EPS = 0.75                                          # en unidades del modelo (las de los vértices)
+
+    def classify(face, pl):
+        n, d = pl
+        ds = [sum(n[j] * iverts[k][j] for j in range(3)) - d for k in face[1]]
+        if all(abs(x) <= EPS for x in ds):              # en el plano: del lado al que mira
+            n2, _ = plane(face[1])
+            return ('front' if sum(a * b for a, b in zip(n, n2)) > 0 else 'back'), ds
+        if all(x >= -EPS for x in ds):
+            return 'front', ds
+        if all(x <= EPS for x in ds):
+            return 'back', ds
+        return 'split', ds
+
+    def split(face, ds):
+        c, idx = face
+        fr, bk = [], []
+        n = len(idx)
+        for i in range(n):
+            a, b = idx[i], idx[(i + 1) % n]
+            da, db = ds[i], ds[(i + 1) % n]
+            if da >= -EPS:
+                fr.append(a)
+            if da <= EPS:
+                bk.append(a)
+            if (da > EPS and db < -EPS) or (da < -EPS and db > EPS):
+                t = da / (da - db)
+                pa, pb = iverts[a], iverts[b]
+                k = vid([pa[j] + (pb[j] - pa[j]) * t for j in range(3)])
+                fr.append(k)
+                bk.append(k)
+        out = []
+        for part in (fr, bk):
+            seq = []
+            for k in part:
+                if not seq or seq[-1] != k:
+                    seq.append(k)
+            while len(seq) > 1 and seq[0] == seq[-1]:
+                seq.pop()
+            if len(seq) >= 3 and Flat([iverts[k] for k in seq]).s:
+                out.append((c, corner_first(seq)))
+            else:
+                out.append(None)
+        return out
+
+    order, kids = [], []
+
+    def build(lst):
+        if not lst:
+            return -1
+        # El que menos caras parte (y, a igualdad, el que mejor reparte).
+        best, bi = None, 0
+        step = max(1, len(lst) // 40)
+        for i in range(0, len(lst), step):
+            pl = plane(lst[i][1])
+            fr = bk = sp = 0
+            for j, g in enumerate(lst):
+                if j == i:
+                    continue
+                k, _ = classify(g, pl)
+                fr += k == 'front'
+                bk += k == 'back'
+                sp += k == 'split'
+            score = sp * 8 + abs(fr - bk)
+            if best is None or score < best:
+                best, bi = score, i
+        node = lst[bi]
+        pl = plane(node[1])
+        me = len(order)
+        order.append(node)
+        kids.append([-1, -1])
+        front, back = [], []
+        for j, g in enumerate(lst):
+            if j == bi:
+                continue
+            k, ds = classify(g, pl)
+            if k == 'front':
+                front.append(g)
+            elif k == 'back':
+                back.append(g)
+            else:
+                f, b = split(g, ds)
+                if f:
+                    front.append(f)
+                if b:
+                    back.append(b)
+        kids[me][0] = build(front)
+        kids[me][1] = build(back)
+        return me
+
+    sys.setrecursionlimit(10000)
+    build(list(faces))
+    return order, kids
+
+
 def write(out, lines):
     try:
         with open(out, "w", encoding="utf-8", newline="\n") as f:
@@ -235,6 +434,9 @@ def write(out, lines):
 
 
 def main(argv):
+    if argv and argv[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
     opts = {"--size": "2", "--default": "1,9"}
     mat_over = {}
     flags = set()
@@ -253,7 +455,7 @@ def main(argv):
             else:
                 opts[a] = argv[i + 1]
             i += 2
-        elif a in ("--keep-origin", "--two-sided", "--bas"):
+        elif a in ("--keep-origin", "--two-sided", "--bas", "--bsp"):
             flags.add(a)
             i += 1
         elif a.startswith("--"):
@@ -384,18 +586,25 @@ def main(argv):
     out_faces, flat_faces = [], 0
     for m, idx, lineno in faces:
         c = colours(m)
+        decal = "ZXV_3D_DECAL" in c if "--bas" not in flags else bool(int(c) & 0x400)
         fl = Flat([iverts[k] for k in idx])
         if not fl.s:
             flat_faces += 1                             # sin área: no se vería
             continue
         if len(idx) <= 32 and fl.convex(list(range(len(idx)))):
-            out_faces.append((c, corner_first(idx)))
+            out_faces.append((c, corner_first(idx), decal, lineno))
             continue
         if fl.crosses_itself():
             print(f"obj2c: aviso: {src}:{lineno}: la cara se cruza consigo misma: no saldrá como en el .obj",
                   file=sys.stderr)
         for piece in fl.pieces(32):                     # no convexa o de más de 32 lados
-            out_faces.append((c, corner_first([idx[k] for k in piece])))
+            out_faces.append((c, corner_first([idx[k] for k in piece]), decal, lineno))
+    out_faces = place_decals(out_faces, iverts, src)
+    bsp = None
+    if "--bsp" in flags:
+        if "--bas" in flags:
+            die("--bsp no vale con --bas (zxv3d.bas no tiene el árbol)")
+        out_faces, bsp = build_bsp(out_faces, iverts, corner_first)
     if flat_faces:
         print(f"obj2c: aviso: {flat_faces} caras sin área (vértices repetidos, en línea o que se cruzan) se quitan",
               file=sys.stderr)
@@ -442,7 +651,16 @@ def main(argv):
     for c, idx in out_faces:
         lines.append(f"    {len(idx)}, {c}, " + ", ".join(str(k) for k in idx) + ",")
     lines.append("};")
-    lines.append(f"const zxv_model {name} = {{ {name}_v, {name}_f, {len(iverts)}, {len(out_faces)}, {scale} }};")
+    if bsp is not None:
+        lines.append(f"static const int16_t {name}_bsp[{len(bsp)}][2] = {{")
+        for fr, bk in bsp:
+            lines.append(f"    {{ {fr}, {bk} }},")
+        lines.append("};")
+        lines.append(f"const zxv_model {name} = {{ {name}_v, {name}_f, {len(iverts)}, {len(out_faces)}, {scale}, "
+                     f"{name}_bsp }};")
+    else:
+        lines.append(f"const zxv_model {name} = {{ {name}_v, {name}_f, {len(iverts)}, {len(out_faces)}, {scale}, "
+                     f"NULL }};")
     write(out, lines)
     print(f"obj2c: {len(iverts)} vértices, {len(out_faces)} caras")
     return 0

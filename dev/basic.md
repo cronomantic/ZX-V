@@ -80,7 +80,7 @@ virtual de 64 KB** que el intérprete traduce:
 | 0–16383 (ROM) | `PEEK` devuelve 0, excepto la fuente en 15616 (`0x3D00`), que contiene la fuente de ZX-V |
 | 16384–22527 (pantalla) | `POKE` dibuja en la VRAM con la tinta y el papel de la sombra de atributos. `PEEK` lee una sombra de la pantalla Spectrum (6.144 B) |
 | 22528–23295 (atributos) | `POKE` cambia los colores de la celda (repinta sus píxeles). `PEEK` lee la sombra de atributos |
-| 23552–23733 (variables del sistema) | Se emulan las que usan los programas: `LAST K` (23560), `CHARS` (23606), `BORDCR` (23624), `PROG` (23635, siempre 23755), `FLAGS2` (23658, bloqueo de mayúsculas), `DF SZ` (23659), `SEED` (23670), `FRAMES` (23672, en cincuentavos de segundo como en el 48K, aunque la máquina va a 60 imágenes por segundo: D81), `UDG` (23675), `COORDS` (23677), `S POSN` (23688), `SCR CT` (23692), `ATTR P`/`MASK P`/`ATTR T`/`MASK T`/`P FLAG` (23693–23697) y `RAMTOP` (23730). El resto se guarda y se lee como memoria normal |
+| 23552–23733 (variables del sistema) | Se emulan las que usan los programas: `LAST K` (23560; la pone al día cada tecla que llega, como la interrupción del Spectrum: con el programa en marcha, `PEEK 23560` vacía la cola de teclas en ella, y `PAUSE` la deja con la tecla que la acaba; códigos del Spectrum: cursores 8–11, Retroceso 12, Enter 13, letras en mayúscula con el bloqueo), `CHARS` (23606), `BORDCR` (23624), `PROG` (23635, siempre 23755), `FLAGS2` (23658, bloqueo de mayúsculas), `DF SZ` (23659), `SEED` (23670), `FRAMES` (23672, en cincuentavos de segundo como en el 48K, aunque la máquina va a 60 imágenes por segundo: D81), `UDG` (23675), `COORDS` (23677), `S POSN` (23688), `SCR CT` (23692), `ATTR P`/`MASK P`/`ATTR T`/`MASK T`/`P FLAG` (23693–23697) y `RAMTOP` (23730). El resto se guarda y se lee como memoria normal |
 | 65368–65535 (UDG) | Los 21 UDG (A–U). `POKE USR "a"+n, valor` funciona |
 | 23296–65535 (resto) | Memoria de respaldo de 42 KB: lo que se escribe con `POKE` se lee con `PEEK` |
 
@@ -359,7 +359,7 @@ de su número (desde `0x80`), para que el formato de las líneas siga siendo el
 del Spectrum. Las sentencias solo se reconocen al principio de una sentencia,
 así que no estropean programas que usen esos nombres como variables; las
 funciones (`TIME`, `JOY`, `KEY`, `ERR`, `ERL`, `HIT`, `CELL`, `PIXEL`, `MOUSE`,
-`CLOCK`, `DIR$`, `MUSIC`, `SFX`) y
+`CLOCK`, `DIR$`, `MUSIC`, `SFX`, `SAMPLE`, `FREE`) y
 `ELSE` se reconocen en cualquier sitio. `PLAY` lleva el token del 128K (`0xA4`), así que
 los programas del 128K que lo usan se cargan tal cual.
 
@@ -435,6 +435,7 @@ Si no existe: `X Label not found`. Las etiquetas no cambian al renumerar.
 | `RASTER SCROLL y1, y2, x[, y]` | Las líneas `y1` a `y2` tienen su propio scroll horizontal `x` y, si se da `y`, enseñan las líneas de la página desde la `y` (pantallas partidas con scroll independiente) |
 | `RASTER` | Quita la tabla por línea |
 | `SCROLL x, y` | Desplaza la imagen sin tocar la VRAM, de forma circular: en la esquina superior izquierda se ve el píxel `(x, y)` de la página. `SCROLL` solo lo quita |
+| `SCROLL LINE [desde, hasta]` | Sube una fila de texto la parte superior de la pantalla, o las filas `desde` a `hasta` (también las de la inferior), sin el aviso `scroll?`; la fila de abajo queda con `ATTR P` y la posición de `PRINT` no cambia. Como `USR 3582` y `USR 3280` del Spectrum (D215) |
 
 - **Tabla por línea:** `RASTER` escribe en la tabla por línea de la máquina
   ([spec.md §4.7](spec.md)), que la pantalla aplica línea a línea sin gastar
@@ -529,6 +530,7 @@ Solo como órdenes directas (en un programa dan `C Nonsense in BASIC`):
 | Palabra clave | Efecto |
 |---|---|
 | `TIME` | Frames desde el arranque (60 por segundo) |
+| `FREE` | Bytes libres para el programa y las variables, los de la barra del editor (D215) |
 | `JOY n` | Mando 0 o 1: bits 0–8 (derecha, izquierda, abajo, arriba, fuego 1–3, start y select) o 0 si no está conectado |
 | `JOY n, modo` | El mando `n` se presenta también como teclas: 0 no, 1 Sinclair 1, 2 Sinclair 2, 3 Cursor (ver §5). Un `n` fuera de 0–1 o un modo fuera de 0–3 da `B Integer out of range`, como la función `JOY n` |
 | `KEY n` | 1 si la tecla está pulsada ahora: `n` es el código de una letra, una cifra, Enter (13), espacio (32), los cursores (8–11) o Borrar (12), o 256 más un código de uso HID para las demás |
@@ -728,7 +730,7 @@ Diferencias conocidas:
 - `USR` con una dirección menor que 65536 da el error `S Z80 code not
   supported`; con una dirección real ejecuta código RISC-V.
 - Las excepciones del código nativo vuelven al BASIC con `W Native code error`.
-- Una expresión puede anidar unos 170 paréntesis, funciones o signos, y 20
+- Una expresión puede anidar unos 190 paréntesis, funciones o signos, y 20
   llamadas a `FN` dentro de otras (también una `FN` que se llama a sí
   misma); más, `4 Out of memory`. La pila de la ROM es de 24 KB (D114) y no
   crece con la memoria libre, como en el 48K.

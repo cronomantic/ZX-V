@@ -76,9 +76,9 @@ score, a saved game) goes to the card, `SD:`, which is kept in the browser.
 
 | Option | Effect |
 |---|---|
-| `--kit FOLDER` | The `play/` folder of the web package (required) |
+| `--kit FOLDER` | The `play/` folder of the web package. Always needed, here or as `"kit"` in [game.json](#gamejson) (also with `--kit-url`: `index.html` comes from it) |
 | `--title TEXT` | The name on the cover and in the tab (by default, the file's) |
-| `--id NAME` | The name of its card in the browser: letters, digits, `-` and `_` (by default, the file's). Changing it starts with an empty card, without the old high scores |
+| `--id NAME` | The name of its card in the browser: letters, digits, `-` and `_`, up to 40 (by default, the file's). Changing it starts with an empty card, without the old high scores |
 | `--lang auto\|es\|en` | The machine's and the page's language; `auto` (the default), the browser's. A link can choose it with `?lang=es` or `?lang=en` at the end of the address |
 | `--border 0\|1\|2` | The border: full (the default), small or none. With no border, the game's picture is bigger |
 | `--fit aspect\|integer\|fill` | How the picture is scaled: keeping the aspect ratio (the default), in whole multiples or filling the window. `proporcion`, `entera` and `llenar` work too |
@@ -154,8 +154,11 @@ The same, in a file you keep with the game:
 python3 sdk/tools/mkweb.py web --config game.json --zip minigame.zip
 ```
 
-Paths are relative to the `game.json` itself. What you give on the command
-line wins over the file.
+The fields are those of the options: `start` (the program), `files` (what
+it needs), `kit`, `kit_url`, `title`, `id`, `lang`, `border`, `fit` and
+`touch`. Paths (`start`, `files`, `kit` and a `touch` in a file) are
+relative to the `game.json` itself; `kit_url` is not, as it is an address
+seen from the page. What you give on the command line wins over the file.
 
 ## Uploading it to itch.io
 

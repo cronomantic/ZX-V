@@ -9,9 +9,11 @@
  *   sound.c  el motor, el derrape y los golpes (segundo AY) y la música (primero)
  *
  * La memoria de vídeo que no se ve también se usa: en el modo 0, de cada
- * página de 96 KB la pantalla solo enseña los primeros 24; el resto es memoria
- * como la otra. Ahí van los sprites preparados (art.c), las músicas de la
- * tarjeta (sound.c) y el paisaje de la etapa (art.c).
+ * página de 96 KB la pantalla solo enseña los primeros 24; los otros 72 son
+ * memoria como la otra (la VRAM oculta, D108). Ahí van los sprites preparados
+ * (art.c), las músicas de la tarjeta (sound.c) y el paisaje de la etapa
+ * (art.c), con las macros del SDK (D164): las coloca el enlazador, y si algo
+ * no cupiera o se pisara, no enlazaría.
  *   game.c   la carrera, el tráfico, el marcador, el título y la demostración
  */
 #ifndef RUTA128_H
@@ -23,13 +25,20 @@
 #define H           192
 #define HORIZON     96                  /* la línea a la altura de la cámara */
 
-#define SPARE_SIZE  (ZXV_VRAM_PAGE_SIZE - W * H / 2)
-#define SPARE0      ((uint8_t *)(uintptr_t)(ZXV_VRAM0_BASE + W * H / 2))
-#define SPARE1      ((uint8_t *)(uintptr_t)(ZXV_VRAM1_BASE + W * H / 2))
+/* Detrás de la página 0, los sprites preparados (art.c); detrás de la 1, los
+ * que no caben ahí, las músicas de la tarjeta y el paisaje. Las dos van
+ * llenas: 72 KB cada una (ZXV_VRAM_HIDDEN_SIZE). */
 #define BG_ROOM     (24 * 1024)         /* el paisaje: tres capas de 512 x 96 en total */
-#define BG_MEM      (SPARE1 + SPARE_SIZE - BG_ROOM)
 #define MUSIC_ROOM  (24 * 1024)
-#define MUSIC_MEM   (BG_MEM - MUSIC_ROOM)
+typedef struct {
+    uint8_t sprites[ZXV_VRAM_HIDDEN_SIZE - MUSIC_ROOM - BG_ROOM];   /* los que no caben en la página 0 */
+    uint8_t music[MUSIC_ROOM];          /* las músicas de la tarjeta (sound.c) */
+    uint8_t bg[BG_ROOM];                /* el paisaje y, al empezar, el sitio donde se lee cada sprite */
+} vram1_t;
+extern uint8_t vram0_sprites[ZXV_VRAM_HIDDEN_SIZE];     /* art.c, detrás de la página 0 */
+extern vram1_t vram1;                                   /* art.c, detrás de la página 1 */
+#define BG_MEM      (vram1.bg)
+#define MUSIC_MEM   (vram1.music)
 
 /* --- video.c ------------------------------------------------------------------ */
 

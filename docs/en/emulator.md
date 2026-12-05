@@ -14,14 +14,14 @@ other way round. It comes in several forms:
 | **The web version** | The same machine in a web browser |
 | **`sdimg`** | A small tool to create and fill SD card images |
 | **`zxv-gfx`** | The graphics editor: sprites, tiles, maps, textures and screens in `.gfx` files (see the [SDK graphics guide](sdk/graphics.md#the-graphics-editor-for-the-pc-zxv-gfx)) |
-| **`zxv-check`** | Checks BASIC listings without the machine (see [below](#zxv-check-checking-listings)) |
+| **`zxv-check`** | Checks BASIC listings without the machine (see [below](#zxv-check-checking-listings)) and converts Spectrum programs (see [Converting Spectrum programs](#converting-spectrum-programs)) |
 | **`zxv-tracker`** | The tracker: music for the two AY chips and the sample channels (`.zxm` songs and PT3 modules) and AYFX effects, the ones the SDK music library plays (see the [SDK guide](sdk/README.md#the-tracker-for-the-pc-zxv-tracker)) |
-| **`zxv-music`** | Converts PT3, TurboSound, MOD, S3M and XM to the own music format, `.zxm` (see the [SDK guide](sdk/README.md#the-own-format-zxm-and-zxv-music)) |
+| **`zxv-music`** | Converts PT3, TurboSound, MOD, S3M, XM and MIDI to the own music format, `.zxm`, and to PT3 what only uses the AY chips (see the [SDK guide](sdk/README.md#the-own-format-zxm-and-zxv-music)) |
 | **`zxv-link`** | Sends programs from the PC to the real machine and runs them, through the board's J5 header with a USB-serial adapter (or over Wi-Fi, with a Pico 2 W), and serves a folder as its `EXT:` drive (see [The firmware](hardware/firmware.md#loading-programs-from-the-pc-j5)) |
 | **`zxv-link-gui`** | The same as `zxv-link`, with a window: the machine (by cable or Wi-Fi, and pairing it), running a file from the PC straight into memory, and the card, the ROM and `EXT:` like an explorer (run, send, fetch, folders, rename, delete); with the machine's report |
 
 The Windows and Linux packages contain `zxv`, `zxv-sdl`, `zxv-cli`, `sdimg`, `zxv-check`, `zxv-gfx`, `zxv-tracker`, `zxv-music`, `zxv-link` and `zxv-link-gui`,
-plus the examples (the `ejemplos` folder) and the `ROM:` drive
+plus the examples (the `examples` folder) and the `ROM:` drive
 (`romdisk.bin`). How to download them is explained in
 [Getting started](getting-started.md#download). There is no package for
 macOS: on a Mac, use [the web version](#the-web-version).
@@ -94,8 +94,9 @@ work on your PC, the CPU draws and the status bar says so.
 | Programs outside the card | What to do when you open a program that is not on the SD card: ask, copy it to the card, or use its folder as the card |
 
 **Debug**: the debugger window (Alt+D), loading a program's symbols, one
-instruction (Alt+N), to the end of the frame (Alt+F), the GDB server and the
-strict mode warnings. See [Debugging](#debugging).
+instruction (Alt+N), to the end of the frame (Alt+F), the GDB server, the
+BASIC debugger (Alt+B) and its server for VS Code, and the strict mode
+warnings. See [Debugging](#debugging).
 
 **Help**: the keyboard and shortcuts, this documentation (the copy in the
 package, which works offline, or else the one on the web), and the version.
@@ -133,6 +134,7 @@ Alt on its own does not open the menu bar.
 | Alt+S | Save a screenshot |
 | Alt+Enter | Full screen |
 | Alt+D | The debugger |
+| Alt+B | [The BASIC debugger](#the-basic-debugger) (in `zxv-sdl` and the web version, Alt+B changes the border) |
 | Alt+N, Alt+F | One instruction; to the end of the frame |
 | Alt+Q | Quit |
 
@@ -276,9 +278,14 @@ known point while you experiment:
   load any snapshot.
 
 A snapshot does **not** contain the SD card: when you load one, the card is the
-one in use now, and files the program had open are closed (as with
-Ctrl+Alt+Del). The emulator's settings are not saved in it either, nor is the
-key click: it stays as you have it now.
+one in use now. It does record which files and folders the machine had open
+(on `SD:`, `ROM:` and `EXT:`) and how far it had got in each, and loading it
+opens them again, with whatever they hold by then: that way a program with
+[banks](sdk/README.md) keeps loading them. If one is no longer there, you get a
+warning and the program finds it closed; if you rebuilt the program in between,
+its banks give `ZXV_E_CHANGED` (it has to be loaded again). The emulator's
+settings are not saved in it either, nor is the key click: it stays as you have
+it now.
 
 ### Screenshots and sound
 
@@ -299,9 +306,12 @@ screen and the sound stay at their normal 60 frames per second. Programs that
 synchronise with the screen (most games) look the same; long BASIC
 calculations finish much sooner.
 
-The emulator counts one instruction per clock cycle, so a native program that
-just fits in a frame in the emulator may be a little slower on the real
-hardware. See the [SDK guide](sdk/README.md) for measuring.
+The emulator counts the cycles of each instruction as the board's processor
+does (a division, for example, takes 19), and also what running the ROM
+from flash costs, so a native program runs almost as fast on both. Almost:
+on the real machine some ROM drawing calls take a little longer when the
+flash cache misses (up to 10 % more). See the [SDK guide](sdk/README.md)
+for measuring.
 
 ### Language
 
@@ -360,16 +370,16 @@ lists them all). These are the ones you are most likely to use:
 | `--turbo` | Unlimited CPU speed |
 | `--cpu-hz N` | Emulated processor speed in Hz (default 144000000) |
 | `--clock DATE` | The clock: `host` (your PC's time, the default), `"2026-01-31 12:00:00"` (that time at start-up, then running), or `off` (no time until a program sets it) |
-| `--type TEXT` | Type TEXT at start-up. `\n` or `{ENTER}` is Enter; also `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` waits n frames, `{RESET}` presses Ctrl+Alt+Del and `{JOY bits}` holds gamepad 1 with those buttons (those of [`JOY`](basic/reference.md#joy)) until the next `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` pushes it right for one second; `{JOYn bits}` does the same with the gamepad of `JOY n` (0 to 3): `{JOY2 16}` |
+| `--type TEXT` | Type TEXT at start-up. `\n` or `{ENTER}` is Enter; also `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` waits n frames, `{RESET}` presses Ctrl+Alt+Del, `{MOUSE dx,dy,buttons}` moves the mouse dx and dy pixels and leaves its buttons like that (those of [`MOUSE 2`](basic/reference.md#mouse): 1 left, 2 right, 4 middle; without them, released) and `{JOY bits}` holds gamepad 1 with those buttons (those of [`JOY`](basic/reference.md#joy)) until the next `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` pushes it right for one second; `{JOYn bits}` does the same with the gamepad of `JOY n` (0 to 3): `{JOY2 16}` |
 | `--paste FILE` | Type the contents of a text file (a BASIC listing, for example) after `--type`, much faster than key by key |
 | `--load-snapshot F.zxvs` | Start from a snapshot |
 | `--save-snapshot F.zxvs` | Save a snapshot at the end (`zxv-cli`) |
 | `--frames N` | Stop after N frames (60 per second) |
-| `--screenshot F.bmp` | Save the screen at the end |
+| `--screenshot F.bmp` | Save the screen at the end: the one of the last frame of `--frames`, even if what `--type` types (and its `{WAIT}`) ends earlier. For another moment, `--shots` with `--shots-from` |
 | `--shots PREFIX` | Save the screen of every frame, `PREFIX00001.bmp`, `PREFIX00002.bmp`... (`zxv-cli`): the frames of an animation. With `--shots-every N`, only one of every N frames; with `--shots-from N`, from frame N on |
 | `--wav F.wav` | Record the sound to a WAV file |
 | `--strict` | Strict mode: warn about anything the real machine would not allow |
-| `--version` | Print the ZX-V version (`ZX-V 0.12.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
+| `--version` | Print the ZX-V version (`ZX-V 0.13.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
 
 The rest (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) are for programmers:
@@ -430,6 +440,82 @@ tokenizer itself: their codes, which ones are functions and where they are
 recognised (at the start of a statement, anywhere, or only in `SAVE`,
 `LOAD`, `VERIFY` and `MERGE`). It is for editors, such as the VS Code
 extension; `zxv-check.js` gives it with `check_keywords()`.
+
+#### Converting Spectrum programs
+
+ZX-V loads Spectrum BASIC programs directly (see [Tape
+files](basic/reference.md#tape-files)), and nearly all their tricks work. What
+does not work is Z80 machine code, including the Spectrum ROM's, which many
+programs called with `RANDOMIZE USR`. `zxv-check --spectrum` reads a tape,
+converts its programs into ZX-V programs and says what will not work (the
+tricks that work as they are and the ones that have another way, in [Coming
+from the Spectrum](basic/spectrum.md)):
+
+```sh
+zxv-check --spectrum game.tap
+zxv-check --spectrum game.tzx -o conversion/game
+```
+
+The output goes next to the tape, with its name, or where `-o` says (the
+path without an extension; the folder must exist):
+
+- Each BASIC program on the tape, as **`game.bas`** (to read and edit it)
+  and **`game.zvb`** (to load it, with its start line and its variables). If
+  the tape has several, the second one is `game2`, the third `game3`...
+- The blocks the programs load with `LOAD "" CODE` or `LOAD "" SCREEN$`, each
+  in its own file, named after its header: a screen as `.scr`, anything else
+  as `.bin`.
+
+What changes in the program:
+
+| On the Spectrum | On ZX-V |
+|---|---|
+| `RANDOMIZE USR 3582`, `3280`, `3282` and `3190` (scroll the screen up one line) | `SCROLL LINE 0,23` |
+| `RANDOMIZE USR 3584` (scroll rows 9 to 23) | `SCROLL LINE 9,23` |
+| `RANDOMIZE USR 3435` and `3503` (clear the screen) | `CLS` |
+| `RANDOMIZE USR 0` and `4535` (reset, erase the program) | `NEW` |
+| `RANDOMIZE USR 3756` (copy to the printer) | `COPY` |
+| `RANDOMIZE USR 4867` (stop) | `STOP` |
+| `RANDOMIZE USR 7997` and `LET z=7997-USR 7997` (wait for a key and time how long it took) | `PAUSE 7997`, and with `TIME` |
+| `65536-USR 7962` (free memory) | `FREE` |
+| `PEEK 2899`, `PEEK 2815` and `PEEK 2816` (checking which machine it is) | what they give on a 48K: 165, 34 and 128 |
+| `LOAD ""` and `LOAD "name"` from the tape | the file that came out: `LOAD "game2"`, `LOAD "screen.scr" SCREEN$`, `LOAD "data.bin" CODE 40000` |
+
+`RANDOMIZE USR` also leaves a seed for `RND`; if the program uses `RND`, the
+conversion sets the same one with `RANDOMIZE`, so the random numbers come out
+as on the Spectrum. The address may also be written as `VAL "3582"`.
+
+The report gives each change (`note`) and each thing that cannot be converted
+(`warning`), with the line of the `.bas` that came out:
+
+```
+game.bas:2:1: note: RANDOMIZE USR 3582 (scrolled all 24 screen rows up one row): now SCROLL LINE 0,23
+game.bas:7:1: warning: USR 32768: Z80 machine code, which does not work on ZX-V
+game.bas:8:1: warning: POKE 23613: a system variable ZX-V does not imitate (it does not do what it did on the Spectrum)
+game.bas:9:1: warning: an empty FOR used as a pause: on ZX-V it runs about 200 times faster (use PAUSE, WAIT or SPEED 0)
+```
+
+It warns about:
+
+- **machine code** (`USR` below 65536 that is not in the table above) and
+  the ROM routines that have no translation (clearing only the lower part,
+  3438; clearing rows 10 to 23, 3652; the tape and beeper ones);
+- `PEEK` and `POKE` into the **ROM** (it reads 0) and into the **system
+  variables** ZX-V does not imitate (see [The virtual Spectrum
+  memory](basic/reference.md#the-virtual-spectrum-memory)), and the ports
+  it does not imitate;
+- **empty `FOR` loops** used as pauses;
+- numbers whose **hidden form** is not the one shown (a trick to hide
+  values): the `.zvb` uses the hidden one, like the Spectrum, and the `.bas`
+  the one shown;
+- `MERGE ""`, `VERIFY ""` and `LOAD "" DATA`, which are not converted.
+
+It ends with 0 if it could convert, even with warnings, and with 1 if there
+was any error: a tape without programs, a damaged program, a file that cannot
+be written or a changed line that fails the syntax check (it is left as it
+was).
+
+`--spectrum` is from 0.13.0.
 
 ## The web version
 

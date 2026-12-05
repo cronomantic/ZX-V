@@ -21,6 +21,9 @@ Las fuentes son las de la web del proyecto (dev/site/fonts; fonts/ junto al
 script en el repositorio público): la de la ROM, Space Grotesk y JetBrains
 Mono, y van en fonts/, para que se vea igual también sin conexión.
 
+Cada página lleva su descripción (el primer párrafo que no es un aviso) y las
+etiquetas para compartirla (Open Graph), con su dirección en zx-v.org/docs/.
+
 Necesita Python-Markdown (python3-markdown en Debian y Ubuntu).
 """
 import html
@@ -76,6 +79,14 @@ PAGE = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{WEB}img/og-{lang}.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{root}style.css">
 <link rel="icon" type="image/png" href="{root}favicon.png">
 </head>
@@ -115,7 +126,8 @@ CHOOSE = '''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZX-V</title>
+<title>ZX-V · Documentación · Documentation</title>
+<meta name="description" content="La documentación de ZX-V · The ZX-V documentation">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="favicon.png">
 </head>
@@ -193,7 +205,9 @@ def main():
         if other not in pages:
             other = olang + '/index.html'
         title = p['title'] if 'ZX-V' in p['title'] else p['title'] + ' · ZX-V'
+        url = WEB + 'docs/' + (page[:-len('index.html')] if page.endswith('index.html') else page)
         text = PAGE.format(lang=lang, title=html.escape(title), w=WORDS[lang],
+                           desc=html.escape(description(p['body'])), url=html.escape(url), WEB=WEB,
                            root=posixpath.relpath('.', here) + '/',
                            home=posixpath.relpath(lang + '/index.html', here),
                            other=posixpath.relpath(other, here), olang=olang, oname=NAME[olang],
@@ -206,6 +220,18 @@ def main():
     with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(CHOOSE)
     print('%d páginas en %s' % (len(pages), out))
+
+
+def description(body):
+    """Para compartir la página: su primer párrafo (no el de un aviso), en texto y de unos 160 caracteres."""
+    body = re.sub(r'(?s)<blockquote>.*?</blockquote>', '', body)
+    for par in re.findall(r'(?s)<p>(.*?)</p>', body):
+        text = ' '.join(html.unescape(re.sub(r'<[^>]+>', '', par)).split())
+        if len(text) > 40:
+            if len(text) > 160:
+                text = text[:157].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+            return text
+    return 'ZX-V'
 
 
 def page_links(page, body):

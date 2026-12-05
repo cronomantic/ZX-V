@@ -23,9 +23,10 @@
 #define UMBRA_H
 
 #include "zxv_gfx.h"
+#include "zxv_math.h"
 
-#define W           256
-#define H           192
+#define W           ZXV_MODE0_W
+#define H           ZXV_MODE0_H
 #define VIEW_H      144                 /* la vista en 3D; debajo, el marcador */
 #define HORIZON     72                  /* la línea a la altura de los ojos */
 #define FOCAL       160                 /* la distancia focal, en píxeles */
@@ -37,11 +38,18 @@
 #define ONE         65536
 #define TURN        1024
 
-#define SPARE_SIZE  (ZXV_VRAM_PAGE_SIZE - W * H / 2)
-#define SPARE0      ((uint8_t *)(uintptr_t)(ZXV_VRAM0_BASE + W * H / 2))
-#define SPARE1      ((uint8_t *)(uintptr_t)(ZXV_VRAM1_BASE + W * H / 2))
+/* La memoria de vídeo que no se ve (la VRAM oculta, D108), con las macros
+ * del SDK (D165): las coloca el enlazador, y si algo no cupiera o se pisara,
+ * no enlazaría. Detrás de la página 0, las texturas (art.c); detrás de la 1,
+ * los sprites preparados y las músicas y efectos de la tarjeta (sound.c). */
 #define MUSIC_ROOM  (24 * 1024)
-#define MUSIC_MEM   (SPARE1 + SPARE_SIZE - MUSIC_ROOM)
+typedef struct {
+    uint8_t sprites[ZXV_VRAM_HIDDEN_SIZE - MUSIC_ROOM];     /* los sprites preparados (art.c) */
+    uint8_t music[MUSIC_ROOM];          /* las músicas y efectos de la tarjeta (sound.c) */
+} vram1_t;
+extern uint8_t vram0_textures[ZXV_VRAM_HIDDEN_SIZE];    /* art.c, detrás de la página 0 */
+extern vram1_t vram1;                                   /* art.c, detrás de la página 1 */
+#define MUSIC_MEM   (vram1.music)
 
 /* --- video.c ------------------------------------------------------------------ */
 
@@ -152,7 +160,9 @@ typedef struct {
 } cam_t;
 
 extern const int32_t sin_q[257];        /* seno de un cuarto de vuelta x 65536 */
-int32_t isin(int a);                    /* a en 1/1024 de vuelta; x 65536 */
+/* El seno, a en 1/1024 de vuelta, x 65536: el de zxv_math.h, que es el del
+ * motor para el modo 7 (así el suelo y las paredes casan; D165). */
+static inline int32_t isin(int a) { return zxv_sin(a * (ZXV_TURN / TURN)); }
 static inline int32_t icos(int a) { return isin(a + TURN / 4); }
 
 /* Los colores del nivel (con el laberinto ya hecho): los de sus paredes, su

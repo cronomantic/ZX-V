@@ -2,7 +2,8 @@ REM Stardust: un juego pequeño para ZX-V en ZX Basic, con zxv.bas.
 REM
 REM Coge las gemas y esquiva las rocas. Cursores, O y P o un mando para
 REM moverse; espacio o fuego para empezar. Todo se dibuja en la página oculta
-REM y luego se enseña (doble buffer), a 60 imágenes por segundo.
+REM y luego se enseña (doble buffer), a 60 imágenes por segundo. Los textos
+REM salen en el idioma de la máquina, en español o en inglés.
 REM
 REM Todo se mueve un número entero de píxeles en cada imagen (sin paradas);
 REM lo que va por segundo (los objetos nuevos, los tiempos) cuenta con HZ.
@@ -27,6 +28,17 @@ DIM scol(3) AS UBYTE => {0, 1, 13, 15}      ' el color de cada velocidad
 DIM px AS INTEGER
 DIM score, best AS UINTEGER
 DIM lives, pg, i, fx, hurt AS UBYTE
+DIM es AS UBYTE                             ' 1: la máquina está en español
+
+REM Los textos, en el idioma de la máquina: la variable LANG del sistema es
+REM "es" (29541) o no, y entonces en inglés
+IF PEEK(ULONG, 536872736) = 29541 THEN es = 1
+
+REM Un texto en inglés o en español, según el idioma de la máquina
+FUNCTION tr$(en$ AS STRING, sp$ AS STRING) AS STRING
+    IF es THEN RETURN sp$
+    RETURN en$
+END FUNCTION
 
 REM Los sprites: 0 la nave, 1 una gema, 2 una roca
 GRABSTR 0, 16, ".......55.............5995............5995...........555555.........55555555......5555dd5555.....555555555555...22..555555..22..2....2222....2.......2..2......"
@@ -48,9 +60,9 @@ SUB title()
     DO
         frame()
         PRINT AT 8, 12; INK 14; "STARDUST"
-        PRINT AT 11, 4; INK 13; "COGE LAS GEMAS, ESQUIVA"
-        PRINT AT 12, 4; INK 13; "LAS ROCAS. CURSORES, O Y P"
-        PRINT AT 16, 6; INK 15; "ESPACIO O FUEGO: JUGAR"
+        PRINT AT 11, 4; INK 13; tr$("CATCH THE GEMS, DODGE", "COGE LAS GEMAS, ESQUIVA")
+        PRINT AT 12, 4; INK 13; tr$("THE ROCKS. CURSORS, O AND P", "LAS ROCAS. CURSORES, O Y P")
+        PRINT AT 16, 6; INK 15; tr$("SPACE OR FIRE: PLAY", "ESPACIO O FUEGO: JUGAR")
         show()
     LOOP UNTIL KEY(32) OR (JOY(0) BAND 16)
 END SUB
@@ -110,7 +122,7 @@ SUB play()
         ELSE
             SPRITE 0, px, SHIPY
         END IF
-        PRINT AT 0, 0; INK 15; "PUNTOS "; score; AT 0, 20; "VIDAS "; lives
+        PRINT AT 0, 0; INK 15; tr$("SCORE ", "PUNTOS "); score; AT 0, 20; tr$("LIVES ", "VIDAS "); lives
         show()
     LOOP UNTIL lives = 0
 
@@ -118,9 +130,9 @@ SUB play()
     SOUND 8, 0
     FOR i = 1 TO 2 * HZ
         frame()
-        PRINT AT 10, 11; INK 10; "SE ACABO"
-        PRINT AT 12, 8; INK 15; "PUNTOS "; score
-        PRINT AT 13, 8; INK 14; "RECORD "; best
+        PRINT AT 10, 11; INK 10; tr$("GAME OVER", "SE ACABO")
+        PRINT AT 12, 8; INK 15; tr$("SCORE ", "PUNTOS "); score
+        PRINT AT 13, 8; INK 14; tr$("BEST ", "RECORD "); best
         show()
     NEXT i
 END SUB

@@ -55,14 +55,33 @@ extern uint8_t route128_gfx[], route128_gfx_end[];
 
 static zxv_gfxfile gfx;
 
+/* La VRAM oculta (route128.h, D164): las macros del SDK la colocan. */
+ZXV_VRAM0_DATA uint8_t vram0_sprites[ZXV_VRAM_HIDDEN_SIZE];
+ZXV_VRAM1_DATA vram1_t vram1;
+
 /* Los sprites preparados, uno detrás de otro: en la página 0 mientras quepan
  * y, los que no, en la 1, hasta las músicas (route128.h). */
 static uint8_t *pool0, *pool1;
 
+/* Los gráficos son los de dentro del programa (no hay route128.gfx en la
+ * tarjeta): entonces todo tiene que caber (D164). */
+static int builtin;
+
+/* Con los gráficos de dentro, que algo no quepa es un fallo del programa:
+ * se dice, en vez de perder el objeto sin aviso (en D114 se perdieron las
+ * palmeras). Con un route128.gfx de la tarjeta, lo que no cabe no se dibuja. */
+static void must_fit(void)
+{
+    if (builtin)
+        zxv_report_error(0, T("Los gráficos de Route 128 no caben en su memoria",
+                              "Route 128's graphics do not fit in its memory"));
+}
+
 static void *pool_take(uint32_t bytes)
 {
     bytes = (bytes + 3) & ~3u;
-    uint8_t **at = pool0 + bytes <= SPARE0 + SPARE_SIZE ? &pool0 : pool1 + bytes <= MUSIC_MEM ? &pool1 : 0;
+    uint8_t **at = pool0 + bytes <= vram0_sprites + sizeof vram0_sprites ? &pool0
+                 : pool1 + bytes <= vram1.sprites + sizeof vram1.sprites ? &pool1 : 0;
     if (!at)
         return 0;
     void *p = *at;
@@ -76,11 +95,15 @@ static sprite_t load_sprite(int num)
 {
     sprite_t s = { 0, 0, 0 };
     zxv_bitmap b;
-    if (zxv_gfxf_sprite(&gfx, num, &b, BG_MEM, BG_ROOM) - 1 >= BG_ROOM)
+    if (zxv_gfxf_sprite(&gfx, num, &b, BG_MEM, BG_ROOM) - 1 >= BG_ROOM) {
+        must_fit();
         return s;
+    }
     void *p = pool_take(zxv_spr_prepare(&b, 0, 0, b.w, b.h, 0));
-    if (!p)
+    if (!p) {
+        must_fit();
         return s;
+    }
     zxv_spr_prepare(&b, 0, 0, b.w, b.h, p);
     return (sprite_t){ p, b.w, b.h };
 }
@@ -101,6 +124,7 @@ void art_background(int theme)
         uint32_t need = zxv_gfxf_sprite(&gfx, SPR_BACKGROUND + theme * 3 + i, b, at,
                                         (uint32_t)(BG_MEM + BG_ROOM - at));
         if (!need || at + need > BG_MEM + BG_ROOM || b->w < W) {
+            must_fit();
             b->w = b->h = 0;                /* sin esa capa */
             continue;
         }
@@ -117,6 +141,7 @@ void art_init(void)
     int n = zxv_file_load("route128.gfx", route128_gfx, room);
     if (n == ZXV_E_RANGE)
         zxv_report_error(0, T("route128.gfx es demasiado grande", "route128.gfx is too big"));
+    builtin = n < 0;
     if (n < 0)
         n = (int)(route128_gfx_end - route128_gfx);
     if (!zxv_gfxf_open(&gfx, route128_gfx, (uint32_t)n))
@@ -129,8 +154,8 @@ void art_init(void)
         [OBJ_BOARD] = { 1900, 1, 0 }, [OBJ_START] = { 3100, 0, 0 }, [OBJ_GATE] = { 3100, 0, 0 },
         [OBJ_GOAL] = { 3100, 0, 0 },
     };
-    pool0 = SPARE0;
-    pool1 = SPARE1;
+    pool0 = vram0_sprites;
+    pool1 = vram1.sprites;
     for (int i = 0; i < OBJ_COUNT; i++) {
         int num = i < OBJ_START ? i : SPR_GATES + lang * 3 + i - OBJ_START;
         obj_art[i].s = load_sprite(num);

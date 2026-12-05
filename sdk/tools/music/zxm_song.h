@@ -102,6 +102,111 @@ typedef void (*zxms_warn_fn)(void *ctx, const char *msg);
  * con zxms_free. */
 int zxms_from_pt3(zxms_t *s, const uint8_t *m, size_t n, zxms_warn_fn warn, void *ctx);
 
+/* Al revés (zxm_topt3.c): una canción que solo usa los AY a PT3, o a
+ * TurboSound con los dos (malloc; lo libera quien llama), y su tamaño en
+ * *size; o NULL, y warn dice por qué (pistas de muestras, un tempo que no es
+ * 125, lo que no cabe en un PT3). Leer lo que sale con zxms_from_pt3 da la
+ * misma canción. */
+uint8_t *zxms_to_pt3(const zxms_t *s, size_t *size, zxms_warn_fn warn, void *ctx);
+
+/* Un MIDI (SMF de tipo 0 o 1) a una canción para los AY (zxm_midi.c,
+ * dev/propuesta-midi.md): la rejilla, el tempo, las voces y los
+ * instrumentos, solos o como se digan. Todo a 0 (zxm_midi_opts_init): lo
+ * que elige el conversor. */
+enum { ZXM_MIDI_FLAT = 1, ZXM_MIDI_FADE, ZXM_MIDI_PLUCK, ZXM_MIDI_VIBRATO };  /* las plantillas */
+/* Con qué suena un canal: el AY, o una pista de muestras con su WAV o una
+ * onda que hace el conversor. */
+enum { ZXM_MIDI_AY = 0, ZXM_MIDI_WAV, ZXM_MIDI_SINE, ZXM_MIDI_SAW, ZXM_MIDI_TRIANGLE, ZXM_MIDI_SF2 };
+/* El kit de la batería con muestras: un WAV por pieza. */
+enum { ZXM_KIT_KICK, ZXM_KIT_TOMS, ZXM_KIT_SNARE, ZXM_KIT_HIHAT, ZXM_KIT_CYMBALS, ZXM_KIT_COUNT };
+#define ZXM_MIDI_PATH 256
+typedef struct {
+    int voices;                 /* 0, las que le toquen; -1, ninguna (no suena); 1-6 en el AY, 1-12 en las muestras */
+    int ins;                    /* en el AY: 0, por la familia de su programa; ZXM_MIDI_* */
+    int octave;                 /* octavas arriba (o abajo, con menos) */
+    int drums;                  /* 0, si es el canal 10; 1, sí (las teclas, las de General MIDI); -1, no */
+    int sound;                  /* ZXM_MIDI_AY, _WAV, _SINE, _SAW, _TRIANGLE o _SF2 (de la SoundFont) */
+    int root;                   /* la tecla que suena a la frecuencia del WAV; 0, la que diga el WAV (o 60) */
+    char wav[ZXM_MIDI_PATH];    /* el WAV, para quien los lee (zxm_midi_waves_t) */
+} zxm_midi_chan_t;
+typedef struct {
+    int grid;                   /* filas por negra; 0, la elige */
+    int pt3;                    /* para un PT3: el tempo, 125 (el tick, 1/50 s) */
+    int free_kb;                /* los KB de la memoria de sonido que se dejan para SAMPLE */
+    zxm_midi_chan_t ch[16];
+    char kit[ZXM_KIT_COUNT][ZXM_MIDI_PATH];     /* los WAV del kit, o "" (esas piezas, en el AY) */
+    char sf2[ZXM_MIDI_PATH];    /* la SoundFont de los canales con ZXM_MIDI_SF2 y del kit */
+    int kit_sf2;                /* las piezas del kit sin WAV, de la SoundFont (su batería) */
+} zxm_midi_opts_t;
+void zxm_midi_opts_init(zxm_midi_opts_t *o);
+
+/* Un sonido: 16 bits, mono; la tecla MIDI que suena a rate (0 si no se
+ * sabe). loop >= len: sin bucle. */
+typedef struct {
+    int16_t *pcm;
+    uint32_t len, loop, rate;
+    int root;
+} zxm_wave_t;
+/* Los sonidos de los canales y del kit, ya leídos (los lee quien sabe dónde
+ * están: zxv-music y zxv-tracker): de sus WAV o de la SoundFont. */
+typedef struct {
+    zxm_wave_t ch[16];
+    zxm_wave_t kit[ZXM_KIT_COUNT];
+} zxm_midi_waves_t;
+/* Un WAV (sin comprimir, de 8 o 16 bits, mono o estéreo; su bucle y su
+ * tecla, si los trae en smpl): 0, o -1 y por qué. */
+int zxm_wav_read(const uint8_t *m, size_t n, zxm_wave_t *w, const char **why);
+void zxm_wave_free(zxm_wave_t *w);
+/* De una SoundFont 2 (m, n bytes; zxm_sf2.c): la muestra que suena con el
+ * programa de ese banco (0, General MIDI; 128, la batería) en esa tecla (la
+ * zona que la cubre, o la más cercana), con su bucle, afinada para que key
+ * suene como en la SoundFont (root = key). Su nombre en name (21 bytes, o
+ * NULL). 0, o -1 y por qué. */
+int zxm_sf2_wave(const uint8_t *m, size_t n, int bank, int program, int key, zxm_wave_t *w, char name[21],
+                 const char **why);
+/* La tecla con la que se elige el sonido de cada pieza del kit (ZXM_KIT_*). */
+int zxm_midi_kit_key(int piece);
+void zxm_midi_waves_free(zxm_midi_waves_t *ws);
+
+/* 0, o -1 si no es un MIDI que se pueda convertir (y lo dice warn); en los
+ * dos casos, s se libera con zxms_free. opts y waves pueden ser NULL. */
+int zxms_from_midi(zxms_t *s, const uint8_t *m, size_t n, const zxm_midi_opts_t *opts, const zxm_midi_waves_t *waves,
+                   zxms_warn_fn warn, void *ctx);
+
+/* Lo que sale de un MIDI con esos ajustes, para enseñarlo (el diálogo de
+ * zxv-tracker): de cada canal, lo que tiene y lo que le toca. 0, o -1. */
+typedef struct {
+    char name[33];              /* el de su pista, si lo tiene */
+    int program;                /* el primero, o -1 */
+    int notes, poly;            /* cuántas y cuántas a la vez como mucho */
+    int drums;                  /* si va como batería */
+    int sound;                  /* con qué suena (ZXM_MIDI_AY si pedía un sonido que no está) */
+    int key;                    /* la tecla de en medio de sus notas (con su octava): la de su SoundFont */
+    int voices;                 /* las que le tocan, en el AY o en las muestras (de la batería: las del grupo) */
+    int family;                 /* la plantilla de su programa (ZXM_MIDI_*) */
+} zxm_midi_chan_info_t;
+typedef struct {
+    char title[33];
+    int ppq, notes;
+    int grid, auto_grid;        /* la que va y la que elegiría */
+    int missed;                 /* las notas fuera de la rejilla */
+    int dropped;                /* las que no caben */
+    int speed, tempo, bpm;
+    int voices;                 /* las de los AY que usa */
+    int smp_tracks;             /* las pistas de muestras */
+    int smp_bytes, smp_budget;  /* lo que ocupan las muestras y lo que pueden ocupar */
+    zxm_midi_chan_info_t ch[16];
+} zxm_midi_info_t;
+int zxm_midi_info(const uint8_t *m, size_t n, const zxm_midi_opts_t *opts, const zxm_midi_waves_t *waves,
+                  zxm_midi_info_t *info);
+
+/* Los ajustes en JSON (cancion.mid.json): los de los canales con el bit
+ * puesto en channels. Lo que ocupa (sin el 0 del final, como snprintf); out
+ * puede ser NULL para contarlo. Y al revés: 0, o -1 si no se entiende (o
+ * queda con lo que se haya leído). */
+size_t zxm_midi_map_write(const zxm_midi_opts_t *o, uint32_t channels, char *out, size_t cap);
+int zxm_midi_map_read(const char *text, size_t n, zxm_midi_opts_t *o);
+
 /* Los módulos de muestras (MOD, S3M y XM) a .zxm (zxm_conv.c), sin memoria
  * dinámica y sin tener el fichero entero en la memoria, como los usa la ROM:
  *

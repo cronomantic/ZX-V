@@ -89,5 +89,34 @@ for args, want in ((["--wav", os.path.join(tmp, "canales.wav")], 0),
     if rc != want:
         bad += 1
         print("MOD de 16 canales, %s: %s (y tenía que ser %d)" % (" ".join(args[2:] or args[:1]), rc, want))
+# Un MIDI (D126): sin nadie delante se convierte sin preguntar, con lo que
+# está guardado junto a él (cancion.mid.json) o con lo de por defecto, y no
+# escribe ese .json; --wav lo toca.
+def vl(n):
+    out = [n & 0x7F]
+    n >>= 7
+    while n:
+        out.insert(0, 0x80 | (n & 0x7F))
+        n >>= 7
+    return bytes(out)
+
+
+ev = b""
+for beat in range(8):
+    ev += vl(0) + bytes([0x90, 60 + beat, 100]) + vl(0) + bytes([0x99, 36, 120])
+    ev += vl(96) + bytes([0x80, 60 + beat, 0]) + vl(0) + bytes([0x89, 36, 0])
+ev += vl(0) + b"\xff\x2f\x00"
+mid = os.path.join(tmp, "prueba.mid")
+open(mid, "wb").write(b"MThd" + struct.pack(">IHHH", 6, 0, 1, 96) + b"MTrk" + struct.pack(">I", len(ev)) + ev)
+if os.path.exists(mid + ".json"):
+    os.remove(mid + ".json")
+for args in (["--screenshot", os.path.join(tmp, "midi.png")], ["--wav", os.path.join(tmp, "midi.wav")]):
+    r = subprocess.run([prog] + args + [mid], env=env, timeout=60)
+    if r.returncode or not os.path.exists(args[1]) or os.path.getsize(args[1]) < 2000:
+        bad += 1
+        print("MIDI, %s: no sale (%d)" % (args[0], r.returncode))
+if os.path.exists(mid + ".json"):
+    bad += 1
+    print("MIDI: sin preguntar ha escrito %s.json" % mid)
 print("todo bien" if not bad else "%d fallos" % bad)
 sys.exit(1 if bad else 0)

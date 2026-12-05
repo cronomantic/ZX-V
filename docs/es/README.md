@@ -23,6 +23,9 @@ programarlo en BASIC o en C y cómo construir la máquina real.
   y el menú de opciones.
 - **[Referencia del BASIC](basic/reference.md)**: cada orden, cada función y
   cada mensaje de error.
+- **[Si vienes del Spectrum](basic/spectrum.md)**: qué trucos del Sinclair
+  BASIC funcionan igual, cuáles tienen ahora una forma mejor y qué hacer con
+  los demás.
 
 ## Programar en C
 
@@ -45,10 +48,16 @@ Vienen con el emulador, para Windows y Linux:
 - **[El tracker, `zxv-tracker`](sdk/README.md#el-tracker-para-el-pc-zxv-tracker)**:
   música para los dos AY y los canales de muestras (canciones `.zxm` y
   módulos PT3) y efectos de sonido AYFX para el BASIC y los programas en C.
-  Abre también, convertidos, los MOD, S3M y XM; de uno con más de 12
-  canales, pregunta cuáles van.
+  Abre también, convertidos, los MOD, S3M y XM (de uno con más de 12
+  canales, pregunta cuáles van) y los MIDI, eligiendo qué toca cada canal y
+  con qué suena.
 - **[El conversor de música, `zxv-music`](sdk/README.md#el-formato-propio-zxm-y-zxv-music)**:
-  convierte PT3, TurboSound, MOD, S3M y XM al formato propio, `.zxm`.
+  convierte PT3, TurboSound, MOD, S3M, XM y MIDI al formato propio, `.zxm`.
+- **[El comprobador de listados, `zxv-check`](emulator.md#zxv-check-comprobar-listados)**:
+  comprueba un listado BASIC (`.bas`) sin la máquina y dice qué líneas tienen
+  errores, todas de una vez.
+- **[Las imágenes de tarjeta, `sdimg`](emulator.md#la-tarjeta-sd)**: crea y
+  llena imágenes de tarjeta SD para el emulador desde la línea de órdenes.
 - **[La carga remota, `zxv-link` y `zxv-link-gui`](hardware/firmware.md#cargar-programas-desde-el-pc-j5)**:
   mandan programas del PC a la placa por la tira J5 (o [por
   Wi-Fi](hardware/firmware.md#cargar-programas-por-wi-fi-pico-2-w), con una
@@ -97,6 +106,9 @@ Vienen con el emulador, para Windows y Linux:
 - [Cascade en BASIC](../../examples/basic/cascade/README.es.md): un juego de
   gemas que caen, con sus gráficos, su música y sus efectos en ficheros que se
   editan.
+- [Alicia a través del espejo en BASIC](../../examples/basic/alicia/README.es.md):
+  una aventura de texto con dibujos de José Luis Cebrián, basada en Lewis
+  Carroll, traída del Spectrum 128K con permiso de su autor.
 - [The Mine, un juego de cavar en C](../../sdk/examples/mine/README.es.md):
   piedras y diamantes que caen y ruedan, en cuevas más grandes que la
   pantalla.

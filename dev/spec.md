@@ -1,11 +1,11 @@
 # Especificación de la máquina ZX-V
 
-**Versión 0.3, candidata a la 1.0.** Hasta la 1.0 todo puede cambiar; con
+**Versión 0.4, candidata a la 1.0.** Hasta la 1.0 todo puede cambiar; con
 ella, lo que dice §11 vale para todas las 1.x.
 Licencia CC BY 4.0, como el resto de la documentación ([docs/LICENSE](../docs/LICENSE)).
 
 Este documento describe la máquina **tal como la ve el software**. La forma de
-construirla con dos Pico 2 está en hardware-pico.md, y el BASIC
+construirla con dos Pico 2 está en [Construir el hardware](../docs/es/hardware/README.md), y el BASIC
 en [basic.md](basic.md).
 
 ---
@@ -49,7 +49,7 @@ La CPU es un **Hazard3** (núcleo RISC-V del RP2350) en modo máquina (M-mode).
 | Excluidas | Las extensiones propias del Hazard3 (`Xh3*`) y cualquier CSR no listada en 2.3 |
 | Endianness | Little-endian |
 | Accesos desalineados | Generan excepción (como en el Hazard3) |
-| Frecuencia de referencia | 144 MHz, definitiva: dentro de los 150 MHz del RP2350 sin subir el voltaje, y múltiplo de 12 MHz por el USB host por PIO (ver hardware-pico.md §7) |
+| Frecuencia de referencia | 144 MHz, definitiva: dentro de los 150 MHz del RP2350 sin subir el voltaje, y múltiplo de 12 MHz por el USB host por PIO |
 
 > **Comprobado en el chip:** `pico/isatest` ejecuta en el Hazard3 de una Pico 2
 > los 200 programas aleatorios con los que el emulador se compara con QEMU, y
@@ -528,7 +528,21 @@ El sistema actualiza estos registros con la información de los dispositivos USB
 | `+0x4A` | `MOUSE_Y` | i16 | Movimiento acumulado (circular), positivo hacia abajo |
 | `+0x4C` | `MOUSE_BTN` | u8 | Bits 0–2: izquierdo, derecho y central |
 | `+0x4D` | `MOUSE_WHEEL` | i8 | Rueda acumulada, positiva hacia arriba |
+| `+0x50` | `KEY_HITS` | 32 × u8 | Las pulsaciones (D157): un bit por código HID, como `KEYMAP`, que cambia (0 ↔ 1) cada vez que la tecla se pulsa, no al soltarla. Desde la versión 0.4; antes, el contenido no cambia |
+| `+0x70` | `JOY0_HITS` a `JOY3_HITS` | 4 × u16 | Las pulsaciones de cada mando (D157): el bit de cada botón (los de `JOYn`, sin «conectado») cambia cada vez que se pulsa. Desde la versión 0.4; antes, el contenido no cambia |
 | `+0x80` | `KEY_FIFO` | 64 × u16 | Cola de teclas tecleadas (ver 6.4) |
+
+**Pulsaciones.** Con `KEYMAP` y `JOYn` un programa solo ve lo que está
+pulsado al mirar: una tecla pulsada y soltada mientras hace otra cosa (un
+frame largo, una carga) se le escapa. `KEY_HITS` y `JOYn_HITS` lo apuntan:
+el sistema cambia el bit de la tecla o del botón en cada pulsación, y lo
+hace **antes** de poner `KEYMAP` o `JOYn` (quien ve la tecla pulsada ve ya
+su pulsación). El programa guarda la lectura anterior y compara (con
+o exclusivo): cada bit distinto, una pulsación al menos. Dos pulsaciones
+de la misma tecla entre dos lecturas dejan el bit como estaba y no se ven.
+Antes de la versión 0.4 el contenido no cambia, así que un programa que
+compara solo ve que no hay pulsaciones; mejor mira `VERSION` (§8.1) y,
+con una anterior, usa los flancos de `KEYMAP` y `JOYn`.
 
 **Ratón.** El sistema suma a `MOUSE_X`, `MOUSE_Y` y `MOUSE_WHEEL` lo que
 trae cada informe HID, sin aceleración ni límites: son contadores, no una
@@ -572,7 +586,7 @@ Traducción del teclado USB:
   arranque (sin él, la española). Los acentos muertos dan la
   letra sin acento.
 - **Ctrl+Alt+F12** no llega al programa: en la Pico enseña o quita la página de
-  diagnóstico de la ULA (dev/hardware-pico.md §5.4). En el emulador no hace nada.
+  diagnóstico de la ULA ([El firmware](../docs/es/hardware/firmware.md#la-página-de-diagnóstico)). En el emulador no hace nada.
 - Mantener una tecla la repite en la cola de teclas (a los 500 ms, y luego 20 veces
   por segundo); en la matriz sigue pulsada.
 
@@ -1040,7 +1054,8 @@ typedef struct {            // Cámara para m7_camera (coma fija 16.16)
 
 #### Funciones
 
-Los números 32–63 de la tabla de vectores quedan reservados para los gráficos.
+Las funciones de gráficos son las 32–47, 52 y 56–58 de la tabla de vectores;
+las nuevas, de lo que sean, toman el siguiente número libre (§7.3).
 
 | n | Función | Descripción |
 |---|---|---|
@@ -1092,9 +1107,12 @@ escena que el motor compilado para el PC, bit a bit.
 
 A 144 MHz y 60 fps hay **2,4 millones de ciclos por frame**. Estas cifras son
 ciclos reales en una Pico 2 (medidos a 150 MHz: en ciclos apenas cambia), con
-el motor ejecutándose desde la flash como la ROM (`pico/bench`). El emulador cuenta una instrucción por
-ciclo; en la Pico cuesta lo mismo (modo 7) o hasta 1,8 veces más (mapa
-desplazado), por las esperas de las cargas y los saltos. Desde la RAM no
+el motor ejecutándose desde la flash como la ROM (`pico/bench`). El emulador cuenta los ciclos de
+cada instrucción como el Hazard3 (las divisiones, las esperas de las cargas y
+los saltos: D175; y ejecutar desde la flash, D197); en la máquina, lo que
+no cuenta son los fallos de la caché de la flash, compartida con el núcleo 1
+(D173): el motor tarda de un 2 a un 4 % más que en el emulador, y hasta un
+10 % en las llamadas que más fallan (medido el 1-12-2026). Desde la RAM no
 mejora más de un 16 % (y en las operaciones largas, nada): la caché de la
 flash basta.
 
@@ -1110,7 +1128,7 @@ flash basta.
 | Modo 7 a pantalla completa (~15 ciclos por píxel) | 738.000 (31 %) | 2,90 M (121 %) |
 | Modo 7 con un mapa de tiles de 8 × 8, pantalla completa (~36 por píxel; en el emulador, falta la Pico) | ~1,77 M (72 %) | ~7 M (290 %) |
 | 100 triángulos de unos 470 píxeles | 688.000 (29 %) | 675.000 (28 %) |
-| 100 líneas al azar | 333.000 (14 %) | 610.000 (25 %) |
+| 100 líneas al azar (con D195, medido en la máquina) | 249.000 (10 %) | 483.000 (20 %) |
 
 - Con el campo virtual (4.9) el escenario no se redibuja: el scroll lo hace el
   vídeo y solo se dibuja la franja que entra (una columna de 8 × 144 píxeles
@@ -1178,7 +1196,7 @@ minúsculas guardado en un u32, la primera letra en el byte bajo:
   versión 4 de la interfaz); tras una excepción se queda el que había.
   Con una plataforma anterior, o si lo que da no vale, el inglés.
 - **Persistencia.** En la Pico se guarda con la hora en el reloj (en registros
-  de la alarma que ZX-V no usa, dev/hardware-pico.md §7): sobrevive al
+  de la alarma que ZX-V no usa): sobrevive al
   apagado mientras dure la pila. Sin reloj se queda hasta que se apaga; el de
   fábrica es el inglés, como cuando la ROM no sabe el idioma. En el emulador
   lo da `--lang` o la aplicación, que lo guarda en sus ajustes.
@@ -1212,8 +1230,7 @@ siguen al apagarla, como el idioma. Están en la variable `PREFS` (§8.1).
   (`prefs_get`, desde la versión 5 de la interfaz) y las deja en `PREFS`; tras
   una excepción se quedan las que había. Al cambiarlas, se las pasa
   (`prefs_set`). Con una plataforma anterior, ninguna, hasta que se apague.
-- **Persistencia.** En la Pico se guardan en el reloj, con el idioma
-  (dev/hardware-pico.md §7). En el emulador, `zxv` las guarda en sus ajustes
+- **Persistencia.** En la Pico se guardan en el reloj, con el idioma. En el emulador, `zxv` las guarda en sus ajustes
   y la web en el almacenamiento del navegador; `zxv-cli` y `zxv-sdl` empiezan
   sin ninguna, o con `--no-click`. Al cargar una instantánea, el emulador
   pone en `PREFS` las de ahora, no las que traía la memoria: son del
@@ -1236,7 +1253,7 @@ interfaz), y el cuadro lo dice.
   flash de la CPU no tiene particiones: hay que grabarla por USB una vez).
 - **`int update_start(void)`** reinicia las dos Pico en el modo de
   actualización; si vuelve, con el error. Lo que pasa después, con su propia
-  pantalla, lo cuenta dev/hardware-pico.md §8.
+  pantalla, lo cuenta [El firmware](../docs/es/hardware/firmware.md#cómo-se-actualiza).
 
 Sin tarjeta, también desde un PC por J5 (D105): `zxv-link update` sirve el
 fichero como `EXT:/zxv-update.bin` y se lo pide a la máquina (la petición
@@ -1298,7 +1315,7 @@ actualización solo escucha a J5.
 | Desp. | Nombre | Tipo | Descripción |
 |---|---|---|---|
 | `+0x00` | `FRAMES` | u32 | Contador de frames (60 Hz). No es el `FRAMES` del Spectrum (23672 en el BASIC), que cuenta cincuentavos de segundo |
-| `+0x04` | `VERSION` | u32 | Versión de la especificación (`mayor << 16 \| menor`): 0.3 desde D123 (`JOY2`, `JOY3`, el fuego 4, L y R); 0.2, desde D109 (`PROG_FILE` y `PROG_CRC`) |
+| `+0x04` | `VERSION` | u32 | Versión de la especificación (`mayor << 16 \| menor`): 0.4 desde D157 (`KEY_HITS`, `JOY0_HITS` a `JOY3_HITS`); 0.3 desde D123 (`JOY2`, `JOY3`, el fuego 4, L y R); 0.2, desde D109 (`PROG_FILE` y `PROG_CRC`) |
 | `+0x08` | `FRAME_HOOK` | u32 | Gancho de frame actual (cámbialo con `set_frame_hook`) |
 | `+0x0C` | `RAMTOP` | u32 | Tope de la RAM usable; la pila del núcleo 0 empieza aquí |
 | `+0x10` | `URAM_START` | u32 | Inicio de la RAM de usuario |

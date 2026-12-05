@@ -37,6 +37,9 @@ nada: el software de las dos Pico viene listo para copiarlo en ellas.
   placa: con él mandas programas desde el PC y los ejecutas sin sacar la
   tarjeta, depuras el BASIC en la placa y sirves una carpeta del PC como la
   unidad `EXT:` ([Cargar programas desde el PC](firmware.md#cargar-programas-desde-el-pc-j5)).
+- Si quieres, **una Pico 2 W** en lugar de la Pico 2 de la CPU: con ella todo
+  eso va también por Wi-Fi, sin cables, con el mismo firmware ([Cargar
+  programas por Wi-Fi](firmware.md#cargar-programas-por-wi-fi-pico-2-w)).
 - Soldador, estaño, y un ordenador con un cable micro-USB para cargar el
   firmware en las Pico.
 
@@ -45,7 +48,7 @@ nada: el software de las dos Pico viene listo para copiarlo en ellas.
 | | La placa (lo recomendado) | Una protoboard |
 |---|---|---|
 | Qué es | Una placa de 100 × 100 mm con todo | Las dos Pico y unos módulos, cableados a mano |
-| Qué se suelda | Solo las dos Pico, dos pulsadores, un interruptor, dos LED, la pila y, si quieres, la tira J5 para la carga remota: todo de agujero pasante | Muchos cables; el HDMI y el enlace entre las Pico piden cables cortos y ordenados |
+| Qué se suelda | Solo las dos Pico, dos pulsadores, un interruptor, dos LED y, si quieres, la tira J5 para la carga remota: todo de agujero pasante (la pila va a presión en su portapilas) | Muchos cables; el HDMI y el enlace entre las Pico piden cables cortos y ordenados |
 | Conectores | HDMI, USB-A, microSD, jack de audio, USB-C para la corriente y reloj | Placas de conexión (*breakouts*) y módulos |
 | Estado | **Funciona**: la primera placa pasa `boardtest`, usa la tarjeta microSD, guarda la hora con la pila y carga y se actualiza por J5 | Cada Pico probada por separado; el cableado de las dos juntas en una protoboard, **todavía no** (juntas funcionan en la placa) |
 | Guía | [La placa](board.md) | [En una protoboard](protoboard.md) |
@@ -78,6 +81,8 @@ aceptar, y la Pico ULA tiene dos modos de salida:
 
 - **Una pulsación corta del pulsador MODO** pasa al otro modo. La Pico ULA se
   reinicia con él (el BASIC sigue a lo suyo) y lo recuerda al apagar.
+- **Apretado un segundo**, enseña o quita la página de diagnóstico (ver
+  [El firmware](firmware.md#la-página-de-diagnóstico)).
 - **Si lo mantienes apretado al encender**, arranca en el modo seguro, solo esa
   vez. Lo acepta cualquier pantalla, también los monitores DVI antiguos que no
   admiten HDMI.
@@ -103,6 +108,12 @@ y la mayoría de los mandos.
   no hayas guardado se pierde.
 - **Ctrl+Alt+F12** enseña o quita la página de diagnóstico (ver
   [El firmware](firmware.md#la-página-de-diagnóstico)).
+
+Los aparatos USB se pueden enchufar y quitar con la máquina encendida. Con un
+hub sin alimentación propia, lo que tira mucha corriente (un mando de Xbox, o el hub
+entero con lo suyo) puede reiniciar la máquina entera al enchufarlo o
+quitarlo: conéctalo antes de encender ([La
+máquina](../machine.md#los-dispositivos-de-entrada) lo cuenta).
 
 En [La máquina](../machine.md) se explica cómo ven los programas el teclado,
 el ratón y los mandos.
@@ -143,7 +154,8 @@ la pila puesta, se recuerda.
 
 - **[La placa](board.md)**: cómo pedirla montada a JLCPCB, las piezas que
   sueldas tú, una lista de comprobación, el primer encendido y qué es cada
-  conector y cada mando.
+  conector y cada mando; y la revisión 1.1, con piezas genéricas para
+  cualquier fabricante (diseñada, sin fabricar todavía).
 - **[El firmware](firmware.md)**: dónde están los `.uf2`, cómo se cargan en
   cada Pico, cómo se actualizan, cómo compilarlos y qué mirar si no hay imagen
   o no hay sonido.

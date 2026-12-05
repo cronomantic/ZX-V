@@ -77,9 +77,9 @@ una partida) va a la tarjeta, `SD:`, que se guarda en el navegador.
 
 | Opción | Efecto |
 |---|---|
-| `--kit CARPETA` | La carpeta `play/` del paquete web (obligatoria) |
+| `--kit CARPETA` | La carpeta `play/` del paquete web. Hace falta siempre, aquí o en el `"kit"` de [game.json](#gamejson) (también con `--kit-url`: de ella sale `index.html`) |
 | `--title TEXTO` | El nombre de la portada y de la pestaña (por defecto, el del fichero) |
-| `--id NOMBRE` | El nombre de su tarjeta en el navegador: letras, números, `-` y `_` (por defecto, el del fichero). Cambiarlo es empezar con la tarjeta vacía, sin los récords de antes |
+| `--id NOMBRE` | El nombre de su tarjeta en el navegador: letras, números, `-` y `_`, hasta 40 (por defecto, el del fichero). Cambiarlo es empezar con la tarjeta vacía, sin los récords de antes |
 | `--lang auto\|es\|en` | El idioma de la máquina y de la página; `auto` (por defecto), el del navegador. Un enlace puede elegirlo con `?lang=es` o `?lang=en` al final de la dirección |
 | `--border 0\|1\|2` | El borde: completo (por defecto), pequeño o ninguno. Sin borde, la imagen del juego sale más grande |
 | `--fit proporcion\|entera\|llenar` | Cómo se escala la imagen: manteniendo la proporción (por defecto), en múltiplos enteros o llenando la ventana. Valen también `aspect`, `integer` y `fill` |
@@ -155,8 +155,12 @@ Lo mismo, en un fichero que se guarda con el juego:
 python3 sdk/tools/mkweb.py web --config game.json --zip minijuego.zip
 ```
 
-Las rutas son relativas al propio `game.json`. Lo que se diga en la línea de
-órdenes manda sobre lo del fichero.
+Los campos son los de las opciones: `start` (el programa), `files` (lo que
+necesita), `kit`, `kit_url`, `title`, `id`, `lang`, `border`, `fit` y
+`touch`. Las rutas (`start`, `files`, `kit` y un `touch` en un fichero) son
+relativas al propio `game.json`; `kit_url` no, que es una dirección vista
+desde la página. Lo que se diga en la línea de órdenes manda sobre lo del
+fichero.
 
 ## Subirla a itch.io
 

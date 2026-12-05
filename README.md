@@ -11,12 +11,12 @@ A 32-bit hobby computer inspired by the ZX Spectrum. It is not a Spectrum
 clone or a Spectrum emulator: it is a new machine that keeps the spirit of the
 original — switch it on and you are in BASIC, ready to type a program.
 
-- **The Spectrum's 15 colours, without colour clash:** every pixel has its own
-  colour.
+- **The Spectrum's colours, and any others, without colour clash:** every
+  pixel has its own colour, 16 per line from 65,536 (up to 64 on screen).
 - **A BASIC compatible with Sinclair BASIC** (as far as is reasonable), with a
   full-screen editor and many extensions: structured loops, procedures,
   sprites, tile maps, scrolling, music and files.
-- **Sound** from two AY-3-8912 chips and the beeper.
+- **Sound** from two AY-3-8912 chips, twelve sample channels and the beeper.
 - **An SD card** instead of the tape: it also loads the Spectrum's `.TAP` and
   `.TZX` files. Examples and games come built in, on the `ROM:` drive.
 - **Native programs in C** for its RISC-V CPU — the equivalent of Z80 machine
@@ -94,7 +94,7 @@ program.
 | | |
 |---|---|
 | [`sdk/`](sdk) | The SDK for native programs in C, with its examples and eight complete games in C. MIT licence ([`sdk/LICENSE`](sdk/LICENSE)): your programs can have any licence |
-| [`examples/`](examples) | Games in BASIC (`basic/`) and two in compiled BASIC with ZX Basic (`zxbasic/stardust` and `zxbasic/petitsoccer`). MIT licence ([`examples/LICENSE`](examples/LICENSE)) |
+| [`examples/`](examples) | Games in BASIC (`basic/`) and four examples in compiled BASIC with ZX Basic (`zxbasic/stardust`, `zxbasic/petitsoccer`, `zxbasic/fases` and `zxbasic/nave3d`). MIT licence ([`examples/LICENSE`](examples/LICENSE)) |
 | [`docs/`](docs) | The documentation, in English and Spanish. CC BY 4.0 licence ([`docs/LICENSE`](docs/LICENSE)), the same as `dev/`; its code examples are public domain |
 | [`pcb/`](pcb) | The printed circuit board, revision 1: the KiCad project, the files to order it from JLCPCB and the scripts that made it. Open hardware, CERN-OHL-W v2 licence ([`pcb/LICENSE`](pcb/LICENSE), with the exceptions in [`pcb/NOTICE`](pcb/NOTICE)); the scripts, MIT |
 | [`dev/`](dev) | The technical specification of the machine ([`spec.md`](dev/spec.md)) and of its BASIC ([`basic.md`](dev/basic.md)), in Spanish: memory map, registers, the ROM API, file formats |

@@ -218,9 +218,14 @@ def main():
     out += banks(a.bank, a.pack, len(out), zlib.crc32(image) & 0xFFFFFFFF, len(image), code)
     with open(a.zxv, "wb") as f:
         f.write(out)
-    print(tr("{}: load {:#010x}, entry {:#010x}, image {} B, BSS {} B",
-             "{}: carga {:#010x}, entrada {:#010x}, imagen {} B, BSS {} B").format(
-        a.zxv, load, entry, len(image), bss))
+    # Lo que queda para la pila (D161), si es la de siempre (detrás de lo
+    # que ocupa el programa, hasta el final de la RAM de usuario).
+    stack = ""
+    if not a.stack:
+        stack = tr(", {} B for the stack", ", {} B para la pila").format(URAM_END - mem_end)
+    print(tr("{}: load {:#010x}, entry {:#010x}, image {} B, BSS {} B{}",
+             "{}: carga {:#010x}, entrada {:#010x}, imagen {} B, BSS {} B{}").format(
+        a.zxv, load, entry, len(image), bss, stack))
     return 0
 
 

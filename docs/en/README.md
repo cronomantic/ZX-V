@@ -23,6 +23,9 @@ BASIC or in C, and how to build the real machine.
   and the options menu.
 - **[BASIC reference](basic/reference.md)** — every statement, function and
   error message.
+- **[Coming from the Spectrum](basic/spectrum.md)** — which Sinclair BASIC
+  tricks work the same, which ones now have a better way and what to do with
+  the rest.
 
 ## Programming in C
 
@@ -45,10 +48,16 @@ They come with the emulator, for Windows and Linux:
 - **[The tracker, `zxv-tracker`](sdk/README.md#the-tracker-for-the-pc-zxv-tracker)** —
   music for the two AY chips and the sample channels (`.zxm` songs and PT3
   modules) and AYFX sound effects for BASIC and C programs. It also opens
-  MOD, S3M and XM modules, converted; for one with more than 12 channels, it
-  asks which ones to keep.
+  MOD, S3M and XM modules, converted (for one with more than 12 channels, it
+  asks which ones to keep), and MIDI files, choosing what each channel plays
+  and what it sounds with.
 - **[The music converter, `zxv-music`](sdk/README.md#the-own-format-zxm-and-zxv-music)** —
-  converts PT3, TurboSound, MOD, S3M and XM to the own format, `.zxm`.
+  converts PT3, TurboSound, MOD, S3M, XM and MIDI to the own format, `.zxm`.
+- **[The listing checker, `zxv-check`](emulator.md#zxv-check-checking-listings)** —
+  checks a BASIC listing (`.bas`) without the machine and tells which lines
+  have errors, all at once.
+- **[Card images, `sdimg`](emulator.md#the-sd-card)** — creates and fills SD
+  card images for the emulator from the command line.
 - **[Remote loading, `zxv-link` and `zxv-link-gui`](hardware/firmware.md#loading-programs-from-the-pc-j5)** —
   they send programs from the PC to the board through the J5 header (or [over
   Wi-Fi](hardware/firmware.md#loading-programs-over-wi-fi-pico-2-w), with a
@@ -79,43 +88,46 @@ They come with the emulator, for Windows and Linux:
 
 ## Examples
 
-- [A platform game in BASIC](../../examples/basic/platformer) — sprites, a
+- [A platform game in BASIC](../../examples/basic/platformer/README.md) — sprites, a
   tile map, scrolling and music.
-- [Rock, Paper, Scissors in BASIC](../../examples/basic/rps) — the block IF,
+- [Rock, Paper, Scissors in BASIC](../../examples/basic/rps/README.md) — the block IF,
   `SELECT CASE` and procedures, in a listing you load as text.
-- [Sentry, a missile defence game in BASIC](../../examples/basic/sentry) —
+- [Sentry, a missile defence game in BASIC](../../examples/basic/sentry/README.md) —
   the mouse, fast graphics and chain explosions at 60 frames per second.
-- [Estela, a shooter in C](../../sdk/examples/estela) — a complete native
+- [Estela, a shooter in C](../../sdk/examples/estela/README.md) — a complete native
   game.
-- [Route 128, a racing game in C](../../sdk/examples/route128) — a pseudo-3D road
+- [Route 128, a racing game in C](../../sdk/examples/route128/README.md) — a pseudo-3D road
   with bends and crests, and scaled sprites.
-- [Muncher in BASIC](../../examples/basic/muncher) — a maze with four
+- [Muncher in BASIC](../../examples/basic/muncher/README.md) — a maze with four
   chasers, each hunting you in its own way, with a tile map and sprites at 60
   frames per second.
-- [Cascade in BASIC](../../examples/basic/cascade) — a falling-gems puzzle
+- [Cascade in BASIC](../../examples/basic/cascade/README.md) — a falling-gems puzzle
   whose graphics, music and effects are editable files.
-- [The Mine, a digging game in C](../../sdk/examples/mine) — boulders and
+- [Alicia a través del espejo in BASIC](../../examples/basic/alicia/README.md) — a text
+  adventure with pictures by José Luis Cebrián, based on Lewis Carroll, brought
+  from the Spectrum 128K with its author's permission (in Spanish).
+- [The Mine, a digging game in C](../../sdk/examples/mine/README.md) — boulders and
   diamonds that fall and roll, in caves bigger than the screen.
-- [Street Justice, a brawler in C](../../sdk/examples/street) — through the
+- [Street Justice, a brawler in C](../../sdk/examples/street/README.md) — through the
   streets against the gangs' thugs, with fighters drawn by the engine from a
   skeleton.
-- [Umbra, a 3D maze in C](../../sdk/examples/umbra) — raycast walls, a
+- [Umbra, a 3D maze in C](../../sdk/examples/umbra/README.md) — raycast walls, a
   mode 7 floor and a lamp whose light shrinks as its oil runs out.
-- [The Keep, a dungeon adventure in C](../../sdk/examples/keep) — four floors
+- [The Keep, a dungeon adventure in C](../../sdk/examples/keep/README.md) — four floors
   of rooms seen from above, whose maps you can redraw in `zxv-gfx`.
-- [ZXV Chess, chess in C](../../sdk/examples/chess), by ximoKom — against
+- [ZXV Chess, chess in C](../../sdk/examples/chess/README.md), by ximoKom — against
   the machine or for two players, with the keyboard, a joystick or the mouse.
-- [Gone Silent, a 3D adventure in C](../../sdk/examples/gonesilent) — solid
+- [Gone Silent, a 3D adventure in C](../../sdk/examples/gonesilent/README.md) — solid
   dithered polygons, pixel-art creatures and a colony to explore in your
   suit.
-- [Stardust, a game in ZX Basic](../../examples/zxbasic/stardust) — double
+- [Stardust, a game in ZX Basic](../../examples/zxbasic/stardust/README.md) — double
   buffering, sprites and collisions with `zxv.bas`, at 60 frames per second.
-- [Petit Soccer, football in ZX Basic](../../examples/zxbasic/petitsoccer) — a
+- [Petit Soccer, football in ZX Basic](../../examples/zxbasic/petitsoccer/README.md) — a
   pitch bigger than the screen with scroll, teams painted from one set of
   sprites, music and effects, against the machine or for two players.
-- [Fases, in ZX Basic](../../examples/zxbasic/fases) — two stages of a game,
+- [Fases, in ZX Basic](../../examples/zxbasic/fases/README.md) — two stages of a game,
   each with its code in a bank that is loaded when the game gets there.
-- [Nave 3D, in ZX Basic](../../examples/zxbasic/nave3d) — a ship of flat
+- [Nave 3D, in ZX Basic](../../examples/zxbasic/nave3d/README.md) — a ship of flat
   faces made as an `.obj`, turning with light among stars.
 
 ---

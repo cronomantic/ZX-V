@@ -345,3 +345,15 @@ void _exit(int code)
     for (;;)
         ;
 }
+
+/* Lo que la pila no ha usado nunca (zxv.h, D161): crt0.S marca con 0xA5 la
+ * RAM libre; con malloc, la pila empieza donde acaba el montón. */
+extern char __heap_end[];
+
+uint32_t zxv_stack_unused(void)
+{
+    const uint32_t *start = (const uint32_t *)(((uintptr_t)__heap_end + 3) & ~(uintptr_t)3), *p = start;
+    while (*p == 0xA5A5A5A5u)
+        p++;
+    return (uint32_t)((const char *)p - (const char *)start);
+}

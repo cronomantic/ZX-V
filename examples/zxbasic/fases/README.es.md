@@ -20,6 +20,10 @@ código de las funciones. Las variables de cada fase (los `DIM` de fuera de sus
 funciones) se quedan en la parte residente, como las de `fases.bas`: todo el
 programa las ve y no se pierden al cargar el otro banco.
 
+Los textos van en el idioma de la máquina, español o inglés: `tr$` elige uno
+de los dos por la variable del sistema LANG (`PEEK(ULONG, 536872736)`, 29541
+para `es`), como en Petit Soccer.
+
 ## Compilarlo
 
 Hace falta el fork de ZX Basic (`cronomantic/zxbasic`), v1.19.0-zxv.7 o

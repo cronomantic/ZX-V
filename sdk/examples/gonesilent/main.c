@@ -40,31 +40,6 @@
 
 int lang;
 
-const int16_t sin_q[257] = {
-    0, 101, 201, 302, 402, 503, 603, 704, 804, 904, 1005, 1105,
-    1205, 1306, 1406, 1506, 1606, 1706, 1806, 1906, 2006, 2105, 2205, 2305,
-    2404, 2503, 2603, 2702, 2801, 2900, 2999, 3098, 3196, 3295, 3393, 3492,
-    3590, 3688, 3786, 3883, 3981, 4078, 4176, 4273, 4370, 4467, 4563, 4660,
-    4756, 4852, 4948, 5044, 5139, 5235, 5330, 5425, 5520, 5614, 5708, 5803,
-    5897, 5990, 6084, 6177, 6270, 6363, 6455, 6547, 6639, 6731, 6823, 6914,
-    7005, 7096, 7186, 7276, 7366, 7456, 7545, 7635, 7723, 7812, 7900, 7988,
-    8076, 8163, 8250, 8337, 8423, 8509, 8595, 8680, 8765, 8850, 8935, 9019,
-    9102, 9186, 9269, 9352, 9434, 9516, 9598, 9679, 9760, 9841, 9921, 10001,
-    10080, 10159, 10238, 10316, 10394, 10471, 10549, 10625, 10702, 10778, 10853, 10928,
-    11003, 11077, 11151, 11224, 11297, 11370, 11442, 11514, 11585, 11656, 11727, 11797,
-    11866, 11935, 12004, 12072, 12140, 12207, 12274, 12340, 12406, 12472, 12537, 12601,
-    12665, 12729, 12792, 12854, 12916, 12978, 13039, 13100, 13160, 13219, 13279, 13337,
-    13395, 13453, 13510, 13567, 13623, 13678, 13733, 13788, 13842, 13896, 13949, 14001,
-    14053, 14104, 14155, 14206, 14256, 14305, 14354, 14402, 14449, 14497, 14543, 14589,
-    14635, 14680, 14724, 14768, 14811, 14854, 14896, 14937, 14978, 15019, 15059, 15098,
-    15137, 15175, 15213, 15250, 15286, 15322, 15357, 15392, 15426, 15460, 15493, 15525,
-    15557, 15588, 15619, 15649, 15679, 15707, 15736, 15763, 15791, 15817, 15843, 15868,
-    15893, 15917, 15941, 15964, 15986, 16008, 16029, 16049, 16069, 16088, 16107, 16125,
-    16143, 16160, 16176, 16192, 16207, 16221, 16235, 16248, 16261, 16273, 16284, 16295,
-    16305, 16315, 16324, 16332, 16340, 16347, 16353, 16359, 16364, 16369, 16373, 16376,
-    16379, 16381, 16383, 16384, 16384,
-};
-
 #define EYE         160                 /* la altura de los ojos */
 #define BODY        180                 /* la del cuerpo, para chocar */
 #define RADIUS      35                  /* el radio del cuerpo */
@@ -96,10 +71,10 @@ const int16_t sin_q[257] = {
 #define TURRET_DELAY 120                /* frames entre disparos de la torreta */
 #define TURRET_LOCK 40                  /* lo que avisa (parpadea) antes de disparar */
 #define FILTERED    3                   /* el filtro divide entre esto lo que gasta la atmósfera tóxica */
-#define STORM_CALM  3600                /* frames sin tormenta (un minuto) */
-#define STORM_WARN  600                 /* el aviso, diez segundos antes */
-#define STORM_LEN   1200                /* lo que dura (veinte segundos) */
-#define STORM_RAMP  180                 /* lo que tarda en llegar y en irse */
+#define STORM_CALM  (60 * ZXV_FRAME_HZ) /* frames sin tormenta (un minuto) */
+#define STORM_WARN  (10 * ZXV_FRAME_HZ) /* el aviso, diez segundos antes */
+#define STORM_LEN   (20 * ZXV_FRAME_HZ) /* lo que dura (veinte segundos) */
+#define STORM_RAMP  (3 * ZXV_FRAME_HZ)  /* lo que tarda en llegar y en irse */
 #define STORM_MAX   208                 /* su fuerza (de 256); la fuerte, 256 */
 #define STORM_COST  1                   /* por frame fuera, también con la tormenta fuerte */
 #define ZONES_MAX   10
@@ -237,9 +212,9 @@ static void map_mark(int32_t x, int32_t z)
 
 /* Una sola, en la tarjeta: se guarda al llegar a un punto de recarga (el
  * mismo sitio al que se vuelve al agotar la energía) y se borra al acabar. */
-void *memset(void *s, int c, unsigned n);
-void *memcpy(void *d, const void *s, unsigned n);
-int memcmp(const void *a, const void *b, unsigned n);
+void *memset(void *s, int c, size_t n);              /* los de zxvlib.c */
+void *memcpy(void *d, const void *s, size_t n);
+int memcmp(const void *a, const void *b, size_t n);
 
 /* Con zxv_save (D117): si se va la luz mientras se guarda, se queda la de
  * antes, en SAVE_FILE o, si se iba justo al cambiar una por otra, en
@@ -461,6 +436,7 @@ static void zone_enter(int z, int entry)
         object_setup(&objects[i]);
         actors[i] = (actor_t){ .hp = CREATURE_HP, .side = 1 };
     }
+    render_trims();                     /* después de montarlas todas */
     creatures_spawn();
     items_setup();
     looks_update();
@@ -951,7 +927,7 @@ static void creature_update(int i)
     /* Con la planta parada, o muerta la incubadora, se calman. */
     int calm = have(F_PLANT_OFF) || (mother >= 0 && actors[mother].state == A_DEAD);
     int32_t dx = px - a->x / 16, dz = pz - a->z / 16;
-    int32_t d = (int32_t)isqrt((uint32_t)(dx * dx + dz * dz));
+    int32_t d = (int32_t)zxv_hypot(dx, dz);
     int toward = iatan2(dx, dz);
     /* El jugador le da la espalda si ella queda detrás de su mirada. */
     int behind = (int64_t)isin(yaw) * dx + (int64_t)icos(yaw) * dz > 0;
@@ -1094,7 +1070,7 @@ static void tracker_update(void)
             if ((!a->walk && a->state != A_REAR) || a->kind == CR_MOTHER)
                 continue;
             int32_t dx = a->x / 16 - px, dz = a->z / 16 - pz;
-            int32_t d = (int32_t)isqrt((uint32_t)(dx * dx + dz * dz));
+            int32_t d = (int32_t)zxv_hypot(dx, dz);
             int rel = ((iatan2(dx, dz) - yaw + TURN / 2) & (TURN - 1)) - TURN / 2;
             if (d >= TRACK_RANGE || rel < -TURN / 4 || rel > TURN / 4)
                 continue;
@@ -1157,7 +1133,7 @@ static void turret_update(int i)
     a->state = 0;
     int32_t c[3] = { o->p.x + o->p.sx / 2, o->p.y + o->p.sy / 2, o->p.z + o->p.sz / 2 };
     int32_t vx = px - c[0], vz = pz - c[2];
-    int32_t d = (int32_t)isqrt((uint32_t)(vx * vx + vz * vz));
+    int32_t d = (int32_t)zxv_hypot(vx, vz);
     if (d > TURRET_RANGE) {
         turret_look(o, a);
         return;

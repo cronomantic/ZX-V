@@ -30,6 +30,7 @@ bibliotecas del SDK](libraries.md).
 - [El tiempo y el bucle de frames](#el-tiempo-y-el-bucle-de-frames)
 - [Programar en ensamblador](#programar-en-ensamblador)
 - [Depurar](#depurar)
+- [Que vaya rápido](#que-vaya-rápido)
 - [Distribuir tu programa](#distribuir-tu-programa)
 
 ## ¿Programa nativo o BASIC?
@@ -42,7 +43,7 @@ línea y lo vuelves a ejecutar en un segundo.
 Usa un **programa nativo** cuando necesites:
 
 - **Velocidad.** El C va muchas veces más rápido que el BASIC: la CPU hace
-  unos 2,4 millones de instrucciones por frame (60 frames por segundo).
+  unos 2,4 millones de ciclos por frame (60 frames por segundo).
 - **Control.** Tus propias estructuras de datos, aritmética de coma fija,
   tu propio motor de sonido, tus propios formatos de fichero.
 - **Espacio.** Casi 240 KB para código y datos, con toda la memoria de la
@@ -152,8 +153,8 @@ Windows, no la tiene), `make` lo dice y compila los demás, sin `files`.
 | [`route128`](../../../sdk/examples/route128) | **Route 128**, un juego de carreras: una carretera en pseudo-3D con curvas y cambios de rasante, pintada línea a línea, y el paisaje y el tráfico con sprites escalados; tres etapas contra el reloj; sus gráficos (`.gfx`) y sus músicas (`.pt3`) se cambian sin compilar ([su README](../../../sdk/examples/route128/README.es.md)) |
 | [`mine`](../../../sdk/examples/mine) | **The Mine**, un juego de cavar: piedras y diamantes que caen y ruedan, bichos que siguen las paredes, musgo que crece y doce cuevas más grandes que la pantalla, con scroll suave; las reglas, aparte, se prueban también en el PC ([su README](../../../sdk/examples/mine/README.es.md)) |
 | [`street`](../../../sdk/examples/street) | **Street Justice**, un juego de peleas por las calles: luchadores dibujados con el motor a partir de un esqueleto en poses, profundidad, agarres, matones que se turnan para atacar y un jefe en cada una de las tres fases ([su README](../../../sdk/examples/street/README.es.md)) |
-| [`umbra`](../../../sdk/examples/umbra) | **Umbra**, un laberinto en 3D a oscuras: paredes por raycasting, suelo y techo con el modo 7, la niebla de la lámpara y sombras que te persiguen; sus niveles son mapas de `umbra.gfx` |
-| [`keep`](../../../sdk/examples/keep) | **The Keep**, una aventura de mazmorras vista desde arriba: cuatro plantas de salas, enemigos, llaves, tesoros y un hechicero; sus plantas son mapas de `keep.gfx`, y la música y los efectos, ficheros que se editan |
+| [`umbra`](../../../sdk/examples/umbra) | **Umbra**, un laberinto en 3D a oscuras: paredes por raycasting, suelo y techo con el modo 7, la niebla de la lámpara y sombras que te persiguen; sus niveles son mapas de `umbra.gfx` ([su README](../../../sdk/examples/umbra/README.es.md)) |
+| [`keep`](../../../sdk/examples/keep) | **The Keep**, una aventura de mazmorras vista desde arriba: cuatro plantas de salas, enemigos, llaves, tesoros y un hechicero; sus plantas son mapas de `keep.gfx`, y la música y los efectos, ficheros que se editan ([su README](../../../sdk/examples/keep/README.es.md)) |
 | [`chess`](../../../sdk/examples/chess) | **ZXV Chess**, ajedrez contra la máquina, con cuatro niveles, o entre dos: todas las reglas de la FIDE salvo la triple repetición, ratón, y el motor aparte, que se prueba también en el PC; las piezas son imágenes PNG que se editan ([su README](../../../sdk/examples/chess/README.es.md)) |
 | [`gonesilent`](../../../sdk/examples/gonesilent) | **Gone Silent**, una aventura en 3D: polígonos sólidos sombreados con tramas y dibujados de atrás adelante, sprites de pixel art para las criaturas y los objetos (hechos con scripts y comprimidos al compilar), dos paletas por la tabla por línea, un sensor de movimiento, un mapa y la partida guardada ([su README](../../../sdk/examples/gonesilent/README.es.md)) |
 | [`fases`](../../../sdk/examples/fases) | Los bancos: dos fases, cada una con su banco de código (lo que se mueve) y su banco de datos (el fondo, en la VRAM oculta), que se cargan del propio `.zxv` al empezarla; se compila con `zxvbanks.py` |
@@ -253,12 +254,13 @@ CROSS   ?= riscv64-unknown-elf-
 PYTHON  ?= python3
 NAME    := hello
 SOURCES := hello.c
+STACK_MIN := 6144
 
 CFLAGS  := -march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 \
            -Os -g -Wall -Wextra -std=gnu11 -ffreestanding -fno-builtin \
            -fno-tree-loop-distribute-patterns -ffunction-sections -fdata-sections -I$(SDK)/include
 LDFLAGS := -nostdlib -nostartfiles -static -T $(SDK)/zxv.ld -Wl,--gc-sections \
-           -Wl,--no-warn-rwx-segments
+           -Wl,--no-warn-rwx-segments -Wl,--defsym=__zxv_stack_min=$(STACK_MIN)
 
 $(NAME).zxv: $(NAME).elf
 	$(PYTHON) $(SDK)/tools/elf2zxv.py $< $@
@@ -271,7 +273,11 @@ clean:
 ```
 
 Añade tus otros ficheros `.c` a `SOURCES`. Las líneas de las órdenes
-tienen que empezar con un tabulador, no con espacios.
+tienen que empezar con un tabulador, no con espacios. `STACK_MIN` es la pila
+que necesita tu programa, en bytes (6 KB si no se dice, desde el SDK
+1.0.0): si el programa crece tanto que no la deja, no enlaza y lo dice, en
+vez de corromperse una variable al jugar. `elf2zxv.py` dice al terminar
+cuánta queda.
 
 ## Cómo funciona un programa
 
@@ -340,7 +346,10 @@ llama un `.zxv`. Solo el BASIC lanza programas.
 - El programa y sus variables van abajo en la RAM de usuario, y la pila
   arriba. Deja sitio a la pila: el sistema solo comprueba que quedan 4 KB
   libres al cargar el programa. 32 KB, lo que deja picolibc, es una
-  cantidad cómoda.
+  cantidad cómoda. Con `STACK_MIN` en el Makefile (arriba), el programa no
+  enlaza si no deja esa pila; y
+  [`zxv_stack_unused`](reference.md#zxv_stack_unused) dice, mientras
+  juegas, cuánta no se ha usado nunca: lo que le sobra a tu `STACK_MIN`.
 - En el modo 0 cada página de vídeo solo enseña sus primeros 24 KB; los
   otros 72 KB de cada página son RAM libre si te falta sitio (salvo que uses
   los campos de scroll grandes de [gráficos](graphics.md#scroll-por-hardware)).
@@ -357,8 +366,24 @@ llama un `.zxv`. Solo el BASIC lanza programas.
   hace The Keep, con los sprites, los tiles y la música. Dos condiciones: el
   programa va en el modo 0 y deja `VSIZE` a 0 (ponlo tú al empezar: puede
   venir de otro programa), porque el modo 1 y el campo de scroll grande usan
-  la página entera. Y no lo mezcles con punteros a mano a la misma zona,
-  como hacen Route 128 y Umbra (`SPARE0`, `SPARE1`): se pisarían.
+  la página entera. Y no lo mezcles con punteros a mano a la misma zona: se
+  pisarían. Route 128 y Umbra lo hacían así (`SPARE0`, `SPARE1`) hasta pasar
+  a las macros; Route 128, con sus dos zonas llenas.
+
+  Si tu programa pasa al modo 1 a ratos (unos menús en alta resolución,
+  por ejemplo) y vuelve al 0, lo que hubiera detrás se ha perdido: apúntalo
+  al cambiar de modo y vuelve a hacerlo o a cargarlo antes de usarlo. Lo
+  que solo se usa en momentos distintos puede compartir sitio con una
+  `union`. Por ejemplo, el búfer donde un juego sintetiza los sonidos al
+  empezar y las texturas de los planetas, que hace después y rehace al
+  cerrar cada menú:
+
+  ```c
+  ZXV_VRAM1_DATA union {
+      int8_t sonido[22404];                   /* solo al empezar */
+      uint8_t texturas[5][8192];              /* después */
+  } pagina1;
+  ```
 - Los 72 KB que hay encima de la RAM de usuario son del sistema: tocarlos
   detiene tu programa.
 
@@ -563,7 +588,9 @@ int main(void)
 La memoria de vídeo es también un vector normal en el que puedes escribir:
 4 bits por píxel, dos píxeles por byte, con el de la izquierda en la mitad
 baja. Lo hace el ejemplo [`hello`](../../../sdk/examples/hello/hello.c), y
-[Gráficos](graphics.md#la-memoria-de-vídeo) explica el formato.
+[Gráficos](graphics.md#la-memoria-de-vídeo) explica el formato. Para
+puntos y líneas, [`zxv_page.h`](reference.md#dibujar-en-la-página-zxv_pageh)
+lo hace por ti, con su recorte.
 
 ## Gráficos: dibujo, sprites y mapas de tiles
 
@@ -784,7 +811,7 @@ del Spectrum y los efectos del AY Sound FX Editor:
 
 | Formato | Qué es |
 |---|---|
-| **ZXM** (`.zxm`) | El formato propio: una canción para los dos AY y hasta 12 pistas de los canales de muestras ([abajo](#el-formato-propio-zxm-y-zxv-music)). Los MOD, S3M y XM se convierten a él |
+| **ZXM** (`.zxm`) | El formato propio: una canción para los dos AY y hasta 12 pistas de los canales de muestras ([abajo](#el-formato-propio-zxm-y-zxv-music)). Los MOD, S3M y XM se convierten a él, y los MIDI con `zxv-music` |
 | **PT3** | Pro Tracker 3.x y Vortex Tracker II, el formato más usado de la música del AY |
 | **TurboSound** | Dos PT3 en un fichero, uno por AY: seis voces |
 | **PT2** | Pro Tracker 2 |
@@ -855,7 +882,10 @@ int main(void)
   detalles, en la [referencia](reference.md#música-y-efectos).
 
 Para usarla, compila tu programa con los ficheros de `sdk/music`: en el
-Makefile de arriba, `SOURCES := hello.c $(wildcard $(SDK)/music/*.c)`. El
+Makefile de arriba, `SOURCES := hello.c $(wildcard $(SDK)/music/*.c)`.
+Entera ocupa unos 37 KB; si solo usas algunos formatos (por ejemplo, PT3 y
+TurboSound, unos 14 KB), [`ZXV_MUSIC_FORMATS`](reference.md#zxv_music_formats)
+deja fuera los reproductores de los demás. El
 ejemplo [`player`](../../../sdk/examples/player/player.c) es un reproductor
 completo: recorre la tarjeta, toca los módulos y los bancos de efectos y
 enseña los registros de los dos AY.
@@ -922,7 +952,21 @@ Abre también los PT3 de Vortex Tracker y de Pro Tracker 3 (leídos y
 guardados otra vez suenan igual) y, convertidos, los MOD, S3M y XM (como
 [`zxv-music`](#el-formato-propio-zxm-y-zxv-music)); de uno con más de 12
 canales con notas, pregunta cuáles van, con los que más notas tocan ya
-marcados. Si algo no se ha podido
+marcados. Y los **MIDI** (`.mid`), con un diálogo: una fila por canal, con
+sus notas y cuántas toca a la vez, en la que se elige con qué suena (las
+voces de los AY, o las pistas de muestras con un WAV, con una onda: seno,
+sierra o triangular, o con el sonido de su programa en una SoundFont),
+cuántas voces tiene (o ninguna), su instrumento del AY
+(por la familia de su programa, o una plantilla), si va una octava arriba o
+abajo y si es la batería; el kit de la batería (un WAV para el bombo, los
+toms, la caja, los charles y los platos, o lo que falte, de la SoundFont),
+la SoundFont, la rejilla, si va al tempo de un
+PT3 y cuánta memoria de sonido se deja para `SAMPLE`. Dice lo que sale (las
+voces y las pistas que usa, lo que ocupan las muestras, las notas que no
+caben, la velocidad y el tempo) y
+**Escuchar** lo toca antes de convertirlo. Lo elegido se guarda junto al
+MIDI, en `cancion.mid.json`: la próxima vez empieza con eso, y
+[`zxv-music`](#el-formato-propio-zxm-y-zxv-music) también lo usa. Si algo no se ha podido
 pasar (dos efectos en la misma fila de un PT3, por ejemplo), lo avisa al
 abrirlo. Guardar deja la canción en su formato: un PT3 sigue siendo PT3
 mientras solo use los AY, y si ya no cabe, ofrece guardarlo como `.zxm`.
@@ -961,7 +1005,7 @@ muestras tienen sus instrumentos (con envolventes) y los efectos de los
 trackers de muestras (MOD, S3M, XM). Lo describe `sdk/music/zxm_format.h`.
 
 Se hace con [`zxv-tracker`](#el-tracker-para-el-pc-zxv-tracker), o
-convirtiendo un PT3, un TurboSound, un MOD, un S3M o un XM con
+convirtiendo un PT3, un TurboSound, un MOD, un S3M, un XM o un MIDI con
 **`zxv-music`**, que va con el emulador:
 
 ```
@@ -1019,6 +1063,99 @@ El BASIC lo hace solo al cargar un MOD, un S3M o un XM tal cual, pero un
 `.zxm` ya está convertido: si no cabe con los sonidos de `SAMPLE` ya
 cargados, da `4 Sin memoria`. En `zxv-tracker`, la barra de la pestaña de
 las muestras dice lo que ocupan.
+
+**De MIDI:** `zxv-music` convierte también un MIDI (`.mid`, de tipo 0 o 1)
+en una canción para los dos AY y, si se pide, las pistas de muestras. La
+máquina no lee MIDI: se convierte en el PC y se carga el `.zxm` (o el
+`.pt3`).
+
+```
+zxv-music cancion.mid cancion.zxm
+zxv-music --grid 4 cancion.mid cancion.pt3
+```
+
+- **La rejilla:** las filas por negra son las menos (2, 3, 4, 6, 8, 12 o 16;
+  con 3, 6 y 12, los tresillos) que recogen casi todos los inicios de nota;
+  con `--grid N`, las que digas. Cada nota empieza y acaba en la fila más
+  cercana, y dice cuántas ha tenido que mover.
+- **El tempo:** la velocidad y el tempo para que cada fila dure lo que en el
+  MIDI, con el paso cerca de 1/50 s, que es a lo que van los instrumentos
+  del AY. Los cambios de tempo van con la velocidad (pasos por fila): pueden
+  quedar aproximados, y lo dice.
+- **Las voces:** seis, las de los dos AY. La batería (el canal 10) va en dos:
+  el bombo y los toms con tono, y la caja, los charles y los platos con
+  ruido. Los demás canales tienen una cada uno (primero el bajo y la
+  melodía, luego los que más notas tocan), y las que sobran van a los que
+  tocan acordes. Las notas de un acorde que no caben no suenan (se pierden
+  las de en medio), ni un canal que se queda sin voz; lo dice.
+- **Los instrumentos:** las plantillas de `zxv-tracker`, por familias de
+  General MIDI: pulsación los pianos y las guitarras; ataque y caída las
+  cuerdas, los metales, los bajos y los fondos; vibrato las flautas; nota
+  plana los órganos y los solistas. La batería, con bombo, caja, charles y
+  un ruido más largo para los platos.
+- **Lo demás:** la velocidad de cada nota, el volumen (CC7) y la expresión
+  (CC11) dan la columna de volumen, con la nota más fuerte a 15; el pedal
+  (CC64) alarga las notas; las que se salen del registro suben o bajan de
+  octava.
+- **El pitch bend:** las notas se doblan, con su rango (el RPN 0; si no lo
+  dice, dos semitonos): en cada fila, el tono va hacia el del final de la
+  fila. En el AY, con el deslizamiento del PT3; en las muestras, con los
+  efectos de tono. Va por filas: una curva muy rápida queda escalonada.
+- **Lo que dura:** compases enteros, hasta el final de la última nota o el
+  del MIDI si acaba después (uno hecho para repetirse acaba en su compás), y
+  luego vuelve a empezar.
+- **Con muestras** (si se pide en los ajustes): un canal suena en las
+  pistas de muestras con un WAV tuyo, afinado para que su tecla (la que diga
+  el WAV, o la que digas, o el C central) suene a su frecuencia, o con una
+  onda de un ciclo que hace el conversor (seno, sierra o triangular). Tiene
+  hasta 12 pistas, como las del AY: el volumen de cada nota va de 0 a 64,
+  el panorama (CC10) también se sigue y una nota que llega un poco tarde
+  lleva su retardo (`EDx`). La batería, con un kit de cinco WAV (bombo,
+  toms, caja, charles y platos): cada tecla va al suyo, los toms afinados
+  por tecla, y lo que no tenga WAV, con el ruido del AY. Si las muestras no
+  caben en los 96 KB de la memoria de sonido (o en lo que deje `--free`), las
+  más grandes van en ADPCM y, si ni así, a la mitad; lo dice.
+- **Con una SoundFont** (`.sf2`, la tuya: ZX-V no trae ninguna): un canal
+  coge de ella el sonido de su programa de General MIDI, en la zona de la
+  tecla de en medio de sus notas (una muestra por canal: sin capas, ni
+  envolventes, ni filtros), y el kit, lo que no tenga WAV, de su batería (el
+  banco 128).
+
+Lo que sale es una canción como las demás: se abre en `zxv-tracker` para
+cambiar los instrumentos o lo que haga falta. **Para elegir qué toca cada
+canal**, ábrelo en `zxv-tracker`: lo que elijas en su diálogo se guarda en
+`cancion.mid.json`, junto al MIDI, y `zxv-music` lo usa si está (o el que
+digas con `--map`):
+
+```
+zxv-music --map ajustes.json cancion.mid cancion.zxm
+```
+
+El fichero se puede escribir a mano: `grid` (las filas por negra, o
+`"auto"`), `pt3` (`true` para el tempo de un PT3), `free` (los KB que se
+dejan para `SAMPLE`), `sf2` (la SoundFont), `kit` (`kick`, `toms`, `snare`,
+`hihat` y `cymbals`, con sus WAV), `kit_sf2` (`true`: lo que falte, de la
+SoundFont) y, en `channels`, uno por canal con `channel` (desde 1),
+`sound` (`"ay"`, `"wav"`, `"sine"`, `"saw"`, `"triangle"` o `"sf2"`), `wav` y `root`
+(su WAV y su tecla), `voices` (de 1 a 6 en el AY y a 12 en las muestras,
+`"auto"` o `"none"`), `instrument` (en el AY: `"auto"`, `"flat"`, `"fade"`,
+`"pluck"` o `"vibrato"`: nota plana, ataque y caída, pulsación y vibrato),
+`octave` y `drums` (`true`, `false` o `"auto"`, que es el canal 10). Las
+rutas de los WAV y de la SoundFont, si no son absolutas, van desde la carpeta del `.json`. Lo
+que no se dice va como lo elige el conversor.
+
+```
+{ "grid": 4, "kit": { "kick": "kit/bombo.wav", "snare": "kit/caja.wav" },
+  "channels": [ { "channel": 3, "voices": "none" },
+                { "channel": 1, "voices": 2, "instrument": "pluck" },
+                { "channel": 4, "sound": "wav", "wav": "piano.wav", "root": 60 } ] }
+```
+
+**A PT3:** con una salida `.pt3`, `zxv-music` escribe un PT3 (o un
+TurboSound, si usa los dos AY) de un MIDI, de un PT3 o de un `.zxm` que solo
+use los AY, para Vortex Tracker o un Spectrum. Un PT3 va siempre a 50 pasos
+por segundo: de un MIDI, el tempo queda tan cerca como da la velocidad (y
+dice cuánto se aparta); un `.zxm` con otro tempo no se puede pasar.
 
 
 ### VGM: los AY
@@ -1423,7 +1560,7 @@ se trae a la memoria cuando hace falta. Por eso:
   resultado.
 - **Lo único que no se comparte son las variables de un banco** (las que se
   definen en sus ficheros): vuelven a empezar cada vez que se carga y no se
-  pueden exportar (abajo).
+  pueden exportar, salvo las marcadas `ZXV_RESIDENT` (abajo).
 - **Los bancos de datos** son bytes que `zxv_bank_load` deja donde le digas:
   en una variable residente, los usan todos los bancos.
 
@@ -1445,7 +1582,9 @@ sumar_puntos(100);              /* una función residente: sin puente */
 Se compila con `tools/zxvbanks.py`, que hace todo el camino: compila cada
 banco aparte, genera los **puentes** (una función pequeña en la parte
 residente por cada función pública de un banco, que lo carga si hace falta
-y salta a ella), enlaza y llama a `elf2zxv.py`. Los ficheros sueltos son la
+y salta a ella), enlaza y llama a `elf2zxv.py`. Las funciones de un banco
+que no llama nadie no van en el programa, ni sus puentes; ni tampoco el
+puente de una función que solo se llama desde su propio banco. Los ficheros sueltos son la
 parte residente. La regla hace el `.zxv` y el `.elf` a la vez (`&:`, GNU
 make 4.3 o posterior): así `make build/fases.elf`, que hace la extensión de
 VS Code al depurar, no lo enlaza sin los bancos:
@@ -1460,9 +1599,10 @@ build/fases.zxv build/fases.elf &: main.c valle.c espacio.c fondo1.bin fondo2.bi
 | Opción | Efecto |
 |---|---|
 | `-o SALIDA.zxv` | El programa. Deja al lado `SALIDA.elf`, con todos los bancos y sus símbolos (para depurar), y lo de en medio en `SALIDA.bancos/`; en `SALIDA.bancos/gdb/`, los símbolos para GDB (ver [Con bancos de código](#con-bancos-de-código)) |
-| `--code NOMBRE[@ZONA]=a.c,b.c` | Un banco de código con esos ficheros, en la zona 0 a 7 (la 0 si no se dice); se puede repetir |
+| `--code NOMBRE[@ZONA]=a.c,b.c` | Un banco de código con esos ficheros, en la zona 0 a 7 (la 0 si no se dice); se puede repetir. El nombre, de 1 a 15 letras, cifras o `_` |
 | `--bank NOMBRE=FICHERO`, `--pack` | Los bancos de datos, como en `elf2zxv.py` |
 | `--cc`, `--cflags`, `--sdk` | El compilador, sus opciones (por defecto, las del SDK) y la carpeta del SDK |
+| `--stack-min BYTES` | La pila mínima, como `STACK_MIN` en el [Makefile](#un-makefile-para-tu-proyecto) (6 KB si no se dice) |
 | `--name`, `--mode`, `--screen` | Pasan a `elf2zxv.py` |
 
 - **Las zonas:** una zona mide lo que su banco más grande y va detrás de
@@ -1485,7 +1625,21 @@ build/fases.zxv build/fases.elf &: main.c valle.c espacio.c fondo1.bin fondo2.bi
   con el mensaje. Con `zxv_bank_preload` antes, el error lo tratas tú.
 - **Las variables de un banco vuelven a empezar** cada vez que se carga:
   las inicializadas recuperan su valor y las demás se ponen a cero. Lo que
-  tiene que durar o compartirse, en la parte residente (arriba). Un banco no puede exportar
+  tiene que durar o compartirse, en la parte residente (arriba), o en el
+  propio fichero del banco marcado con `ZXV_RESIDENT` (de `zxv_bank.h`, desde
+  el SDK 1.0.0), que lo lleva a la parte residente:
+
+  ```c
+  #include "zxv_bank.h"
+
+  ZXV_RESIDENT static int visitas;        /* no vuelve a 0 al recargar el banco */
+  ```
+
+  Ocupa en el fichero lo que mide, porque va con los datos con valor
+  inicial: un búfer grande que deba durar, mejor en la parte residente. Las
+  marcadas sí se pueden exportar. De las `static` con valor inicial sin
+  marcar, `zxvbanks.py` avisa al compilar (si no cambian nunca, hazlas
+  `const` y no avisa). Un banco no puede exportar
   variables (`zxvbanks.py` da un error: hazlas `static`), ni tenerlas en la
   [VRAM oculta](#la-memoria) (`ZXV_VRAM0_DATA`, `ZXV_VRAM1_DATA`):
   no volverían a empezar. `zxvbanks.py` da un error: decláralas en la parte
@@ -1551,8 +1705,9 @@ for (;;) {
 }
 ```
 
-A la velocidad de referencia el procesador hace unos **2,4 millones de
-instrucciones por frame**. Si una vuelta de tu bucle tarda más de un
+A la velocidad de referencia el procesador tiene **2,4 millones de ciclos
+por frame** (una instrucción, 1 o 2 casi siempre: ver [Que vaya
+rápido](#que-vaya-rápido)). Si una vuelta de tu bucle tarda más de un
 frame, `zxv_wait_vblank` espera al siguiente y el juego va a 30 frames por
 segundo en vez de a 60. `ZXV_FRAME_HZ` (60) es el número de frames por
 segundo: escribe los tiempos como `2 * ZXV_FRAME_HZ` y no como un número de
@@ -1765,10 +1920,14 @@ riscv64-unknown-elf-gdb hello.elf -ex "target remote :1234"     # o gdb-multiarc
 
 ### Dónde se va el tiempo
 
-`--profile perfil.txt` apunta dónde pasa el tiempo el procesador. Recuerda que el emulador cuenta una
-instrucción por ciclo, y que en la máquina real hay código que va más
-lento: el motor gráfico, por ejemplo, tarda entre lo mismo y 1,8 veces más.
-Deja algo de tiempo libre en cada frame.
+`--profile perfil.txt` apunta dónde pasa el tiempo el procesador. El emulador cuenta los ciclos de
+cada instrucción como el procesador de la placa (una división de 32 bits son
+19 ciclos; un salto que se toma, 2), y lo que cuesta ejecutar la ROM desde
+la flash; en la máquina real, alguna llamada de dibujo de la ROM tarda algo
+más cuando falla la caché de la flash (hasta un 10 % más). Deja algo de
+tiempo libre en cada frame.
+
+Cada muestra lleva también la pila de llamadas de ese momento.
 
 ### Con bancos de código
 
@@ -1803,6 +1962,81 @@ cargado (en la tabla `_ovly_table`, la de GDB), y las herramientas la leen:
 - **El perfil:** `zxv-cli --profile perfil.txt --symbols fases.elf` apunta en
   cada muestra de un banco cuál era. `zxv` lo hace solo, con el `.elf` que carga al lado
   del `.zxv`.
+
+## Que vaya rápido
+
+Un frame son **2,4 millones de ciclos** (144 MHz entre 60). El emulador
+cuenta los ciclos de cada instrucción como el procesador de la placa (un
+Hazard3), también lo que cuesta ejecutar la ROM desde la flash, así que lo
+que mides en él vale para la máquina, con una excepción: lo que falla la
+caché de la flash. Por eso algunas llamadas de dibujo de la ROM tardan en la
+placa hasta un 10 % más (la mayoría, de un 2 a un 4 %). **Deja un 15 o 20 %
+del frame libre**, y si puedes, prueba en la máquina.
+
+### Lo que cuesta cada cosa
+
+En ciclos, medido en la placa y en el emulador con `-Os` (la opción del
+SDK), con los operandos en variables: traerlos ya cuesta unos 3 ciclos, que
+están incluidos.
+
+| Operación | Ciclos |
+|---|---|
+| Suma, resta, desplazamiento, `&`, `\|` de 32 bits | 4 (1 la operación) |
+| Producto de 32 bits | 4–5 |
+| División o resto de 32 bits | 23 (19 la división) |
+| `(int64_t)a * b`, con `a` y `b` de 32 bits | 11 (6 con `-O2`) |
+| Producto `int64_t` por `int64_t` | 11–12 |
+| División de 64 bits (`int64_t / int32_t` o `int64_t / int64_t`) | unos 145 |
+| `float`: suma, producto, división, de `int` a `float` | 70, 110, 175, 70 |
+| `zxv_sin` / el seno en una tabla de 1.024 | 31 / 3 |
+| `zxv_isqrt` / `zxv_atan2` | 44 / 250 (200 con `-O2`) |
+| `zxv_plot`, un píxel por la ROM | 75 (en la placa, unos 76) |
+| `zxv_gfx_rect` de 1×1 / `zxv_gfx_line` de 8 píxeles | 190 / 310 (en la placa, unos 210 / 320) |
+| Un píxel escrito a mano en la página | 1–2 |
+| `memset` / `memcpy` de 1 KB (los de `zxvlib.c`) | 520 / 1.300 (si el origen y el destino no van igual de alineados, `memcpy` va de byte en byte: unos 6.900) |
+
+Y por instrucción: un salto que se toma cuesta 2 ciclos (el que cierra un
+bucle, 1); usar en la instrucción siguiente lo que se acaba de leer de la
+memoria, 2; la memoria (toda la RAM, también la [VRAM
+oculta](#la-memoria)) va a la misma velocidad, sin caché.
+
+### Lo que más se nota
+
+- **Nada de `float`.** El procesador no tiene unidad de coma flotante: cada
+  operación es una función de `libgcc` de 70 a 175 ciclos. Usa coma fija
+  (`zxv_fix` y [`zxv_math.h`](libraries.md#cuentas-zxv_mathh)).
+- **Divide poco, y en 32 bits.** Una división de 32 bits son 19 ciclos, y
+  una de 64, unos 145. En un bucle, calcula el inverso una vez y
+  multiplica (en coma fija), o divide por una potencia de 2 con un
+  desplazamiento. Si un valor de 64 bits se va a dividir, mira si cabe en
+  32 bits desplazándolo antes.
+- **Productos de 64 bits a partir de 32:** `(int64_t)a * b`, con `a` y `b`
+  de 32 bits, no `(int64_t)a * (int64_t)b` con alguno que no lo sea.
+- **Tablas en vez de cálculos por píxel:** el seno de una tabla cuesta 3
+  ciclos, y `zxv_sin` 31.
+- **Muchas figuras pequeñas:** cada llamada al motor gráfico cuesta unos
+  150 ciclos además de su trabajo. Para muchos
+  puntos o líneas en una página de vídeo, escríbelos en ella con
+  [`zxv_page.h`](reference.md#dibujar-en-la-página-zxv_pageh), sin llamar
+  a la ROM: un punto, unos 20 ciclos en vez de 100; una línea de 8 píxeles,
+  unos 235 en vez de 380.
+- **`-Os` o `-O2`.** El SDK compila con `-Os` (el código más pequeño). Lo
+  que va en cada frame puede ir bastante más rápido con `-O2` (en la tabla,
+  `(int64_t)a * b`, casi el doble; `zxv_atan2`, un 20 %), a cambio de
+  ocupar más. Para un fichero, ponle al principio `#pragma GCC optimize("O2")`;
+  para todo el programa, `CFLAGS += -O2` en su regla del Makefile. Al
+  revés, `#pragma GCC optimize("Os")` en lo que no va en cada frame (los
+  menús, la carga) deja más RAM sin perder nada que se note.
+
+### Medir
+
+- **`zxv_time_us()`** antes y después de cada parte del frame, y en
+  pantalla con una tecla (una línea de tiempos que se enciende con ella): es lo que
+  mejor dice qué parte se come el frame, en el emulador y en la máquina.
+- **`ZXV_SV_FRAMES`** (los frames desde que arrancó) frente a las vueltas de
+  tu bucle: si avanza más de uno por vuelta, se pierden frames.
+- **El perfil del emulador**, para saber qué funciones: ver [Dónde se va
+  el tiempo](#dónde-se-va-el-tiempo).
 
 ## Distribuir tu programa
 

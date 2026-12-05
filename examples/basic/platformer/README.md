@@ -67,5 +67,6 @@ elsewhere: `LOAD "platformer"` loads it, and `RUN` starts it.
 In the emulator, one turn of the game loop (about 60 statements) fits easily
 in two frames.
 
-The program's names (variables, procedures, labels) and its messages are in
-Spanish.
+The program's names (variables, procedures, labels) are in Spanish; its
+messages follow the machine's language, English or Spanish (`PEEK 536872736`
+and `PEEK 536872737`, its two letters).

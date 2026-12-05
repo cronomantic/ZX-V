@@ -87,11 +87,18 @@ sprite row: the sprites take a third of the space and are drawn from there.
 - [`render.c`](render.c): the view. Faces are shaded by the way they face,
   with 4 × 4 dither patterns between the tones of each material, and drawn
   back to front (the painter's algorithm); far things fade into the haze.
-  Sprites scale with distance.
+  Sprites scale with distance. For the order, of each pair of pieces whose
+  silhouettes overlap on screen, the one on the camera's side of the plane
+  that separates them goes in front; walls that overlap at a corner are
+  trimmed for drawing, and of a door set into a wall only the faces flush
+  with it are drawn. A test compares it with a z-buffer
+  (`emulator/tests/gonesilent_order.c`).
 - [`main.c`](main.c): the game: walking and collisions, the creatures and the
   turrets, the consoles, the lights, the tracker, the map, the saved game and
   the HUD.
 - [`video.c`](video.c): the screen, with two palettes through the line table:
-  the zone's for the view and the visor's for the HUD.
+  the zone's for the view and the visor's for the HUD. The rectangles of the
+  HUD and the panels, with the ROM's graphics engine (`zxv_gfx_rect`, 8
+  pixels at a time).
 - [`sound.c`](sound.c): the music on the first AY and the effects on the
   second.

@@ -110,7 +110,8 @@ dibuja todo en la página, muy deprisa. Sabe dibujar:
   baldosas cuadradas pequeñas (de 8 × 8 o 16 × 16 píxeles);
 - **suelos en modo 7**: una imagen plana vista en perspectiva, para juegos de
   carreras o paisajes en 3D;
-- líneas, rectángulos rellenos, círculos, triángulos y polígonos.
+- líneas, rectángulos rellenos, círculos, triángulos y polígonos, de un color
+  o con una trama de dos (con el fondo transparente, si quieres).
 
 Las capas salen del orden en que se dibuja: un juego típico dibuja el fondo
 del mapa, luego los sprites y luego las partes del mapa marcadas como
@@ -225,13 +226,17 @@ salida analógica de línea.
   (`JOY`).
 
 En la máquina real, el teclado, el ratón y los mandos se conectan a un hub USB.
-Caben hasta seis aparatos USB a la vez, sin contar los hubs.
+Caben hasta seis aparatos USB a la vez y hasta tres hubs.
 
-**Conecta los aparatos USB con la máquina apagada.** Enchufar o quitar algo
-en caliente, sobre todo lo que tira mucha corriente (un mando de Xbox, o el
-hub entero con lo suyo), puede hacer que el hub se quede un momento sin
-tensión: el USB deja de responder unos segundos y vuelve solo, o la
-máquina se reinicia entera (se pierde lo que no hayas guardado).
+**Los aparatos USB se pueden enchufar y quitar con la máquina encendida.** Si
+el hub se queda un momento sin tensión, la máquina lo vuelve a buscar sola y el
+USB vuelve en unos segundos. Lo que sí puede pasar, con un hub sin
+alimentación propia, es que enchufar o quitar algo que tira mucha corriente
+(un mando de Xbox, o el hub entero con lo suyo) baje un instante la tensión de
+la placa y la máquina se reinicie entera (se pierde lo que no hayas guardado).
+Si te pasa, conecta eso con la máquina apagada: encendiéndola con todo ya
+puesto, va bien. En la placa, un condensador en el USB-A lo evita (ver
+[La placa](hardware/board.md#un-condensador-en-el-usb-a-recomendado)).
 
 **Ctrl+Alt+Supr** es el reset de emergencia: esté en marcha lo que esté,
 incluso un programa colgado, la máquina se reinicia entera, como al
@@ -240,13 +245,13 @@ que no hayas guardado se pierde; el idioma y el clic de las teclas se quedan.
 
 ## La memoria
 
-El procesador tiene 520 KB de RAM. La mayor parte se reparte así:
+El procesador tiene 520 KB de RAM, que se reparten así:
 
 | Zona | Tamaño | Contenido |
 |---|---|---|
 | Páginas de vídeo | 2 × 96 KB | Las dos pantallas |
 | Memoria de usuario | 240 KB | Tu programa y sus datos |
-| Sistema | 84 KB | Las variables y los buffers de la propia máquina |
+| Sistema | 88 KB | Las variables y los buffers de la propia máquina |
 
 **Desde el BASIC** quedan unos 94 KB libres para tu programa, sus variables y
 sus gráficos (sprites, tiles y mapas): el editor dice la cifra exacta, 93.832

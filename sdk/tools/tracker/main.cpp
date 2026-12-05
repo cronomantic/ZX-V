@@ -83,7 +83,8 @@ int main(int argc, char **argv)
                              "De un MOD, S3M o XM de más de 12 canales, los que van (1,2,5-9; desde 1, hasta 12).",
                              "lista");
     args.addOptions({ shot, tab, wav, lang, chans });
-    args.addPositionalArgument("fichero", "Una canción (.zxm, .pt3, .mod, .s3m o .xm) o un banco de efectos .afb.");
+    args.addPositionalArgument("fichero",
+                               "Una canción (.zxm, .pt3, .mod, .s3m, .xm o .mid) o un banco de efectos .afb.");
     args.process(app);
 
     QString code = args.isSet(lang) ? args.value(lang) : QLocale::system().name().left(2);

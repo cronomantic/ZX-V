@@ -366,7 +366,7 @@ int main(void)
 ```
 
 Redibujar la pantalla entera de tiles en cada frame está bien en el modo 0
-(cerca del 11 % del frame si el mapa no cae en tiles enteros). Para
+(un 13 % del frame si el mapa no cae en tiles enteros). Para
 escenas grandes, y en el modo 1, es mejor dejar el scroll al hardware.
 
 ## Scroll por hardware
@@ -672,7 +672,7 @@ zxv_m7_draw(&tex, rows, 0, 192);
 ```
 
 El modo 7 con una textura cuesta unas 15 instrucciones por píxel: la
-pantalla entera en el modo 0 es un cuarto del frame, y en el modo 1 no
+pantalla entera en el modo 0 es casi un tercio del frame, y en el modo 1 no
 cabe en un frame, así que dibuja solo el suelo. Con un mapa cuesta más,
 unos 33 ciclos por píxel en la placa (algo menos con tiles de 16 × 16, que
 cambian menos de celda): un suelo de 120 líneas en el modo 0 se lleva unos

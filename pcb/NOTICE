@@ -1,4 +1,4 @@
-ZX-V board, revision 1 (v0.1)
+ZX-V board, revisions 1 (v0.1) and 1.1
 Copyright Cronomantic 2026.
 
 This source describes Open Hardware and is licensed under the CERN-OHL-W v2.
@@ -15,36 +15,47 @@ Source location: https://github.com/cronomantic/ZX-V (folder pcb/)
 
 As per CERN-OHL-W v2 section 4.1, should You produce hardware based on this
 source, You must maintain the Source Location visible on the board, as the
-silkscreen of this one does ("github.com/cronomantic/ZX-V"), or on its case,
-packaging or documentation.
+silkscreen of revision 1 does ("github.com/cronomantic/ZX-V"), or on its case,
+packaging or documentation. Revision 1.1 carries the project's website,
+"zx-v.org", which leads to the Source Location.
 
 What the licence covers
 -----------------------
 
-- The KiCad project (ZX-V/ZX-V/: schematic, board, rules, the zxv symbol
-  library and the zxv.pretty footprints), the fabrication files (fabrication/:
-  Gerber, drill, BOM, CPL and the schematic in PDF) and this folder's README.
+- The KiCad projects (ZX-V/ZX-V/ for revision 1 and ZX-V/ZX-V_v1.1/ for
+  revision 1.1: schematic, board, rules, the zxv symbol library and the
+  zxv.pretty footprints), the fabrication files (fabrication/ and
+  fabrication_v1.1/: Gerber, drill, bills of materials, placement files,
+  drawings, the schematic in PDF and, in fabrication_v1.1/caja/, the
+  3D-printed case) and the READMEs.
+- Revision 1.1 is a reference design: it has not been built or tested.
 
 Exceptions
 ----------
 
-- tools/ (the Python scripts that draw the schematic, place, route and make
-  the fabrication files): MIT licence, in tools/LICENSE.
-- Four footprints in zxv.pretty are modified copies of footprints from the
-  KiCad libraries (Jack_3.5mm_PJ-320D_TRS, LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm,
-  RaspberryPi_Pico2_Common and SW_SPST_Omron_B3F-315x_Angled). They keep the
+- tools/ and tools/rev1_1/ (the Python scripts that draw the schematic,
+  place, route and make the fabrication files and the case): MIT licence, in
+  tools/LICENSE.
+- Some footprints in zxv.pretty are modified copies of footprints from the
+  KiCad libraries: in revision 1, Jack_3.5mm_PJ-320D_TRS,
+  LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm, RaspberryPi_Pico2_Common and
+  SW_SPST_Omron_B3F-315x_Angled; in revision 1.1,
+  Crystal_SMD_3215-2Pin_3.2x1.5mm_HandSolder, Jack_3.5mm_CUI_SJ1-3523N_Horizontal,
+  LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm, RaspberryPi_Pico2_Pico2W_SWD,
+  RaspberryPi_Pico2_SWD and SW_SPST_Omron_B3F-315x_Angled. They keep the
   KiCad libraries' licence, CC BY-SA 4.0 with its exception for designs that
   use them: https://www.kicad.org/libraries/license/ . Each one says in its
   description where it comes from and what was changed.
-- Four footprints in zxv.pretty (BatteryHolder_CR2032-BS-6-1,
+- Four footprints in revision 1's zxv.pretty (BatteryHolder_CR2032-BS-6-1,
   HDMI_A_HC-HDMI0019T-1, SW_Slide_SK12D07VG4_Angled and
-  USB_A_904-131A2032S10100) started from the EasyEDA/LCSC component library
+  USB_A_904-131A2032S10100), and BatteryHolder_CR2032-BS-6-1 in revision
+  1.1's, started from the EasyEDA/LCSC component library
   (converted with easyeda2kicad) and were corrected against the
   manufacturers' drawings, as their descriptions say. EasyEDA does not state a
   licence for that library; only the changes made here are licensed under the
   CERN-OHL-W.
 - Their 3D models (zxv.3dshapes/*.step) also come from EasyEDA and are not
-  published here: the 3D viewer shows those four parts without a body. They
+  published here: the 3D viewer shows those parts without a body. They
   can be fetched with easyeda2kicad from the LCSC part numbers in the
   footprints ("LCSC Part"). They are not needed to make the board.
 - The Raspberry Pi Pico 2 and the other parts are External Material and
@@ -63,18 +74,20 @@ the modification notice that section 3.3(b) of the licence asks for.
 
 ---
 
-Placa de ZX-V, revisión 1 (v0.1). Copyright Cronomantic 2026.
+Placa de ZX-V, revisiones 1 (v0.1) y 1.1. Copyright Cronomantic 2026.
 
 Este fuente describe hardware abierto y tiene la licencia CERN-OHL-W v2
 (LICENSE, en esta carpeta; arriba, en inglés, el aviso que manda la licencia).
 Se distribuye SIN NINGUNA GARANTÍA. Dónde está: https://github.com/cronomantic/ZX-V
 (carpeta pcb/); quien fabrique placas a partir de él debe dejar ese sitio a la
-vista, como lo lleva la serigrafía de esta.
+vista, como lo lleva la serigrafía de la revisión 1 (la 1.1 lleva la web del
+proyecto, «zx-v.org», que lleva a él). La revisión 1.1 es un diseño de
+referencia: no se ha fabricado ni probado.
 
-Las excepciones, arriba: los guiones de tools/ son MIT; cuatro huellas son
-copias cambiadas de las de KiCad y siguen con su licencia (CC BY-SA 4.0, con
-su excepción para los diseños que las usan); otras cuatro salieron de la
-biblioteca de EasyEDA/LCSC, corregidas con los planos de los fabricantes, y
+Las excepciones, arriba: los guiones de tools/ y tools/rev1_1/ son MIT;
+varias huellas son copias cambiadas de las de KiCad y siguen con su licencia
+(CC BY-SA 4.0, con su excepción para los diseños que las usan); otras salieron
+de la biblioteca de EasyEDA/LCSC, corregidas con los planos de los fabricantes, y
 solo los cambios hechos aquí tienen la CERN-OHL-W; sus modelos 3D no se
 publican (se sacan con easyeda2kicad del número LCSC). La licencia no da el
 nombre: «ZX-V» y su logotipo no se licencian; una placa cambiada puede decir

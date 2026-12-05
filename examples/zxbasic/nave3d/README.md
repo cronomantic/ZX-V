@@ -33,6 +33,9 @@ in the ZX Basic fork, and the model comes from an `.obj` file
   fall on.
 - **Double buffer:** everything is drawn on the hidden page with `SCREEN` and
   shown with `PAGE`, as in Stardust.
+- **The language:** the texts follow the machine's, Spanish or English: `tr$`
+  picks one of the two by the system variable LANG (`PEEK(ULONG, 536872736)`,
+  29541 for `es`), as in Petit Soccer.
 
 To change the ship, edit `nave.obj` (or make another one in Blender and
 export it as `.obj`) and make `nave.bas` again:

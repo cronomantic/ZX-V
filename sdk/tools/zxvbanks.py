@@ -19,10 +19,17 @@ zona mide lo que su banco más grande, y va detrás del BSS. Lo que se hace:
      el propio banco) apunta al puente. Sus secciones pasan a llamarse
      .zxvbank_in.NOMBRE.*: así solo van a su zona, y lo residente (con el
      zxv.ld de siempre) no las coge, se llamen como se llamen los ficheros.
+     Cada puente va en su sección (D213): el enlace (--gc-sections) tira los
+     que nadie llama y, con ellos, las funciones del banco que nadie usa
+     (función a función con -ffunction-sections, como las CFLAGS del
+     Makefile del SDK; sin ella, fichero a fichero).
   2. Un banco no exporta variables (hazlas static, o ponlas en la parte
      residente): se borrarían al cargar otro banco. Ni variables de hilo, ni
      en la VRAM oculta (ZXV_VRAM0_DATA, ZXV_VRAM1_DATA): esas, en la parte
-     residente, donde tampoco ocupan RAM de usuario.
+     residente, donde tampoco ocupan RAM de usuario. Sus variables vuelven a
+     su valor inicial cada vez que se carga: las marcadas con ZXV_RESIDENT
+     (zxv_bank.h, D160) van a la parte residente (y esas sí se pueden
+     exportar), y de las static con valor inicial que no lo están, avisa.
   3. zxv.ld con las zonas (OVERLAY) en su sitio, el enlace (con crt0.S,
      zxvlib.c, zxvbank.c y zxvbankcode.c) y elf2zxv.py, que saca cada banco
      del ELF y lo pone al final del .zxv (con los de datos de --bank).
@@ -48,6 +55,7 @@ NEST_MAX = 32                           # llamadas a bancos anidadas
 SLOT = 48                               # lo que guarda un puente: ra, banco, función, a0-a7, sp
 LMA = 0x80000000                        # dónde «se cargan» en el ELF (no en la RAM)
 IN_PREFIX = ".zxvbank_in."              # las secciones de un banco: .zxvbank_in.NOMBRE.text...
+RESIDENT = ".data.zxv_resident"         # ZXV_RESIDENT (zxv_bank.h): no va al banco (D160)
 CFLAGS = ("-march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 -Os -g -Wall -Wextra -std=gnu11 "
           "-ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns")
 
@@ -147,6 +155,20 @@ def symbols(nm, obj):
         parts = line.split()
         if len(parts) == 3:
             out.append((parts[2], parts[1]))
+    return out
+
+
+def objects(objdump, obj):
+    """Las variables definidas en obj: (nombre, sección, global)."""
+    out = []
+    for line in run([objdump, "-t", obj], "objdump").splitlines():
+        # 00000000 l     O .sdata\t00000004 counter
+        head, tab, rest = line.partition("\t")
+        p = head.split()
+        if not tab or len(p) < 3 or p[-2] != "O":
+            continue
+        sec, name = p[-1], rest.split()[-1] if rest.split() else ""
+        out.append((name, sec, p[1] in ("g", "u")))
     return out
 
 
@@ -350,8 +372,14 @@ def bridges(banks, funcs, out):
           "    ret",
           ".Lzxvbank_call_end:",
           ""]
+    # Cada puente, en su sección (D213): así --gc-sections tira los que nadie
+    # llama (los de las funciones que solo se usan dentro de su banco, o que
+    # no usa nadie) y, con ellos, la función del banco si tampoco la llama
+    # nadie de dentro. Juntos, uno solo usado los guardaba todos y, con
+    # ellos, todas las funciones públicas de todos los bancos.
     for fname, bank in funcs:
-        L += ["    .globl %s" % fname,
+        L += ["    .section .text.zxvbank.%s, \"ax\"" % fname,
+              "    .globl %s" % fname,
               "    .type %s, @function" % fname,
               "%s:" % fname,
               "    li t5, %d" % bank,
@@ -418,6 +446,11 @@ def main():
     ap.add_argument("--bank", action="append", default=[], metavar=tr("NAME=FILE", "NOMBRE=FICHERO"),
                     help=tr("a data bank (repeatable)", "un banco de datos (se puede repetir)"))
     ap.add_argument("--pack", action="store_true", help=tr("compress the banks", "comprime los bancos"))
+    ap.add_argument("--stack-min", type=int, default=0, metavar=tr("BYTES", "BYTES"),
+                    help=tr("the least stack the program needs (6 KB if not given): if it does not fit, it does "
+                            "not link (D161)",
+                            "la pila mínima que necesita el programa (6 KB si no se dice): si no queda, no "
+                            "enlaza (D161)"))
     ap.add_argument("--name")
     ap.add_argument("--mode")
     ap.add_argument("--screen")
@@ -453,7 +486,20 @@ def main():
                            "them in the resident part, where they take no user RAM either",
                            "banco {}: {} pone variables en la VRAM oculta (ZXV_VRAM0_DATA, ZXV_VRAM1_DATA): "
                            "decláralas en la parte residente, donde tampoco ocupan RAM de usuario").format(name, src))
+            resident = set()
+            for var, sec, glob in objects(objdump, obj):
+                if sec == RESIDENT:
+                    resident.add(var)
+                elif not glob and sec.startswith((".data", ".sdata")):
+                    print(tr("zxvbanks: warning: bank {}: the variable {} ({}) has an initial value and goes back "
+                             "to it each time the bank is loaded; if it must last, mark it ZXV_RESIDENT "
+                             "(zxv_bank.h), and if it never changes, make it const",
+                             "zxvbanks: aviso: banco {}: la variable {} ({}) tiene valor inicial y vuelve a él cada "
+                             "vez que se carga el banco; si debe durar, márcala ZXV_RESIDENT (zxv_bank.h), y si no "
+                             "cambia nunca, hazla const").format(name, var.split(".")[0], src))
             for sym, kind in symbols(nm, obj):
+                if sym in resident:
+                    continue
                 if kind in "TtW" and kind != "t":
                     if sym in owner:
                         die(tr("{} is in banks {} and {}", "{} está en los bancos {} y {}").format(sym, owner[sym], name))
@@ -478,6 +524,10 @@ def main():
             if banks[i][0] == mine:
                 args += ["--redefine-sym", "%s=__zxvbank_real_%s" % (sym, sym)]
         run([objcopy] + args + [obj], "objcopy")
+        # Las ZXV_RESIDENT, de vuelta a su nombre: la parte residente las
+        # coge con los demás datos (zxv.ld: .data*), y el banco no.
+        if IN_PREFIX + mine + RESIDENT in sections(objdump, obj):
+            run([objcopy, "--rename-section", "%s%s%s=%s" % (IN_PREFIX, mine, RESIDENT, RESIDENT), obj], "objcopy")
 
     # 2. Lo residente, los puentes (sin líneas: «step» no entra en ellos)
     # y el enlace.
@@ -497,8 +547,10 @@ def main():
         res_objs.append(obj)
 
     def link(inputs, out):
+        stack = ["-Wl,--defsym=__zxv_stack_min=%d" % a.stack_min] if a.stack_min else []
         run([a.cc] + cflags + ["-nostdlib", "-nostartfiles", "-static", "-T", ld, "-Wl,--gc-sections",
-                               "-Wl,--no-warn-rwx-segments"] + inputs + ["-lgcc", "-o", out], tr("linking", "enlazar"))
+                               "-Wl,--no-warn-rwx-segments"] + stack + inputs + ["-lgcc", "-o", out],
+            tr("linking", "enlazar"))
 
     elf = base + ".elf"
     link(res_objs + [bridges_o] + objs, elf)

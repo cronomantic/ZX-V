@@ -58,6 +58,25 @@ extern uint8_t umbra_gfx[], umbra_gfx_end[];
 
 static zxv_gfxfile gfx;
 
+/* La VRAM oculta (umbra.h, D165): las macros del SDK la colocan. */
+ZXV_VRAM0_DATA __attribute__((aligned(4))) uint8_t vram0_textures[ZXV_VRAM_HIDDEN_SIZE];
+ZXV_VRAM1_DATA __attribute__((aligned(4))) vram1_t vram1;
+
+/* Los gráficos son los de dentro del programa (no hay umbra.gfx en la
+ * tarjeta): entonces todo tiene que caber (D165). */
+static int builtin;
+
+/* Con los gráficos de dentro, que una textura o un sprite no quepa (o no se
+ * pueda leer) es un fallo del programa: se dice, en vez de dejarlo sin
+ * dibujar. Con un umbra.gfx de la tarjeta, como siempre: la pared que falta
+ * sale como un tablero y el sprite no se dibuja. */
+static void must_fit(void)
+{
+    if (builtin)
+        zxv_report_error(0, T("Los gráficos de Umbra no caben en su memoria",
+                              "Umbra's graphics do not fit in its memory"));
+}
+
 /* Una pared de 64 x 64 que no está: un tablero, para que se note. */
 static uint8_t missing[64 * 128];
 
@@ -67,6 +86,7 @@ static void load_texture(int n, int side, zxv_m7tex *t, uint8_t **at, uint8_t *e
 {
     uint32_t need = zxv_gfxf_texture(&gfx, n, t, *at, (uint32_t)(end - *at));
     if (!need || *at + need > end || (1 << t->log2size) != side) {
+        must_fit();
         t->texels = 0;
         return;
     }
@@ -88,8 +108,10 @@ static sprite_t load_sprite(int num, colour_count count)
     sprite_t s = { 0, 0, 0 };
     zxv_bitmap b;
     static uint32_t pix[64 * 64 / 8];   /* hasta 64 x 64, para prepararlo */
-    if (zxv_gfxf_sprite(&gfx, num, &b, pix, sizeof(pix)) - 1 >= sizeof(pix))
+    if (zxv_gfxf_sprite(&gfx, num, &b, pix, sizeof(pix)) - 1 >= sizeof(pix)) {
+        must_fit();
         return s;
+    }
     for (int y = 0; y < b.h; y++)
         for (int x = 0; x < b.w; x++) {
             int c = (b.pix[y * b.stride + x / 2] >> (x & 1 ? 4 : 0)) & 15;
@@ -97,8 +119,10 @@ static sprite_t load_sprite(int num, colour_count count)
                 count[c]++;
         }
     uint32_t need = zxv_spr_prepare(&b, 0, 0, b.w, b.h, 0);
-    if (pool_at + need > MUSIC_MEM)
+    if (pool_at + need > vram1.sprites + sizeof vram1.sprites) {
+        must_fit();
         return s;
+    }
     zxv_spr_prepare(&b, 0, 0, b.w, b.h, pool_at);
     s = (sprite_t){ pool_at, b.w, b.h };
     pool_at += (need + 3) & ~3u;
@@ -139,6 +163,7 @@ void art_init(void)
     int n = zxv_file_load("umbra.gfx", umbra_gfx, room);
     if (n == ZXV_E_RANGE)
         zxv_report_error(0, T("umbra.gfx es demasiado grande", "umbra.gfx is too big"));
+    builtin = n < 0;
     if (n < 0)
         n = (int)(umbra_gfx_end - umbra_gfx);
     if (!zxv_gfxf_open(&gfx, umbra_gfx, (uint32_t)n))
@@ -147,7 +172,7 @@ void art_init(void)
     for (int y = 0; y < 64; y++)
         for (int x = 0; x < 64; x++)
             missing[y * 128 + x] = ((x ^ y) & 8) ? 11 : 0;
-    uint8_t *at = SPARE0, *end = SPARE0 + SPARE_SIZE;
+    uint8_t *at = vram0_textures, *end = vram0_textures + sizeof vram0_textures;
     load_texture(0, 128, &tex_walls[0], &at, end);
     load_texture(1, 128, &tex_walls[1], &at, end);
     load_texture(2, 128, &tex_floor, &at, end);
@@ -161,7 +186,7 @@ void art_init(void)
     count_texture(&tex_floor, art_floor_count);
     count_texture(&tex_ceiling, art_ceiling_count);
 
-    pool_at = SPARE1;
+    pool_at = vram1.sprites;
     for (int i = 0; i < SPRITES; i++)
         art[i] = load_sprite(i, art_sprite_count[i]);
 }

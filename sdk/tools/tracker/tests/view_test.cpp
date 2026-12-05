@@ -6,10 +6,18 @@
  */
 #include <QtTest>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDialogButtonBox>
+#include <QLabel>
+#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTableWidget>
+#include <QTemporaryDir>
+
+#include <cstring>
 
 #include "../channels.h"
+#include "../midi.h"
 #include "../editor.h"
 #include "../ayresult.h"
 #include "../waveview.h"
@@ -428,6 +436,136 @@ private slots:
         few.count = 16;
         few.used = 0x0FFF;
         QVERIFY(!few.tooMany());
+    }
+
+    /* Un MIDI pequeño: un acorde de tres en el canal 1, un bajo en el 2 y
+     * bombo y charles en el 10, cuatro negras. */
+    static std::vector<uint8_t> smallMidi()
+    {
+        std::vector<uint8_t> trk;
+        auto ev = [&trk](int delta, std::initializer_list<int> b) {
+            trk.push_back(uint8_t(delta));      /* menos de 128 */
+            for (int x : b)
+                trk.push_back(uint8_t(x));
+        };
+        ev(0, { 0xFF, 0x03, 5, 'P', 'r', 'u', 'e', 'b' });
+        for (int beat = 0; beat < 4; beat++) {
+            ev(0, { 0x90, 60, 100 });
+            ev(0, { 0x90, 64, 100 });
+            ev(0, { 0x90, 67, 100 });
+            ev(0, { 0x91, 36, 100 });
+            ev(0, { 0x99, 36, 120 });
+            ev(0, { 0x99, 42, 80 });
+            ev(10, { 0x89, 36, 0 });
+            ev(0, { 0x89, 42, 0 });
+            ev(86, { 0x80, 60, 0 });
+            ev(0, { 0x80, 64, 0 });
+            ev(0, { 0x80, 67, 0 });
+            ev(0, { 0x81, 36, 0 });
+        }
+        ev(0, { 0xFF, 0x2F, 0 });
+        std::vector<uint8_t> m = { 'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1, 0, 96, 'M', 'T', 'r', 'k' };
+        uint32_t n = uint32_t(trk.size());
+        for (int i = 3; i >= 0; i--)
+            m.push_back(uint8_t(n >> (8 * i)));
+        m.insert(m.end(), trk.begin(), trk.end());
+        return m;
+    }
+
+    /* El diálogo de un MIDI: una fila por canal con notas, lo de por defecto
+     * (todo automático), lo que cambia al elegir, Escuchar y Por defecto. Y
+     * los ajustes, guardados junto al MIDI y leídos otra vez. Con ZXV_SHOT,
+     * la ventana a ese PNG (con -midi delante de .png). */
+    void midiDialog()
+    {
+        std::vector<uint8_t> m = smallMidi();
+        QVERIFY(isMidi(m));
+        zxm_midi_opts_t o, none;
+        zxm_midi_opts_init(&o);
+        zxm_midi_opts_init(&none);
+        MidiDialog d(QStringLiteral("prueba.mid"), m, o);
+        d.show();
+        auto *table = d.findChild<QTableWidget *>();
+        QVERIFY(table);
+        QCOMPARE(table->rowCount(), 3);
+        zxm_midi_opts_t got = d.opts();
+        QVERIFY(!memcmp(&got, &none, sizeof got));
+        QLabel *summary = nullptr;
+        for (QLabel *l : d.findChildren<QLabel *>())
+            if (l->text().contains(QStringLiteral("de las 6 voces")))
+                summary = l;
+        QVERIFY(summary);
+        QVERIFY(!summary->text().contains(QStringLiteral("no caben")));
+        /* El acorde en una voz: no caben dos de sus notas en cada negra. */
+        auto *voices = qobject_cast<QComboBox *>(table->cellWidget(0, 7));
+        QVERIFY(voices && voices->itemText(0).contains(QStringLiteral("(3)")));
+        voices->setCurrentIndex(voices->findData(1));
+        QCOMPARE(d.opts().ch[0].voices, 1);
+        QVERIFY(summary->text().contains(QStringLiteral("8 notas no caben")));
+        /* El canal 10, sin batería: su instrumento se puede elegir. */
+        auto *drums = table->cellWidget(2, 10)->findChild<QCheckBox *>();
+        auto *ins = qobject_cast<QComboBox *>(table->cellWidget(2, 8));
+        QVERIFY(drums && drums->isChecked() && !ins->isEnabled());
+        drums->setChecked(false);
+        QCOMPARE(d.opts().ch[9].drums, -1);
+        QVERIFY(ins->isEnabled());
+        /* Escuchar da el .zxm de lo elegido. */
+        std::vector<uint8_t> heard;
+        connect(&d, &MidiDialog::play, this, [&heard](const std::vector<uint8_t> &z) { heard = z; });
+        QPushButton *listen = nullptr, *reset = nullptr;
+        for (QPushButton *b : d.findChildren<QPushButton *>()) {
+            if (b->text() == QStringLiteral("Escuchar"))
+                listen = b;
+            if (b->text() == QStringLiteral("Por defecto"))
+                reset = b;
+        }
+        QVERIFY(listen && reset);
+        listen->click();
+        QVERIFY(heard.size() > 136 && !memcmp(heard.data(), "ZXVMUS01", 8));
+        QVERIFY(heard == d.convert());
+        /* Los ajustes junto al MIDI. */
+        QTemporaryDir dir;
+        QString path = dir.filePath(QStringLiteral("prueba.mid"));
+        QVERIFY(saveMidiMap(path, m, d.opts()));
+        zxm_midi_opts_t back;
+        QVERIFY(loadMidiMap(path, back));
+        got = d.opts();
+        QVERIFY(!memcmp(&back, &got, sizeof back));
+        QByteArray shot = qgetenv("ZXV_SHOT");
+        if (!shot.isEmpty()) {
+            QString file = QString::fromLocal8Bit(shot);
+            file.replace(QStringLiteral(".png"), QStringLiteral("-midi.png"));
+            QVERIFY(d.grab().save(file));
+        }
+        reset->click();
+        got = d.opts();
+        QVERIFY(!memcmp(&got, &none, sizeof got));
+        /* El bajo (el canal 2) con un seno: una pista de muestras, sin el
+         * instrumento del AY y sin la tecla del WAV. */
+        auto *sound = qobject_cast<QComboBox *>(table->cellWidget(1, 5));
+        QVERIFY(sound);
+        sound->setCurrentIndex(sound->findData(ZXM_MIDI_SINE));
+        QCOMPARE(d.opts().ch[1].sound, int(ZXM_MIDI_SINE));
+        QVERIFY(summary->text().contains(QStringLiteral("1 de las 12 pistas de muestras")));
+        QVERIFY(!qobject_cast<QComboBox *>(table->cellWidget(1, 8))->isEnabled());
+        QVERIFY(!table->cellWidget(1, 6)->isEnabled());
+        /* Con un WAV que no está, al AY, y lo dice. */
+        zxm_midi_opts_t wav = d.opts();
+        wav.ch[1].sound = ZXM_MIDI_WAV;
+        std::strcpy(wav.ch[1].wav, "no-esta.wav");
+        d.setOpts(wav);
+        QVERIFY(table->cellWidget(1, 6)->isEnabled());
+        QVERIFY(!summary->text().contains(QStringLiteral("pistas de muestras")));
+        auto *box = d.findChild<QPlainTextEdit *>();
+        QVERIFY(box && box->toPlainText().contains(QStringLiteral("no-esta.wav")));
+        /* Con una SoundFont que no está, lo mismo. */
+        zxm_midi_opts_t sf = d.opts();
+        sf.ch[1].sound = ZXM_MIDI_SF2;
+        std::strcpy(sf.sf2, "no-esta.sf2");
+        d.setOpts(sf);
+        QCOMPARE(d.opts().ch[1].sound, int(ZXM_MIDI_SF2));
+        QVERIFY(!summary->text().contains(QStringLiteral("pistas de muestras")));
+        QVERIFY(box->toPlainText().contains(QStringLiteral("no-esta.sf2")));
     }
 };
 

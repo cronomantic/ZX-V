@@ -27,6 +27,8 @@ navegador. Todo lo de esta página funciona igual en todos ellos.
 | **Versión web** | Un navegador moderno (Chrome, Edge, Firefox...) | Probarlo sin instalar nada, o ponerlo en una web |
 | **Hardware real** | La placa de ZX-V (o una protoboard), dos Pico 2, un teclado USB y una pantalla HDMI | La experiencia completa; ver [Construir el hardware](hardware/README.md) |
 
+No hay paquete para macOS: en un Mac, usa [la versión web](emulator.md#la-versión-web).
+
 ## Descarga
 
 Todo está en la página del proyecto en GitHub, en
@@ -162,6 +164,7 @@ CAT "ROM:"
 | `route128.zxv` | *Route 128*, carreras contra el reloj por una carretera con curvas y cambios de rasante |
 | `muncher.bas` | *Muncher*, cómete los puntos del laberinto sin que te pillen sus cuatro perseguidores, en BASIC |
 | `cascade.bas` | *Cascade*, junta tres gemas del mismo color en línea antes de que se llene el pozo, en BASIC (con `cascade.gfx`, `cascade.pt3` y `cascade.afb`) |
+| `alicia.bas` | *Alicia a través del espejo*, una aventura de texto de José Luis Cebrián, en BASIC (con `alicia.gfx` y los dibujos `alicia01.gfx` a `alicia19.gfx`) |
 | `mine.zxv` | *The Mine*, cava y junta diamantes entre piedras que caen |
 | `street.zxv` | *Street Justice*, peleas por las calles contra las bandas del barrio |
 | `umbra.zxv` | *Umbra*, un laberinto en 3D a oscuras |
@@ -179,6 +182,7 @@ CAT "ROM:"
 | `files.zxv` | Un programa nativo que crea, lee y lista ficheros en la tarjeta SD |
 | `gfxedit.zxv` | Un editor de sprites, tiles y mapas en la propia máquina |
 | `player.zxv` | Un reproductor de la música (`.zxm`, PT3, VGM...) y los efectos de sonido (AYFX) de la tarjeta |
+| `fases.zxv` | Dos fases de un juego, cada una con su código y su fondo en bancos del propio fichero, que se cargan al llegar a ella |
 
 Los ficheros que acaban en `.zxv` son **programas nativos**, escritos en C (o
 compilados desde [ZX Basic](zxbasic.md), como Petit Soccer). Se

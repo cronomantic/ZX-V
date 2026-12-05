@@ -38,14 +38,17 @@ Justice y Gone Silent; y los conos del suelo de `graphics`, con
 | [Entrada](#teclado-y-mandos-a-la-vez-zxv_inputh) | `zxv_input.h` | `lib/input.c` | Teclado y mandos como acciones, con teclas que se pueden cambiar |
 | [Guardar](#guardar-datos-zxv_saveh) | `zxv_save.h` | `lib/save.c` | Récords, opciones y partidas, sin perderlos si se va la luz |
 | [Descomprimir](#descomprimir-zxv_inflateh) | `zxv_inflate.h` | `lib/inflate.c` | Datos comprimidos con gzip dentro del programa |
-| [Fuentes](#fuentes-de-letra-zxv_fonth) | `zxv_font.h` | `lib/font.c`, `lib/font_rom.c` | Texto de cualquier tamaño y color, proporcional |
+| [Fuentes](#fuentes-de-letra-zxv_fonth) | `zxv_font.h` | `lib/font.c` (y `lib/font_rom.c`, para `zxv_font_rom`) | Texto de cualquier tamaño y color, proporcional |
 | [3D](#3d-sencillo-zxv_3dh) | `zxv_3d.h` | `lib/3d.c`, `lib/math.c` | Modelos de caras planas con luz y sombras de trama |
 
-Como no están en la ROM, las entradas de esta página no llevan «Desde»: la
-biblioteca va dentro de tu programa. Todas funcionan con una ROM de la
-especificación 0.1, salvo los tonos intermedios de la de 3D, que usan
+Como no están en la ROM (la biblioteca va dentro de tu programa), su
+«Desde» es la versión del SDK en la que llegó, al principio de cada una:
+todas, la 0.11.0. Todas funcionan con una ROM de la especificación 0.1,
+salvo los tonos intermedios de la de 3D, que usan
 [`zxv_gfx_pattern`](reference.md#figuras) (especificación 0.2: con una ROM
-anterior, esas caras salen del color claro, sin trama).
+anterior, esas caras salen del color claro, sin trama), y el fuego 4, L y R
+y los mandos 2 y 3 de la de entrada, que necesitan la 0.3 (con una ROM
+anterior se leen a 0).
 
 En [ZX Basic](../zxbasic.md) están también: `zxvinput.bas`,
 `zxvsave.bas`, `zxvfade.bas`, `zxvfont.bas`, `zxvinflate.bas`, `zxvmath.bas`,
@@ -78,6 +81,11 @@ SOURCES := juego.c $(SDK)/lib/math.c
 Las macros, `zxv_fmul` y `zxv_fdiv` están enteras en la cabecera: si solo
 usas eso, no hace falta `lib/math.c`.
 
+Las raíces y `zxv_atan2` son rápidas: en el emulador, `zxv_isqrt` hace
+unas 20 instrucciones, `zxv_isqrt64` unas 100 y `zxv_atan2` unas 200, con
+una división cada una (dos `zxv_isqrt64`). Hasta el SDK 1.0.0 eran unas
+100, entre 550 y 730 y entre 300 y 480, con los mismos resultados.
+
 ```c
 #include "zxv_math.h"
 
@@ -91,6 +99,8 @@ void chase(zxv_fix px, zxv_fix py)
     ey += zxv_fmul(ZXV_FIX(1.5), zxv_sin(a));
 }
 ```
+
+**Desde:** SDK 0.11.0.
 
 ### `zxv_fix`
 
@@ -151,6 +161,8 @@ cuenta la hace el compilador: no queda nada de coma flotante en el programa.
 **Devuelve:** `n` · 65536, con los decimales que no caben cortados hacia el
 cero (`ZXV_FIX(0.00001)` es 0).
 
+**Errores:** ninguno.
+
 **Fuera de rango:** con `n` fuera del rango el resultado no vale (se
 desborda). Con una variable entera funciona (es `n` · 65536); con una
 variable `float` también, pero hace la cuenta en coma flotante, que es
@@ -197,6 +209,8 @@ el cero) y `ZXV_FIX_ROUND` al más cercano, con los medios hacia arriba.
 
 **Devuelve:** el entero, de −32768 a 32767.
 
+**Errores:** ninguno.
+
 **Fuera de rango:** `ZXV_FIX_ROUND` se desborda con `f` de 32767,5 en
 adelante (da un número negativo).
 
@@ -242,6 +256,8 @@ el cero: `ZXV_DEG(90)` es 0x4000 y `ZXV_DEG(1)`, 182 (de 182,04).
 
 **Devuelve:** el ángulo, en vueltas de 0x10000.
 
+**Errores:** ninguno.
+
 **Fuera de rango:** con un entero de más de 32767 (o menos de −32767), la
 multiplicación se desborda. Con `90.0` en vez de `90` no pasa, y el
 compilador hace la cuenta igual.
@@ -277,6 +293,8 @@ desborda antes de tiempo: solo si el resultado no cabe en 16.16.
 **Devuelve:** `a` · `b` en 16.16, redondeado hacia abajo (hacia −∞) al
 1/65536.
 
+**Errores:** ninguno.
+
 **Fuera de rango:** si el resultado pasa de ±32768, se quedan sus 32 bits
 bajos (un número que no vale). No hay error.
 
@@ -310,6 +328,8 @@ Divide dos números 16.16, con 64 bits en medio.
 
 **Devuelve:** `a` / `b` en 16.16, con los decimales que no caben cortados
 hacia el cero.
+
+**Errores:** ninguno.
 
 **Fuera de rango:** `b` = 0 no está definido: compruébalo antes. Si el
 cociente pasa de ±32768, se quedan sus 32 bits bajos.
@@ -406,7 +426,7 @@ int32_t zxv_atan2(int32_t y, int32_t x);
 ```
 
 El ángulo del vector (x, y): hacia dónde hay que mirar para ir de un punto
-a otro. Lo calcula con CORDIC, solo con enteros.
+a otro. Lo calcula con CORDIC y una división, solo con enteros.
 
 **Parámetros**
 
@@ -419,7 +439,7 @@ y creciente (abajo en la pantalla), 0x8000 hacia x decreciente y 0xC000
 hacia y decreciente. `zxv_atan2(0, 0)` es 0.
 
 Se aparta del ángulo exacto 0,52/65536 de vuelta como mucho: da el valor
-exacto redondeado o, en unos pocos casos (unos 3 de cada 1.000), uno más o uno
+exacto redondeado o, en unos pocos casos (unos 2 de cada 1.000), uno más o uno
 menos. Vale igual con vectores muy pequeños o muy grandes.
 
 **Errores:** ninguno.
@@ -525,6 +545,8 @@ La raíz cuadrada de un número 16.16, en 16.16.
 **Devuelve:** la raíz, hacia abajo al 1/65536: `zxv_fsqrt(ZXV_FIX(2))` es
 92681 (1,41421). Como mucho, 181,02.
 
+**Errores:** ninguno.
+
 **Fuera de rango:** con `v` de 0 o negativo, da 0.
 
 **Ejemplo**
@@ -593,6 +615,8 @@ tecla para empezar.
 | Parámetro | Valores | Qué es |
 |---|---|---|
 | `seed` | cualquier `uint32_t` | La semilla. El 0 vale como el 1. |
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -726,6 +750,8 @@ dibuja. Recuerda: en `zxv_m7cam`, todo va en 16.16 (también `focal`) salvo
 Para que unos objetos tapen a otros, **dibújalos de lejos a cerca**, por su
 `depth`.
 
+**Desde:** SDK 0.11.0.
+
 ### `zxv_m7pos`
 
 ```c
@@ -744,6 +770,8 @@ Dónde se ve un punto, lo que rellena [`zxv_m7_project`](#zxv_m7_project).
 | `y` | píxeles (enteros) | La línea del destino. Para un punto del suelo, la línea donde se apoya: dibuja el objeto con su base ahí. |
 | `scale` | 16.16, mayor que 0 | Los píxeles que mide un texel a esa distancia: el tamaño del objeto en texels por `scale` da su tamaño en píxeles. |
 | `depth` | 16.16, de 1 texel a 32767,99998 | Lo lejos que está, hacia delante (la distancia perpendicular a la pantalla). Para ordenar. |
+
+**Ejemplo:** ver [`zxv_m7_project`](#zxv_m7_project).
 
 **Ver también:** [`zxv_m7_project`](#zxv_m7_project).
 
@@ -777,6 +805,8 @@ Da 0 cuando:
 | El punto está detrás de la cámara o a menos de un texel por delante | Allí no se puede ver (o saldría enorme). |
 | La posición pasa de ±2³⁰ píxeles o `scale`, de 32768 | Demasiado cerca para dibujarlo. |
 | `cam` o `p` son `NULL`, o `cam->focal` es 0 o negativo | No hay cámara. |
+
+**Errores:** ninguno: lo que no se puede dibujar da 0 (la tabla de arriba).
 
 **Ejemplo**
 
@@ -826,6 +856,8 @@ negativo. Con 0, `*px` y `*py` no cambian.
 
 El punto no se ajusta al tamaño de la textura: si se repite, el texel es
 `(px >> 16) & (lado - 1)`.
+
+**Errores:** ninguno: sin suelo o sin cámara, da 0.
 
 **Ejemplo**
 
@@ -908,6 +940,8 @@ void player_step(const zxv_input *in)
 
 No hay rampas ni tiles en diagonal.
 
+**Desde:** SDK 0.11.0.
+
 ### `ZXV_TILE_EMPTY`, `ZXV_TILE_SOLID`, `ZXV_TILE_PLATFORM`
 
 Los tipos de tile que entiende la biblioteca. El juego le da uno a cada
@@ -919,6 +953,8 @@ número de tile con la tabla `kinds` de [`zxv_mapsolid`](#zxv_mapsolid).
 | `ZXV_TILE_SOLID` | 1 | Para por los cuatro lados. |
 | `ZXV_TILE_PLATFORM` | 2 | Solo para al caer desde encima: se atraviesa saltando por debajo y de lado, y bajando con `ZXV_MOVE_THROUGH`. |
 | del 3 al 255 | | Del juego (escaleras, pinchos, agua, monedas): no paran nada, pero [`zxv_map_find`](#zxv_map_find) y [`zxv_map_kind`](#zxv_map_kind) los encuentran. |
+
+**Ejemplo:** ver el del principio de [Mover por un mapa de tiles](#mover-por-un-mapa-de-tiles-zxv_mapmoveh) y [`zxv_mapsolid`](#zxv_mapsolid).
 
 **Ver también:** [`zxv_mapsolid`](#zxv_mapsolid).
 
@@ -968,6 +1004,8 @@ rectángulo que han chocado.
 | `ZXV_HIT_UP` | 0x04 | Ha chocado con la cabeza. |
 | `ZXV_HIT_DOWN` | 0x08 | Ha chocado con los pies: está en el suelo. |
 
+**Ejemplo:** ver [`zxv_map_move`](#zxv_map_move).
+
 **Ver también:** [`zxv_map_move`](#zxv_map_move).
 
 ### `ZXV_MOVE_THROUGH`
@@ -980,6 +1018,8 @@ La opción de [`zxv_map_move`](#zxv_map_move) y
 [`zxv_map_on_ground`](#zxv_map_on_ground) para atravesar las plataformas al
 bajar: para bajarse de una (abajo + saltar, en muchos juegos). Con ella, las
 plataformas no paran nada.
+
+**Ejemplo:** ver el del principio de [Mover por un mapa de tiles](#mover-por-un-mapa-de-tiles-zxv_mapmoveh).
 
 **Ver también:** [`ZXV_TILE_EMPTY`, `ZXV_TILE_SOLID`, `ZXV_TILE_PLATFORM`](#zxv_tile_empty-zxv_tile_solid-zxv_tile_platform).
 
@@ -1203,6 +1243,8 @@ void next_level(int n)
 - `zxv_fade.h` no incluye `zxv.h`: para `ZXV_RGB` (un color de r, g, b de
   0 a 255), inclúyelo tú.
 
+**Desde:** SDK 0.11.0.
+
 ### `ZXV_FADE_ALL`
 
 ```c
@@ -1219,6 +1261,8 @@ el juego y no el marcador, por ejemplo (si el marcador usa otra tabla, ver
 | `0x01` | Solo la 0. |
 | `0x0E` | La 1, la 2 y la 3. |
 | `ZXV_FADE_ALL` (0x0F) | Todas. |
+
+**Ejemplo:** ver [`zxv_fade_to`](#zxv_fade_to).
 
 **Ver también:** [`zxv_fade_to`](#zxv_fade_to).
 
@@ -1240,6 +1284,8 @@ paso no cambia nada (salvo con `frames` 0).
 | `to` | 16 colores RGB565, o `NULL` | Adónde se va. Se copian: puede ser una variable local. `NULL`: los 16 colores de siempre (`ZXV_STD_RGB565`), no los de un `.gfx` que hayas cargado; para esos, pásale su paleta. |
 | `frames` | 1 o más; 0 o menos, ya | Cuántos pasos dura. Con 0 o menos, pone los colores enseguida y no queda fundido. |
 | `tables` | máscara de 4 bits ([`ZXV_FADE_ALL`](#zxv_fade_all)) | Qué tablas cambia. Los bits de más arriba no cuentan; con 0 no cambia nada, pero el fundido «dura» igual `frames` pasos. |
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -1277,6 +1323,8 @@ blanco, a rojo...
 | `frames` | 1 o más; 0 o menos, ya | Cuántos pasos dura. |
 | `tables` | máscara de 4 bits | Qué tablas cambia. |
 
+**Devuelve:** nada.
+
 **Errores:** ninguno.
 
 **Ejemplo**
@@ -1308,6 +1356,8 @@ no hace nada.
 Llámala una vez por frame: en tu bucle o en tu
 [gancho de frame](README.md#el-gancho-de-frame) (no espera nada, así que
 puede ir ahí).
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -1361,6 +1411,8 @@ Espera a que acabe el fundido: en cada VBLANK
 fundido, vuelve enseguida. Mientras, el juego está parado (el gancho de
 frame, con la música, sigue). **No la llames desde un gancho de frame:**
 espera al VBLANK.
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -1460,6 +1512,18 @@ tecla que se acaba de pulsar y [`zxv_input_key_name`](#zxv_input_key_name)
 su nombre. El mapa son datos: se copia, se cambia y se guarda con
 [`zxv_save`](#zxv_save).
 
+**Las pulsaciones de un frame largo.** Con una ROM de la especificación
+0.4 o posterior, una tecla o un botón que se pulsa y se suelta entre dos
+llamadas a `zxv_input_update` (mientras el juego carga algo o prepara un
+nivel, por ejemplo) cuenta igual en `pressed`: el sistema apunta cada
+pulsación ([`ZXV_I_KEY_HITS` y `ZXV_I_JOY0_HITS`](reference.md#registros-de-entrada)).
+Con una anterior, solo cuenta lo que sigue pulsado al llamarla.
+
+**Desde:** SDK 0.11.0; `ZXV_IN_FIRE4`, `ZXV_IN_L`, `ZXV_IN_R` y los
+mandos 2 y 3, desde la 0.12.0 (y con una ROM de la especificación 0.3);
+las pulsaciones de un frame largo y `zxv_input_key_pressed`, desde la
+0.13.0 (con una ROM de la especificación 0.4).
+
 ### `ZXV_IN_ACTIONS`, `ZXV_IN_KEYS`
 
 ```c
@@ -1470,6 +1534,20 @@ su nombre. El mapa son datos: se copia, se cambia y se guarda con
 `ZXV_IN_ACTIONS`: cuántas acciones hay (16; la acción `a` es el bit
 `1 << a`). `ZXV_IN_KEYS`: cuántas teclas puede tener cada una en un mapa
 (3).
+
+**Ejemplo**
+
+```c
+#include "zxv_input.h"
+
+/* Quita todas las teclas de un mapa: solo queda el mando. */
+void pad_only(zxv_input_map *m)
+{
+    for (int a = 0; a < ZXV_IN_ACTIONS; a++)
+        for (int k = 0; k < ZXV_IN_KEYS; k++)
+            m->keys[a][k] = 0;
+}
+```
 
 **Ver también:** [`zxv_input_map`](#zxv_input_map).
 
@@ -1499,6 +1577,8 @@ dar a estos el sentido que quiera.
 
 Las letras son las de su sitio en un teclado de EE. UU. (en uno español
 son las mismas).
+
+**Ejemplo:** ver [`zxv_input_map`](#zxv_input_map) y [`zxv_input_repeat`](#zxv_input_repeat).
 
 **Ver también:** [`zxv_input_default`](#zxv_input_default).
 
@@ -1550,7 +1630,7 @@ pueden copiar, cambiar y guardar.
 |---|---|---|
 | `keys[a][k]` | códigos HID de 1 a 255; 0, ninguna | Las teclas (hasta 3) de la acción `a`. Cualquiera de ellas la hace. |
 | `joy[a]` | bits `ZXV_JOY_...`; 0, ninguno | Los botones del mando que hacen la acción `a` (cualquiera de ellos). |
-| `pad` | 0 o 1; otro (−1), ninguno | El mando que se mira. Si no está conectado, solo cuentan las teclas. |
+| `pad` | 0 a 3; otro (−1), ninguno | El mando que se mira. Si no está conectado, solo cuentan las teclas. El 2 y el 3, con una ROM de la especificación 0.3 (con una anterior, como si no hubiera mando). |
 | `flags` | 0 o `ZXV_IN_KEEP_QUEUE` | Opciones. |
 
 **Ejemplo**
@@ -1619,6 +1699,10 @@ typedef struct {
     uint16_t pressed;
     uint16_t released;
     uint16_t frames[ZXV_IN_ACTIONS];
+    /* lo de la vez anterior, para zxv_input_update (no se toca) */
+    uint8_t hits;
+    uint8_t keymap[32], key_hits[32], keys_new[32];
+    uint16_t joy, joy_hits;
 } zxv_input;
 ```
 
@@ -1630,9 +1714,12 @@ lee.
 |---|---|---|
 | `map` | un `zxv_input_map` | El mapa que usa. |
 | `held` | bits de acciones | Las que están pulsadas ahora. |
-| `pressed` | bits de acciones | Las que se han pulsado en este frame (no lo estaban en el anterior). |
-| `released` | bits de acciones | Las que se han soltado en este frame. |
+| `pressed` | bits de acciones | Las que se han pulsado desde la llamada anterior a `zxv_input_update`. Con la especificación 0.4, también las pulsadas y ya soltadas (y las que se soltaron y se volvieron a pulsar, o pasaron a otra tecla de la misma acción); con una anterior, las que están pulsadas y no lo estaban. |
+| `released` | bits de acciones | Las que se han soltado desde la llamada anterior (también las pulsadas y ya soltadas). |
 | `frames[a]` | de 0 a 65535 | Cuántos frames lleva pulsada la acción `a` (la del bit `1 << a`): 1 en el frame en que se pulsa, 0 si no lo está. No pasa de 65535. |
+| `hits`, `keymap`, `key_hits`, `keys_new`, `joy`, `joy_hits` | | Lo que vio la llamada anterior, para comparar. No se tocan; las teclas recién pulsadas, con [`zxv_input_key_pressed`](#zxv_input_key_pressed). |
+
+**Ejemplo:** ver [`zxv_input_update`](#zxv_input_update).
 
 **Ver también:** [`zxv_input_update`](#zxv_input_update),
 [`zxv_input_repeat`](#zxv_input_repeat).
@@ -1644,7 +1731,9 @@ void zxv_input_init(zxv_input *in, const zxv_input_map *map);
 ```
 
 Prepara el estado de un jugador con un mapa, sin nada pulsado. Se puede
-volver a llamar para cambiar de mapa (también se olvida lo pulsado).
+volver a llamar para cambiar de mapa (también se olvida lo pulsado). Toma
+nota de lo que ya está pulsado: con la especificación 0.4, eso no es una
+pulsación nueva; con una anterior, sí (`held` empieza a 0).
 
 **Parámetros**
 
@@ -1652,6 +1741,8 @@ volver a llamar para cambiar de mapa (también se olvida lo pulsado).
 |---|---|---|
 | `in` | puntero a un `zxv_input` | El estado. |
 | `map` | un mapa, o `NULL` | El mapa. `NULL`: [`zxv_input_default`](#zxv_input_default). **No se copia:** tiene que seguir existiendo mientras se use (global o `static`, no una variable local que se acaba). |
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -1686,6 +1777,12 @@ Llámala **una vez por frame** y por jugador (antes de mirar el estado):
 `pressed` y `released` comparan con la llamada anterior, así que con dos
 llamadas en un frame la segunda no vería nada recién pulsado.
 
+Con una ROM de la especificación 0.4, una pulsación entre dos llamadas
+cuenta aunque ya se haya soltado (el juego tardó en volver a llamarla):
+sale en `pressed` y en `released` a la vez, sin pasar por `held`. Dos
+pulsaciones de la misma tecla o del mismo botón entre dos llamadas cuentan
+como ninguna (el sistema apunta un cambio de bit por pulsación).
+
 Después, salvo con [`ZXV_IN_KEEP_QUEUE`](#zxv_in_keep_queue) en el mapa,
 **vacía la cola de teclas**: `zxv_key_get` no dará nada de lo tecleado
 mientras tanto. Con dos jugadores, basta con que uno de los mapas no lleve
@@ -1696,6 +1793,8 @@ la opción para que se vacíe.
 | Parámetro | Valores | Qué es |
 |---|---|---|
 | `in` | un `zxv_input` preparado con `zxv_input_init` | El estado. |
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -1789,7 +1888,53 @@ ningún `zxv_input`: sirve para una tecla suelta que no es una acción
 int help_key(void) { return zxv_input_key_down(0x3A); }      /* F1 */
 ```
 
-**Ver también:** [`zxv_input_new_key`](#zxv_input_new_key).
+**Ver también:** [`zxv_input_key_pressed`](#zxv_input_key_pressed),
+[`zxv_input_new_key`](#zxv_input_new_key).
+
+### `zxv_input_key_pressed`
+
+```c
+int zxv_input_key_pressed(const zxv_input *in, int hid);
+```
+
+Dice si una tecla se ha pulsado entre las dos últimas llamadas a
+[`zxv_input_update`](#zxv_input_update) de ese `in`, esté o no en su mapa:
+como `pressed`, pero de una tecla suelta (las de función, las de prueba).
+Con la especificación 0.4, también la pulsada y ya soltada; con una
+anterior, la que está pulsada y no lo estaba.
+
+**Parámetros**
+
+| Parámetro | Valores | Qué es |
+|---|---|---|
+| `in` | un `zxv_input`, después de `zxv_input_update` | El estado. |
+| `hid` | de 0 a 255 | El código HID de la tecla. |
+
+**Devuelve:** 1 si se ha pulsado; 0 si no, o si `hid` está fuera de
+0–255.
+
+**Errores:** ninguno.
+
+**Ejemplo**
+
+```c
+#include "zxv_input.h"
+
+static zxv_input in;
+static int map_open;
+
+void frame_keys(void)
+{
+    zxv_input_update(&in);
+    if (zxv_input_key_pressed(&in, 0x3D))       /* F4: el mapa, cada pulsación una vez */
+        map_open = !map_open;
+}
+```
+
+**Desde:** SDK 0.13.0.
+
+**Ver también:** [`zxv_input_key_down`](#zxv_input_key_down),
+[`zxv_input_update`](#zxv_input_update).
 
 ### `zxv_input_new_key`
 
@@ -1802,8 +1947,9 @@ teclas. Llámala una vez por frame mientras esperas.
 
 La primera vez que se llama (en todo el programa) solo toma nota de lo que
 ya está pulsado y da −1. Una tecla que ya estaba pulsada no cuenta hasta
-que se suelta y se vuelve a pulsar. El estado es uno solo para todo el
-programa.
+que se suelta y se vuelve a pulsar. Con la especificación 0.4, también
+cuenta una tecla pulsada y ya soltada entre dos llamadas. El estado es uno
+solo para todo el programa.
 
 **Devuelve:** el código HID de la tecla recién pulsada (si son varias, la
 de código más bajo), o −1 si no hay ninguna.
@@ -1953,6 +2099,8 @@ dar sus errores:
 | `ZXV_E_IO` | La tarjeta falló al leer o escribir. |
 | `ZXV_E_NOTDIR`, `ZXV_E_ISDIR`, `ZXV_E_MFILE` | Como en [`zxv_file_open`](reference.md#zxv_file_open). |
 
+**Desde:** SDK 0.11.0.
+
 ### `ZXV_SAVE_E_DAMAGED`, `ZXV_SAVE_E_VERSION`
 
 Los errores propios de [`zxv_load`](#zxv_load) (los demás son los
@@ -1962,6 +2110,24 @@ Los errores propios de [`zxv_load`](#zxv_load) (los demás son los
 |---|---|---|
 | `ZXV_SAVE_E_DAMAGED` | −64 | El fichero no es de `zxv_save` (no empieza por `ZXVS`), está cortado, le sobran bytes o su CRC no cuadra. |
 | `ZXV_SAVE_E_VERSION` | −65 | Es de `zxv_save`, pero de otra versión o de otra longitud: se guardó con otra estructura. |
+
+**Ejemplo**
+
+```c
+#include "zxv_api.h"
+#include "zxv_save.h"
+
+static struct { uint8_t level, lives; } game;
+
+void load_game(void)
+{
+    int r = zxv_load("SD:/partida.sav", 3, &game, sizeof game);
+    if (r == ZXV_SAVE_E_VERSION)
+        zxv_print_str("La partida es de otra versión del juego\n");
+    else if (r == ZXV_SAVE_E_DAMAGED)
+        zxv_print_str("La partida está dañada\n");
+}
+```
 
 **Ver también:** [`zxv_load`](#zxv_load).
 
@@ -2139,6 +2305,8 @@ ellas, de mayor a menor, que se guarda con lo demás.
 Una tabla que empieza a ceros (como la de una variable global) vale: son
 líneas de 0 puntos sin nombre.
 
+**Ejemplo:** ver [`zxv_score_add`](#zxv_score_add).
+
 **Ver también:** [`zxv_score_add`](#zxv_score_add).
 
 ### `zxv_score_add`
@@ -2233,6 +2401,8 @@ int unpack_level(void)
   programa, `xxd -i nivel1.bin.gz` (un array de C) o lo lees de la tarjeta
   con [`zxv_file_load`](reference.md#zxv_file_load).
 
+**Desde:** SDK 0.11.0.
+
 ### `ZXV_INFLATE_E_DATA`, `ZXV_INFLATE_E_SPACE`
 
 Los errores de las funciones de descomprimir.
@@ -2244,6 +2414,8 @@ Los errores de las funciones de descomprimir.
 
 Con cualquiera de los dos, `out` puede tener escrito parte de lo
 descomprimido, pero nunca más allá de `out_max`.
+
+**Ejemplo:** ver [`zxv_gunzip_size`](#zxv_gunzip_size).
 
 **Ver también:** [`zxv_inflate`](#zxv_inflate), [`zxv_gunzip`](#zxv_gunzip).
 
@@ -2406,11 +2578,13 @@ tildes y eñes. Una fuente sale de:
 SOURCES := juego.c $(SDK)/lib/font.c $(SDK)/lib/font_rom.c
 ```
 
-**Añade siempre los dos ficheros**, aunque no uses la fuente de la ROM:
-`font.c` hace referencia a ella y, con las opciones del Makefile del SDK,
-sin `font_rom.c` no enlaza. (`font_rom.c` ocupa algo más de 1 KB. Si
-compilas con `-ffunction-sections` y no llamas a `zxv_font_rom`, el
-enlazador lo quita y puedes no ponerlo.)
+**`font_rom.c` solo hace falta si llamas a
+[`zxv_font_rom`](#zxv_font_rom)** (ocupa algo más de 1 KB). Con las
+opciones del Makefile del SDK y del de [tu
+proyecto](README.md#un-makefile-para-tu-proyecto) (`-ffunction-sections`,
+`-fdata-sections` y `--gc-sections`), el enlazador deja fuera lo que no se
+usa, y `font.c` enlaza sin él. Si compilas sin esas opciones, `font.c` lo
+pide siempre: añade los dos.
 
 ```c
 #include "zxv_font.h"
@@ -2439,6 +2613,8 @@ void game_over_title(void)
   tinta y avanza lo que mide más `spacing` (1 píxel); un carácter sin tinta
   (el espacio) avanza media celda.
 
+**Desde:** SDK 0.11.0.
+
 ### `ZXV_FONT_CHARS`, `ZXV_FONT_FIXED`, `ZXV_FONT_OWN`
 
 | Constante | Valor | Qué es |
@@ -2446,6 +2622,8 @@ void game_over_title(void)
 | `ZXV_FONT_CHARS` | 224 | Los caracteres que caben en una fuente, como mucho. |
 | `ZXV_FONT_FIXED` | 0x01 | Opción al crear la fuente: de ancho fijo, todos avanzan el ancho de la celda y sin espacio entre letras. Sin ella, proporcional. |
 | `ZXV_FONT_OWN` | −1 | El color de `zxv_font_draw` para dibujar con los colores de la hoja (o el 15, en las de 1 bit). |
+
+**Ejemplo:** ver [`zxv_font_rom`](#zxv_font_rom).
 
 **Ver también:** [`zxv_font`](#zxv_font), [`zxv_font_draw`](#zxv_font_draw).
 
@@ -2482,6 +2660,8 @@ existiendo.
 | `flags` | Las opciones con que se creó. |
 | `left[i]`, `adv[i]` | De cada carácter, las columnas vacías a su izquierda y lo que avanza (sin `spacing`). Las calcula la biblioteca. |
 
+**Ejemplo:** ver [`zxv_font_draw`](#zxv_font_draw).
+
 **Ver también:** [`ZXV_FONT_CHARS`...](#zxv_font_chars-zxv_font_fixed-zxv_font_own).
 
 ### `zxv_font_rom`
@@ -2500,6 +2680,8 @@ ASCII, el 127 (©), y ¡ ¿ Á É Í Ñ Ó Ú Ü á é í ñ ó ú ü. Está en
 |---|---|---|
 | `f` | puntero a un `zxv_font` | Donde se prepara. Con `NULL`, no hace nada. |
 | `flags` | 0 o `ZXV_FONT_FIXED` | 0: proporcional, con 1 píxel entre letras; `ZXV_FONT_FIXED`: de 8 en 8, como el texto de la máquina. |
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -2792,9 +2974,15 @@ SOURCES := juego.c $(SDK)/lib/3d.c $(SDK)/lib/math.c
 
 Los tonos intermedios necesitan una ROM de la especificación 0.2 (usan
 [`zxv_gfx_pattern`](reference.md#figuras); con una anterior, esas caras
-salen del color claro, sin trama). Ocupa unos 29 KB de memoria
-(las tablas del frame, fijas). El 3D nota mucho la optimización: el ejemplo
-Gone Silent compila `3d.c` con `-O2` en vez del `-Os` de siempre.
+salen del color claro, sin trama). Ocupa unos 27 KB de memoria
+(las tablas del frame, fijas). El 3D nota mucho la optimización: si no llega
+a tiempo, compila con `-O2` en vez del `-Os` de siempre (el programa ocupa
+algo más). En el Makefile de [tu
+proyecto](README.md#un-makefile-para-tu-proyecto), detrás de `CFLAGS`:
+
+```make
+CFLAGS += -O2                       # la última -O es la que cuenta
+```
 
 ```c
 #include "zxv_3d.h"
@@ -2838,6 +3026,23 @@ doble buffer](graphics.md#las-páginas-y-el-doble-buffer).)
   que se solapan con otras: un suelo grande, mejor con `zxv_gfx_rect` o con
   el modo 7 antes del 3D. Ver también los consejos de
   [`obj2c.py`](#modelos-de-blender-obj2cpy).
+- **Lo que no se ve no cuesta:** `zxv_3d_add` mira primero la esfera que
+  envuelve el modelo. Si se queda entera fuera de la vista, no hace nada
+  más; si está entera dentro, no recorta sus caras y proyecta cada vértice
+  una sola vez. Añadir todos los objetos de la escena sin mirar dónde están
+  es lo normal.
+- **Al píxel, casi:** para ir deprisa, cada vértice se proyecta con una
+  división de 32 bits; en uno de cada cien cae un píxel al lado del exacto
+  (nunca más). Un vértice que comparten varias caras cae en el mismo sitio
+  en todas: no quedan grietas.
+- **Para lo que gira en cualquier sentido** (una nave en el espacio), da la
+  cámara con su matriz: [`zxv_3d_begin_xform`](#zxv_3d_begin_xform). Con
+  tres ángulos, al mirar arriba del todo el alabeo y la guiñada se
+  confunden. Y para muchos puntos con la cámara del frame (estrellas,
+  polvo, disparos), [`zxv_3d_point`](#zxv_3d_point).
+
+**Desde:** SDK 0.11.0; [`zxv_3d_begin_xform`](#zxv_3d_begin_xform) y
+[`zxv_3d_point`](#zxv_3d_point), desde la 1.0.0.
 
 ### `ZXV_3D_MAX_FACES`, `ZXV_3D_MAX_VERTS`, `ZXV_3D_FACE_SIDES`
 
@@ -2849,10 +3054,17 @@ doble buffer](graphics.md#las-páginas-y-el-doble-buffer).)
 
 Las dos primeras se cambian al compilar `lib/3d.c` con `-D`
 (`EXTRA_CFLAGS=-DZXV_3D_MAX_FACES=800`): con los valores de siempre, las
-tablas ocupan unos 29 KB; cada cara de más, unos 43 bytes, y cada vértice,
-24. Además de las caras, hay sitio para 6 puntos por cara de media (las
-recortadas tienen más): un frame lleno de caras de muchos lados puede
-quedarse sin sitio antes.
+tablas ocupan unos 27 KB; cada cara de más, unos 43 bytes, y cada vértice,
+16 (desde el SDK 0.13.0; antes, 31 KB y 28 bytes por vértice). Además de
+las caras, hay sitio para 6 puntos por cara de media (las recortadas tienen
+más): un frame lleno de caras de muchos lados puede quedarse sin sitio
+antes.
+
+**Ejemplo**
+
+```make
+CFLAGS += -DZXV_3D_MAX_FACES=800       # en tu Makefile: para lib/3d.c y para tu código
+```
 
 **Ver también:** [`zxv_3d_add`](#zxv_3d_add).
 
@@ -2874,7 +3086,7 @@ lados: sus dos colores y sus opciones.
 | `light` | 0–15 | El color claro: el de la cara de frente a la luz. Si es igual que `dark`, la cara es lisa, sin tramas. |
 | `ZXV_3D_TWO_SIDED` | 0x0100 | Se ve por los dos lados (una hoja, una valla). Por detrás, la luz le da por ese lado. |
 | `ZXV_3D_FLAT` | 0x0200 | Sin luz: siempre del color oscuro. |
-| `ZXV_3D_DECAL` | 0x0400 | Va pegada encima de otra (una puerta en una pared): se ordena por su vértice más cercano, así que se dibuja después de la cara en la que está. |
+| `ZXV_3D_DECAL` | 0x0400 | Va pegada encima de otra (una puerta en una pared): se dibuja justo después de la cara anterior del modelo, así que tiene que ir detrás de la cara en la que está (o detrás de otra calca sobre ella). `obj2c.py` ya las pone así. Antes de la 1.0.0 se ordenaba por su vértice más cercano, y la de la mitad lejana de una cara inclinada podía quedar tapada. |
 
 **Ejemplo:** ver [`zxv_model`](#zxv_model).
 
@@ -2890,6 +3102,8 @@ typedef struct {
 
 Un punto o un vector del mundo, en 16.16: x a la derecha, y hacia arriba,
 z hacia delante.
+
+**Ejemplo:** ver [`zxv_xform_apply`](#zxv_xform_apply).
 
 **Ver también:** [`zxv_xform_apply`](#zxv_xform_apply), [`zxv_3d_project`](#zxv_3d_project).
 
@@ -2912,6 +3126,8 @@ objeto va a `m` · `p` + `t` en el mundo.
 | `m[i][j]` | La rotación, fila `i`, columna `j`, en 16.16. Puede llevar también una escala (multiplica la matriz por ella). |
 | `t` | Dónde va el origen del objeto, en el mundo. |
 
+**Ejemplo:** ver [`zxv_xform_set`](#zxv_xform_set).
+
 **Ver también:** [`zxv_xform_set`](#zxv_xform_set).
 
 ### `zxv_model`
@@ -2922,6 +3138,7 @@ typedef struct {
     const uint16_t *faces;
     uint16_t nverts, nfaces;
     zxv_fix scale;
+    const int16_t (*bsp)[2];
 } zxv_model;
 ```
 
@@ -2935,6 +3152,22 @@ hecho a mano.
 | `nverts` | de 0 a 512 | Cuántos vértices. |
 | `nfaces` | 0 o más | Cuántas caras. |
 | `scale` | 16.16 | Lo que mide una unidad del modelo en el mundo: con `ZXV_FIX_ONE`, cada unidad es una del mundo; con `ZXV_FIX_ONE / 256`, 256 unidades del modelo son una del mundo. |
+| `bsp` | `nfaces` parejas de `int16_t`, o `NULL` | El árbol de las caras ([`obj2c.py --bsp`](#modelos-de-blender-obj2cpy)): por cada cara, la cara de delante de su plano y la de detrás (-1, ninguna); la raíz es la cara 0. Desde la 1.0.0. |
+
+**El orden de las caras.** Sin árbol (`bsp` a `NULL`), cada cara se ordena
+por la distancia media de sus vértices, mezclada con las de todos los
+modelos (el algoritmo del pintor): con caras grandes o piezas unas encima de
+otras, desde algunos ángulos una cara tapa a otra que tenía delante. Con el
+árbol, el modelo se dibuja en el orden correcto desde cualquier lado (en
+cada nodo, primero el lado del plano en el que no está la cámara, luego la
+cara y luego el otro lado) y, entero, a la distancia de su centro, sin
+mezclar sus caras con las de otros. Las caras del árbol tienen que ser
+convexas y no cruzarse con el plano de otra (`obj2c.py --bsp` ya las parte),
+y el giro de la posición no puede deformar el modelo (sí escalarlo, igual en
+los tres ejes). Un árbol que no vale (un hijo que no existe, una cara que no
+se alcanza o que sale dos veces) se ignora: el modelo se dibuja como sin
+árbol. Cuesta poco: ver de qué lado de cada plano está la cámara, que es lo
+que ya se calcula para saber si una cara se ve.
 
 Una cara **se ve por delante si sus vértices van en el sentido del reloj
 mirándola desde fuera**; por detrás no se dibuja (salvo con
@@ -2963,7 +3196,7 @@ static const uint16_t cube_f[] = {
     4, BLUE, 2, 6, 7, 3,                        /* arriba */
     4, BLUE, 0, 1, 5, 4,                        /* abajo */
 };
-const zxv_model cube = { cube_v, cube_f, 8, 6, ZXV_FIX_ONE };
+const zxv_model cube = { cube_v, cube_f, 8, 6, ZXV_FIX_ONE, NULL };
 ```
 
 **Ver también:** [`zxv_3d_add`](#zxv_3d_add), [`obj2c.py`](#modelos-de-blender-obj2cpy).
@@ -2992,6 +3225,8 @@ Desde dónde se mira y cómo se ve en la pantalla.
 | `w`, `h` | píxeles; 0 o menos, 256 y 192 | El tamaño de la vista, para recortar. Lo que se dibuja de verdad lo recorta además el [recorte](reference.md#destino-y-recorte) del motor gráfico: para una ventana, pon los dos. |
 | `near` | 16.16; 0 o menos, 0,25 | Lo más cerca que se dibuja: lo que está más cerca se recorta. |
 
+**Ejemplo:** ver [`zxv_3d_draw`](#zxv_3d_draw).
+
 **Ver también:** [`zxv_3d_begin`](#zxv_3d_begin), [`zxv_3d_project`](#zxv_3d_project).
 
 ### `zxv_xform_set`
@@ -3013,6 +3248,8 @@ el objeto se inclina primero (`roll`), luego se levanta o se baja
 | `pitch` | vueltas de 0x10000 | Mira hacia arriba (alrededor de x). |
 | `roll` | vueltas de 0x10000 | Se inclina a la derecha (alrededor de z). |
 | `px`, `py`, `pz` | 16.16 | El sitio. |
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -3085,6 +3322,8 @@ es `cuerpo · brazo`, con la posición del brazo relativa al cuerpo.
 | `a` | un `zxv_xform` | La de fuera (el cuerpo). |
 | `b` | un `zxv_xform` | La de dentro (el brazo, relativo al cuerpo). |
 
+**Devuelve:** nada.
+
 **Errores:** ninguno.
 
 **Ejemplo**
@@ -3132,6 +3371,8 @@ las de en medio, según el ángulo.
 Sin llamarla, la luz viene de arriba, de la izquierda y de delante (del
 vector −1, 1,85, −1) con `ambient` 1.
 
+**Devuelve:** nada.
+
 **Errores:** ninguno.
 
 **Ejemplo**
@@ -3162,6 +3403,8 @@ líneas. Se queda hasta que se cambie, y cuenta desde el siguiente
 |---|---|---|
 | `colour` | 0–15, o −1 | El color de las aristas. Cualquier otro valor (−1): caras otra vez. |
 
+**Devuelve:** nada.
+
 **Errores:** ninguno.
 
 **Ejemplo**
@@ -3190,11 +3433,72 @@ valores por defecto; `cx` y `cy`, no.
 |---|---|---|
 | `cam` | una `zxv_camera` | La cámara. Se copia. |
 
+**Devuelve:** nada.
+
 **Errores:** ninguno.
 
 **Ejemplo:** ver el de la [introducción](#3d-sencillo-zxv_3dh).
 
-**Ver también:** [`zxv_3d_add`](#zxv_3d_add), [`zxv_camera`](#zxv_camera).
+**Ver también:** [`zxv_3d_add`](#zxv_3d_add), [`zxv_camera`](#zxv_camera),
+[`zxv_3d_begin_xform`](#zxv_3d_begin_xform).
+
+### `zxv_3d_begin_xform`
+
+```c
+void zxv_3d_begin_xform(const zxv_camera *cam, const zxv_xform *eye);
+```
+
+Como [`zxv_3d_begin`](#zxv_3d_begin), pero la cámara está donde dice `eye`
+y mira como dice su matriz, no sus ángulos: las columnas de `eye->m` son la
+derecha, el arriba y el delante de la cámara en el mundo, y `eye->t` es su
+sitio. De `cam` solo cuentan `focal`, `cx`, `cy`, `w`, `h` y `near` (`pos`,
+`yaw`, `pitch` y `roll` no se miran).
+
+Es para lo que gira en cualquier sentido, como una nave en el espacio: se
+guarda su giro como una matriz y se le aplica cada frame el giro pequeño de
+ese frame ([`zxv_xform_mul`](#zxv_xform_mul)). Con los tres ángulos de
+`zxv_camera`, al mirar arriba o abajo del todo el alabeo y la guiñada se
+vuelven el mismo giro y la cámara se traba. Para mirar hacia atrás o a un
+lado desde la nave, multiplica su matriz por la de ese giro.
+
+**Parámetros**
+
+| Parámetro | Valores | Qué es |
+|---|---|---|
+| `cam` | una `zxv_camera` | La vista: `focal`, `cx`, `cy`, `w`, `h` y `near`, con los mismos valores por defecto que en `zxv_3d_begin`. Se copia. |
+| `eye` | un `zxv_xform`, o `NULL` | El giro y el sitio de la cámara. La matriz tiene que ser de giro (sus columnas, de largo 1 y en ángulo recto); si se tuerce con los frames, vuelve a enderezarla. `NULL`: los ángulos y el sitio de `cam`, como `zxv_3d_begin`. |
+
+**Devuelve:** nada.
+
+**Errores:** ninguno.
+
+**Ejemplo**
+
+```c
+#include "zxv_3d.h"
+
+extern const zxv_model station;
+
+/* La vista desde una nave (giro: su matriz, en el origen) hacia atrás o
+ * hacia delante; la estación, a 'rel' de la nave. */
+void draw_from_ship(const zxv_xform *ship, int rear, zxv_vec3 rel, const zxv_xform *station_rot)
+{
+    zxv_camera cam = { .focal = 160, .cx = 128, .cy = 72, .w = 256, .h = 144 };
+    zxv_xform back, eye = *ship, st = *station_rot;
+    if (rear) {
+        zxv_xform_set(&back, ZXV_TURN / 2, 0, 0, 0, 0, 0);     /* media vuelta */
+        zxv_xform_mul(&eye, ship, &back);
+    }
+    eye.t = (zxv_vec3){ 0, 0, 0 };
+    st.t = rel;
+    zxv_3d_begin_xform(&cam, &eye);
+    zxv_3d_add(&station, &st);
+    zxv_3d_draw();
+}
+```
+
+**Ver también:** [`zxv_3d_begin`](#zxv_3d_begin), [`zxv_xform_mul`](#zxv_xform_mul),
+[`zxv_3d_point`](#zxv_3d_point).
 
 ### `zxv_3d_add`
 
@@ -3259,14 +3563,16 @@ void zxv_3d_draw(void);
 ```
 
 Dibuja todo lo añadido desde `zxv_3d_begin`, de lejos a cerca (por la
-distancia media de los vértices de cada cara; las `ZXV_3D_DECAL`, por la
-del más cercano), con [`zxv_gfx_poly`](reference.md#figuras) en el destino
+distancia media de los vértices de cada cara; las `ZXV_3D_DECAL`, justo
+después de la cara anterior del modelo), con [`zxv_gfx_poly`](reference.md#figuras) en el destino
 actual y con su recorte. No borra nada antes: el fondo es tuyo.
 
 Si ha usado alguna trama, al acabar **deja la trama del motor quitada**
 (`zxv_gfx_pattern(NULL, 0)`): si dibujas con trama después, vuelve a
 ponerla. La lista de caras no se vacía hasta el siguiente `zxv_3d_begin`:
 llamarla dos veces dibuja dos veces lo mismo.
+
+**Devuelve:** nada.
 
 **Errores:** ninguno.
 
@@ -3335,7 +3641,54 @@ void draw_blast(const zxv_camera *cam, zxv_vec3 p, const void *spr)
 }
 ```
 
-**Ver también:** [`zxv_xform_apply`](#zxv_xform_apply).
+**Ver también:** [`zxv_xform_apply`](#zxv_xform_apply), [`zxv_3d_point`](#zxv_3d_point).
+
+### `zxv_3d_point`
+
+```c
+int zxv_3d_point(zxv_vec3 p, int *sx, int *sy, zxv_fix *scale);
+```
+
+Lo mismo que [`zxv_3d_project`](#zxv_3d_project), con la cámara del frame:
+la del último [`zxv_3d_begin`](#zxv_3d_begin) o
+[`zxv_3d_begin_xform`](#zxv_3d_begin_xform). No vuelve a calcular la matriz
+de la cámara en cada llamada, así que es la que hay que usar para muchos
+puntos: las estrellas, el polvo que pasa, los disparos. Antes del primer
+`zxv_3d_begin` del programa no hay cámara: no la llames.
+
+**Parámetros**
+
+| Parámetro | Valores | Qué es |
+|---|---|---|
+| `p` | 16.16 | El punto, en el mundo. |
+| `sx`, `sy` | punteros, o `NULL` | Donde se deja el píxel. |
+| `scale` | puntero, o `NULL` | Donde se dejan los píxeles que mide una unidad del mundo a esa distancia, en 16.16 (como mucho 32767,99998). |
+
+**Devuelve:** 1 si el punto está delante de la cámara (más allá de
+`near`), con el resultado; 0 si no, o si cae a más de 2³⁰ píxeles, y
+entonces no se rellena nada. Con 1, el punto puede estar fuera de la
+vista: no se recorta.
+
+**Errores:** ninguno.
+
+**Ejemplo**
+
+```c
+#include "zxv_3d.h"
+#include "zxv_gfx.h"
+
+/* El polvo: puntos del mundo que pasan cerca, después de zxv_3d_begin. */
+void draw_dust(const zxv_vec3 *dust, int n)
+{
+    for (int i = 0; i < n; i++) {
+        int x, y;
+        if (zxv_3d_point(dust[i], &x, &y, NULL))
+            zxv_gfx_rect(x, y, 1, 1, 7);
+    }
+}
+```
+
+**Ver también:** [`zxv_3d_project`](#zxv_3d_project).
 
 ### Modelos de Blender: `obj2c.py`
 
@@ -3369,6 +3722,11 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&house, where); }
   sin él. Sin material, `--default OSCURO,CLARO` (1,9: azul).
 - `--mat nombre=oscuro,claro[,two][,flat][,decal]` cambia un material;
   `--two-sided`, todas las caras de los dos lados.
+- `--bsp` (desde la 1.0.0) añade el árbol de las caras (`NOMBRE_bsp` y el
+  campo `bsp` del modelo): ordena las caras por sus planos, partiendo las
+  pocas que se cruzan con el plano de otra, y con él `zxv_3d` dibuja el
+  modelo bien desde cualquier lado. No vale con `--bas`. Sin `--bsp`, el
+  campo es `NULL`.
 - Las caras no convexas (una L, una sierra, una corona) y las de más de 32
   lados se parten en triángulos, que luego se juntan en trozos convexos de
   hasta 32 lados: se dibujan bien y más deprisa que si `zxv_3d_add` tuviera
@@ -3380,10 +3738,10 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&house, where); }
 - Con un `.obj` o unas opciones que no valen (un vértice sin sus tres
   números, una opción sin valor...), un mensaje que dice qué y dónde. Los
   comentarios (`#`) pueden ir también al final de una línea.
-- **Para que el pintor acierte:** que las piezas se toquen sin meterse unas
-  en otras, y parte una cara grande por donde se apoya en ella una
-  pequeña (como el lomo de la nave del ejemplo Nave 3D, partido bajo la
-  deriva).
+- **Para que el pintor acierte:** con `--bsp`, siempre. Sin él, que las
+  piezas se toquen sin meterse unas en otras, y parte una cara grande por
+  donde se apoya en ella una pequeña (como el lomo de la nave del ejemplo
+  Nave 3D, partido bajo la deriva).
 - Con `--bas` sale ZX Basic para `zxv3d.bas` en lugar de C (abajo).
 
 ### En ZX Basic: `zxv3d.bas`
@@ -3409,7 +3767,7 @@ NEXT a
 ```
 
 Las órdenes (`CAMERA3D`, `LIGHT3D`, `WIREFRAME3D`, `BEGIN3D`, `ADD3D`,
-`DRAW3D`, `PROJECT3D`, `MAT3D`, `MODEL3D`) son las funciones de esta
+`DRAW3D`, `PROJECT3D`, `POINT3D` (desde la v1.19.0-zxv.9 del fork), `MAT3D`, `MODEL3D`) son las funciones de esta
 página con las coordenadas en `FIXED` y los ángulos en vueltas de 65536;
 las matrices del modelo no se copian y tienen que ser globales. Su
 referencia está en la [página de ZX Basic](../zxbasic.md). Un ejemplo

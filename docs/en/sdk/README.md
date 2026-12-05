@@ -28,6 +28,7 @@ input, saving, fonts, 3D...) another: [The SDK libraries](libraries.md).
 - [Timing and the frame loop](#timing-and-the-frame-loop)
 - [Writing in assembly](#writing-in-assembly)
 - [Debugging](#debugging)
+- [Making it fast](#making-it-fast)
 - [Distributing your program](#distributing-your-program)
 
 ## Native programs or BASIC?
@@ -40,7 +41,7 @@ again in a second.
 Use a **native program** when you need:
 
 - **Speed.** C runs many times faster than BASIC: the CPU does about 2.4
-  million instructions per frame (60 frames per second).
+  million cycles per frame (60 frames per second).
 - **Control.** Your own data structures, fixed-point maths, your own sound
   engine, your own file formats.
 - **Size.** Up to almost 240 KB for code and data, with all the memory of the
@@ -149,8 +150,8 @@ others, leaving out `files`.
 | [`route128`](../../../sdk/examples/route128) | **Route 128**, a racing game: a pseudo-3D road with bends and blind crests, painted line by line, and the scenery and traffic as scaled sprites; three stages against the clock; its graphics (`.gfx`) and music (`.pt3`) can be changed without compiling ([its README](../../../sdk/examples/route128/README.md)) |
 | [`mine`](../../../sdk/examples/mine) | **The Mine**, a digging game: boulders and diamonds that fall and roll, creatures that follow the walls, growing moss and twelve caves bigger than the screen, with smooth scrolling; the rules, kept apart, are also tested on the PC ([its README](../../../sdk/examples/mine/README.md)) |
 | [`street`](../../../sdk/examples/street) | **Street Justice**, a street brawler: fighters drawn with the engine from a skeleton in poses, depth, grabs, thugs that take turns to attack and a boss in each of the three stages ([its README](../../../sdk/examples/street/README.md)) |
-| [`umbra`](../../../sdk/examples/umbra) | **Umbra**, a 3D maze in the dark: raycast walls, mode 7 floor and ceiling, lamp fog and shadows that chase you; its levels are maps in `umbra.gfx` |
-| [`keep`](../../../sdk/examples/keep) | **The Keep**, a top-down dungeon adventure: four floors of rooms, enemies, keys, treasures and a sorcerer; its floors are maps in `keep.gfx`, and the music and effects are editable files |
+| [`umbra`](../../../sdk/examples/umbra) | **Umbra**, a 3D maze in the dark: raycast walls, mode 7 floor and ceiling, lamp fog and shadows that chase you; its levels are maps in `umbra.gfx` ([its README](../../../sdk/examples/umbra/README.md)) |
+| [`keep`](../../../sdk/examples/keep) | **The Keep**, a top-down dungeon adventure: four floors of rooms, enemies, keys, treasures and a sorcerer; its floors are maps in `keep.gfx`, and the music and effects are editable files ([its README](../../../sdk/examples/keep/README.md)) |
 | [`chess`](../../../sdk/examples/chess) | **ZXV Chess**, chess against the machine, with four levels, or for two players: all the FIDE rules except threefold repetition, the mouse, and the engine kept apart, which is also tested on the PC; the pieces are PNG images you can edit ([its README](../../../sdk/examples/chess/README.md)) |
 | [`gonesilent`](../../../sdk/examples/gonesilent) | **Gone Silent**, a 3D adventure: solid polygons with dithered shading drawn back to front, pixel-art sprites for the creatures and items (made by scripts and compressed at build time), two palettes through the line table, a motion tracker, a map and a saved game ([its README](../../../sdk/examples/gonesilent/README.md)) |
 | [`fases`](../../../sdk/examples/fases) | Banks: two stages, each with its code bank (what moves) and its data bank (the background, in hidden VRAM), loaded from the `.zxv` itself when the stage starts; built with `zxvbanks.py` |
@@ -247,12 +248,13 @@ CROSS   ?= riscv64-unknown-elf-
 PYTHON  ?= python3
 NAME    := hello
 SOURCES := hello.c
+STACK_MIN := 6144
 
 CFLAGS  := -march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 \
            -Os -g -Wall -Wextra -std=gnu11 -ffreestanding -fno-builtin \
            -fno-tree-loop-distribute-patterns -ffunction-sections -fdata-sections -I$(SDK)/include
 LDFLAGS := -nostdlib -nostartfiles -static -T $(SDK)/zxv.ld -Wl,--gc-sections \
-           -Wl,--no-warn-rwx-segments
+           -Wl,--no-warn-rwx-segments -Wl,--defsym=__zxv_stack_min=$(STACK_MIN)
 
 $(NAME).zxv: $(NAME).elf
 	$(PYTHON) $(SDK)/tools/elf2zxv.py $< $@
@@ -265,7 +267,11 @@ clean:
 ```
 
 Add your other `.c` files to `SOURCES`. The command lines must start with
-a tab, not spaces.
+a tab, not spaces. `STACK_MIN` is the stack your program needs, in bytes
+(6 KB if not given, since SDK 1.0.0): if the program grows so much that it
+does not leave it, it does not link and says so, instead of a variable
+getting corrupted while playing. `elf2zxv.py` says how much is left when
+it finishes.
 
 ## How a program works
 
@@ -332,7 +338,11 @@ Only BASIC launches programs.
 - The program and its variables go at the bottom of the user RAM, the stack
   at the top. Leave room for the stack: the system only checks there are
   4 KB free when it loads the program. 32 KB, what picolibc leaves, is a
-  comfortable amount.
+  comfortable amount. With `STACK_MIN` in the Makefile (above), the program
+  does not link if it does not leave that stack; and
+  [`zxv_stack_unused`](reference.md#zxv_stack_unused) tells you, while
+  playing, how much has never been used: what your `STACK_MIN` has to
+  spare.
 - In mode 0 each video page only shows its first 24 KB; the other 72 KB of
   each page are free RAM if you need more space (unless you use the large
   scrolling fields of [graphics](graphics.md#hardware-scrolling)). That is
@@ -350,8 +360,23 @@ Only BASIC launches programs.
   runs in mode 0 and leaves `VSIZE` at 0 (set it yourself at the start: it
   may come from another program), because mode 1 and the large scrolling
   field use the whole page. And don't mix it with hand-made pointers to the
-  same area, as Route 128 and Umbra do (`SPARE0`, `SPARE1`): they would
-  overwrite each other.
+  same area: they would overwrite each other. Route 128 and Umbra did so
+  (`SPARE0`, `SPARE1`) until they moved to the macros; Route 128, with both
+  its areas full.
+
+  If your program switches to mode 1 now and then (some high-resolution
+  menus, say) and back to 0, whatever was behind the pages is lost: note it
+  when you change mode and make or load it again before using it. Things
+  used at different times can share the space with a `union`. For example,
+  a buffer where a game synthesises its sounds at the start and the planet
+  textures, which it makes afterwards and again after each menu:
+
+  ```c
+  ZXV_VRAM1_DATA union {
+      int8_t sound[22404];                    /* only at the start */
+      uint8_t textures[5][8192];              /* afterwards */
+  } page1;
+  ```
 - The 72 KB above the user RAM belong to the system: touching them stops
   your program.
 
@@ -553,7 +578,9 @@ int main(void)
 The video memory is also an ordinary array you can write to: 4 bits per
 pixel, two pixels per byte, with the left pixel in the low half. The
 [`hello`](../../../sdk/examples/hello/hello.c) example does it, and
-[Graphics](graphics.md#the-video-memory) explains the format.
+[Graphics](graphics.md#the-video-memory) explains the format. For points
+and lines, [`zxv_page.h`](reference.md#drawing-on-the-page-zxv_pageh) does
+it for you, with its clip.
 
 ## Graphics: drawing, sprites and tile maps
 
@@ -773,7 +800,7 @@ trackers and the effects of the AY Sound FX Editor:
 
 | Format | What it is |
 |---|---|
-| **ZXM** (`.zxm`) | The own format: a song for the two AY chips and up to 12 tracks on the sample channels ([below](#the-own-format-zxm-and-zxv-music)). MOD, S3M and XM modules are converted to it |
+| **ZXM** (`.zxm`) | The own format: a song for the two AY chips and up to 12 tracks on the sample channels ([below](#the-own-format-zxm-and-zxv-music)). MOD, S3M and XM modules are converted to it, and MIDI files with `zxv-music` |
 | **PT3** | Pro Tracker 3.x and Vortex Tracker II, the most used format for AY music |
 | **TurboSound** | Two PT3 in one file, one per AY: six voices |
 | **PT2** | Pro Tracker 2 |
@@ -845,6 +872,10 @@ int main(void)
 
 To use it, build your program with the files in `sdk/music`: in the
 Makefile above, `SOURCES := hello.c $(wildcard $(SDK)/music/*.c)`. The
+whole library takes about 37 KB; if you only use some formats (PT3 and
+TurboSound, for example, about 14 KB),
+[`ZXV_MUSIC_FORMATS`](reference.md#zxv_music_formats) leaves out the
+players of the others. The
 [`player`](../../../sdk/examples/player/player.c) example is a full player:
 it walks the card, plays modules and effect banks and shows the registers
 of both AY chips.
@@ -910,7 +941,21 @@ It also opens Vortex Tracker and Pro Tracker 3 PT3 files (read and saved
 again they sound the same) and, converted, MOD, S3M and XM files (like
 [`zxv-music`](#the-own-format-zxm-and-zxv-music)); for one with more than
 12 channels with notes, it asks which ones to keep, with the busiest ones
-already ticked. If something could not
+already ticked. And **MIDI** files (`.mid`), with a dialog: one row per channel, with
+its notes and how many it plays at once, where you choose what it sounds
+with (the AY voices, or the sample tracks with a WAV, a wave: sine, saw or
+triangle, or its program's sound in a SoundFont), how many voices it gets
+(or none), its AY instrument (by its
+program's family, or a template), whether it goes an octave up or down and
+whether it is the drums; plus the drum kit (a WAV for the kick, toms, snare,
+hi-hats and cymbals, or whatever is missing, from the SoundFont), the
+SoundFont, the grid, whether it goes at a PT3 tempo and how much
+sound memory is left for `SAMPLE`. It shows what comes out (the voices and
+tracks it uses, how much the samples take, the notes that don't fit, the
+speed and the tempo)
+and **Listen** plays it before converting it. What you choose is saved next
+to the MIDI file, in `song.mid.json`: next time it starts from that, and
+[`zxv-music`](#the-own-format-zxm-and-zxv-music) uses it too. If something could not
 be carried over (two effects in the same row of a PT3, for example), it
 warns when opening it. Saving keeps the song in its format: a PT3 stays a
 PT3 while it only uses the AY chips, and if it no longer fits, it offers to
@@ -949,7 +994,7 @@ their own instruments (with envelopes) and the effects of the sample
 trackers (MOD, S3M, XM). `sdk/music/zxm_format.h` describes it.
 
 You make one with [`zxv-tracker`](#the-tracker-for-the-pc-zxv-tracker), or
-by converting a PT3, a TurboSound, a MOD, an S3M or an XM with
+by converting a PT3, a TurboSound, a MOD, an S3M, an XM or a MIDI file with
 **`zxv-music`**, which comes with the emulator:
 
 ```
@@ -1006,6 +1051,100 @@ BASIC does this by itself when it loads a MOD, an S3M or an XM as it is,
 but a `.zxm` is already converted: if it doesn't fit with the `SAMPLE`
 sounds already loaded, it gives `4 Out of memory`. In `zxv-tracker`, the
 bar in the samples tab shows how much they take.
+
+**From MIDI:** `zxv-music` also converts a MIDI file (`.mid`, type 0 or 1)
+into a song for the two AY chips and, if you ask for it, the sample tracks.
+The machine doesn't read MIDI: you convert it on the PC and load the `.zxm`
+(or the `.pt3`).
+
+```
+zxv-music song.mid song.zxm
+zxv-music --grid 4 song.mid song.pt3
+```
+
+- **The grid:** the rows per quarter note are the fewest (2, 3, 4, 6, 8, 12
+  or 16; with 3, 6 and 12, triplets) that catch almost every note start;
+  with `--grid N`, the ones you say. Each note starts and ends on the
+  nearest row, and it says how many it had to move.
+- **The tempo:** the speed and the tempo so that each row lasts what it
+  does in the MIDI file, with the step close to 1/50 s, which is what the AY
+  instruments are made for. Tempo changes go through the speed (steps per
+  row): they may come out approximate, and it says so.
+- **The voices:** six, those of the two AY chips. The drums (channel 10) get
+  two: the kick and the toms with tone, and the snare, the hi-hats and the
+  cymbals with noise. The other channels get one each (first the bass and
+  the melody, then the ones that play the most notes), and the spare ones go
+  to the channels that play chords. The notes of a chord that don't fit are
+  not played (the middle ones are lost), nor is a channel left without a
+  voice; it says so.
+- **The instruments:** the `zxv-tracker` templates, by General MIDI family:
+  pluck for pianos and guitars; attack and decay for strings, brass, basses
+  and pads; vibrato for flutes; flat note for organs and synth leads. The
+  drums, with kick, snare, hi-hat and a longer noise for the cymbals.
+- **The rest:** each note's velocity, the volume (CC7) and the expression
+  (CC11) give the volume column, with the loudest note at 15; the sustain
+  pedal (CC64) lengthens the notes; notes outside the range move up or down
+  an octave.
+- **Pitch bend:** notes bend, with their range (RPN 0; if it isn't given,
+  two semitones): in each row, the pitch moves towards the one at the end of
+  the row. On the AY, with the PT3 slide; on the samples, with the pitch
+  effects. It goes row by row: a very fast curve comes out in steps.
+- **How long it lasts:** whole bars, up to the end of the last note or the
+  end of the MIDI file if it comes later (one made to loop ends on its bar),
+  and then it starts again.
+- **With samples** (if the settings ask for it): a channel plays on the
+  sample tracks with a WAV of your own, tuned so that its key (the one the
+  WAV says, or the one you give, or middle C) plays at its rate, or with a
+  one-cycle wave the converter makes (sine, saw or triangle). It gets up to
+  12 tracks, like the AY's: each note's volume goes from 0 to 64, the
+  panning (CC10) is followed too and a note that comes a little late gets
+  its delay (`EDx`). The drums, with a kit of five WAVs (kick, toms, snare,
+  hi-hats and cymbals): each key goes to its own, the toms tuned by key, and
+  whatever has no WAV, with the AY's noise. If the samples don't fit in the
+  96 KB of sound memory (or in what `--free` leaves), the biggest go in ADPCM
+  and, if even that fails, at half the rate; it says so.
+- **With a SoundFont** (`.sf2`, your own: ZX-V doesn't ship one): a channel
+  takes the sound of its General MIDI program from it, in the zone of the
+  middle key of its notes (one sample per channel: no layers, envelopes or
+  filters), and the kit takes whatever has no WAV from its drums (bank
+  128).
+
+What comes out is a song like any other: open it in `zxv-tracker` to change
+the instruments or whatever it needs. **To choose what each channel plays**,
+open it in `zxv-tracker`: what you choose in its dialog is saved in
+`song.mid.json`, next to the MIDI file, and `zxv-music` uses it if it is
+there (or the one you give with `--map`):
+
+```
+zxv-music --map settings.json song.mid song.zxm
+```
+
+You can write the file by hand: `grid` (rows per quarter note, or
+`"auto"`), `pt3` (`true` for a PT3 tempo), `free` (the KB left for
+`SAMPLE`), `sf2` (the SoundFont), `kit` (`kick`, `toms`, `snare`, `hihat`
+and `cymbals`, with their WAVs), `kit_sf2` (`true`: whatever is missing,
+from the SoundFont) and, in `channels`, one per channel with `channel` (from
+1), `sound` (`"ay"`, `"wav"`, `"sine"`, `"saw"`, `"triangle"` or `"sf2"`), `wav` and `root` (its
+WAV and its key), `voices` (1 to 6 on the AY and up to 12 on the samples,
+`"auto"` or `"none"`), `instrument` (on the AY: `"auto"`, `"flat"`, `"fade"`,
+`"pluck"` or `"vibrato"`: flat note, attack and decay, pluck and vibrato),
+`octave` and `drums` (`true`, `false` or `"auto"`, which is channel 10). WAV
+and SoundFont paths, unless absolute, start from the `.json`'s folder. What isn't given
+goes as the converter chooses.
+
+```
+{ "grid": 4, "kit": { "kick": "kit/kick.wav", "snare": "kit/snare.wav" },
+  "channels": [ { "channel": 3, "voices": "none" },
+                { "channel": 1, "voices": 2, "instrument": "pluck" },
+                { "channel": 4, "sound": "wav", "wav": "piano.wav", "root": 60 } ] }
+```
+
+**To PT3:** with a `.pt3` output, `zxv-music` writes a PT3 (or a TurboSound,
+if it uses both AY chips) from a MIDI file, a PT3 or a `.zxm` that only uses
+the AY chips, for Vortex Tracker or a Spectrum. A PT3 always runs at 50
+steps per second: from a MIDI file, the tempo comes as close as the speed
+allows (and it says how far off it is); a `.zxm` with another tempo can't be
+converted.
 
 
 ### VGM: the AY chips
@@ -1408,8 +1547,8 @@ brought into memory when needed. So:
   libraries, and those of another bank through that bank's bridge. Data
   goes and comes back as in any call: in the parameters and the result.
 - **The only thing not shared is a bank's own variables** (the ones defined
-  in its files): they start again every time it loads and can't be exported
-  (below).
+  in its files): they start again every time it loads and can't be exported,
+  except those marked `ZXV_RESIDENT` (below).
 - **Data banks** are bytes that `zxv_bank_load` puts wherever you say: in a
   resident variable, every bank uses them.
 
@@ -1431,7 +1570,9 @@ add_points(100);                /* a resident function: no bridge */
 You build it with `tools/zxvbanks.py`, which does the whole job: it compiles
 each bank on its own, generates the **bridges** (a small function in the
 resident part for each public function of a bank, which loads the bank if
-needed and jumps to it), links and calls `elf2zxv.py`. The loose files are
+needed and jumps to it), links and calls `elf2zxv.py`. Bank functions that
+nothing calls are left out of the program, and so are their bridges, as
+well as the bridge of a function that is only called from its own bank. The loose files are
 the resident part. The rule makes the `.zxv` and the `.elf` together (`&:`,
 GNU make 4.3 or later), so `make build/fases.elf`, which the VS Code
 extension runs to debug, doesn't link it without the banks:
@@ -1446,9 +1587,10 @@ build/fases.zxv build/fases.elf &: main.c valle.c espacio.c fondo1.bin fondo2.bi
 | Option | Effect |
 |---|---|
 | `-o OUT.zxv` | The program. It leaves `OUT.elf` next to it, with every bank and its symbols (for debugging), and the intermediate files in `OUT.bancos/`; in `OUT.bancos/gdb/`, the symbols for GDB (see [With code banks](#with-code-banks)) |
-| `--code NAME[@REGION]=a.c,b.c` | A code bank with those files, in region 0 to 7 (0 if not given); can be repeated |
+| `--code NAME[@REGION]=a.c,b.c` | A code bank with those files, in region 0 to 7 (0 if not given); can be repeated. The name, 1 to 15 letters, digits or `_` |
 | `--bank NAME=FILE`, `--pack` | The data banks, as in `elf2zxv.py` |
 | `--cc`, `--cflags`, `--sdk` | The compiler, its options (the SDK's by default) and the SDK folder |
+| `--stack-min BYTES` | The least stack, like `STACK_MIN` in the [Makefile](#a-makefile-for-your-project) (6 KB if not given) |
 | `--name`, `--mode`, `--screen` | Passed on to `elf2zxv.py` |
 
 - **Regions:** a region is as big as its biggest bank and goes after the
@@ -1470,7 +1612,21 @@ build/fases.zxv build/fases.elf &: main.c valle.c espacio.c fondo1.bin fondo2.bi
   message. Call `zxv_bank_preload` first to handle the error yourself.
 - **A bank's variables start again** every time it loads: initialised ones
   get their value back and the rest are zeroed. What must last or be shared
-  goes in the resident part (above). A bank can't export variables (`zxvbanks.py` gives an
+  goes in the resident part (above), or in the bank's own file marked with
+  `ZXV_RESIDENT` (from `zxv_bank.h`, since SDK 1.0.0), which takes it to the
+  resident part:
+
+  ```c
+  #include "zxv_bank.h"
+
+  ZXV_RESIDENT static int visits;         /* not reset to 0 when the bank reloads */
+  ```
+
+  It takes its full size in the file, since it goes with the initialised
+  data: a large buffer that must last is better in the resident part.
+  Marked ones can be exported. For unmarked `static` variables with an
+  initial value, `zxvbanks.py` warns when building (if they never change,
+  make them `const` and it does not warn). A bank can't export variables (`zxvbanks.py` gives an
   error: make them `static`), nor have them in the
   [hidden VRAM](#memory) (`ZXV_VRAM0_DATA`, `ZXV_VRAM1_DATA`): they
   would not start again. `zxvbanks.py` gives an error: declare them in the
@@ -1536,8 +1692,9 @@ for (;;) {
 }
 ```
 
-At the reference speed the processor does about **2.4 million
-instructions per frame**. If one turn of your loop takes longer than a
+At the reference speed the processor has **2.4 million cycles per
+frame** (an instruction, 1 or 2 nearly always: see [Making it
+fast](#making-it-fast)). If one turn of your loop takes longer than a
 frame, `zxv_wait_vblank` waits for the following one and the game runs at
 30 frames per second instead of 60. `ZXV_FRAME_HZ` (60) is the number of
 frames per second: write times as `2 * ZXV_FRAME_HZ` rather than as a
@@ -1744,10 +1901,13 @@ riscv64-unknown-elf-gdb hello.elf -ex "target remote :1234"     # or gdb-multiar
 
 ### Where the time goes
 
-`--profile profile.txt` records where the processor spends its time. Remember that the emulator counts one
-instruction per cycle, while on the real machine some code is slower: the
-graphics engine, for example, takes between the same and 1.8 times as long.
-Leave some spare time in each frame.
+`--profile profile.txt` records where the processor spends its time. The emulator counts the cycles of each
+instruction as the board's processor does (a 32-bit division takes 19
+cycles; a taken jump, 2), and what running the ROM from flash costs; on the
+real machine some ROM drawing calls take a little longer when the flash
+cache misses (up to 10 % more). Leave some spare time in each frame.
+
+Each sample also carries the call stack of that moment.
 
 ### With code banks
 
@@ -1782,6 +1942,82 @@ loaded (in the `_ovly_table` table, GDB's), and the tools read it:
 - **The profile:** `zxv-cli --profile profile.txt --symbols fases.elf` notes
   which bank each bank sample was in. `zxv` does it by itself, with the
   `.elf` it loads next to the `.zxv`.
+
+## Making it fast
+
+A frame is **2.4 million cycles** (144 MHz over 60). The emulator counts
+the cycles of each instruction as the board's processor (a Hazard3) does,
+and also what running the ROM from flash costs, so what you measure in it
+holds for the machine, with one exception: flash cache misses. Because of
+them some ROM drawing calls take up to 10 % longer on the board (most, 2 to
+4 %). **Leave 15 or 20 % of the frame free**, and test on the machine if
+you can.
+
+### What things cost
+
+In cycles, measured on the board and in the emulator with `-Os` (the SDK's
+option), with the operands in variables: fetching them already takes about
+3 cycles, which are included.
+
+| Operation | Cycles |
+|---|---|
+| 32-bit addition, subtraction, shift, `&`, `\|` | 4 (1 the operation) |
+| 32-bit product | 4–5 |
+| 32-bit division or remainder | 23 (19 the division) |
+| `(int64_t)a * b`, with 32-bit `a` and `b` | 11 (6 with `-O2`) |
+| `int64_t` by `int64_t` product | 11–12 |
+| 64-bit division (`int64_t / int32_t` or `int64_t / int64_t`) | about 145 |
+| `float`: addition, product, division, `int` to `float` | 70, 110, 175, 70 |
+| `zxv_sin` / the sine from a 1,024-entry table | 31 / 3 |
+| `zxv_isqrt` / `zxv_atan2` | 44 / 250 (200 with `-O2`) |
+| `zxv_plot`, one pixel through the ROM | 75 (on the board, about 76) |
+| `zxv_gfx_rect` of 1×1 / `zxv_gfx_line` of 8 pixels | 190 / 310 (on the board, about 210 / 320) |
+| One pixel written by hand in the page | 1–2 |
+| `memset` / `memcpy` of 1 KB (those of `zxvlib.c`) | 520 / 1,300 (if source and destination are not equally aligned, `memcpy` goes byte by byte: about 6,900) |
+
+And per instruction: a taken jump costs 2 cycles (the one that closes a
+loop, 1); using in the next instruction what was just read from memory,
+2; memory (all the RAM, the [hidden VRAM](#memory) too) runs at the same
+speed, with no cache.
+
+### What matters most
+
+- **No `float`.** The processor has no floating-point unit: each operation
+  is a `libgcc` function of 70 to 175 cycles. Use fixed point (`zxv_fix`
+  and [`zxv_math.h`](libraries.md#maths-zxv_mathh)).
+- **Divide little, and in 32 bits.** A 32-bit division is 19 cycles, and a
+  64-bit one about 145. In a loop, work out the inverse once and multiply
+  (in fixed point), or divide by a power of 2 with a shift. If a 64-bit
+  value is to be divided, see whether it fits in 32 bits by shifting it
+  first.
+- **64-bit products from 32-bit values:** `(int64_t)a * b`, with 32-bit `a`
+  and `b`, not `(int64_t)a * (int64_t)b` with either not being so.
+- **Tables instead of per-pixel maths:** the sine from a table costs 3
+  cycles, and `zxv_sin` 31.
+- **Many small shapes:** each call to the graphics engine costs about 150
+  cycles on top of its work. For many
+  points or lines on a video page, write them into it with
+  [`zxv_page.h`](reference.md#drawing-on-the-page-zxv_pageh), without
+  calling the ROM: a point, about 20 cycles instead of 100; an 8-pixel line,
+  about 235 instead of 380.
+- **`-Os` or `-O2`.** The SDK compiles with `-Os` (the smallest code). What
+  runs every frame can be quite a bit faster with `-O2` (in the table,
+  `(int64_t)a * b`, nearly twice as fast; `zxv_atan2`, 20 %), at the cost
+  of more space. For one file, put `#pragma GCC optimize("O2")` at its top;
+  for the whole program, `CFLAGS += -O2` in its Makefile rule. The other
+  way round, `#pragma GCC optimize("Os")` in what does not run every frame
+  (menus, loading) leaves more RAM free without losing anything
+  noticeable.
+
+### Measuring
+
+- **`zxv_time_us()`** before and after each part of the frame, shown on
+  screen with a key (a line of timings that a key turns on): it is what best tells
+  which part eats the frame, in the emulator and on the machine.
+- **`ZXV_SV_FRAMES`** (the frames since start-up) against the turns of your
+  loop: if it moves on more than one per turn, frames are being lost.
+- **The emulator's profile**, to know which functions: see [Where the time
+  goes](#where-the-time-goes).
 
 ## Distributing your program
 

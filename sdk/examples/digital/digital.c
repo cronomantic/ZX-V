@@ -5,7 +5,7 @@
  * Con el tono y el ruido apagados, el canal da su volumen tal cual: es un DAC
  * de 4 bits (logarítmico; la tabla de abajo ya lo tiene en cuenta). Suena
  * medio segundo un La de 440 Hz y medio segundo uno de 880 Hz, y vuelve al
- * BASIC.
+ * BASIC. El texto sale en el idioma de la máquina.
  */
 #include "zxv_api.h"
 
@@ -31,7 +31,10 @@ static uint32_t tone(uint32_t t, unsigned f, unsigned n)
 int main(void)
 {
     zxv_cls(7);
-    zxv_print_str("Sonido digitalizado: 8 kHz por el volumen del AY\n");
+    if (zxv_lang_get() == ZXV_LANG_ES)
+        zxv_print_str("Sonido digitalizado: 8 kHz por el volumen del AY\n");
+    else
+        zxv_print_str("Digitised sound: 8 kHz through the AY volume\n");
     zxv_ay_write(7, 0x3F);              /* sin tonos ni ruido: el volumen es la salida */
     zxv_ay_write(9, 0);
     zxv_ay_write(10, 0);

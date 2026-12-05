@@ -21,8 +21,8 @@ es una prueba que enseña unas demos ella sola, sin la Pico CPU.
 2. En la última versión, baja **`zxv-uf2.zip`** y descomprímelo. Lleva todos
    los `.uf2`: los que necesitas son `zxv_cpu.uf2` y `zxv_ula_link.uf2`. Los
    demás son pruebas (ver [Programas de prueba](#programas-de-prueba)). Trae
-   también `zxv-update.bin`, para actualizar una máquina desde su tarjeta
-   ([Cómo se actualiza](#cómo-se-actualiza)).
+   también `zxv-update.bin`, para actualizar una máquina desde su tarjeta o
+   desde el PC por J5 ([Cómo se actualiza](#cómo-se-actualiza)).
 
 
 ## Cómo se carga en una Pico
@@ -37,8 +37,9 @@ Una vez para cada Pico, cada una con su fichero. Cada fichero lleva la flash
 entera de la Pico: el firmware, sitio para una segunda copia (la que usan las
 actualizaciones desde la tarjeta) y, en la Pico CPU, la unidad `ROM:`.
 
-- **Antes de soldarlas.** En la placa de ZX-V lo más cómodo es cargar cada
-  Pico antes de soldarla, y marcarla (CPU o ULA): son iguales. Recuerda: la
+- **Antes de soldarlas.** Si las Pico van soldadas directamente en la placa
+  de ZX-V (sin zócalos), cárgalas antes de soldarlas: así sabes que cada una
+  funciona antes de que quitarla cueste. Y márcalas (CPU o ULA): son iguales. Recuerda: la
   **Pico ULA va a la izquierda** y la **Pico CPU a la derecha**, vistas desde
   delante.
 - **Ya en la placa.** El micro-USB y el botón BOOTSEL siguen a mano. Conéctala
@@ -83,8 +84,9 @@ máquina se reinicia dos veces: tras escribir su firmware y al final. Tarda
 dos o tres minutos (J5 es más lento que la tarjeta). **No la apagues ni
 desenchufes el adaptador**; si se corta, es como si fallara la tarjeta (lo de
 abajo). Si había un programa en marcha, antes se para. La primera vez la
-máquina tiene que llevar ya un firmware que sepa hacerlo: si es anterior,
-`zxv-link` lo dice; actualízala una vez desde la tarjeta o por USB.
+máquina tiene que llevar ya un firmware que sepa hacerlo, el de la 0.11.0 o
+uno posterior: si lleva la 0.10.0 o una anterior, `zxv-link` lo dice;
+actualízala una vez desde la tarjeta (o por USB).
 
 Cada Pico guarda **dos copias** de su firmware: la actualización se escribe
 en la que no está en uso, y la Pico solo pasa a ella cuando está escrita y
@@ -123,7 +125,9 @@ tarjeta.
 
 **Cada 5 segundos la Pico CPU escribe un informe**, en el idioma de la
 máquina (el que elige `LANGUAGE`), sobre el enlace, el sonido, la tarjeta,
-los aparatos USB, el reloj y la ULA. Es lo primero que hay que mirar cuando
+los aparatos USB, el reloj, la ULA y la caché de la flash (los fallos por
+segundo: con la máquina quieta, unos 60.000; cientos de miles quieren decir
+que la ROM va más lenta de lo que debe). Es lo primero que hay que mirar cuando
 algo no va. Sale por J5: se ve con `zxv-link log` y un adaptador USB-serie
 de 3,3 V (en [Cargar programas desde el
 PC](#cargar-programas-desde-el-pc-j5)). Sin adaptador, lo principal está en
@@ -224,8 +228,9 @@ zxv-link --port COM5 update zxv-update.bin
   pulsas Ctrl+C.
 - **`update`** actualiza el firmware de las dos Pico con un `zxv-update.bin`,
   sin tarjeta ([Cómo se actualiza](#cómo-se-actualiza)).
-- Explorar la tarjeta y ejecutar directo a la memoria necesitan el
-  protocolo 6 (`zxv-link info` lo dice).
+- Explorar la tarjeta (`ls`, `get`, `rm`, `mv` y `mkdir`) necesita el
+  protocolo 6; `run --pc`, el 4, y `update`, el 5 (`zxv-link info` dice el
+  de la máquina).
 
 **Lo que hay en la tarjeta no se pierde sin querer:**
 

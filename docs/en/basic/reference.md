@@ -30,6 +30,8 @@ this order:
    give](#errors-in-any-statement), which are not repeated in each entry.
 6. **Example**: a few lines you can type as they are.
 7. **See also**: the related entries.
+8. **Since**: the first ZX-V version that has it and, if a form or option
+   came later, since which version.
 
 The entries that explain an idea and are not a statement (Numbers, Strings,
 Variables...) do not have these parts: they are an explanation.
@@ -92,7 +94,7 @@ program line (with a line number, to be run later) or as a **direct command**
 - [Streams and channels](#streams-and-channels): `OPEN #`, `CLOSE #`,
   text files
 - [Memory and system](#memory-and-system): `PEEK`, `POKE`, `USR`, `IN`,
-  `OUT`, `TIME`, `CLOCK`, `SPEED`, `LANGUAGE`
+  `OUT`, `FREE`, `TIME`, `CLOCK`, `SPEED`, `LANGUAGE`
 - [Editing commands](#editing-commands): `LIST`, `EDIT`, `AUTO`, `RENUM`,
   `DELETE`, `FIND`, `REPLACE`, `NEW`
 - [Error handling](#error-handling): reports, `ON ERROR`, `ERR`, `ERL`
@@ -373,6 +375,8 @@ Press BREAK (Esc) to stop it.
 **See also:** [GO SUB](#go-sub-return), [@label](#label), [RUN](#run),
 [ON ERROR](#on-error).
 
+**Since:** 0.1.0.
+
 ### GO SUB, RETURN
 
 ```
@@ -414,6 +418,8 @@ can call others, up to 512 pending `GO SUB`. You can also type `GOSUB`.
 
 **See also:** [DEF PROC](#def-proc-proc-end-proc), which is usually clearer;
 [GO TO](#go-to), [@label](#label).
+
+**Since:** 0.1.0.
 
 ### IF, THEN, ELSE
 
@@ -493,6 +499,8 @@ Line 30 prints `a` and `b`. With a block:
 [Expressions](#expressions-and-operators),
 [True and false](#true-and-false).
 
+**Since:** 0.1.0; the block `IF` (`END IF`), since 0.2.0.
+
 ### SELECT CASE
 
 ```
@@ -556,6 +564,8 @@ On one line: `SELECT CASE n: CASE 1: PRINT "one": CASE ELSE: PRINT
 
 **See also:** [IF](#if-then-else).
 
+**Since:** 0.2.0.
+
 ### FOR, NEXT
 
 ```
@@ -602,6 +612,8 @@ example, 0). `NEXT` compares with the precision of `=`, so
 
 **See also:** [WHILE](#while-wend), [REPEAT](#repeat-until).
 
+**Since:** 0.1.0.
+
 ### WHILE, WEND
 
 ```
@@ -640,6 +652,8 @@ shows 128.
 
 **See also:** [REPEAT](#repeat-until), [FOR](#for-next).
 
+**Since:** 0.1.0.
+
 ### REPEAT, UNTIL
 
 ```
@@ -673,6 +687,8 @@ true. The condition is checked at the end, so the loop runs at least once.
 ```
 
 **See also:** [WHILE](#while-wend), [FOR](#for-next).
+
+**Since:** 0.1.0.
 
 ### DEF PROC, PROC, END PROC
 
@@ -726,6 +742,8 @@ procedure.
 
 **See also:** [LOCAL](#local), [GO SUB](#go-sub-return).
 
+**Since:** 0.1.0.
+
 ### LOCAL
 
 ```
@@ -763,6 +781,8 @@ and get their old values back at `END PROC`.
 
 **See also:** [DEF PROC](#def-proc-proc-end-proc).
 
+**Since:** 0.1.0.
+
 ### @label
 
 ```
@@ -799,6 +819,8 @@ when you renumber. If two labels have the same name, the first one counts.
 
 **See also:** [GO TO](#go-to), [RESTORE](#read-data-restore),
 [RENUM](#renum).
+
+**Since:** 0.1.0.
 
 ### RUN
 
@@ -838,6 +860,8 @@ RUN 100
 **See also:** [CONTINUE](#continue), [STOP](#stop), [CLEAR](#clear),
 [GO TO](#go-to).
 
+**Since:** 0.1.0.
+
 ### STOP
 
 ```
@@ -864,6 +888,8 @@ carries on from the next statement. `ON ERROR` does not catch `STOP`.
 After `9 STOP statement, 10:2`, `CONTINUE` prints `two`.
 
 **See also:** [CONTINUE](#continue), [ON ERROR](#on-error).
+
+**Since:** 0.1.0.
 
 ### CONTINUE
 
@@ -899,6 +925,8 @@ is no longer there (the edit line is now the `CONTINUE` itself), so it gives
 print 5.
 
 **See also:** [STOP](#stop), [ON ERROR](#on-error), [Reports](#reports).
+
+**Since:** 0.1.0.
 
 ### TRACE
 
@@ -939,6 +967,8 @@ TRACE ON: RUN
 program at a line and look at its variables from VS Code;
 [OPEN #](#open-close).
 
+**Since:** 0.2.0.
+
 ### REM
 
 ```
@@ -957,6 +987,8 @@ including any `:` and statements there.
 ```
 
 **See also:** [Program lines and statements](#program-lines-and-statements).
+
+**Since:** 0.1.0.
 
 ### PAUSE
 
@@ -989,6 +1021,8 @@ pressed after the `PAUSE` starts count.
 
 **See also:** [WAIT](#wait), [INKEY$](#inkey).
 
+**Since:** 0.1.0.
+
 ### WAIT
 
 ```
@@ -1020,6 +1054,8 @@ steady speed even if some turns of the loop take longer than others:
 ```
 
 **See also:** [PAUSE](#pause), [TIME](#time).
+
+**Since:** 0.1.0.
 
 ## Variables and data
 
@@ -1062,6 +1098,8 @@ shows `6Z-`.
 
 **See also:** [Variables](#variables), [DIM](#dim), [Strings](#strings).
 
+**Since:** 0.1.0.
+
 ### DIM
 
 ```
@@ -1097,6 +1135,8 @@ full of zeros and string arrays full of spaces.
 ```
 
 **See also:** [Arrays](#arrays), [LET](#let), [CLEAR](#clear).
+
+**Since:** 0.1.0.
 
 ### READ, DATA, RESTORE
 
@@ -1142,6 +1182,8 @@ does nothing when the program reaches it.
 
 **See also:** [LET](#let), [@label](#label).
 
+**Since:** 0.1.0.
+
 ### CLEAR
 
 ```
@@ -1182,6 +1224,8 @@ gives `2 Variable not found, 10:3`.
 
 **See also:** [RUN](#run), [NEW](#new), [The virtual Spectrum
 memory](#the-virtual-spectrum-memory).
+
+**Since:** 0.1.0.
 
 ### DEF FN, FN
 
@@ -1232,6 +1276,8 @@ shows `5 hi!`.
 **See also:** [DEF PROC](#def-proc-proc-end-proc),
 [Expressions](#expressions-and-operators).
 
+**Since:** 0.1.0.
+
 ## Maths
 
 The functions in this section take a number and return a number. Like all
@@ -1273,6 +1319,8 @@ shows `1 0.5`.
 
 **See also:** [ASN, ACS, ATN](#asn-acs-atn), [PI](#pi).
 
+**Since:** 0.1.0.
+
 ### ASN, ACS, ATN
 
 ```
@@ -1307,6 +1355,8 @@ PRINT 4*ATN 1
 shows `3.1415927`.
 
 **See also:** [SIN, COS, TAN](#sin-cos-tan).
+
+**Since:** 0.1.0.
 
 ### EXP, LN
 
@@ -1344,6 +1394,8 @@ shows `2.7182818 2`.
 **See also:** [SQR](#sqr), [Expressions](#expressions-and-operators) (the
 power `^`).
 
+**Since:** 0.1.0.
+
 ### SQR
 
 ```
@@ -1374,6 +1426,8 @@ PRINT SQR 2
 ```
 
 **See also:** [EXP, LN](#exp-ln), [ABS, SGN, INT](#abs-sgn-int).
+
+**Since:** 0.1.0.
 
 ### ABS, SGN, INT
 
@@ -1410,6 +1464,8 @@ shows `3 -1 -3`.
 
 **See also:** [Whole-number arguments](#whole-number-arguments).
 
+**Since:** 0.1.0.
+
 ### PI
 
 ```
@@ -1431,6 +1487,8 @@ PRINT "Area: "; PI*10^2
 ```
 
 **See also:** [SIN, COS, TAN](#sin-cos-tan).
+
+**Since:** 0.1.0.
 
 ### RND, RANDOMIZE
 
@@ -1476,6 +1534,8 @@ at the same point; neither `RUN` nor `NEW` changes it.
 
 **See also:** [INT](#abs-sgn-int), [TIME](#time).
 
+**Since:** 0.1.0.
+
 ### BIN
 
 ```
@@ -1512,6 +1572,8 @@ shows `255 128`.
 **See also:** [Numbers](#numbers),
 [UDG](#user-defined-graphics-udg).
 
+**Since:** 0.1.0.
+
 ## Text functions
 
 ### LEN
@@ -1543,6 +1605,8 @@ PRINT LEN "ZX-V"
 ```
 
 **See also:** [Strings](#strings), [CHR$, CODE](#chr-code).
+
+**Since:** 0.1.0.
 
 ### CHR$, CODE
 
@@ -1580,6 +1644,8 @@ shows `A 97`.
 
 **See also:** [Character set](#character-set),
 [STR$, VAL](#str-val-val).
+
+**Since:** 0.1.0.
 
 ### STR$, VAL, VAL$
 
@@ -1627,6 +1693,8 @@ is an error. Spaces between the items are ignored: `VAL " 12 "` is 12, but
 shows `1230 42`.
 
 **See also:** [Numbers](#numbers), [LEN](#len), [INPUT](#input).
+
+**Since:** 0.1.0.
 
 ## The screen and printing
 
@@ -1702,6 +1770,8 @@ the end. `PRINT` on its own prints an empty line.
 **See also:** [LPRINT](#lprint-llist), [INPUT](#input),
 [Colours](#colours), [Streams](#streams-and-channels).
 
+**Since:** 0.1.0.
+
 ### CLS
 
 ```
@@ -1726,6 +1796,8 @@ change the starting point of `DRAW`.
 
 **See also:** [INK, PAPER](#ink-paper), [PAGE, SCREEN](#page-screen),
 [CLEAR](#clear).
+
+**Since:** 0.1.0.
 
 ### SCREEN$, ATTR
 
@@ -1768,6 +1840,8 @@ shows `A 50` (6×8 + 2).
 
 **See also:** [POINT](#point), [PIXEL](#pixel), [Colours](#colours).
 
+**Since:** 0.1.0.
+
 ### LPRINT, LLIST
 
 ```
@@ -1809,6 +1883,8 @@ LPRINT "Shopping list": LPRINT "- milk"
 
 **See also:** [PRINT](#print), [LIST](#list), [COPY](#copy),
 [Streams](#streams-and-channels).
+
+**Since:** 0.1.0.
 
 ## Colours
 
@@ -1896,6 +1972,8 @@ afterwards. Inside a `PRINT` (`PRINT INK 2; "Hello"`) they apply to that
 **See also:** [BORDER](#border), [BRIGHT, FLASH](#bright-flash),
 [ATTR](#screen-attr).
 
+**Since:** 0.1.0.
+
 ### BORDER
 
 ```
@@ -1929,6 +2007,8 @@ BORDER 0: PAPER 0: INK 4: CLS
 **See also:** [RASTER BORDER](#raster), for stripes of colour;
 [INK, PAPER](#ink-paper).
 
+**Since:** 0.1.0.
+
 ### BRIGHT, FLASH
 
 ```
@@ -1961,6 +2041,8 @@ PRINT FLASH 1; "GAME OVER"
 ```
 
 **See also:** [INK, PAPER](#ink-paper), [ATTR](#screen-attr).
+
+**Since:** 0.1.0.
 
 ### INVERSE, OVER
 
@@ -1996,6 +2078,8 @@ it out) and `INVERSE 1` paints with the paper, that is, rubs out.
 ```
 
 **See also:** [PLOT](#plot), [INK, PAPER](#ink-paper).
+
+**Since:** 0.1.0.
 
 ## Drawing with PLOT and DRAW
 
@@ -2055,6 +2139,8 @@ Draws a point, which becomes the starting point of the next `DRAW`.
 **See also:** [DRAW](#draw), [POINT](#point), [BOX](#box),
 [INVERSE, OVER](#inverse-over).
 
+**Since:** 0.1.0.
+
 ### DRAW
 
 ```
@@ -2092,6 +2178,8 @@ the next `DRAW`.
 
 **See also:** [PLOT](#plot), [CIRCLE](#circle), [POLY](#poly).
 
+**Since:** 0.1.0.
+
 ### CIRCLE
 
 ```
@@ -2124,6 +2212,8 @@ starts from a point on its right edge.
 ```
 
 **See also:** [DRAW](#draw), [DISC](#disc).
+
+**Since:** 0.1.0.
 
 ### POINT
 
@@ -2160,6 +2250,8 @@ fast graphics commands (use [`PIXEL`](#pixel) for those).
 shows `10`.
 
 **See also:** [PIXEL](#pixel), [HIT](#hit), [SCREEN$, ATTR](#screen-attr).
+
+**Since:** 0.1.0.
 
 ## Video modes and screen effects
 
@@ -2222,6 +2314,8 @@ column 127 on a 1024-pixel-wide page).
 **See also:** [PAGE, SCREEN](#page-screen), [SCROLL](#scroll),
 [CLS](#cls), [RASTER](#raster).
 
+**Since:** 0.1.0.
+
 ### PAGE, SCREEN
 
 ```
@@ -2262,11 +2356,14 @@ drawn there are lost.
 
 **See also:** [MODE](#mode), [WAIT](#wait), [SCREEN$, ATTR](#screen-attr).
 
+**Since:** 0.1.0.
+
 ### SCROLL
 
 ```
 SCROLL x, y
 SCROLL
+SCROLL LINE [from, to]
 ```
 
 Moves the picture without redrawing it: pixel (`x`, `y`) of the page appears
@@ -2274,17 +2371,28 @@ at the top left corner of the screen, and the page wraps round at the edges.
 `SCROLL` alone puts it back as it was (0, 0). This is how a game scrolls a
 large [`MODE 0`](#mode) page. `MODE` also removes the scrolling.
 
+`SCROLL LINE` is something else: it moves what is on the screen up one text
+row, as when `PRINT` reaches the bottom, but without the `scroll?` prompt. On
+its own it moves the upper part of the screen; with `from, to`, only those
+rows (the lower part is allowed too). The top row is lost and the bottom one
+is left empty, with the paper of the program's colours (`ATTR P`). The
+`PRINT` position does not change. It does what `RANDOMIZE USR 3582` and
+`RANDOMIZE USR 3280` did on the Spectrum.
+
 **Parameters**
 
 | Parameter | Values | What it is |
 |---|---|---|
 | `x`, `y` | 0 to 65535 | The pixel of the page that goes to the corner. The remainder of dividing by the width or height of the page is used: on a 256-pixel page, `SCROLL 300,0` is the same as `SCROLL 44,0`. |
+| `from`, `to` | 0–23 (mode 1: 0–47), `from` not greater than `to` | The first and last rows that move up. Row 0 is the top one. |
 
 **Errors**
 
 | Report | When |
 |---|---|
-| `B Integer out of range` | `x` or `y` is negative or greater than 65535. |
+| `B Integer out of range` | `x` or `y` is negative or greater than 65535; `from` or `to`, negative or greater than 255. |
+| `5 Out of screen` | `from` or `to` is a row that is not on the screen. |
+| `A Invalid argument` | `from` is greater than `to`. |
 
 **Example**
 
@@ -2293,7 +2401,16 @@ large [`MODE 0`](#mode) page. `MODE` also removes the scrolling.
 20 FOR x=0 TO 1023 STEP 2: SCROLL x,0: WAIT: NEXT x
 ```
 
-**See also:** [MODE](#mode), [RASTER](#raster) (scrolling by lines).
+```
+10 CLS: FOR i=1 TO 50
+20 PRINT AT 21,0; "Line "; i;: SCROLL LINE: PAUSE 5
+30 NEXT i
+```
+
+**See also:** [MODE](#mode), [RASTER](#raster) (scrolling by lines),
+[PRINT](#print).
+
+**Since:** 0.1.0; `SCROLL LINE`, 0.13.0.
 
 ### REMAP
 
@@ -2343,6 +2460,8 @@ is set by [`PALETTE`](#palette).
 
 **See also:** [PALETTE](#palette), [RASTER](#raster), [PIXEL](#pixel)
 (which ignores `REMAP`).
+
+**Since:** 0.1.0.
 
 ### PALETTE
 
@@ -2397,6 +2516,8 @@ it (it is not drawn), even if the palette gives it another colour.
 **See also:** [REMAP](#remap), [RASTER](#raster),
 [colour table](#colours).
 
+**Since:** 0.7.0.
+
 ### RASTER
 
 ```
@@ -2449,6 +2570,8 @@ either order.
 
 **See also:** [BORDER](#border), [REMAP](#remap), [SCROLL](#scroll),
 [MODE](#mode).
+
+**Since:** 0.1.0.
 
 ## Sprites, tile maps and fast graphics
 
@@ -2545,6 +2668,8 @@ Defines sprite `n`.
 
 **See also:** [SPRITE](#sprite), [HIT](#hit), [TILE](#tile).
 
+**Since:** 0.1.0.
+
 ### SPRITE
 
 ```
@@ -2580,6 +2705,8 @@ let the background show through.
 ```
 
 **See also:** [GRAB](#grab), [HIT](#hit), [CLIP](#clip).
+
+**Since:** 0.1.0.
 
 ### HIT
 
@@ -2618,6 +2745,8 @@ compares the sprites as they are, without flipping or resizing.
 shows `10`.
 
 **See also:** [SPRITE](#sprite), [PIXEL](#pixel), [CELL](#cell).
+
+**Since:** 0.1.0.
 
 ### TILE
 
@@ -2668,6 +2797,8 @@ A tile set grows when you define a higher tile; the new tiles start black.
 
 **See also:** [MAP DIM, MAP POKE](#map-dim-map-poke), [MAP](#map),
 [GRAB](#grab).
+
+**Since:** 0.1.0.
 
 ### MAP DIM, MAP POKE
 
@@ -2726,6 +2857,8 @@ of the map is not set.
 
 **See also:** [MAP](#map), [CELL](#cell), [TILE](#tile).
 
+**Since:** 0.1.0.
+
 ### MAP
 
 ```
@@ -2765,6 +2898,8 @@ stays). `MAP` is also used after [`FLOOR`](#floor) and [`ROTATE`](#rotate).
 
 **See also:** [MAP DIM, MAP POKE](#map-dim-map-poke), [TILE](#tile),
 [CELL](#cell), [CLIP](#clip).
+
+**Since:** 0.1.0.
 
 ### CELL
 
@@ -2806,6 +2941,8 @@ shows `8199 0`.
 
 **See also:** [MAP DIM, MAP POKE](#map-dim-map-poke), [HIT](#hit),
 [PIXEL](#pixel).
+
+**Since:** 0.1.0.
 
 ### TEXTURE
 
@@ -2853,6 +2990,8 @@ defines a texture with a sun on black, and the black (and the outside) is
 not drawn.
 
 **See also:** [FLOOR](#floor), [ROTATE](#rotate).
+
+**Since:** 0.1.0; the transparent colour `t`, since 0.11.0.
 
 ### FLOOR
 
@@ -2918,6 +3057,8 @@ and white kerbs (a pattern) and grass around it:
 **See also:** [TEXTURE](#texture), [ROTATE](#rotate), [MAP](#map),
 [CLIP](#clip).
 
+**Since:** 0.1.0; `FLOOR MAP`, since 0.11.0.
+
 ### ROTATE
 
 ```
@@ -2970,6 +3111,8 @@ send it to the screen half drawn and the sun would flicker.
 
 **See also:** [TEXTURE](#texture), [FLOOR](#floor), [MAP](#map),
 [CLIP](#clip).
+
+**Since:** 0.11.0.
 
 ### PATTERN
 
@@ -3036,6 +3179,8 @@ that lets the wall show through by half.
 
 **See also:** [POLY](#poly), [BOX](#box), [DISC](#disc), [BIN](#bin).
 
+**Since:** 0.11.0.
+
 ### POLY
 
 ```
@@ -3069,6 +3214,8 @@ filled polygon. It uses the [PATTERN](#pattern) pattern, if there is one.
 
 **See also:** [BOX](#box), [DISC](#disc), [PATTERN](#pattern),
 [DRAW](#draw).
+
+**Since:** 0.1.0.
 
 ### BOX
 
@@ -3104,6 +3251,8 @@ draws nothing.
 **See also:** [DISC](#disc), [POLY](#poly), [PATTERN](#pattern),
 [CLIP](#clip).
 
+**Since:** 0.1.0.
+
 ### DISC
 
 ```
@@ -3137,6 +3286,8 @@ A filled circle with its centre at `x`, `y`. It uses the
 **See also:** [BOX](#box), [POLY](#poly), [CIRCLE](#circle),
 [PATTERN](#pattern).
 
+**Since:** 0.1.0.
+
 ### CLIP
 
 ```
@@ -3168,6 +3319,8 @@ From now on, the commands of this section only draw inside that rectangle.
 
 **See also:** [MAP](#map), [FLOOR](#floor), [ROTATE](#rotate),
 [SPRITE](#sprite).
+
+**Since:** 0.1.0.
 
 ### PIXEL
 
@@ -3201,6 +3354,8 @@ Useful for collisions with anything on the screen.
 ```
 
 **See also:** [HIT](#hit), [POINT](#point), [CELL](#cell).
+
+**Since:** 0.1.0.
 
 ## Sound and music
 
@@ -3253,6 +3408,8 @@ ends; BREAK cuts it short.
 ```
 
 **See also:** [PLAY](#play), [SOUND](#sound).
+
+**Since:** 0.1.0.
 
 ### PLAY
 
@@ -3324,6 +3481,8 @@ mixer with the tone of its voices on and the noise off.
 
 **See also:** [BEEP](#beep), [SOUND](#sound), [MUSIC](#music).
 
+**Since:** 0.1.0.
+
 ### SOUND
 
 ```
@@ -3382,6 +3541,8 @@ plays a tone on channel A for half a second.
 
 **See also:** [PLAY](#play), [SAMPLE](#sample), [`IN` and `OUT`](#in-out),
 for the 128K ports.
+
+**Since:** 0.1.0.
 
 ### MUSIC
 
@@ -3479,6 +3640,8 @@ stopped, paused or there is none.
 **See also:** [SFX](#sfx), [SAMPLE](#sample), [PLAY](#play),
 [LOAD](#load).
 
+**Since:** 0.6.0.
+
 ### SFX
 
 ```
@@ -3534,6 +3697,8 @@ another bank replaces it.
 ```
 
 **See also:** [MUSIC](#music), [SAMPLE](#sample), [LOAD](#load).
+
+**Since:** 0.6.0.
 
 ### SAMPLE
 
@@ -3607,6 +3772,8 @@ not.
 **See also:** [MUSIC](#music), [SFX](#sfx), [SOUND](#sound),
 [LOAD](#load).
 
+**Since:** 0.10.0.
+
 ## Keyboard, joystick and mouse
 
 ### INPUT
@@ -3676,6 +3843,8 @@ With `#stream` it reads from a file, one line per variable (see
 **See also:** [PRINT](#print), [INKEY$](#inkey), [KEY](#key),
 [Reading and writing text files](#reading-and-writing-text-files).
 
+**Since:** 0.1.0.
+
 ### INKEY$
 
 ```
@@ -3734,6 +3903,8 @@ file, or `""` at the end of the file or if the stream does not go to a file
 **See also:** [KEY](#key), which is better for games, [PAUSE](#pause),
 [IN, OUT](#in-out).
 
+**Since:** 0.1.0.
+
 ### KEY
 
 ```
@@ -3779,6 +3950,8 @@ to 511 that is not any key of the keyboard).
 ```
 
 **See also:** [INKEY$](#inkey), [JOY](#joy), [MOUSE](#mouse).
+
+**Since:** 0.1.0.
 
 ### JOY
 
@@ -3848,6 +4021,8 @@ values in the table); 0 if the joystick is not connected.
 
 **See also:** [KEY](#key), [INKEY$](#inkey), [IN, OUT](#in-out).
 
+**Since:** 0.1.0; `JOY 2` and `JOY 3`, and fire 4, L and R in the function, since 0.12.0.
+
 ### MOUSE
 
 ```
@@ -3894,6 +4069,8 @@ draws it, for example with a sprite.
 
 **See also:** [SPRITE](#sprite), [KEY](#key), [IN, OUT](#in-out) (the
 Kempston mouse).
+
+**Since:** 0.1.0.
 
 ## Files and the SD card
 
@@ -4035,6 +4212,8 @@ SAVE "hello" LINE 10
 [Listings in text](#listings-in-text),
 [Tape files](#tape-files).
 
+**Since:** 0.1.0; `PROTECT`, since 0.7.0.
+
 ### LOAD
 
 ```
@@ -4133,6 +4312,8 @@ LOAD "ROM:graphics"
 [Tape files](#tape-files),
 [Native programs](#native-programs).
 
+**Since:** 0.1.0; `LOAD name$ MUSIC` and `SFX`, since 0.6.0; `SAMPLE n`, since 0.10.0.
+
 ### VERIFY
 
 ```
@@ -4167,6 +4348,8 @@ SAVE "test" CODE 40000,100: VERIFY "test" CODE 40000
 ```
 
 **See also:** [SAVE](#save), [LOAD](#load).
+
+**Since:** 0.1.0.
 
 ### MERGE
 
@@ -4206,6 +4389,8 @@ MERGE "routines"
 ```
 
 **See also:** [LOAD](#load), [Listings in text](#listings-in-text).
+
+**Since:** 0.1.0.
 
 ### Protected programs
 
@@ -4302,6 +4487,8 @@ CAT "*.zvb"
 **See also:** [CD, DIR$](#cd-dir), [File names and
 drives](#file-names-and-drives).
 
+**Since:** 0.1.0.
+
 ### CD, DIR$
 
 ```
@@ -4345,6 +4532,8 @@ CD "ROM:": PRINT DIR$: CAT
 
 **See also:** [CAT](#cat), [MKDIR, RMDIR](#mkdir-rmdir).
 
+**Since:** 0.1.0.
+
 ### MKDIR, RMDIR
 
 ```
@@ -4380,6 +4569,8 @@ MKDIR "games": CD "games"
 
 **See also:** [CD, DIR$](#cd-dir), [ERASE](#erase).
 
+**Since:** 0.1.0.
+
 ### ERASE
 
 ```
@@ -4412,6 +4603,8 @@ ERASE "scores.dat"
 ```
 
 **See also:** [MKDIR, RMDIR](#mkdir-rmdir), [MOVE](#move).
+
+**Since:** 0.1.0.
 
 ### MOVE
 
@@ -4451,6 +4644,8 @@ MOVE "*.zvb" TO "games"
 ```
 
 **See also:** [COPY](#copy), [ERASE](#erase).
+
+**Since:** 0.1.0.
 
 ### COPY
 
@@ -4496,6 +4691,8 @@ COPY "ROM:hello.zxv" TO "hello.zxv"
 
 **See also:** [MOVE](#move), [LPRINT, LLIST](#lprint-llist).
 
+**Since:** 0.1.0.
+
 ### Native programs
 
 Programs written in C with the [SDK](../sdk/README.md) are `.zxv` files.
@@ -4539,7 +4736,11 @@ its error (for example, `V Disk error`) and the BASIC program is gone too.
 ZX-V reads the tape files of Spectrum emulators, `.tap` and `.tzx` (their
 standard-speed blocks: programs, `CODE`, screens and arrays; the other blocks
 of a `.tzx` are skipped), to use BASIC code made for the Spectrum. Spectrum
-machine code inside them cannot run. ZX-V programs are saved in their own
+machine code inside them cannot run: [Coming from the Spectrum](spectrum.md)
+says which tricks work and what to do with the others, and
+`zxv-check --spectrum` converts the programs that call the Spectrum's ROM (see
+[Converting Spectrum programs](../emulator.md#converting-spectrum-programs)).
+ZX-V programs are saved in their own
 format, `.zvb` (see [SAVE](#save)); a `.tap` is only saved when asked for, to
 take a program to a Spectrum emulator.
 
@@ -4643,6 +4844,8 @@ that is not open does nothing. `RUN`, `CLEAR` and `NEW` close all files;
 **See also:** [Reading and writing text files](#reading-and-writing-text-files),
 [PRINT](#print), [LPRINT, LLIST](#lprint-llist).
 
+**Since:** 0.1.0.
+
 ### Reading and writing text files
 
 ```
@@ -4694,6 +4897,8 @@ To read a file whose length you do not know, catch the end of file with
 **See also:** [OPEN, CLOSE](#open-close), [INPUT](#input),
 [INKEY$](#inkey), [LIST](#list).
 
+**Since:** 0.1.0.
+
 ### FORMAT
 
 ```
@@ -4704,7 +4909,25 @@ FORMAT ...
 follows it is not looked at, and when run it always gives
 `O Invalid stream`.
 
+**Parameters:** none.
+
+**Errors**
+
+| Report | When |
+|---|---|
+| `O Invalid stream` | Always, when it is run. |
+
+**Example**
+
+```
+10 FORMAT "b:"
+```
+
+With `RUN`, it gives `O Invalid stream, 10:1`.
+
 **See also:** [OPEN, CLOSE](#open-close).
+
+**Since:** 0.1.0.
 
 ## Memory and system
 
@@ -4725,14 +4948,14 @@ POKE address, value
 - Addresses **from 65536 up** read and write the real memory of ZX-V, byte by
   byte (for example the [machine registers](../machine.md)). `PEEK` reads the
   flash up to the end of the ROM (268435456 to 269221887) and the RAM
-  (536870912 to 537333759); `POKE` only writes in that RAM. Careful: BASIC
+  (536870912 to 537329663); `POKE` only writes in that RAM. Careful: BASIC
   and your program are there too, and a wrong `POKE` can hang the machine.
 
 **Parameters**
 
 | Parameter | Values | What it is |
 |---|---|---|
-| `address` | 0–65535 (the virtual Spectrum); 268435456–269221887 (`PEEK` only) and 536870912–537333759 (the RAM) | The byte. |
+| `address` | 0–65535 (the virtual Spectrum); 268435456–269221887 (`PEEK` only) and 536870912–537329663 (the RAM) | The byte. |
 | `value` | −255–255 | What `POKE` writes. A negative value is written as 256 plus that value (−1 is 255). |
 
 **Returns** (`PEEK`): the byte, from 0 to 255.
@@ -4755,6 +4978,8 @@ Spectrum's, `FRAMES`, is at 23672).
 **See also:** [The virtual Spectrum
 memory](#the-virtual-spectrum-memory), [USR](#usr), [IN, OUT](#in-out).
 
+**Since:** 0.1.0.
+
 ### The virtual Spectrum memory
 
 | Addresses | Contents |
@@ -4769,7 +4994,12 @@ memory](#the-virtual-spectrum-memory), [USR](#usr), [IN, OUT](#in-out).
 Only the first 256 × 192 pixels of the screen and the first 32 × 24 cells are
 visible at these addresses.
 
-System variables that work: `LAST K` (23560, the last key), `CHARS`
+System variables that work: `LAST K` (23560, the last key pressed, with
+its Spectrum code: the cursor keys, 8 to 11; Backspace, 12; Enter, 13; the
+letters, in capitals with Caps Lock on. Since 0.13.0 it changes with every
+key while the program runs too, as on the Spectrum, so it can be read without
+waiting, with `PEEK 23560`; the keys it sees belong to the program and do not
+reach the editor afterwards), `CHARS`
 (23606, where the character set is, minus 256; you can point it to your own
 font in virtual memory), `BORDCR` (23624), `PROG` (23635, always 23755),
 `FLAGS2` (23658, bit 3 is Caps Lock), `DF SZ` (23659, can be set from 0 to
@@ -4847,6 +5077,8 @@ PRINT USR "a"
 [User-defined graphics](#user-defined-graphics-udg),
 [Native programs](#native-programs).
 
+**Since:** 0.1.0.
+
 ### IN, OUT
 
 ```
@@ -4893,6 +5125,35 @@ off with `KEY`, `JOY`, `MOUSE`, `BORDER` and `SOUND`.
 **See also:** [KEY](#key), [JOY](#joy), [MOUSE](#mouse),
 [BORDER](#border), [SOUND](#sound).
 
+**Since:** 0.1.0.
+
+### FREE
+
+```
+FREE
+```
+
+A function: the bytes free for the program and the variables, the same ones
+the editor's bar shows. It goes down as you add lines or create variables. On
+the Spectrum it was `PRINT 65536-USR 7962`, which does not work on ZX-V (it is
+code in the Spectrum's ROM).
+
+**Parameters:** none.
+
+**Returns:** the number of bytes, from 0 to about 94,000.
+
+**Errors:** none.
+
+**Example**
+
+```
+10 LET f=FREE: DIM m(1000): PRINT f-FREE; " bytes for the array"
+```
+
+**See also:** [CLEAR](#clear), [Limits](#limits).
+
+**Since:** 0.13.0.
+
 ### TIME
 
 ```
@@ -4915,6 +5176,8 @@ second. To time something, subtract two readings.
 ```
 
 **See also:** [PAUSE](#pause), [WAIT](#wait), [CLOCK](#clock).
+
+**Since:** 0.1.0.
 
 ### CLOCK
 
@@ -4959,6 +5222,8 @@ PRINT CLOCK 2; "/"; CLOCK 1; "/"; CLOCK 0; " "; CLOCK 3; ":"; CLOCK 4
 
 **See also:** [TIME](#time).
 
+**Since:** 0.1.0.
+
 ### SPEED
 
 ```
@@ -4990,6 +5255,8 @@ full speed. The new commands (sprites, maps...) are not slowed down.
 ```
 
 **See also:** [PAUSE](#pause), [WAIT](#wait).
+
+**Since:** 0.1.0.
 
 ### LANGUAGE
 
@@ -5026,6 +5293,8 @@ LANGUAGE "es"
 
 **See also:** [Error messages](#error-messages).
 
+**Since:** 0.1.0.
+
 ### MONITOR
 
 ```
@@ -5049,6 +5318,8 @@ MONITOR
 ```
 
 **See also:** [Native programs](#native-programs).
+
+**Since:** 0.1.0.
 
 ## Editing commands
 
@@ -5097,6 +5368,8 @@ LIST #2, 100
 
 **See also:** [LLIST](#lprint-llist), [EDIT](#edit).
 
+**Since:** 0.1.0.
+
 ### EDIT
 
 ```
@@ -5127,6 +5400,8 @@ EDIT 100
 ```
 
 **See also:** [LIST](#list), [FIND](#find).
+
+**Since:** 0.1.0.
 
 ### AUTO
 
@@ -5162,6 +5437,8 @@ AUTO 100, 5
 ```
 
 **See also:** [RENUM](#renum).
+
+**Since:** 0.1.0.
 
 ### RENUM
 
@@ -5201,6 +5478,8 @@ RENUM 100, 10
 
 **See also:** [AUTO](#auto), [DELETE](#delete).
 
+**Since:** 0.1.0.
+
 ### DELETE
 
 ```
@@ -5232,6 +5511,8 @@ DELETE 100, 190
 ```
 
 **See also:** [RENUM](#renum), [NEW](#new).
+
+**Since:** 0.1.0.
 
 ### FIND
 
@@ -5267,6 +5548,8 @@ FIND "score"
 
 **See also:** [REPLACE](#replace).
 
+**Since:** 0.2.0.
+
 ### REPLACE
 
 ```
@@ -5301,6 +5584,8 @@ REPLACE "lives", "energy"
 
 **See also:** [FIND](#find).
 
+**Since:** 0.2.0.
+
 ### NEW
 
 ```
@@ -5329,6 +5614,8 @@ NEW
 
 **See also:** [CLEAR](#clear), [DELETE](#delete),
 [Undo](editor.md#undo).
+
+**Since:** 0.1.0.
 
 ## Error handling
 
@@ -5404,6 +5691,8 @@ off, as do `RUN`, `CLEAR` and `NEW`.
 **See also:** [ERR, ERL](#err-erl), [CONTINUE](#continue),
 [Error messages](#error-messages).
 
+**Since:** 0.1.0.
+
 ### ERR, ERL
 
 ```
@@ -5433,6 +5722,8 @@ yet.
 ```
 
 **See also:** [ON ERROR](#on-error).
+
+**Since:** 0.1.0.
 
 ## Error messages
 
@@ -5553,8 +5844,8 @@ user-defined graphics are written with `CHR$`.
 | Parameters of a procedure, and variables of a `LOCAL` | 16 |
 | What `PROC` and `LOCAL` keep (the earlier values of their variables) | 8 KB |
 | `FN` values in progress (adding up nested ones) | 32 |
-| Nested brackets in an expression | about 170 (20 nested `FN`) |
-| Memory for program and variables | about 94 KB (shown in the editor's bar) |
+| Nested brackets in an expression | about 190 (20 nested `FN`) |
+| Memory for program and variables | about 94 KB (shown in the editor's bar and by [`FREE`](#free)) |
 | Open files | 8 per drive (the card, `ROM:` and `EXT:`), on streams 4 to 15 |
 | Sprites | 256 (0–255), each up to 1024 × 1024 pixels |
 | Tiles | 4096 of 8 × 8 and 4096 of 16 × 16 |
@@ -5622,6 +5913,7 @@ user-defined graphics are written with `CHR$`.
 | `FN` | function | [DEF FN, FN](#def-fn-fn) |
 | `FOR` | statement | [FOR, NEXT](#for-next) |
 | `FORMAT` | statement | [FORMAT](#format) |
+| `FREE` | function | [FREE](#free) |
 | `GO SUB` | statement | [GO SUB, RETURN](#go-sub-return) |
 | `GO TO` | statement; in `ON ERROR` | [GO TO](#go-to), [ON ERROR](#on-error) |
 | `GRAB` | statement | [GRAB](#grab) |
@@ -5639,7 +5931,7 @@ user-defined graphics are written with `CHR$`.
 | `LANGUAGE` | statement | [LANGUAGE](#language) |
 | `LEN` | function | [LEN](#len) |
 | `LET` | statement | [LET](#let) |
-| `LINE` | in `INPUT`, `SAVE` | [INPUT](#input), [SAVE](#save) |
+| `LINE` | in `INPUT`, `SAVE`, `SCROLL` | [INPUT](#input), [SAVE](#save), [SCROLL](#scroll) |
 | `LIST` | statement | [LIST](#list) |
 | `LLIST` | statement | [LPRINT, LLIST](#lprint-llist) |
 | `LN` | function | [EXP, LN](#exp-ln) |

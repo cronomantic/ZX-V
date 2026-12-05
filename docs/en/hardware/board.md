@@ -14,7 +14,8 @@ few large through-hole parts.
 > with the clock's coin cell and loads and updates through J5. If you order
 > it, check everything this page asks you to check.
 > The design files are in [`pcb/`](../../../pcb/) (KiCad), as open hardware:
-> CERN-OHL-W v2 licence.
+> CERN-OHL-W v2 licence. There is also a [revision 1.1](#revision-11-a-reference-design-not-built)
+> with generic parts, for any maker: designed, but not built yet.
 
 ![The top of the board, without the Picos. The front edge, with the controls,
 is at the bottom.](../../images/hardware-board-top.png)
@@ -194,10 +195,14 @@ points to the front edge** (towards the USB-A and the buttons). The **ULA Pico
 goes on the left** and the **CPU Pico on the right**, as seen from the front;
 the board says `ULA` and `CPU` in front of each one.
 
-Both Picos are identical until they have firmware. It is easiest to **put the
-firmware on each Pico before soldering it** and to label it
-([The firmware](firmware.md)). You can also do it afterwards: the micro-USB
-and the BOOTSEL button stay accessible.
+Both Picos are identical until they have firmware. **If you solder them
+directly** (with pin headers or by their edges), **put the firmware on them
+first** and label them, CPU or ULA ([Putting the firmware on a Pico](firmware.md#putting-the-firmware-on-a-pico)):
+that way you know each one starts and takes its firmware before it becomes
+hard to remove, and you don't have to flash it later with the board powered.
+In sockets it doesn't matter: you take them out and flash them whenever you
+like. Once soldered you can still do it: the micro-USB and the BOOTSEL button
+stay accessible.
 
 ### The coin cell
 
@@ -205,6 +210,27 @@ Slide a CR2032 into the holder (`CR2032`, on the right-hand side) with its
 **`+` side (the flat side with the writing) facing up**, as marked by the `+`
 on the board. Without it the machine works, but forgets the time, the language
 and the keyboard layout when switched off.
+
+### A capacitor on the USB-A port (recommended)
+
+With a hub that has no power of its own, plugging or unplugging something that
+draws a lot of current (an Xbox controller, or the whole hub with what is on
+it) can make the board's voltage dip for an instant and restart the whole
+machine. An electrolytic capacitor on the USB-A port prevents it; it has been
+tested on the board with a 220 µF one:
+
+- **Which:** an electrolytic of 100 to 220 µF, rated 10 V or more.
+- **Where:** on the top side, behind `J4` (the USB-A), soldered to the tails
+  of its pins 1 (VBUS) and 4 (GND), which are 7 mm apart. Looking at the port
+  from the front, pin 1 is the left one: the **+** leg goes there; pin 4, on
+  the right, takes the **−** leg. The data pins (2 and 3) sit close between
+  them: keep the solder off them.
+- **Carefully:** right behind the pads are the protection diodes `D5` and
+  `D6`: cover them with insulating tape and rest the capacitor on top. Nothing
+  on the underside of the board (it has to sit flat) and nothing on the Picos.
+
+[Revision 1.1](#revision-11-a-reference-design-not-built) already has it on
+the board.
 
 ## Assembly checklist
 
@@ -290,3 +316,40 @@ The labels printed on the board are in Spanish.
 
 To start in the safe video mode on this board, hold `MODO` down while you
 switch on, or while you press and release `RESET`.
+
+## Revision 1.1: a reference design, not built
+
+> **Nobody has made or tested this board yet.** Revision 1.1 is a design
+> only: its files pass the design checks, but no board has been ordered,
+> assembled or switched on. If you build it, you are the first: check
+> everything before you order.
+
+Revision 1.1 is the basic model, for anyone who wants to make ZX-V **with
+generic parts and any PCB maker**. It is the board on this page (100 × 100 mm,
+two layers, the same circuits and the same firmware) with these changes:
+
+- **Better USB power:** a 2 A resettable fuse and a USBLC6-2SC6 ESD protection
+  chip on the USB-A port, and more capacitance on its 5 V (220 µF + 22 µF).
+- **A steadier reset:** a 100 nF capacitor at each end of the reset line.
+- **A red power LED** (`POWER`) next to the power switch.
+- **The debug (SWD) pads of each Pico wired to the other one**, so that one
+  Pico can reprogram the other through its debug port.
+- **Made for a 3D-printed case:** the connectors reach the outer face of a
+  2 mm wall. The case is included: base and lid in STEP and STL, held by four
+  M3 × 10 screws.
+- **The CPU Pico can be a Pico 2 or a Pico 2 W.** The Picos are soldered flush:
+  put the firmware on them before soldering them ([The Picos](#the-picos)).
+  A Pico 2 W can also go in sockets, with a taller lid for the case.
+- **The controls move:** `MODE` and the `UART` header (now a right-angle one)
+  are at the back; `POWER`, `RESET`, `SD` and `LINK` are at the front. The
+  labels are in English.
+- **Every part can be soldered by hand** (0805 and 1206 passives, SOT-23,
+  SOIC; the finest is the HDMI connector, with a 0.5 mm pitch). Each one is listed with its manufacturer part number and at least two
+  sources (LCSC and Mouser or DigiKey).
+
+| | Where |
+|---|---|
+| KiCad project | [`pcb/ZX-V/ZX-V_v1.1/`](../../../pcb/ZX-V/ZX-V_v1.1/) |
+| Fabrication files | [`pcb/fabrication_v1.1/`](../../../pcb/fabrication_v1.1/): Gerbers, a bill of materials and a pick-and-place file in the format PCBWay asks for (any assembler can use them), an assembly drawing and the schematic. In `jlcpcb/`, the same for JLCPCB. Its README lists every file |
+| The case | [`pcb/fabrication_v1.1/caja/`](../../../pcb/fabrication_v1.1/caja/) |
+| Scripts | [`pcb/tools/rev1_1/`](../../../pcb/tools/rev1_1/) |

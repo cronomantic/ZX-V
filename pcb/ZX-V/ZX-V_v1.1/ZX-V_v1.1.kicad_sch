@@ -1,0 +1,666 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "db6611a1-da7c-415c-844a-3a9904c96aab")
+	(paper "A4")
+	(title_block
+		(title "ZX-V: la placa de las dos Pico 2")
+		(company "ZX-V")
+		(rev "1.1")
+	)
+	(lib_symbols)
+	(sheet
+		(at 25.4 50.8)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "e5f5ae2d-e531-49d4-ac86-b89d74dd2468")
+		(property "Sheetname" "Alimentación"
+			(at 25.4 50.0884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 76.7846 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "ZX-V_v1.1"
+				(path "/db6611a1-da7c-415c-844a-3a9904c96aab"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 101.6 50.8)
+		(size 50.8 55.88)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "3fa6b6da-3548-4933-a148-84c68e58568c")
+		(property "Sheetname" "Pico CPU"
+			(at 101.6 50.0884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "cpu.kicad_sch"
+			(at 101.6 107.2646 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "LINK_D0" output
+			(at 152.4 58.42 0)
+			(uuid "0d8824e6-c0d1-406b-b970-1308f44ce0d7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_D1" output
+			(at 152.4 60.96 0)
+			(uuid "5e82159f-53dd-40e4-9cbe-9f54306d2d87")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_D2" output
+			(at 152.4 63.5 0)
+			(uuid "ecd4c75f-85ab-4b6c-ba62-0369028cfa5f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_D3" output
+			(at 152.4 66.04 0)
+			(uuid "e6185c16-1ff9-43f9-8be4-6878b6c58f87")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_D4" output
+			(at 152.4 68.58 0)
+			(uuid "6bd46e16-638d-489c-a9a1-fc80c9ff88b1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_D5" output
+			(at 152.4 71.12 0)
+			(uuid "bb948efb-e6ee-46f9-8c21-83fe623bc2de")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_D6" output
+			(at 152.4 73.66 0)
+			(uuid "6c83317a-d235-4ebc-a4bc-b735b548d6cb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_D7" output
+			(at 152.4 76.2 0)
+			(uuid "725c1656-2aa2-4f29-a709-dbee6e6e00da")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_CLK" output
+			(at 152.4 78.74 0)
+			(uuid "f53c4c26-a65f-42ef-8aa5-42ade048fa51")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SND_LINK" output
+			(at 152.4 81.28 0)
+			(uuid "4c6caf21-894f-4b9b-85c3-fa80df088437")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_VBLANK" input
+			(at 152.4 83.82 0)
+			(uuid "9c934a6d-56cc-495e-82e7-7ffe86f6614e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LINK_BACK" input
+			(at 152.4 86.36 0)
+			(uuid "8e95bc0b-733a-49ba-8a1d-7fb229348921")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "RUN" bidirectional
+			(at 152.4 88.9 0)
+			(uuid "7deb4143-50ca-4b1b-9789-109c90c650d6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SWD_U_CLK" output
+			(at 152.4 91.44 0)
+			(uuid "fd14585c-f303-41ef-81c7-a6aad443243b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SWD_U_DIO" bidirectional
+			(at 152.4 93.98 0)
+			(uuid "9921907f-a04c-43ce-a1ac-6ae2b9fe8202")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SWD_C_CLK" input
+			(at 152.4 96.52 0)
+			(uuid "67ea88f9-7ff2-44b8-bb01-cf78ba123a8e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SWD_C_DIO" bidirectional
+			(at 152.4 99.06 0)
+			(uuid "a5c7bd22-3a01-4be0-8555-26a6569ef7b0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "ZX-V_v1.1"
+				(path "/db6611a1-da7c-415c-844a-3a9904c96aab"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 203.2 50.8)
+		(size 50.8 55.88)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "b1f49e46-0e16-4267-8a09-6426c288bb8b")
+		(property "Sheetname" "Pico ULA"
+			(at 203.2 50.0884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ula.kicad_sch"
+			(at 203.2 107.2646 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "LINK_D0" input
+			(at 203.2 58.42 180)
+			(uuid "d08513f5-6b56-4544-b6b5-668040f06339")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_D1" input
+			(at 203.2 60.96 180)
+			(uuid "59c1699c-7ff7-4b76-a800-73765129fd7b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_D2" input
+			(at 203.2 63.5 180)
+			(uuid "395bd2d9-8420-4077-96b0-50f88f728e5d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_D3" input
+			(at 203.2 66.04 180)
+			(uuid "3c54fe48-9267-49b0-ab55-b1eacf47de70")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_D4" input
+			(at 203.2 68.58 180)
+			(uuid "8ad8c1f9-49fc-45b6-9c25-10a130f82ab6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_D5" input
+			(at 203.2 71.12 180)
+			(uuid "897211ba-6f47-4d8b-8eb2-6cdb0221915b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_D6" input
+			(at 203.2 73.66 180)
+			(uuid "0da69248-0c5d-499a-9914-a90c850a5bc9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_D7" input
+			(at 203.2 76.2 180)
+			(uuid "d2e6e0fd-7970-4133-80ed-f88011ded685")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_CLK" input
+			(at 203.2 78.74 180)
+			(uuid "d219950f-8acf-4c5f-898d-853c97f05160")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SND_LINK" input
+			(at 203.2 81.28 180)
+			(uuid "18f0a4b8-89a2-4b66-b003-bdb7c36c5d7d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_VBLANK" output
+			(at 203.2 83.82 180)
+			(uuid "1fd49798-8d64-407e-a05a-c921ada52850")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LINK_BACK" output
+			(at 203.2 86.36 180)
+			(uuid "1f45a5ac-1ae9-4c66-828e-390c5967c970")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "RUN" bidirectional
+			(at 203.2 88.9 180)
+			(uuid "190a1642-749f-4bfb-8089-09c4031e062f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SWD_U_CLK" input
+			(at 203.2 91.44 180)
+			(uuid "146e1576-a5ac-4c5f-a283-92e033db8289")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SWD_U_DIO" bidirectional
+			(at 203.2 93.98 180)
+			(uuid "b64486a9-d25a-46ae-9288-6f4cca408c61")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SWD_C_CLK" output
+			(at 203.2 96.52 180)
+			(uuid "eb0e0acb-5179-4182-a769-3f4fd8ca62d8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SWD_C_DIO" bidirectional
+			(at 203.2 99.06 180)
+			(uuid "90dcf625-14bd-4a08-9d5b-6446a2983857")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "ZX-V_v1.1"
+				(path "/db6611a1-da7c-415c-844a-3a9904c96aab"
+					(page "4")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 152.4 58.42) (xy 203.2 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ec0e99f2-d370-475d-ba8e-d8fe536530ed")
+	)
+	(wire
+		(pts
+			(xy 152.4 60.96) (xy 203.2 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f296eff-f8a3-4ebe-9220-b45bf4a41a22")
+	)
+	(wire
+		(pts
+			(xy 152.4 63.5) (xy 203.2 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e8332d68-6df5-47c3-a3c4-26b03a84b200")
+	)
+	(wire
+		(pts
+			(xy 152.4 66.04) (xy 203.2 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "77329fbb-a0d2-4b27-b999-ce7f444706f6")
+	)
+	(wire
+		(pts
+			(xy 152.4 68.58) (xy 203.2 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0ba03d40-c6b1-46a6-b505-dc36c0f77612")
+	)
+	(wire
+		(pts
+			(xy 152.4 71.12) (xy 203.2 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61b5f0a3-0b2c-40ab-80c3-1af780469fec")
+	)
+	(wire
+		(pts
+			(xy 152.4 73.66) (xy 203.2 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a929752-9d40-45c4-b452-3d6c8f66e296")
+	)
+	(wire
+		(pts
+			(xy 152.4 76.2) (xy 203.2 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b2368188-8a67-4a5d-9fd1-c1db3d75615a")
+	)
+	(wire
+		(pts
+			(xy 152.4 78.74) (xy 203.2 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "380bf6e6-65b9-47fe-9ee5-37cdb8f3263c")
+	)
+	(wire
+		(pts
+			(xy 152.4 81.28) (xy 203.2 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9769df81-a97f-4825-90a3-be921ca195a3")
+	)
+	(wire
+		(pts
+			(xy 152.4 83.82) (xy 203.2 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "73ddef97-60cc-4bd2-bc82-bbee16e73c23")
+	)
+	(wire
+		(pts
+			(xy 152.4 86.36) (xy 203.2 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ce9ca67b-9c45-4c41-a43f-3ebee7ea0ebf")
+	)
+	(wire
+		(pts
+			(xy 152.4 88.9) (xy 203.2 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "feced22b-c6e0-45eb-9972-b3da173cb3b1")
+	)
+	(wire
+		(pts
+			(xy 152.4 91.44) (xy 203.2 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c9a4c999-1045-4fcb-a251-5f7044231b09")
+	)
+	(wire
+		(pts
+			(xy 152.4 93.98) (xy 203.2 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47a3cb5f-1e5b-437d-baea-8f0683f1f4ae")
+	)
+	(wire
+		(pts
+			(xy 152.4 96.52) (xy 203.2 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "007338d9-e21e-4ea7-825a-cd2b21feb155")
+	)
+	(wire
+		(pts
+			(xy 152.4 99.06) (xy 203.2 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b6f288dc-3fbe-43fd-9093-cc46b68589e6")
+	)
+	(text "El enlace entre las dos Pico (dev/hardware-pico.md §4): los datos (8 bits) y CLK de la CPU a la ULA,\nVBLANK y el canal de vuelta de la ULA a la CPU, la línea del sonido y el reinicio de las dos (SW1).\nCada Pico puede reprogramar a la otra por SWD (SWD_U_*: la CPU a la ULA; SWD_C_*: la ULA a la CPU).\nRevisión 1.1: el modelo básico, con piezas genéricas que se sueldan a mano. Diseño sin fabricar ni probar."
+		(exclude_from_sim no)
+		(at 25.4 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "5a37760b-1cae-420b-8856-3052ecdc67b3")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

@@ -6,7 +6,8 @@ Un juego corto en el BASIC de ZX-V, para ver las estructuras nuevas en un
 programa de verdad: el **IF de bloque** (`IF ... THEN`, `ELSE IF`, `ELSE`,
 `END IF`), **`SELECT CASE`** y los procedimientos (`DEF PROC`). Juegas
 contra la máquina, que elige al azar; el marcador lleva la cuenta hasta que
-sales.
+sales. Los textos y las teclas van en el idioma de la máquina, español o
+inglés (`LANGUAGE "es"`, `LANGUAGE "en"`).
 
 | Fichero | Contenido |
 |---|---|
@@ -25,18 +26,22 @@ RUN
 También viene en el disco ROM de la máquina: `CD "ROM:"` y `LOAD "rps"`.
 Con `LIST` se ve el programa, con los bloques sangrados.
 
-| Tecla | Qué hace |
-|---|---|
-| P | Piedra |
-| A | Papel |
-| T | Tijera |
-| S | Acaba la partida y dice quién ha ganado |
+| Tecla | En inglés | Qué hace |
+|---|---|---|
+| P | R | Piedra (*rock*) |
+| A | P | Papel (*paper*) |
+| T | S | Tijera (*scissors*) |
+| S | Q | Acaba la partida y dice quién ha ganado |
 
 ## Cómo está hecho
 
-- **La tecla:** `SELECT CASE k$` reparte la tecla pulsada (`INKEY$`) entre
+- **El idioma:** `PEEK 536872736` y `PEEK 536872737` son las dos letras del
+  idioma de la máquina; si no son `es`, en inglés. Un IF de bloque pone los
+  textos en variables de cadena y las cuatro teclas en `k$`.
+- **La tecla:** `SELECT CASE c$` reparte la tecla pulsada (`INKEY$`) entre
   las tres jugadas, la de salir, ninguna (`CASE ""`, que espera un frame) y
-  cualquier otra (`CASE ELSE`, un pitido).
+  cualquier otra (`CASE ELSE`, un pitido). Cada `CASE` toma la tecla de `k$`
+  en mayúscula o en minúscula (`k$(1),CHR$ (CODE k$(1)+32)`).
 - **Quién gana:** con las jugadas numeradas 1, 2 y 3, la diferencia entre la
   tuya y la de la máquina, en módulo 3, dice el resultado: 0 empate, 1 ganas
   tú, 2 gana la máquina. Otro `SELECT CASE`, en `PROC ronda`, lo enseña y

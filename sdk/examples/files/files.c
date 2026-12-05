@@ -3,7 +3,8 @@
  * carpeta, escribe y lee con fprintf y fgets, recorre la carpeta con
  * opendir y readdir, cambia nombres y borra; deja lo que ve en
  * informe.txt y en la pantalla, y espera una tecla. Se compila con
- * picolibc (ver el Makefile).
+ * picolibc (ver el Makefile). Lo que dice va en el idioma de la máquina
+ * (los nombres de los ficheros no cambian).
  */
 #include <dirent.h>
 #include <stdio.h>
@@ -12,7 +13,13 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "zxv_api.h"
+
 static FILE *out;
+static int es;                          /* la máquina está en español */
+
+/* Un texto en el idioma de la máquina. */
+#define T(sp, en) (es ? (sp) : (en))
 
 /* A la pantalla y al informe. */
 static void say(const char *fmt, const char *a, long n)
@@ -25,6 +32,7 @@ int main(void)
 {
     /* Si se ha cargado desde el disco ROM (CD "ROM:"), en él no se escribe:
      * a la raíz de la tarjeta. */
+    es = zxv_lang_get() == ZXV_LANG_ES;
     char where[256];
     if (getcwd(where, sizeof(where)) && !strncmp(where, "ROM:", 4))
         chdir("SD:");
@@ -34,7 +42,7 @@ int main(void)
     mkdir("datos", 0777);
     char cwd[64];
     chdir("datos");
-    say("carpeta %s %ld\n", getcwd(cwd, sizeof(cwd)), 0);
+    say(T("carpeta %s %ld\n", "folder %s %ld\n"), getcwd(cwd, sizeof(cwd)), 0);
 
     /* Unas líneas con fprintf, leídas con fgets. */
     FILE *f = fopen("puntos.txt", "w");
@@ -66,7 +74,7 @@ int main(void)
     free(buf);
     struct stat st;
     stat("bloque.bin", &st);
-    say("%s %ld\n", ok ? "bloque bien" : "bloque mal", (long)st.st_size);
+    say("%s %ld\n", ok ? T("bloque bien", "block ok") : T("bloque mal", "block bad"), (long)st.st_size);
 
     /* La carpeta, recorrida. */
     rename("puntos.txt", "records.txt");
@@ -80,9 +88,9 @@ int main(void)
     unlink("records.txt");
     unlink("bloque.bin");
     chdir("..");
-    say("rmdir %s %ld\n", rmdir("datos") == 0 ? "bien" : "mal", 0);
+    say("rmdir %s %ld\n", rmdir("datos") == 0 ? T("bien", "ok") : T("mal", "bad"), 0);
     fclose(out);
-    printf("Pulsa una tecla\n");
+    printf("%s\n", T("Pulsa una tecla", "Press a key"));
     getchar();                          /* la consola: el teclado */
     return 0;
 }

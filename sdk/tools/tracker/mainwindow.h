@@ -77,6 +77,7 @@ private:
     void exportWavDialog();
     void newBank();
     bool openBank(const QString &path);
+    bool openMidi(const QString &path, const std::vector<uint8_t> &bytes, bool ask);
     bool saveBank(const QString &path);
     bool saveBankAs();
     bool maybeSaveBank();

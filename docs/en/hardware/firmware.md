@@ -22,8 +22,8 @@ Pico.
 2. In the latest version, download **`zxv-uf2.zip`** and unzip it. It contains
    all the `.uf2` files: you need `zxv_cpu.uf2` and `zxv_ula_link.uf2`. The
    others are tests (see [Test programs](#test-programs)). It also has
-   `zxv-update.bin`, to update a machine from its card
-   ([Updating](#updating)).
+   `zxv-update.bin`, to update a machine from its card or from the PC
+   through J5 ([Updating](#updating)).
 
 
 ## Putting the firmware on a Pico
@@ -40,8 +40,10 @@ Do it once for each Pico, with its own file. Each file holds the Pico's whole
 flash: the firmware, room for a second copy of it (used by updates from the
 card), and on the CPU Pico the `ROM:` drive.
 
-- **Before soldering.** On the ZX-V board it is easiest to flash each Pico
-  before soldering it, and to label it (CPU or ULA): the two look identical.
+- **Before soldering.** If the Picos are soldered directly to the ZX-V board
+  (no sockets), flash them before soldering them: that way you know each one
+  works before it becomes hard to remove. And label them (CPU or ULA): the two
+  look identical.
   Remember: the **ULA Pico goes on the left** and the **CPU Pico on the right**,
   seen from the front.
 - **Once on the board.** The micro-USB connector and the BOOTSEL button are
@@ -84,8 +86,9 @@ restarts twice: after writing its firmware and at the end. It takes two or
 three minutes (J5 is slower than the card). **Do not switch it off or unplug the
 adapter**; if it is cut off, it is as if the card failed (see below). If a
 program was running, it is stopped first. The first time, the machine must
-already have a firmware that knows how to do it: if it is older, `zxv-link`
-says so; update it once from the card or over USB.
+already have a firmware that knows how to do it, that of 0.11.0 or later: if
+it has 0.10.0 or older, `zxv-link` says so; update it once from the card (or
+over USB).
 
 Each Pico keeps **two copies** of its firmware: the update is written in the
 one that is not in use, and the Pico only moves to it once it has been
@@ -125,7 +128,9 @@ Use BOOTSEL or the SD card.
 
 **Every 5 seconds the CPU Pico writes a report**, in the machine's language
 (the one `LANGUAGE` chooses), about the link, the sound, the SD card, the USB
-devices, the clock and the ULA. It is the best place to look when something
+devices, the clock, the ULA and the flash cache (misses per second: with the
+machine idle, about 60,000; hundreds of thousands mean the ROM is running
+slower than it should). It is the best place to look when something
 does not work. It goes out through J5: see it with `zxv-link log` and a
 3.3 V USB-serial adapter (see [Loading programs from the
 PC](#loading-programs-from-the-pc-j5)). Without an adapter, the main points
@@ -225,8 +230,9 @@ zxv-link --port COM5 update zxv-update.bin
   Ctrl+C.
 - **`update`** updates the firmware of both Picos with a `zxv-update.bin`,
   with no card ([Updating](#updating)).
-- Browsing the card and running straight into memory need protocol 6
-  (`zxv-link info` tells).
+- Browsing the card (`ls`, `get`, `rm`, `mv` and `mkdir`) needs protocol 6;
+  `run --pc`, protocol 4, and `update`, protocol 5 (`zxv-link info` tells the
+  machine's).
 
 **What is on the card is not lost by accident:**
 

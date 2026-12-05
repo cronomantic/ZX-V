@@ -313,6 +313,14 @@ def number(opt, text):
 
 
 def main(argv):
+    # la ayuda lleva caracteres (↑) que no están en todas las consolas: con la salida redirigida en
+    # Windows (cp1252) se cambian por «?» en lugar de pararse
+    for f in (sys.stdout, sys.stderr):
+        if hasattr(f, "reconfigure"):
+            f.reconfigure(errors="replace")
+    if argv and argv[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
     opts = {"--format": None, "--first": None, "--height": None, "--charset": None, "--range": "20-7E,A0-FF"}
     flags = set()
     pos = []

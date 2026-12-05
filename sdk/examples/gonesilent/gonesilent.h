@@ -159,6 +159,7 @@ extern int32_t view_far;                /* más lejos no se dibuja (con las torm
 extern int view_haze;                   /* con view_far menor, la bruma del cielo, de 0 a 3 */
 
 void object_setup(object_t *o);         /* los vértices, las normales y las tramas */
+void render_trims(void);                /* las esquinas que se solapan, recortadas para dibujar (D169) */
 void render_background(const camera_t *cam, const band_t *up, const band_t *down);
 void render_view(const camera_t *cam);
 /* Dónde se ve el punto (x, y, z) con la proyección del último fondo; 0 si

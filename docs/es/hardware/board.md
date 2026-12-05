@@ -13,7 +13,8 @@ dos Pico y unas pocas piezas grandes de agujero pasante.
 > Pico juntas pasa `boardtest`, usa la tarjeta microSD, guarda la hora con la
 > pila del reloj y carga y se actualiza por J5. Si la pides, comprueba todo lo
 > que dice esta página. El diseño está en [`pcb/`](../../../pcb/) (KiCad), como hardware
-> abierto: licencia CERN-OHL-W v2.
+> abierto: licencia CERN-OHL-W v2. Hay también una [revisión 1.1](#la-revisión-11-un-diseño-de-referencia-sin-fabricar)
+> con piezas genéricas, para cualquier fabricante: diseñada, pero sin fabricar todavía.
 
 ![La cara de arriba de la placa, sin las Pico. El frontal, con los mandos,
 está abajo.](../../images/hardware-board-top.png)
@@ -191,10 +192,13 @@ micro-USB hacia el frontal** (hacia el USB-A y los pulsadores). La **Pico ULA
 va a la izquierda** y la **Pico CPU a la derecha**, vistas desde delante; la
 placa pone `ULA` y `CPU` delante de cada una.
 
-Las dos Pico son iguales hasta que llevan su firmware. Lo más cómodo es
-**cargar el firmware en cada una antes de soldarla** y marcarla
-([El firmware](firmware.md)). También se puede hacer después: el micro-USB y
-el botón BOOTSEL quedan a mano.
+Las dos Pico son iguales hasta que llevan su firmware. **Si las sueldas
+directamente** (con tiras de pines o por sus bordes), **cárgales el firmware
+antes** y márcalas, CPU o ULA ([Cómo se carga en una Pico](firmware.md#cómo-se-carga-en-una-pico)):
+así sabes que cada una arranca y acepta su firmware antes de que quitarla
+cueste, y no tienes que cargarla después con la placa encendida. En zócalos da
+igual: las sacas y las cargas cuando quieras. Ya soldadas también se puede: el
+micro-USB y el botón BOOTSEL quedan a mano.
 
 ### La pila
 
@@ -202,6 +206,27 @@ Mete una CR2032 en el portapilas (`CR2032`, en el lateral derecho) con el
 **lado `+` (el plano, el de las letras) hacia arriba**, como indica el `+` de
 la placa. Sin ella la máquina funciona, pero al apagarla olvida la hora, el
 idioma y la distribución del teclado.
+
+### Un condensador en el USB-A (recomendado)
+
+Con un hub sin alimentación propia, enchufar o quitar algo que tira mucha
+corriente (un mando de Xbox, o el hub entero con lo suyo) puede bajar un
+instante la tensión de la placa y reiniciar la máquina entera. Un condensador
+electrolítico en el USB-A lo evita; está probado en la placa con uno de
+220 µF:
+
+- **Cuál:** un electrolítico de 100 a 220 µF y 10 V o más.
+- **Dónde:** en la cara de arriba, detrás de `J4` (el USB-A), soldado a las
+  colas de sus patillas 1 (VBUS) y 4 (GND), que quedan a 7 mm. Mirando el
+  puerto de frente, la 1 es la de la izquierda: ahí va la pata **+**; la 4, a
+  la derecha, la **−**. Entre ellas, muy cerca, están las de los datos (2 y
+  3): que el estaño no las toque.
+- **Con cuidado:** justo detrás de los pads están los diodos de protección
+  `D5` y `D6`: tápalos con cinta aislante y apoya el condensador encima. Nada
+  por debajo de la placa (tiene que apoyar plana) ni en las Pico.
+
+La [revisión 1.1](#la-revisión-11-un-diseño-de-referencia-sin-fabricar) ya lo
+lleva en la placa.
 
 ## Lista de comprobación
 
@@ -286,3 +311,44 @@ enlace. Si algo no funciona, mira [Qué mirar](firmware.md#si-no-hay-imagen-o-no
 
 Para arrancar en el modo de vídeo seguro con esta placa, mantén apretado
 `MODO` mientras enciendes, o mientras pulsas y sueltas `RESET`.
+
+## La revisión 1.1: un diseño de referencia, sin fabricar
+
+> **Nadie ha fabricado ni probado todavía esta placa.** La revisión 1.1 es
+> solo un diseño: sus ficheros pasan las comprobaciones del diseño, pero no se
+> ha pedido, montado ni encendido ninguna. Si la haces, nadie la habrá
+> probado antes: revísalo todo antes de pedirla.
+
+La revisión 1.1 es el modelo básico, para quien quiera hacer ZX-V **con piezas
+genéricas y cualquier fabricante de placas**. Es la placa de esta página
+(100 × 100 mm, dos capas, los mismos circuitos y el mismo firmware) con estos
+cambios:
+
+- **Mejor alimentación del USB:** un fusible rearmable de 2 A y un chip de
+  protección USBLC6-2SC6 en el puerto USB-A, y más condensadores en sus 5 V
+  (220 µF + 22 µF).
+- **Un reinicio más firme:** un condensador de 100 nF en cada extremo de la
+  línea del reinicio.
+- **Un LED rojo de encendido** (`POWER`) junto al interruptor.
+- **Los pads de depuración (SWD) de cada Pico, unidos a la otra**, para que
+  una Pico pueda reprogramar a la otra por su puerto de depuración.
+- **Pensada para una caja impresa en 3D:** los conectores llegan a la cara de
+  fuera de una pared de 2 mm. La caja va incluida: base y tapa en STEP y STL,
+  con cuatro tornillos M3 × 10.
+- **La Pico CPU puede ser una Pico 2 o una Pico 2 W.** Las Pico van soldadas a
+  ras: cárgales el firmware antes de soldarlas ([Las Pico](#las-pico)).
+  Una Pico 2 W también puede ir en zócalos, con una tapa más alta para la
+  caja.
+- **Los mandos cambian de sitio:** `MODE` y la tira `UART` (ahora acodada)
+  van detrás; `POWER`, `RESET`, `SD` y `LINK`, delante. Los rótulos están en
+  inglés.
+- **Todas las piezas se sueldan a mano** (pasivos de 0805 y 1206, SOT-23,
+  SOIC; lo más fino, el conector HDMI, con las patas a 0,5 mm). Cada una va con el número de su fabricante y al menos dos fuentes
+  (LCSC y Mouser o DigiKey).
+
+| | Dónde |
+|---|---|
+| Proyecto de KiCad | [`pcb/ZX-V/ZX-V_v1.1/`](../../../pcb/ZX-V/ZX-V_v1.1/) |
+| Ficheros para fabricarla | [`pcb/fabrication_v1.1/`](../../../pcb/fabrication_v1.1/): los Gerber, la lista de piezas y las posiciones en el formato que pide PCBWay (valen para cualquier montador), el plano de montaje y el esquema. En `jlcpcb/`, lo mismo para JLCPCB. Su README dice qué es cada fichero |
+| La caja | [`pcb/fabrication_v1.1/caja/`](../../../pcb/fabrication_v1.1/caja/) |
+| Los scripts | [`pcb/tools/rev1_1/`](../../../pcb/tools/rev1_1/) |

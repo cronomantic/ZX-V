@@ -99,13 +99,13 @@ it shows in a few things (explained in [How it works][how]):
 
 ## The versions
 
-This page is the one for **v1.19.0-zxv.8**, which comes out together with
-ZX-V 0.12.0: `zxv.bas` with the modes, the pages, sprites, shapes, tile maps
+This page is the one for **v1.19.0-zxv.9**, which comes out together with
+ZX-V 0.13.0: `zxv.bas` with the modes, the pages, sprites, shapes, tile maps
 (`TILE`, `MAPDIM`, `MAP`, `CELL`...), mode 7 (`TEXTURE`, `FLOOR`,
 `FLOORMAP`, `ROTATE`, `ROTATEMAP`), patterns (`PATTERN`, `PATTERNBITS`), the
 keyboard, the four joysticks, the AY chips, music (`.zxm`, PT3, TurboSound,
 VGM...), effects and recorded sounds; `SAVE`, `LOAD` and `VERIFY`; the SDK
-libraries (`zxvinput.bas`... `zxv3d.bas`); and the `--loading-screen`,
+libraries (`zxvinput.bas`... `zxv3d.bas`, with `POINT3D`); and the `--loading-screen`,
 `--embed` and `--code-bank` options. Its programs need ZX-V 0.7.0 or later,
 and recorded sounds (`SAMPLE`), ZX-V 0.10.0 or later. Each entry of the
 [fork's documentation][fork] says which version it exists since; an earlier
@@ -119,12 +119,14 @@ bank stops it with "the ROM has no banks", patterns come out in a plain
 colour and those mode 7 planes are not drawn properly. Each entry of the
 fork's documentation says which ROM it needs. Joysticks 2 and 3, and fire 4,
 L and R, are **specification 0.3**, that of ZX-V 0.12.0 or later: with an
-earlier ROM they read 0.
+earlier ROM they read 0. With **specification 0.4**, that of ZX-V 0.13.0 or
+later, `CTRLPRESSED` also counts a quick tap that came and went during a long
+frame.
 
 ## Installing it
 
-**On Windows:** download `zxbasic-1.19.0-zxv.8-win64.zip` from the
-[release page](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.8)
+**On Windows:** download `zxbasic-1.19.0-zxv.9-win64.zip` from the
+[release page](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.9)
 and unzip it anywhere. It has `zxbc.exe`, which does not need Python.
 
 **On Linux and macOS:** download the source code from that same page, or

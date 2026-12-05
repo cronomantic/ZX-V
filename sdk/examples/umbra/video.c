@@ -47,9 +47,10 @@ void video_colours_init(void)
     }
     for (int y = 0; y < ZXV_FRAME_LINES(0); y++) {
         volatile uint8_t *e = (volatile uint8_t *)(uintptr_t)(ZXV_LINE_TABLE + (uint32_t)y * ZXV_LINE_ENTRY_SIZE);
-        for (int i = 0; i < 6; i++)     /* todo como sin la tabla */
-            e[i] = 0xFF;
-        e[6] = e[7] = 0;
+        e[ZXV_LT_BORDER] = e[ZXV_LT_REMAP] = 0xFF;          /* todo como sin la tabla */
+        e[ZXV_LT_SCROLL_X] = e[ZXV_LT_SCROLL_X + 1] = 0xFF;
+        e[ZXV_LT_SRC_LINE] = e[ZXV_LT_SRC_LINE + 1] = 0xFF;
+        e[6] = e[7] = 0;                                    /* reservados */
     }
     REG8(ZXV_V_FLAGS) = (uint8_t)(saved_flags | ZXV_VFLAG_LINETAB);
 }

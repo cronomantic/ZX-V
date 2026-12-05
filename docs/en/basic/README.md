@@ -53,5 +53,8 @@ ones, with small programs to type and try, and exercises at the end.
   its syntax, details and examples, plus the error messages.
 - [The editor](editor.md): all the keys, the EDIT menu, renumbering and
   other editing commands.
+- [Coming from the Spectrum](spectrum.md): which Sinclair BASIC tricks work
+  the same, which ones now have a better way and what to do with the ones
+  that do not work.
 - [Getting started](../getting-started.md): how to start ZX-V, the emulator
   or the real machine, for the first time.

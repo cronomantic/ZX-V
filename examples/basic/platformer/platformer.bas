@@ -7,6 +7,11 @@
 70 DEF FN t(x,y)=CELL(0,INT (x/8),INT (y/8))
 80 DEF FN b(j,n)=INT (j/2^n)-2*INT (j/2^(n+1))
 90 DIM e(4): DIM f(4): DIM g(4): DIM a(4)
+94 REM Los textos, en el idioma de la maquina: PEEK 536872736 y 536872737 son sus
+95 REM dos letras ("es": 101 y 115); si no es "es", en ingles
+96 LET en=PEEK 536872736<>101 OR PEEK 536872737<>115
+97 LET p$="PUNTOS ": LET v$="VIDAS ": LET n$=" Nuevo record!   "
+98 IF en THEN LET p$="SCORE ": LET v$="LIVES ": LET n$=" New high score! "
 100 LET hi=0: PROC leer
 110 @titulo: PROC titulo
 120 PROC partida
@@ -15,9 +20,9 @@
 1010 DEF PROC titulo
 1020 SCREEN 0: PAGE 0: SCROLL: CLS
 1030 MAP 0,0,0,0,16,256,160
-1040 PRINT AT 3,4; PAPER 1; INK 7; BRIGHT 1; " P L A T A F O R M A S "
-1050 PRINT AT 5,10; PAPER 0; INK 6; " Record "; hi; " "
-1060 PRINT AT 20,0; PAPER 0; INK 7; " O, P o cursores: andar         "; AT 21,0; " Q, espacio o arriba: saltar    "
+1040 IF en THEN PRINT AT 3,5; PAPER 1; INK 7; BRIGHT 1; " P L A T F O R M E R " ELSE PRINT AT 3,4; PAPER 1; INK 7; BRIGHT 1; " P L A T A F O R M A S "
+1050 IF en THEN PRINT AT 5,8; PAPER 0; INK 6; " High score "; hi; " " ELSE PRINT AT 5,10; PAPER 0; INK 6; " Record "; hi; " "
+1060 IF en THEN PRINT AT 20,0; PAPER 0; INK 7; " O, P or cursors: walk          "; AT 21,0; " Q, space or up: jump           " ELSE PRINT AT 20,0; PAPER 0; INK 7; " O, P o cursores: andar         "; AT 21,0; " Q, espacio o arriba: saltar    "
 1070 SPRITE 0,56,136: SPRITE 2,120,136,1
 1080 PLAY "T150O5 3cegC5g3eC7C"
 1090 LET demo=1: LET t0=TIME
@@ -32,9 +37,12 @@
 2050 SCREEN 1: CLS: SCREEN 0: CLS: SOUND 7,62
 2060 REPEAT: PROC vida: UNTIL vidas=0 OR gana
 2070 SOUND 8,0: SCREEN 0: PAGE 0: SCROLL: CLIP
-2080 IF gana THEN PRINT AT 9,7; PAPER 4; INK 0; " NIVEL SUPERADO! ": PLAY "T200O5 3ceg5C3g7C"
-2090 IF NOT gana THEN PRINT AT 9,7; PAPER 2; INK 7; " FIN DE LA PARTIDA "
-2100 IF puntos>hi AND NOT demo THEN LET hi=puntos: PROC grabar: PRINT AT 11,9; PAPER 0; INK 6; " Nuevo record! "
+2080 IF gana AND NOT en THEN PRINT AT 9,7; PAPER 4; INK 0; " NIVEL SUPERADO! "
+2082 IF gana AND en THEN PRINT AT 9,7; PAPER 4; INK 0; " LEVEL COMPLETE! "
+2084 IF gana THEN PLAY "T200O5 3ceg5C3g7C"
+2090 IF NOT gana AND NOT en THEN PRINT AT 9,7; PAPER 2; INK 7; " FIN DE LA PARTIDA "
+2092 IF NOT gana AND en THEN PRINT AT 9,10; PAPER 2; INK 7; " GAME OVER "
+2100 IF puntos>hi AND NOT demo THEN LET hi=puntos: PROC grabar: PRINT AT 11,8; PAPER 0; INK 6; n$
 2110 PAUSE 150
 2120 END PROC
 3000 REM --- Una vida: el bucle del juego ---
@@ -82,7 +90,7 @@
 3450 IF a(k) THEN IF ABS (e(k)-cam-120)<150 THEN SPRITE 2+INT (n/4.8)-2*INT (n/9.6),e(k)-cam,f(k)+16,g(k)>0
 3460 NEXT k
 3470 SPRITE (vx<>0 AND suelo)*(INT (n/3.6)-2*INT (n/7.2)),px-cam,py+16,fl
-3480 PRINT AT 0,1; PAPER 0; INK 6; "PUNTOS "; puntos; AT 0,23; "VIDAS "; vidas
+3480 PRINT AT 0,1; PAPER 0; INK 6; p$; puntos; AT 0,23; v$; vidas
 3490 PAGE s: LET s=1-s: WAIT 2
 3500 IF vol>0 THEN LET vol=vol-5/6: SOUND 8,vol*(vol>0)
 3510 UNTIL muerto OR gana

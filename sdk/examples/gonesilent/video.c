@@ -79,9 +79,10 @@ void video_init(int mode)
     int border = ZXV_BORDER_LINES(mode);
     for (int y = 0; y < ZXV_FRAME_LINES(mode); y++) {
         volatile uint8_t *e = line_entry(y);
-        for (int i = 0; i < 6; i++)         /* todo como sin la tabla... */
-            e[i] = 0xFF;
-        e[6] = e[7] = 0;
+        e[ZXV_LT_BORDER] = 0xFF;            /* todo como sin la tabla... */
+        e[ZXV_LT_SCROLL_X] = e[ZXV_LT_SCROLL_X + 1] = 0xFF;
+        e[ZXV_LT_SRC_LINE] = e[ZXV_LT_SRC_LINE + 1] = 0xFF;
+        e[6] = e[7] = 0;                    /* reservados */
         /* ...menos la tabla: la de la vista o la del marcador (la global
          * es la del borde: main.c, border_update) */
         e[ZXV_LT_REMAP] = y >= border && y < border + view_h ? PAL_VIEW : PAL_UI;
@@ -103,6 +104,9 @@ void video_palette(const uint8_t (*rgb)[3])
 void video_begin(void)
 {
     page = (uint8_t *)(uintptr_t)(visible ? ZXV_VRAM0_BASE : ZXV_VRAM1_BASE);
+    /* El destino del motor gráfico (rect), la misma página (D166). */
+    const zxv_bitmap target = { page, (uint16_t)(scr_w / 2), (uint16_t)scr_w, (uint16_t)scr_h, 0 };
+    zxv_gfx_target(&target);
 }
 
 void video_end(void)
@@ -144,16 +148,10 @@ void video_border(int c, int view)
 
 uint8_t *video_page(void) { return page; }
 
-void rect(int x, int y, int w, int h, int c)
-{
-    for (int j = y < 0 ? 0 : y; j < y + h && j < scr_h; j++) {
-        uint8_t *row = page + j * (scr_w / 2);
-        for (int i = x < 0 ? 0 : x; i < x + w && i < scr_w; i++) {
-            uint8_t *p = row + (i >> 1);
-            *p = i & 1 ? (uint8_t)((*p & 0x0F) | c << 4) : (uint8_t)((*p & 0xF0) | c);
-        }
-    }
-}
+/* Con el motor gráfico de la ROM, de 8 en 8 píxeles (D166): lo mismo que
+ * antes píxel a píxel, recortado a la pantalla, mucho más deprisa (el
+ * marcador y los paneles se pintan en cada frame). */
+void rect(int x, int y, int w, int h, int c) { zxv_gfx_rect(x, y, w, h, c); }
 
 /* Recortada a la vista (Liang-Barsky) y, en el modo 1, de dos píxeles. */
 void line(int x0, int y0, int x1, int y1, int c)

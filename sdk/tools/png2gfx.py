@@ -665,6 +665,9 @@ def main(argv):
     if len(argv) == 2 and argv[0] == "--list":
         list_gfx(argv[1])
         return 0
+    if argv and argv[0] in ("-h", "--help"):
+        print(tr(HELP_EN, __doc__).strip())
+        return 0
     if not argv or argv[0].startswith("-"):
         print(tr(HELP_EN, __doc__).strip())
         return 2

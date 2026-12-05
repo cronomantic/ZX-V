@@ -77,11 +77,17 @@ build/estela.elf: examples/estela/estela.h examples/estela/estela.gfx gfxfile.c 
 build/route128.elf: examples/route128/route128.h examples/route128/route128.gfx gfxfile.c include/zxv_gfxfile.h \
                     $(wildcard examples/route128/*.pt3) $(MUSIC_SRC) music/music_int.h include/zxv_music.h \
                     $(LIB_INPUT) $(LIB_SAVE)
+# La pila mínima (STACK_MIN, D161): en la demostración y en una carrera usa
+# unos 4,4 KB (D164); 8 KB, con margen.
+build/route128.elf: LDFLAGS += -Wl,--defsym=__zxv_stack_min=8192
 build/mine.elf: examples/mine/mine.h examples/mine/cave.h $(LIB_INPUT) $(LIB_SAVE)
 build/street.elf: examples/street/street.h $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE)
 build/umbra.elf: examples/umbra/umbra.h examples/umbra/umbra.gfx examples/umbra/umbra.afb gfxfile.c include/zxv_gfxfile.h \
                  $(wildcard examples/umbra/*.pt3) $(MUSIC_SRC) music/music_int.h include/zxv_music.h \
-                 $(LIB_INPUT) $(LIB_SAVE)
+                 $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE)
+# La pila mínima (STACK_MIN, D161): en la demostración y jugando usa unos
+# 4,4 KB (D165); 8 KB, con margen.
+build/umbra.elf: LDFLAGS += -Wl,--defsym=__zxv_stack_min=8192
 build/keep.elf: examples/keep/keep.h examples/keep/keep.gfx examples/keep/keep.afb gfxfile.c include/zxv_gfxfile.h \
                 $(wildcard examples/keep/*.pt3) $(MUSIC_SRC) music/music_int.h include/zxv_music.h \
                 $(LIB_INPUT) $(LIB_SAVE)
@@ -90,6 +96,9 @@ build/player.elf: $(MUSIC_SRC) music/music_int.h include/zxv_music.h
 
 # Gone Silent, la aventura en 3D: va con -O2, que el 3D lo nota.
 build/gonesilent.elf: CFLAGS += -O2
+# La pila mínima (STACK_MIN, D161): en un paseo por los dos modos y en los
+# interiores usa unos 2,8 KB (D169); 8 KB, con margen.
+build/gonesilent.elf: LDFLAGS += -Wl,--defsym=__zxv_stack_min=8192
 build/gonesilent.elf: examples/gonesilent/gonesilent.h examples/gonesilent/gonesilent.afb build/gonesilent.spr \
                       $(wildcard examples/gonesilent/*.pt3) $(MUSIC_SRC) music/music_int.h include/zxv_music.h \
                       $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE)
@@ -98,6 +107,11 @@ build/gonesilent.elf: examples/gonesilent/gonesilent.h examples/gonesilent/gones
 build/gonesilent.spr: examples/gonesilent/gonesilent.gfx examples/gonesilent/mkspr.py | build
 	"$(PYTHON)" examples/gonesilent/mkspr.py $< $@
 build/gfxedit.elf: examples/gfxedit/gfxedit.h examples/gfxedit/store.h
+
+# Las reglas propias de un ejemplo que las lleve consigo (examples/NOMBRE/rules.mk).
+LIB_3D := lib/3d.c include/zxv_3d.h $(LIB_MATH)
+LIB_FONT := lib/font.c lib/font_rom.c include/zxv_font.h
+-include $(wildcard examples/*/rules.mk)
 
 # Las piezas y el puntero del ajedrez se dibujan en PNG: chess.gfx se hace con ellos.
 build/chess.elf: examples/chess/chess.h build/chess.gfx gfxfile.c include/zxv_gfxfile.h

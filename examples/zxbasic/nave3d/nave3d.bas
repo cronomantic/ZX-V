@@ -9,7 +9,8 @@ REM Gira sola; los cursores (o un mando) la giran más deprisa o la inclinan,
 REM y espacio (o fuego) cambia entre caras y alambre. Las estrellas son
 REM puntos del mundo 3D que vienen hacia la cámara: PROJECT3D dice en qué
 REM píxel caen. Todo se dibuja en la página oculta y luego se enseña (doble
-REM buffer), a 60 imágenes por segundo.
+REM buffer), a 60 imágenes por segundo. Los textos salen en el idioma de la
+REM máquina, en español o en inglés.
 REM
 REM   zxbc --arch zxv nave3d.bas
 
@@ -25,6 +26,17 @@ DIM yaw, pitch AS LONG
 DIM spin AS INTEGER
 DIM pg, i, wire, held AS UBYTE
 DIM faces AS INTEGER
+DIM es AS UBYTE                             ' 1: la máquina está en español
+
+REM Los textos, en el idioma de la máquina: la variable LANG del sistema es
+REM "es" (29541) o no, y entonces en inglés
+IF PEEK(ULONG, 536872736) = 29541 THEN es = 1
+
+REM Un texto en inglés o en español, según el idioma de la máquina
+FUNCTION tr$(en$ AS STRING, sp$ AS STRING) AS STRING
+    IF es THEN RETURN sp$
+    RETURN en$
+END FUNCTION
 
 nave_model(0)
 CAMERA3D 0, 1.5, -5.5, 0, -2700            ' detrás y algo arriba, mirando un poco abajo
@@ -64,9 +76,9 @@ DO
     BEGIN3D
     faces = ADD3D(0, 0, 0, 0, yaw, pitch)
     DRAW3D
-    PRINT AT 0, 0; INK 15; "NAVE 3D"; AT 0, 22; INK 5; "CARAS "; faces; " "
-    PRINT AT 22, 0; INK 13; "CURSORES: GIRAR"; AT 22, 16; "ESPACIO: ";
-    IF wire THEN PRINT "CARAS  "; ELSE PRINT "ALAMBRE";
+    PRINT AT 0, 0; INK 15; tr$("3D SHIP", "NAVE 3D"); AT 0, 22; INK 5; tr$("FACES ", "CARAS "); faces; " "
+    PRINT AT 22, 0; INK 13; tr$("CURSORS: TURN", "CURSORES: GIRAR"); AT 22, 16; tr$("SPACE: ", "ESPACIO: ");
+    IF wire THEN PRINT tr$("FACES    ", "CARAS  "); ELSE PRINT tr$("WIREFRAME", "ALAMBRE");
     PAGE pg
     pg = 1 - pg
     WAIT

@@ -3,7 +3,7 @@
 # El BASIC de ZX-V
 
 Cuando enciendes ZX-V, está lista para que escribas en **BASIC**, un lenguaje
-de programación pensado para aprender. Escribes una línea, pulsas Intro y la
+de programación pensado para aprender. Escribes una línea, pulsas Enter y la
 máquina la hace. Unas líneas más y tienes un programa: un dibujo, una
 melodía, un juego.
 
@@ -54,5 +54,8 @@ programas pequeños para escribir y probar, y ejercicios al final.
   sintaxis, sus detalles y ejemplos, y los mensajes de error.
 - [El editor](editor.md): todas las teclas, el menú EDIT, renumerar y las
   demás órdenes para editar.
+- [Si vienes del Spectrum](spectrum.md): qué trucos del Sinclair BASIC
+  funcionan igual, cuáles tienen ahora una forma mejor y qué hacer con los
+  que no funcionan.
 - [Primeros pasos](../getting-started.md): cómo arrancar ZX-V, el emulador o
   la máquina real, por primera vez.

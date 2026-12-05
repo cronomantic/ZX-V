@@ -115,7 +115,11 @@ road they take) is in `art.c`.
   the prepared sprites it does not fit in user RAM. But in mode 0 the screen
   only uses 24 KB of each 96 KB video page: the rest is memory like any
   other, and the prepared sprites, the music from the card and the stage's
-  scenery go there.
+  scenery go there. The SDK macros place them (`ZXV_VRAM0_DATA`,
+  `ZXV_VRAM1_DATA`): if something did not fit or overlapped, the program
+  would not link. Both areas are full, and the built-in graphics fit with
+  about 4.5 KB to spare; if they ever did not, the game would say so at
+  start-up instead of silently leaving something undrawn.
 - **The scenery:** clouds, mountains and the sea, the dunes or the hills, in
   three 512-pixel layers that repeat and move at different speeds with the
   bends. On reaching a stage its layers are copied from the file.

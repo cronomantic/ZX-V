@@ -252,7 +252,8 @@ Elige con ↑ y ↓ y pulsa Enter. Esc o Tab cierran el menú sin hacer nada.
 | Modo 0 / Modo 1 | Pasa el editor al otro modo: ver [El editor en modo 0](#el-editor-en-modo-0) |
 | Quitar el clic / Poner el clic | Cada tecla del editor hace un clic, como en el 128K. Esta opción lo quita o lo vuelve a poner; la máquina lo recuerda al apagarla |
 | Fecha y hora | Pone en hora el reloj de la máquina: ver [La fecha y la hora](#la-fecha-y-la-hora) |
-| Actualizar firmware | En la máquina real, actualiza su firmware desde el fichero `zxv-update.bin` de la tarjeta SD: ver [El firmware](../hardware/firmware.md#cómo-se-actualiza). En el emulador solo dice que no hay nada que actualizar |
+| Actualizar firmware | En la máquina real, actualiza su firmware desde el fichero `zxv-update.bin` de la tarjeta SD: ver [El firmware](../hardware/firmware.md#cómo-se-actualiza). En el emulador, el cuadro dice que solo funciona en la máquina real |
+| Wi-Fi | Con una Pico 2 W como CPU, une la máquina a una red Wi-Fi y empareja los PC que le mandan programas: ver [Cargar programas por Wi-Fi](../hardware/firmware.md#cargar-programas-por-wi-fi-pico-2-w). Sin radio (con una Pico 2) o en el emulador, el cuadro dice por qué no |
 | Copiar aquí, Mover aquí, Borrar líneas | Solo con un bloque marcado: ver [Bloques de líneas](#bloques-de-líneas) |
 
 Renumerar e Imprimir trabajan con el programa guardado: si la línea en la que
@@ -306,7 +307,7 @@ La línea que hay justo encima de la barra enseña:
 
 | Mensaje | Cuándo |
 |---|---|
-| `© 2026 Cronomantic  ZX-V 0.12.0` | Al arrancar ZX-V, y después de `NEW`: el copyright y la versión de la ROM |
+| `© 2026 Cronomantic  ZX-V` y la versión de la ROM (por ejemplo, `ZX-V 0.13.0`) | Al arrancar ZX-V, y después de `NEW` |
 | `El reloj no tiene hora: EDIT > Fecha y hora` | En lugar del copyright al arrancar ZX-V, si el reloj no está en hora: ver [La fecha y la hora](#la-fecha-y-la-hora) |
 | Un error en rojo, como `C Sintaxis incorrecta` | Cuando una línea que querías guardar o ejecutar tiene un error |
 | `Programa renumerado`, `No se puede renumerar` | Tras la opción Renumerar |

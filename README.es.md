@@ -12,13 +12,13 @@ clon ni un emulador del Spectrum: es una máquina nueva que conserva el
 espíritu del original: la enciendes y estás en el BASIC, lista para escribir
 un programa.
 
-- **Los 15 colores del Spectrum, sin *color clash*:** cada píxel tiene su
-  color.
+- **Los colores del Spectrum, y cualquier otro, sin *color clash*:** cada
+  píxel tiene su color, 16 por línea de entre 65.536 (hasta 64 en la pantalla).
 - **Un BASIC compatible con el Sinclair BASIC** (hasta donde es razonable),
   con un editor a pantalla completa y muchas extensiones: bucles
   estructurados, procedimientos, sprites, mapas de tiles, scroll, música y
   ficheros.
-- **Sonido** con dos chips AY-3-8912 y el beeper.
+- **Sonido** con dos chips AY-3-8912, doce canales de muestras y el beeper.
 - **Una tarjeta SD** en lugar de la cinta, que también carga los `.TAP` y
   `.TZX` del Spectrum. Trae ejemplos y juegos de serie, en la unidad `ROM:`.
 - **Programas nativos en C** para su CPU RISC-V (lo que eran los juegos en
@@ -78,7 +78,7 @@ web, con un índice para moverse: [zx-v.org/docs](https://zx-v.org/docs/es/).
 ## Cómo está hecha
 
 ```
-┌────────── Pico 2 "CPU" ──────────┐  enlace de 8 bits+reloj ┌────────── Pico 2 "ULA" ──────────┐
+┌────────── Pico 2 "CPU" ──────────┐ enlace de 8 bits+reloj ┌────────── Pico 2 "ULA" ──────────┐
 │ la ROM: el BASIC y el sistema    │───────────────────────►│ vídeo: HDMI / DVI                │
 │ tus programas                    │   línea de sonido      │ sonido: dos AY + beeper          │
 │ teclado, ratón y mandos USB      │───────────────────────►│        por HDMI y salida de línea│
@@ -95,7 +95,7 @@ programa.
 | | |
 |---|---|
 | [`sdk/`](sdk) | El SDK para programas nativos en C, con sus ejemplos y ocho juegos completos en C. Licencia MIT ([`sdk/LICENSE`](sdk/LICENSE)): tus programas pueden tener la licencia que quieras |
-| [`examples/`](examples) | Juegos en BASIC (`basic/`) y dos en BASIC compilado con ZX Basic (`zxbasic/stardust` y `zxbasic/petitsoccer`). Licencia MIT ([`examples/LICENSE`](examples/LICENSE)) |
+| [`examples/`](examples) | Juegos en BASIC (`basic/`) y cuatro ejemplos en BASIC compilado con ZX Basic (`zxbasic/stardust`, `zxbasic/petitsoccer`, `zxbasic/fases` y `zxbasic/nave3d`). Licencia MIT ([`examples/LICENSE`](examples/LICENSE)) |
 | [`docs/`](docs) | La documentación, en español y en inglés. Licencia CC BY 4.0 ([`docs/LICENSE`](docs/LICENSE)), igual que `dev/`; sus ejemplos de código son de dominio público |
 | [`pcb/`](pcb) | La placa, revisión 1: el proyecto de KiCad, los ficheros para pedirla a JLCPCB y los guiones que la hicieron. Hardware abierto, licencia CERN-OHL-W v2 ([`pcb/LICENSE`](pcb/LICENSE), con las excepciones en [`pcb/NOTICE`](pcb/NOTICE)); los guiones, MIT |
 | [`dev/`](dev) | La especificación técnica de la máquina ([`spec.md`](dev/spec.md)) y de su BASIC ([`basic.md`](dev/basic.md)): mapa de memoria, registros, la API de la ROM y los formatos de fichero |

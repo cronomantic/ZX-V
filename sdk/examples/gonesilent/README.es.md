@@ -88,10 +88,17 @@ que no es transparente: ocupan un tercio y se dibujan desde ahí.
 - [`render.c`](render.c): la vista. Las caras se sombrean según hacia dónde
   miran, con tramas de 4 × 4 entre los tonos de cada material, y se ordenan de
   atrás adelante (el algoritmo del pintor); lo lejano se mezcla con la bruma.
-  Los sprites se escalan con la distancia.
+  Los sprites se escalan con la distancia. Para el orden, de cada pareja de
+  piezas cuyas siluetas se pisan en la pantalla, va delante la del lado de la
+  cámara del plano que las separa; las paredes que se solapan en una esquina
+  se recortan para dibujarlas, y de una puerta encajada en la pared solo se
+  pintan las caras a ras de ella. Una prueba lo compara con un z-buffer
+  (`emulator/tests/gonesilent_order.c`).
 - [`main.c`](main.c): el juego: el paseo y los choques, las criaturas y las
   torretas, las consolas, las luces, el sensor, el mapa, la partida guardada
   y el marcador.
 - [`video.c`](video.c): la pantalla, con dos paletas por la tabla por línea:
-  la de la zona para la vista y la del visor para el marcador.
+  la de la zona para la vista y la del visor para el marcador. Los
+  rectángulos del marcador y de los paneles, con el motor gráfico de la ROM
+  (`zxv_gfx_rect`, de 8 en 8 píxeles).
 - [`sound.c`](sound.c): la música en el primer AY y los efectos en el segundo.
