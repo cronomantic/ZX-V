@@ -275,7 +275,7 @@ clean:
 Añade tus otros ficheros `.c` a `SOURCES`. Las líneas de las órdenes
 tienen que empezar con un tabulador, no con espacios. `STACK_MIN` es la pila
 que necesita tu programa, en bytes (6 KB si no se dice, desde el SDK
-1.0.0): si el programa crece tanto que no la deja, no enlaza y lo dice, en
+0.13.0): si el programa crece tanto que no la deja, no enlaza y lo dice, en
 vez de corromperse una variable al jugar. `elf2zxv.py` dice al terminar
 cuánta queda.
 
@@ -1627,7 +1627,7 @@ build/fases.zxv build/fases.elf &: main.c valle.c espacio.c fondo1.bin fondo2.bi
   las inicializadas recuperan su valor y las demás se ponen a cero. Lo que
   tiene que durar o compartirse, en la parte residente (arriba), o en el
   propio fichero del banco marcado con `ZXV_RESIDENT` (de `zxv_bank.h`, desde
-  el SDK 1.0.0), que lo lleva a la parte residente:
+  el SDK 0.13.0), que lo lleva a la parte residente:
 
   ```c
   #include "zxv_bank.h"
@@ -1994,6 +1994,10 @@ están incluidos.
 | `zxv_gfx_rect` de 1×1 / `zxv_gfx_line` de 8 píxeles | 190 / 310 (en la placa, unos 210 / 320) |
 | Un píxel escrito a mano en la página | 1–2 |
 | `memset` / `memcpy` de 1 KB (los de `zxvlib.c`) | 520 / 1.300 (si el origen y el destino no van igual de alineados, `memcpy` va de byte en byte: unos 6.900) |
+| [`zxv_3d_add`](libraries.md#3d-sencillo-zxv_3dh), con el modelo entero en la vista (medido en el emulador) | Unos 620 por vértice y 1.100 por cara (también las que dan la espalda) |
+| `zxv_3d_add`, con el modelo cortado por un borde de la vista | Unos 1.000 por vértice y 4.400 por cara |
+| `zxv_3d_add` con el árbol de caras (`bsp`) | Unos 350 más por cara, y luego no hay que ordenarlas |
+| `zxv_3d_draw`, por cara | Unos 900, más unos 270 por cada fila de la pantalla que ocupa (una de 128 filas, unos 36.000) |
 
 Y por instrucción: un salto que se toma cuesta 2 ciclos (el que cierra un
 bucle, 1); usar en la instrucción siguiente lo que se acaba de leer de la
@@ -2014,6 +2018,13 @@ oculta](#la-memoria)) va a la misma velocidad, sin caché.
   de 32 bits, no `(int64_t)a * (int64_t)b` con alguno que no lo sea.
 - **Tablas en vez de cálculos por píxel:** el seno de una tabla cuesta 3
   ciclos, y `zxv_sin` 31.
+- **En 3D, los vértices y las caras del modelo:** `zxv_3d_add` las mira
+  todas, también las que dan la espalda, y un modelo que cruza un borde de
+  la vista cuesta hasta tres veces más (hay que recortarlo). A lo lejos,
+  un modelo con menos caras; y al dibujar, lo que cuenta es lo alta que sale
+  cada cara en la pantalla, no su superficie. Un modelo de 64 vértices y 34
+  caras, entero en la vista: unos 76.000 ciclos (un 3 % del frame) antes de
+  dibujarlo.
 - **Muchas figuras pequeñas:** cada llamada al motor gráfico cuesta unos
   150 ciclos además de su trabajo. Para muchos
   puntos o líneas en una página de vídeo, escríbelos en ella con

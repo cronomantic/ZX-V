@@ -256,7 +256,7 @@ zxv_text_at(0, 23);
 printf("STACK %u", (unsigned)zxv_stack_unused());
 ```
 
-**Since:** SDK 1.0.0.
+**Since:** SDK 0.13.0.
 
 **See also:** [Memory](README.md#memory).
 
@@ -2873,7 +2873,7 @@ void valley_start(void)
 }
 ```
 
-**Since:** SDK 1.0.0; build with `tools/zxvbanks.py`.
+**Since:** SDK 0.13.0; build with `tools/zxvbanks.py`.
 
 **See also:** [Code banks](README.md#code-banks-more-code-than-fits-at-once).
 
@@ -5564,7 +5564,7 @@ explained, with examples, in
 | `--mat NAME=DARK,LIGHT[,two][,flat][,decal]` | The colours (0–15) of a material, and its options: `two`, seen from both sides; `flat`, without light; `decal`, stuck on top of another face and drawn after it. It can be repeated |
 | `--default DARK,LIGHT` | The colours of faces without a material (1,9 by default: blue) |
 | `--two-sided` | All faces are seen from both sides |
-| `--bsp` | The tree of the faces (`NAME_bsp`, the model's `bsp` field): `zxv_3d` draws the model in the right order from any side. Not with `--bas`. Since 1.0.0 |
+| `--bsp` | The tree of the faces (`NAME_bsp`, the model's `bsp` field): `zxv_3d` draws the model in the right order from any side. Not with `--bas`. Since 0.13.0 |
 | `--bas` | Outputs ZX Basic: the arrays `NAME_v` and `NAME_f` and `SUB NAME_model(n)`, which sets it as model `n` of `MODEL3D` |
 
 The colours of a face come from its material: one called

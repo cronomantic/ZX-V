@@ -82,7 +82,7 @@ only use those, `lib/math.c` is not needed.
 
 The square roots and `zxv_atan2` are fast: in the emulator, `zxv_isqrt`
 takes about 20 instructions, `zxv_isqrt64` about 100 and `zxv_atan2` about
-200, with one division each (two in `zxv_isqrt64`). Up to SDK 1.0.0 they
+200, with one division each (two in `zxv_isqrt64`). Up to SDK 0.12.0 they
 took about 100, between 550 and 730 and between 300 and 480, with the same
 results.
 
@@ -3050,7 +3050,7 @@ buffering](graphics.md#pages-and-double-buffering).)
   [`zxv_3d_point`](#zxv_3d_point).
 
 **Since:** SDK 0.11.0; [`zxv_3d_begin_xform`](#zxv_3d_begin_xform) and
-[`zxv_3d_point`](#zxv_3d_point), since 1.0.0.
+[`zxv_3d_point`](#zxv_3d_point), since 0.13.0.
 
 ### `ZXV_3D_MAX_FACES`, `ZXV_3D_MAX_VERTS`, `ZXV_3D_FACE_SIDES`
 
@@ -3093,7 +3093,7 @@ number of sides: its two colours and its options.
 | `light` | 0–15 | The light colour: that of the face facing the light. If it is the same as `dark`, the face is plain, with no patterns. |
 | `ZXV_3D_TWO_SIDED` | 0x0100 | It is seen from both sides (a sheet, a fence). From behind, the light falls on it from that side. |
 | `ZXV_3D_FLAT` | 0x0200 | No lighting: always in the dark colour. |
-| `ZXV_3D_DECAL` | 0x0400 | It lies on top of another (a door on a wall): it is drawn right after the previous face of the model, so it must come after the face it is on (or after another decal on that face). `obj2c.py` already puts them like that. Before 1.0.0 it was sorted by its nearest vertex, and one on the far half of a slanted face could end up hidden. |
+| `ZXV_3D_DECAL` | 0x0400 | It lies on top of another (a door on a wall): it is drawn right after the previous face of the model, so it must come after the face it is on (or after another decal on that face). `obj2c.py` already puts them like that. Before 0.13.0 it was sorted by its nearest vertex, and one on the far half of a slanted face could end up hidden. |
 
 **Example:** see [`zxv_model`](#zxv_model).
 
@@ -3160,7 +3160,7 @@ made by hand.
 | `nverts` | 0 to 512 | How many vertices. |
 | `nfaces` | 0 or more | How many faces. |
 | `scale` | 16.16 | How big one model unit is in the world: with `ZXV_FIX_ONE`, each unit is one of the world; with `ZXV_FIX_ONE / 256`, 256 model units are one of the world. |
-| `bsp` | `nfaces` pairs of `int16_t`, or `NULL` | The tree of the faces ([`obj2c.py --bsp`](#models-from-blender-obj2cpy)): for each face, the face in front of its plane and the one behind (-1, none); the root is face 0. Since 1.0.0. |
+| `bsp` | `nfaces` pairs of `int16_t`, or `NULL` | The tree of the faces ([`obj2c.py --bsp`](#models-from-blender-obj2cpy)): for each face, the face in front of its plane and the one behind (-1, none); the root is face 0. Since 0.13.0. |
 
 **The order of the faces.** Without a tree (`bsp` set to `NULL`), each face
 is sorted by the average distance of its vertices, mixed with those of all
@@ -3737,7 +3737,7 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&house, where); }
   (1,9: blue).
 - `--mat name=dark,light[,two][,flat][,decal]` changes a material;
   `--two-sided`, all faces two-sided.
-- `--bsp` (since 1.0.0) adds the tree of the faces (`NAME_bsp` and the
+- `--bsp` (since 0.13.0) adds the tree of the faces (`NAME_bsp` and the
   model's `bsp` field): it sorts the faces by their planes, splitting the
   few that cross the plane of another, and with it `zxv_3d` draws the model
   right from any side. Not with `--bas`. Without `--bsp`, the field is

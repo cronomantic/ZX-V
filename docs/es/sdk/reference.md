@@ -259,7 +259,7 @@ zxv_text_at(0, 23);
 printf("PILA %u", (unsigned)zxv_stack_unused());
 ```
 
-**Desde:** SDK 1.0.0.
+**Desde:** SDK 0.13.0.
 
 **Ver también:** [La memoria](README.md#la-memoria).
 
@@ -2873,7 +2873,7 @@ void valle_empezar(void)
 }
 ```
 
-**Desde:** SDK 1.0.0; compilar con `tools/zxvbanks.py`.
+**Desde:** SDK 0.13.0; compilar con `tools/zxvbanks.py`.
 
 **Ver también:** [Bancos de código](README.md#bancos-de-código-más-código-del-que-cabe-a-la-vez).
 
@@ -5557,7 +5557,7 @@ cuenta, con ejemplos,
 | `--mat NOMBRE=OSCURO,CLARO[,two][,flat][,decal]` | Los colores (0–15) de un material, y sus opciones: `two`, se ve por los dos lados; `flat`, sin luz; `decal`, va pegado encima de otra cara y se dibuja después. Se puede repetir |
 | `--default OSCURO,CLARO` | Los colores de las caras sin material (1,9 por defecto: azul) |
 | `--two-sided` | Todas las caras se ven por los dos lados |
-| `--bsp` | El árbol de las caras (`NOMBRE_bsp`, el campo `bsp` del modelo): `zxv_3d` dibuja el modelo en el orden correcto desde cualquier lado. No vale con `--bas`. Desde la 1.0.0 |
+| `--bsp` | El árbol de las caras (`NOMBRE_bsp`, el campo `bsp` del modelo): `zxv_3d` dibuja el modelo en el orden correcto desde cualquier lado. No vale con `--bas`. Desde la 0.13.0 |
 | `--bas` | Sale ZX Basic: las matrices `NOMBRE_v` y `NOMBRE_f` y el `SUB NOMBRE_model(n)`, que lo pone como el modelo `n` de `MODEL3D` |
 
 Los colores de una cara salen de su material: uno llamado

@@ -83,7 +83,7 @@ usas eso, no hace falta `lib/math.c`.
 
 Las raíces y `zxv_atan2` son rápidas: en el emulador, `zxv_isqrt` hace
 unas 20 instrucciones, `zxv_isqrt64` unas 100 y `zxv_atan2` unas 200, con
-una división cada una (dos `zxv_isqrt64`). Hasta el SDK 1.0.0 eran unas
+una división cada una (dos `zxv_isqrt64`). Hasta el SDK 0.12.0 eran unas
 100, entre 550 y 730 y entre 300 y 480, con los mismos resultados.
 
 ```c
@@ -3042,7 +3042,7 @@ doble buffer](graphics.md#las-páginas-y-el-doble-buffer).)
   polvo, disparos), [`zxv_3d_point`](#zxv_3d_point).
 
 **Desde:** SDK 0.11.0; [`zxv_3d_begin_xform`](#zxv_3d_begin_xform) y
-[`zxv_3d_point`](#zxv_3d_point), desde la 1.0.0.
+[`zxv_3d_point`](#zxv_3d_point), desde la 0.13.0.
 
 ### `ZXV_3D_MAX_FACES`, `ZXV_3D_MAX_VERTS`, `ZXV_3D_FACE_SIDES`
 
@@ -3086,7 +3086,7 @@ lados: sus dos colores y sus opciones.
 | `light` | 0–15 | El color claro: el de la cara de frente a la luz. Si es igual que `dark`, la cara es lisa, sin tramas. |
 | `ZXV_3D_TWO_SIDED` | 0x0100 | Se ve por los dos lados (una hoja, una valla). Por detrás, la luz le da por ese lado. |
 | `ZXV_3D_FLAT` | 0x0200 | Sin luz: siempre del color oscuro. |
-| `ZXV_3D_DECAL` | 0x0400 | Va pegada encima de otra (una puerta en una pared): se dibuja justo después de la cara anterior del modelo, así que tiene que ir detrás de la cara en la que está (o detrás de otra calca sobre ella). `obj2c.py` ya las pone así. Antes de la 1.0.0 se ordenaba por su vértice más cercano, y la de la mitad lejana de una cara inclinada podía quedar tapada. |
+| `ZXV_3D_DECAL` | 0x0400 | Va pegada encima de otra (una puerta en una pared): se dibuja justo después de la cara anterior del modelo, así que tiene que ir detrás de la cara en la que está (o detrás de otra calca sobre ella). `obj2c.py` ya las pone así. Antes de la 0.13.0 se ordenaba por su vértice más cercano, y la de la mitad lejana de una cara inclinada podía quedar tapada. |
 
 **Ejemplo:** ver [`zxv_model`](#zxv_model).
 
@@ -3152,7 +3152,7 @@ hecho a mano.
 | `nverts` | de 0 a 512 | Cuántos vértices. |
 | `nfaces` | 0 o más | Cuántas caras. |
 | `scale` | 16.16 | Lo que mide una unidad del modelo en el mundo: con `ZXV_FIX_ONE`, cada unidad es una del mundo; con `ZXV_FIX_ONE / 256`, 256 unidades del modelo son una del mundo. |
-| `bsp` | `nfaces` parejas de `int16_t`, o `NULL` | El árbol de las caras ([`obj2c.py --bsp`](#modelos-de-blender-obj2cpy)): por cada cara, la cara de delante de su plano y la de detrás (-1, ninguna); la raíz es la cara 0. Desde la 1.0.0. |
+| `bsp` | `nfaces` parejas de `int16_t`, o `NULL` | El árbol de las caras ([`obj2c.py --bsp`](#modelos-de-blender-obj2cpy)): por cada cara, la cara de delante de su plano y la de detrás (-1, ninguna); la raíz es la cara 0. Desde la 0.13.0. |
 
 **El orden de las caras.** Sin árbol (`bsp` a `NULL`), cada cara se ordena
 por la distancia media de sus vértices, mezclada con las de todos los
@@ -3722,7 +3722,7 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&house, where); }
   sin él. Sin material, `--default OSCURO,CLARO` (1,9: azul).
 - `--mat nombre=oscuro,claro[,two][,flat][,decal]` cambia un material;
   `--two-sided`, todas las caras de los dos lados.
-- `--bsp` (desde la 1.0.0) añade el árbol de las caras (`NOMBRE_bsp` y el
+- `--bsp` (desde la 0.13.0) añade el árbol de las caras (`NOMBRE_bsp` y el
   campo `bsp` del modelo): ordena las caras por sus planos, partiendo las
   pocas que se cruzan con el plano de otra, y con él `zxv_3d` dibuja el
   modelo bien desde cualquier lado. No vale con `--bas`. Sin `--bsp`, el
