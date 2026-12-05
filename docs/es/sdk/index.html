@@ -397,7 +397,7 @@ clean:
 <p>Añade tus otros ficheros <code>.c</code> a <code>SOURCES</code>. Las líneas de las órdenes
 tienen que empezar con un tabulador, no con espacios. <code>STACK_MIN</code> es la pila
 que necesita tu programa, en bytes (6 KB si no se dice, desde el SDK
-1.0.0): si el programa crece tanto que no la deja, no enlaza y lo dice, en
+0.13.0): si el programa crece tanto que no la deja, no enlaza y lo dice, en
 vez de corromperse una variable al jugar. <code>elf2zxv.py</code> dice al terminar
 cuánta queda.</p>
 <h2 id="cómo-funciona-un-programa">Cómo funciona un programa<a class="ancla" href="#cómo-funciona-un-programa" aria-hidden="true">#</a></h2>
@@ -1895,7 +1895,7 @@ VS Code al depurar, no lo enlaza sin los bancos:</p>
   las inicializadas recuperan su valor y las demás se ponen a cero. Lo que
   tiene que durar o compartirse, en la parte residente (arriba), o en el
   propio fichero del banco marcado con <code>ZXV_RESIDENT</code> (de <code>zxv_bank.h</code>, desde
-  el SDK 1.0.0), que lo lleva a la parte residente:</li>
+  el SDK 0.13.0), que lo lleva a la parte residente:</li>
 </ul>
 <p>```c
   #include "zxv_bank.h"</p>
@@ -2268,6 +2268,22 @@ están incluidos.</p>
 <td><code>memset</code> / <code>memcpy</code> de 1 KB (los de <code>zxvlib.c</code>)</td>
 <td>520 / 1.300 (si el origen y el destino no van igual de alineados, <code>memcpy</code> va de byte en byte: unos 6.900)</td>
 </tr>
+<tr>
+<td><a href="libraries.html#3d-sencillo-zxv_3dh"><code>zxv_3d_add</code></a>, con el modelo entero en la vista (medido en el emulador)</td>
+<td>Unos 620 por vértice y 1.100 por cara (también las que dan la espalda)</td>
+</tr>
+<tr>
+<td><code>zxv_3d_add</code>, con el modelo cortado por un borde de la vista</td>
+<td>Unos 1.000 por vértice y 4.400 por cara</td>
+</tr>
+<tr>
+<td><code>zxv_3d_add</code> con el árbol de caras (<code>bsp</code>)</td>
+<td>Unos 350 más por cara, y luego no hay que ordenarlas</td>
+</tr>
+<tr>
+<td><code>zxv_3d_draw</code>, por cara</td>
+<td>Unos 900, más unos 270 por cada fila de la pantalla que ocupa (una de 128 filas, unos 36.000)</td>
+</tr>
 </tbody>
 </table>
 <p>Y por instrucción: un salto que se toma cuesta 2 ciclos (el que cierra un
@@ -2288,6 +2304,13 @@ oculta</a>) va a la misma velocidad, sin caché.</p>
   de 32 bits, no <code>(int64_t)a * (int64_t)b</code> con alguno que no lo sea.</li>
 <li><strong>Tablas en vez de cálculos por píxel:</strong> el seno de una tabla cuesta 3
   ciclos, y <code>zxv_sin</code> 31.</li>
+<li><strong>En 3D, los vértices y las caras del modelo:</strong> <code>zxv_3d_add</code> las mira
+  todas, también las que dan la espalda, y un modelo que cruza un borde de
+  la vista cuesta hasta tres veces más (hay que recortarlo). A lo lejos,
+  un modelo con menos caras; y al dibujar, lo que cuenta es lo alta que sale
+  cada cara en la pantalla, no su superficie. Un modelo de 64 vértices y 34
+  caras, entero en la vista: unos 76.000 ciclos (un 3 % del frame) antes de
+  dibujarlo.</li>
 <li><strong>Muchas figuras pequeñas:</strong> cada llamada al motor gráfico cuesta unos
   150 ciclos además de su trabajo. Para muchos
   puntos o líneas en una página de vídeo, escríbelos en ella con

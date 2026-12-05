@@ -223,7 +223,7 @@ juegos hacen las cuentas en <strong>coma fija</strong>: un <code>int32_t</code> 
 usas eso, no hace falta <code>lib/math.c</code>.</p>
 <p>Las raíces y <code>zxv_atan2</code> son rápidas: en el emulador, <code>zxv_isqrt</code> hace
 unas 20 instrucciones, <code>zxv_isqrt64</code> unas 100 y <code>zxv_atan2</code> unas 200, con
-una división cada una (dos <code>zxv_isqrt64</code>). Hasta el SDK 1.0.0 eran unas
+una división cada una (dos <code>zxv_isqrt64</code>). Hasta el SDK 0.12.0 eran unas
 100, entre 550 y 730 y entre 300 y 480, con los mismos resultados.</p>
 <pre><code class="language-c">#include &quot;zxv_math.h&quot;
 
@@ -3887,7 +3887,7 @@ doble buffer</a>.)</p>
   polvo, disparos), <a href="#zxv_3d_point"><code>zxv_3d_point</code></a>.</li>
 </ul>
 <p><strong>Desde:</strong> SDK 0.11.0; <a href="#zxv_3d_begin_xform"><code>zxv_3d_begin_xform</code></a> y
-<a href="#zxv_3d_point"><code>zxv_3d_point</code></a>, desde la 1.0.0.</p>
+<a href="#zxv_3d_point"><code>zxv_3d_point</code></a>, desde la 0.13.0.</p>
 <h3 id="zxv_3d_max_faces-zxv_3d_max_verts-zxv_3d_face_sides"><code>ZXV_3D_MAX_FACES</code>, <code>ZXV_3D_MAX_VERTS</code>, <code>ZXV_3D_FACE_SIDES</code><a class="ancla" href="#zxv_3d_max_faces-zxv_3d_max_verts-zxv_3d_face_sides" aria-hidden="true">#</a></h3>
 <table>
 <thead>
@@ -3966,7 +3966,7 @@ lados: sus dos colores y sus opciones.</p>
 <tr>
 <td><code>ZXV_3D_DECAL</code></td>
 <td>0x0400</td>
-<td>Va pegada encima de otra (una puerta en una pared): se dibuja justo después de la cara anterior del modelo, así que tiene que ir detrás de la cara en la que está (o detrás de otra calca sobre ella). <code>obj2c.py</code> ya las pone así. Antes de la 1.0.0 se ordenaba por su vértice más cercano, y la de la mitad lejana de una cara inclinada podía quedar tapada.</td>
+<td>Va pegada encima de otra (una puerta en una pared): se dibuja justo después de la cara anterior del modelo, así que tiene que ir detrás de la cara en la que está (o detrás de otra calca sobre ella). <code>obj2c.py</code> ya las pone así. Antes de la 0.13.0 se ordenaba por su vértice más cercano, y la de la mitad lejana de una cara inclinada podía quedar tapada.</td>
 </tr>
 </tbody>
 </table>
@@ -4059,7 +4059,7 @@ hecho a mano.</p>
 <tr>
 <td><code>bsp</code></td>
 <td><code>nfaces</code> parejas de <code>int16_t</code>, o <code>NULL</code></td>
-<td>El árbol de las caras (<a href="#modelos-de-blender-obj2cpy"><code>obj2c.py --bsp</code></a>): por cada cara, la cara de delante de su plano y la de detrás (-1, ninguna); la raíz es la cara 0. Desde la 1.0.0.</td>
+<td>El árbol de las caras (<a href="#modelos-de-blender-obj2cpy"><code>obj2c.py --bsp</code></a>): por cada cara, la cara de delante de su plano y la de detrás (-1, ninguna); la raíz es la cara 0. Desde la 0.13.0.</td>
 </tr>
 </tbody>
 </table>
@@ -4715,7 +4715,7 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&amp;house, where); }
   sin él. Sin material, <code>--default OSCURO,CLARO</code> (1,9: azul).</li>
 <li><code>--mat nombre=oscuro,claro[,two][,flat][,decal]</code> cambia un material;
   <code>--two-sided</code>, todas las caras de los dos lados.</li>
-<li><code>--bsp</code> (desde la 1.0.0) añade el árbol de las caras (<code>NOMBRE_bsp</code> y el
+<li><code>--bsp</code> (desde la 0.13.0) añade el árbol de las caras (<code>NOMBRE_bsp</code> y el
   campo <code>bsp</code> del modelo): ordena las caras por sus planos, partiendo las
   pocas que se cruzan con el plano de otra, y con él <code>zxv_3d</code> dibuja el
   modelo bien desde cualquier lado. No vale con <code>--bas</code>. Sin <code>--bsp</code>, el

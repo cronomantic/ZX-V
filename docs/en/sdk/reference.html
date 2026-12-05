@@ -429,7 +429,7 @@ what it returns is not valid.</p>
 zxv_text_at(0, 23);
 printf(&quot;STACK %u&quot;, (unsigned)zxv_stack_unused());
 </code></pre>
-<p><strong>Since:</strong> SDK 1.0.0.</p>
+<p><strong>Since:</strong> SDK 0.13.0.</p>
 <p><strong>See also:</strong> <a href="index.html#memory">Memory</a>.</p>
 <h3 id="zxv_api_version"><code>zxv_api_version</code><a class="ancla" href="#zxv_api_version" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">uint32_t zxv_api_version(void);
@@ -4051,7 +4051,7 @@ void valley_start(void)
     visits++;                       /* not reset to 0 when the bank reloads */
 }
 </code></pre>
-<p><strong>Since:</strong> SDK 1.0.0; build with <code>tools/zxvbanks.py</code>.</p>
+<p><strong>Since:</strong> SDK 0.13.0; build with <code>tools/zxvbanks.py</code>.</p>
 <p><strong>See also:</strong> <a href="index.html#code-banks-more-code-than-fits-at-once">Code banks</a>.</p>
 <h3 id="code-bank-errors">Code bank errors<a class="ancla" href="#code-bank-errors" aria-hidden="true">#</a></h3>
 <p>A code bank is loaded into its <strong>region</strong> from its bridge, the first time
@@ -8962,7 +8962,7 @@ explained, with examples, in
 </tr>
 <tr>
 <td><code>--bsp</code></td>
-<td>The tree of the faces (<code>NAME_bsp</code>, the model's <code>bsp</code> field): <code>zxv_3d</code> draws the model in the right order from any side. Not with <code>--bas</code>. Since 1.0.0</td>
+<td>The tree of the faces (<code>NAME_bsp</code>, the model's <code>bsp</code> field): <code>zxv_3d</code> draws the model in the right order from any side. Not with <code>--bas</code>. Since 0.13.0</td>
 </tr>
 <tr>
 <td><code>--bas</code></td>

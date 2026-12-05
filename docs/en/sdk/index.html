@@ -390,7 +390,7 @@ clean:
 </code></pre>
 <p>Add your other <code>.c</code> files to <code>SOURCES</code>. The command lines must start with
 a tab, not spaces. <code>STACK_MIN</code> is the stack your program needs, in bytes
-(6 KB if not given, since SDK 1.0.0): if the program grows so much that it
+(6 KB if not given, since SDK 0.13.0): if the program grows so much that it
 does not leave it, it does not link and says so, instead of a variable
 getting corrupted while playing. <code>elf2zxv.py</code> says how much is left when
 it finishes.</p>
@@ -1881,7 +1881,7 @@ extension runs to debug, doesn't link it without the banks:</p>
 <li><strong>A bank's variables start again</strong> every time it loads: initialised ones
   get their value back and the rest are zeroed. What must last or be shared
   goes in the resident part (above), or in the bank's own file marked with
-  <code>ZXV_RESIDENT</code> (from <code>zxv_bank.h</code>, since SDK 1.0.0), which takes it to the
+  <code>ZXV_RESIDENT</code> (from <code>zxv_bank.h</code>, since SDK 0.13.0), which takes it to the
   resident part:</li>
 </ul>
 <p>```c
@@ -2248,6 +2248,22 @@ option), with the operands in variables: fetching them already takes about
 <td><code>memset</code> / <code>memcpy</code> of 1 KB (those of <code>zxvlib.c</code>)</td>
 <td>520 / 1,300 (if source and destination are not equally aligned, <code>memcpy</code> goes byte by byte: about 6,900)</td>
 </tr>
+<tr>
+<td><a href="libraries.html#simple-3d-zxv_3dh"><code>zxv_3d_add</code></a>, with the whole model in view (measured in the emulator)</td>
+<td>About 620 per vertex and 1,100 per face (also those facing away)</td>
+</tr>
+<tr>
+<td><code>zxv_3d_add</code>, with the model cut by an edge of the view</td>
+<td>About 1,000 per vertex and 4,400 per face</td>
+</tr>
+<tr>
+<td><code>zxv_3d_add</code> with the tree of faces (<code>bsp</code>)</td>
+<td>About 350 more per face, and then they need no sorting</td>
+</tr>
+<tr>
+<td><code>zxv_3d_draw</code>, per face</td>
+<td>About 900, plus about 270 per screen row it covers (one of 128 rows, about 36,000)</td>
+</tr>
 </tbody>
 </table>
 <p>And per instruction: a taken jump costs 2 cycles (the one that closes a
@@ -2268,6 +2284,12 @@ speed, with no cache.</p>
   and <code>b</code>, not <code>(int64_t)a * (int64_t)b</code> with either not being so.</li>
 <li><strong>Tables instead of per-pixel maths:</strong> the sine from a table costs 3
   cycles, and <code>zxv_sin</code> 31.</li>
+<li><strong>In 3D, the vertices and faces of the model:</strong> <code>zxv_3d_add</code> looks at
+  all of them, also those facing away, and a model that crosses an edge of
+  the view costs up to three times as much (it has to be clipped). Far away,
+  a model with fewer faces; and when drawing, what counts is how tall each
+  face is on the screen, not its area. A model of 64 vertices and 34 faces,
+  whole in view: about 76,000 cycles (3 % of the frame) before drawing it.</li>
 <li><strong>Many small shapes:</strong> each call to the graphics engine costs about 150
   cycles on top of its work. For many
   points or lines on a video page, write them into it with

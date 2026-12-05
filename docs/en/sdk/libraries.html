@@ -222,7 +222,7 @@ do their arithmetic in <strong>fixed point</strong>: an <code>int32_t</code> in 
 only use those, <code>lib/math.c</code> is not needed.</p>
 <p>The square roots and <code>zxv_atan2</code> are fast: in the emulator, <code>zxv_isqrt</code>
 takes about 20 instructions, <code>zxv_isqrt64</code> about 100 and <code>zxv_atan2</code> about
-200, with one division each (two in <code>zxv_isqrt64</code>). Up to SDK 1.0.0 they
+200, with one division each (two in <code>zxv_isqrt64</code>). Up to SDK 0.12.0 they
 took about 100, between 550 and 730 and between 300 and 480, with the same
 results.</p>
 <pre><code class="language-c">#include &quot;zxv_math.h&quot;
@@ -3895,7 +3895,7 @@ buffering</a>.)</p>
   <a href="#zxv_3d_point"><code>zxv_3d_point</code></a>.</li>
 </ul>
 <p><strong>Since:</strong> SDK 0.11.0; <a href="#zxv_3d_begin_xform"><code>zxv_3d_begin_xform</code></a> and
-<a href="#zxv_3d_point"><code>zxv_3d_point</code></a>, since 1.0.0.</p>
+<a href="#zxv_3d_point"><code>zxv_3d_point</code></a>, since 0.13.0.</p>
 <h3 id="zxv_3d_max_faces-zxv_3d_max_verts-zxv_3d_face_sides"><code>ZXV_3D_MAX_FACES</code>, <code>ZXV_3D_MAX_VERTS</code>, <code>ZXV_3D_FACE_SIDES</code><a class="ancla" href="#zxv_3d_max_faces-zxv_3d_max_verts-zxv_3d_face_sides" aria-hidden="true">#</a></h3>
 <table>
 <thead>
@@ -3973,7 +3973,7 @@ number of sides: its two colours and its options.</p>
 <tr>
 <td><code>ZXV_3D_DECAL</code></td>
 <td>0x0400</td>
-<td>It lies on top of another (a door on a wall): it is drawn right after the previous face of the model, so it must come after the face it is on (or after another decal on that face). <code>obj2c.py</code> already puts them like that. Before 1.0.0 it was sorted by its nearest vertex, and one on the far half of a slanted face could end up hidden.</td>
+<td>It lies on top of another (a door on a wall): it is drawn right after the previous face of the model, so it must come after the face it is on (or after another decal on that face). <code>obj2c.py</code> already puts them like that. Before 0.13.0 it was sorted by its nearest vertex, and one on the far half of a slanted face could end up hidden.</td>
 </tr>
 </tbody>
 </table>
@@ -4067,7 +4067,7 @@ made by hand.</p>
 <tr>
 <td><code>bsp</code></td>
 <td><code>nfaces</code> pairs of <code>int16_t</code>, or <code>NULL</code></td>
-<td>The tree of the faces (<a href="#models-from-blender-obj2cpy"><code>obj2c.py --bsp</code></a>): for each face, the face in front of its plane and the one behind (-1, none); the root is face 0. Since 1.0.0.</td>
+<td>The tree of the faces (<a href="#models-from-blender-obj2cpy"><code>obj2c.py --bsp</code></a>): for each face, the face in front of its plane and the one behind (-1, none); the root is face 0. Since 0.13.0.</td>
 </tr>
 </tbody>
 </table>
@@ -4730,7 +4730,7 @@ void add_house(const zxv_xform *where) { zxv_3d_add(&amp;house, where); }
   (1,9: blue).</li>
 <li><code>--mat name=dark,light[,two][,flat][,decal]</code> changes a material;
   <code>--two-sided</code>, all faces two-sided.</li>
-<li><code>--bsp</code> (since 1.0.0) adds the tree of the faces (<code>NAME_bsp</code> and the
+<li><code>--bsp</code> (since 0.13.0) adds the tree of the faces (<code>NAME_bsp</code> and the
   model's <code>bsp</code> field): it sorts the faces by their planes, splitting the
   few that cross the plane of another, and with it <code>zxv_3d</code> draws the model
   right from any side. Not with <code>--bas</code>. Without <code>--bsp</code>, the field is
