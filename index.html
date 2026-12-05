@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://zx-v.org/img/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The ZX-V logo, the motto "Switch it on. You're in BASIC." and four of its built-in games">
+<meta property="og:image:alt" content="The ZX-V logo, the motto “Switch it on. You're in BASIC.” and four of its built-in games">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
@@ -72,7 +72,7 @@
       <p class="lead">
         ZX-V is a new machine in the spirit of the <strong>ZX Spectrum</strong> —
         not a clone, not an emulator. Bright colours with no colour clash,
-        two AY chips and twelve sample channels, an SD card for a tape, and a <strong>RISC-V</strong> heart
+        two AY chips and twelve sample channels, an SD card instead of tape, and a <strong>RISC-V</strong> heart
         built from two Raspberry Pi Pico 2.
       </p>
       <div class="ctas">
@@ -114,17 +114,17 @@
         <p>Every pixel has its own colour: the Spectrum's palette, or any other, 16 per line from 65,536 (up to 64 on screen). Fades and colour cycling come free.</p>
       </div>
       <div class="feature" style="--c: var(--yellow)">
-        <svg class="icon" viewBox="0 0 11 11"><rect width="11" height="11" fill="#1d1d28"/><path fill="#d7d700" d="M2 3h1v1H2zM3 4h1v1H3zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2zM6 7h3v1H6z"/></svg>
+        <svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#d7d700" d="M2 3h1v1H2zM3 4h1v1H3zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2zM6 7h3v1H6z"/></svg>
         <h3>A real BASIC</h3>
         <p>Compatible with Sinclair BASIC, with a full-screen editor, procedures, structured loops, sprites, tile maps, scrolling and music.</p>
       </div>
       <div class="feature" style="--c: var(--green)">
-        <svg class="icon" viewBox="0 0 11 11"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d700" d="M1 5h1v1H1zM2 3h1v5H2zM3 1h1v9H3zM4 4h1v3H4zM5 2h1v7H5zM6 4h1v3H6zM7 3h1v5H7zM8 5h1v1H8zM9 4h1v3H9z"/></svg>
+        <svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d700" d="M1 5h1v1H1zM2 3h1v5H2zM3 1h1v9H3zM4 4h1v3H4zM5 2h1v7H5zM6 4h1v3H6zM7 3h1v5H7zM8 5h1v1H8zM9 4h1v3H9z"/></svg>
         <h3>Two AY chips and samples</h3>
-        <p>Six AY-3-8912 channels and twelve sample channels in stereo, plus the beeper. Music in <code>.zxm</code>, PT3, MOD, XM and more; WAV sounds; AYFX effects.</p>
+        <p>Six AY-3-8912 channels and twelve sample channels in stereo, plus the beeper. Music in <code>.zxm</code>, PT3, MOD, XM and more, and MIDI converted on the PC; WAV sounds; AYFX effects.</p>
       </div>
       <div class="feature" style="--c: var(--cyan)">
-        <svg class="icon" viewBox="0 0 11 11"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d7d7" d="M3 1h4l2 2v7H3zM4 2v2h1V2zm2 0v2h1V2z"/></svg>
+        <svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d7d7" d="M3 1h4l2 2v7H3zM4 2v2h1V2zm2 0v2h1V2z"/></svg>
         <h3>SD card, not tape</h3>
         <p>Load and save in an instant. It even reads the Spectrum's <code>.TAP</code> and <code>.TZX</code> files. Games and examples come built into the ROM.</p>
       </div>
@@ -144,18 +144,19 @@
         Click one to play it right here, in your browser.</p>
     </div>
     <div class="games">
-      <figure class="game big"><a href="play/route128/?lang=en" target="_blank" rel="noopener"><img src="img/game-route128.png" data-clip="img/clip-route128.webp" alt="A red sports car overtaking another car on a bend through palm trees, with the score and the time at the top" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>Route 128</b><span class="desc">A race against the clock, with bends and blind crests</span></figcaption></a></figure>
-      <figure class="game "><a href="play/gonesilent/?lang=en" target="_blank" rel="noopener"><img src="img/game-gonesilent.png" data-clip="img/clip-gonesilent.webp" alt="A mining colony in 3D under a purple sky, with the status panel below" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>Gone Silent</b><span class="desc">A 3D adventure in an abandoned mining colony</span></figcaption></a></figure>
-      <figure class="game "><a href="play/umbra/?lang=en" target="_blank" rel="noopener"><img src="img/game-umbra.png" data-clip="img/clip-umbra.webp" alt="A stone corridor in 3D, with the map and the oil of the lamp at the bottom" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>Umbra</b><span class="desc">A 3D maze in the dark</span></figcaption></a></figure>
-      <figure class="game "><a href="play/street/?lang=en" target="_blank" rel="noopener"><img src="img/game-street.png" data-clip="img/clip-street.webp" alt="A fighter on a city street, in front of a row of shops" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>Street Justice</b><span class="desc">Brawling through the neighbourhood</span></figcaption></a></figure>
-      <figure class="game "><a href="play/mine/?lang=en" target="_blank" rel="noopener"><img src="img/game-mine.png" data-clip="img/clip-mine.webp" alt="A cave of red earth with boulders and diamonds" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>The Mine</b><span class="desc">Dig for diamonds under falling boulders</span></figcaption></a></figure>
-      <figure class="game "><a href="play/estela/?lang=en" target="_blank" rel="noopener"><img src="img/game-estela.png" data-clip="img/clip-estela.webp" alt="A small spaceship facing a big round boss in space" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>Estela</b><span class="desc">A three-level space shooter</span></figcaption></a></figure>
-      <figure class="game "><a href="play/keep/?lang=en" target="_blank" rel="noopener"><img src="img/game-keep.png" data-clip="img/clip-keep.webp" alt="A dungeon room of blue bricks seen from above, with the hero and some enemies" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>The Keep</b><span class="desc">A four-floor dungeon adventure</span></figcaption></a></figure>
-      <figure class="game big"><a href="play/petitsoccer/?lang=en" target="_blank" rel="noopener"><img src="img/game-petitsoccer.png" data-clip="img/clip-petitsoccer.webp" alt="A goal on a green pitch: GOAL! over the players, and the net behind them" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang zxb">ZX BASIC</span><b>Petit Soccer</b><span class="desc">Seven-a-side football, against the machine or a friend</span></figcaption></a></figure>
-      <figure class="game "><a href="play/chess/?lang=en" target="_blank" rel="noopener"><img src="img/game-chess.png" alt="A blue and cyan chessboard with a game that has just started" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang c">C</span><b>ZXV Chess</b><span class="desc">By ximoKom: against the machine, or for two players</span></figcaption></a></figure>
-      <figure class="game "><a href="play/cascade/?lang=en" target="_blank" rel="noopener"><img src="img/game-cascade.png" data-clip="img/clip-cascade.webp" alt="Coloured gems falling into a blue well" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><figcaption><span class="lang basic">BASIC</span><b>Cascade</b><span class="desc">Line up three gems before the well fills</span></figcaption></a></figure>
+      <figure class="game big"><a href="play/route128/?lang=en" target="_blank" rel="noopener"><img src="img/game-route128.png" width="640" height="480" data-clip="img/clip-route128.webp" alt="A red sports car overtaking another car on a bend through palm trees, with the score and the time at the top" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Route 128</b><span class="desc">A race against the clock, with bends and blind crests</span></span></a></figure>
+      <figure class="game "><a href="play/gonesilent/?lang=en" target="_blank" rel="noopener"><img src="img/game-gonesilent.png" width="640" height="480" data-clip="img/clip-gonesilent.webp" alt="A mining colony in 3D under a purple sky, with the status panel below" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Gone Silent</b><span class="desc">A 3D adventure in an abandoned mining colony</span></span></a></figure>
+      <figure class="game "><a href="play/umbra/?lang=en" target="_blank" rel="noopener"><img src="img/game-umbra.png" width="640" height="480" data-clip="img/clip-umbra.webp" alt="A stone corridor in 3D, with the map and the oil of the lamp at the bottom" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Umbra</b><span class="desc">A 3D maze in the dark</span></span></a></figure>
+      <figure class="game "><a href="play/street/?lang=en" target="_blank" rel="noopener"><img src="img/game-street.png" width="640" height="480" data-clip="img/clip-street.webp" alt="A fighter on a city street, in front of a row of shops" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Street Justice</b><span class="desc">Brawling through the neighbourhood</span></span></a></figure>
+      <figure class="game "><a href="play/mine/?lang=en" target="_blank" rel="noopener"><img src="img/game-mine.png" width="640" height="480" data-clip="img/clip-mine.webp" alt="A cave of red earth with boulders and diamonds" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>The Mine</b><span class="desc">Dig for diamonds under falling boulders</span></span></a></figure>
+      <figure class="game big"><a href="play/alicia/?lang=en" target="_blank" rel="noopener"><img src="img/game-alicia.png" width="640" height="480" data-clip="img/clip-alicia.webp" alt="A garden of smiling flowers drawn above the text of an adventure: where you are, the exits and what you see" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang basic">BASIC</span><b>Alicia a través del espejo</b><span class="desc">By José Luis Cebrián: a text adventure through the looking-glass, in Spanish</span></span></a></figure>
+      <figure class="game big"><a href="play/petitsoccer/?lang=en" target="_blank" rel="noopener"><img src="img/game-petitsoccer.png" width="640" height="480" data-clip="img/clip-petitsoccer.webp" alt="A goal on a green pitch: GOAL! over the players, and the net behind them" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang zxb">ZX BASIC</span><b>Petit Soccer</b><span class="desc">Seven-a-side football, against the machine or a friend</span></span></a></figure>
+      <figure class="game "><a href="play/estela/?lang=en" target="_blank" rel="noopener"><img src="img/game-estela.png" width="640" height="480" data-clip="img/clip-estela.webp" alt="A small spaceship facing a big round boss in space" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Estela</b><span class="desc">A three-level space shooter</span></span></a></figure>
+      <figure class="game "><a href="play/keep/?lang=en" target="_blank" rel="noopener"><img src="img/game-keep.png" width="640" height="480" data-clip="img/clip-keep.webp" alt="A dungeon room of blue bricks seen from above, with the hero and some enemies" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>The Keep</b><span class="desc">A four-floor dungeon adventure</span></span></a></figure>
+      <figure class="game "><a href="play/chess/?lang=en" target="_blank" rel="noopener"><img src="img/game-chess.png" width="640" height="480" data-clip="img/clip-chess.webp" alt="A blue and cyan chessboard with a game that has just started" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>ZXV Chess</b><span class="desc">By ximoKom: against the machine, or for two players</span></span></a></figure>
+      <figure class="game "><a href="play/cascade/?lang=en" target="_blank" rel="noopener"><img src="img/game-cascade.png" width="640" height="480" data-clip="img/clip-cascade.webp" alt="Coloured gems falling into a blue well" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang basic">BASIC</span><b>Cascade</b><span class="desc">Line up three gems before the well fills</span></span></a></figure>
     </div>
-    <p class="more">Also on board: <b>Sentry</b>, <b>Muncher</b>, a platformer and Rock, Paper, Scissors in BASIC; a music player, a demo of the sample channels, a sprite editor and a board test.</p>
+    <p class="more">Also on board: <b>Sentry</b>, <b>Muncher</b>, a platformer and Rock, Paper, Scissors in BASIC; a music player, demos of the sample channels and of code banks, a graphics editor and a board test.</p>
   </div>
 </section>
 
@@ -180,7 +181,7 @@
       </div>
       <div class="level" style="--c: var(--green)">
         <div class="top"><div class="tag">Level 2</div><h3>ZX Basic, compiled</h3>
-          <p>Boriel's ZX Basic compiler targets ZX-V: write BASIC on your PC, get native speed.</p></div>
+          <p>A version of Boriel's ZX Basic compiler that makes programs for ZX-V: write BASIC on your PC, get native speed. <a href="docs/en/zxbasic.html">ZX Basic on ZX-V</a>.</p></div>
 <pre><span class="c">#include</span> <span class="s">&lt;zxv.bas&gt;</span>
 
 <span class="k">GRABSTR</span> <span class="n">1</span>, <span class="n">8</span>, <span class="s">"...ee..."</span>
@@ -189,7 +190,7 @@
       </div>
       <div class="level" style="--c: var(--cyan)">
         <div class="top"><div class="tag">Level 3</div><h3>C with the SDK</h3>
-          <p>RISC-V native programs with GCC, the ROM's sprite and tile engine, and the music player.</p></div>
+          <p>RISC-V native programs with GCC: the ROM's sprite and tile engine, the music player, optional libraries (mode 7, 3D, fades, fonts…) and code banks for bigger games.</p></div>
 <pre><span class="c">#include</span> <span class="s">"zxv_api.h"</span>
 
 <span class="k">int</span> main(<span class="k">void</span>) {
@@ -204,9 +205,9 @@
     <div class="tools">
       <a class="chip" href="docs/en/sdk/graphics.html"><span aria-hidden="true">🎨</span> Graphics editor</a>
       <a class="chip" href="docs/en/sdk/index.html#the-tracker-for-the-pc-zxv-tracker"><span aria-hidden="true">🎵</span> Tracker for AY and samples</a>
-      <a class="chip" href="https://github.com/cronomantic/zxv-vscode"><span aria-hidden="true">🧩</span> VS Code extension</a>
+      <a class="chip" href="https://marketplace.visualstudio.com/items?itemName=cronomantic.zxv"><span aria-hidden="true">🧩</span> VS Code extension</a>
       <a class="chip" href="docs/en/emulator.html#the-basic-debugger"><span aria-hidden="true">🐞</span> BASIC debugger, also on the board</a>
-      <a class="chip" href="docs/en/hardware/firmware.html#loading-programs-from-the-pc-j5"><span aria-hidden="true">📡</span> Run it on the board from the PC</a>
+      <a class="chip" href="docs/en/hardware/firmware.html#loading-programs-from-the-pc-j5"><span aria-hidden="true">📡</span> Run it on the board from the PC, by cable or Wi-Fi</a>
       <a class="chip" href="docs/en/getting-started.html"><span aria-hidden="true">📼</span> Spectrum TAP/TZX files</a>
     </div>
   </div>
@@ -214,47 +215,70 @@
 
 <!-- ============ HARDWARE ============ -->
 <section class="alt" id="hardware">
-  <div class="wrap hw">
+  <div class="wrap">
+  <div class="hw">
     <div>
       <div class="board">
-        <span class="badge">THE REAL THING · ROUTE 128</span>
-        <img src="img/board-running.jpg" width="1000" height="1000" loading="lazy"
-             alt="The ZX-V board on a desk, plugged into a monitor that shows the racing game Route 128 in its demo, with a USB keyboard in front">
+        <span class="badge">REVISION 1.1</span>
+        <img src="img/board-v11.jpg" width="1200" height="984" loading="lazy"
+             alt="Revision 1.1 of the ZX-V board, rendered in 3D: the two Pico 2 in the middle, USB-C, HDMI and audio at the back, the USB-A, the power switch and the LEDs at the front">
       </div>
-      <div class="board">
-        <span class="badge">THE FIRST BOARD</span>
-        <img src="img/board-top.jpg" width="1000" height="1000" loading="lazy"
-             alt="The ZX-V board seen from above: the two Pico 2, ULA and CPU, with the USB-A, HDMI, USB-C, audio, microSD and coin cell holder around them">
+      <div class="gallery">
+        <div class="board">
+          <span class="badge">RUNNING</span>
+          <img src="img/board-running.jpg" width="1000" height="1000" loading="lazy"
+               alt="The ZX-V board on a desk, plugged into a monitor that shows the racing game Route 128 in its demo, with a USB keyboard in front">
+        </div>
+        <div class="board">
+          <span class="badge">REVISION 1</span>
+          <img src="img/board-top.jpg" width="1000" height="1000" loading="lazy"
+               alt="The ZX-V board seen from above: the two Pico 2, ULA and CPU, with the USB-A, HDMI, USB-C, audio, microSD and coin cell holder around them">
+        </div>
+        <div class="board">
+          <span class="badge">THE CASE</span>
+          <img src="img/case-v11.jpg" width="800" height="800" loading="lazy"
+               alt="The 3D-printed case for revision 1.1, opened: the lid with the ZX-V logo lifted above the base, with the board inside">
+        </div>
       </div>
     </div>
     <div>
-      <div class="sec-head" style="margin-bottom:28px">
+      <div class="sec-head" style="margin-bottom:24px">
         <div class="eyebrow">Hardware</div>
         <h2>Two Picos: a CPU and a “ULA”.</h2>
         <p>One Raspberry Pi Pico 2 runs the RISC-V CPU and BASIC; the other draws the
           picture and makes the sound, like the Spectrum's ULA.</p>
-        <p style="margin-top:12px">The board is open hardware (CERN-OHL-W v2): JLCPCB makes it with the small parts
-          already soldered, from the files in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb">the repository</a>, and you
-          solder the two Picos and a few big parts. <a href="docs/en/hardware/board.html">The board guide</a>.</p>
+        <p style="margin-top:12px">The board is open hardware (CERN-OHL-W v2) and you can make it yourself: revision 1.1 uses
+          generic parts you can solder by hand and works with any board maker. <a href="docs/en/hardware/board.html#revision-11-a-reference-design-not-built">The board guide</a>.</p>
       </div>
+      <p class="warn"><b>Revision 1.1 hasn't been made yet.</b> It is a design that passes every check, but nobody has
+        built one so far. The one that works today, the one in the photos, is revision 1: its files are in the
+        repository too.</p>
       <table class="specs">
         <tr><th>CPU</th><td>Hazard3 RISC-V (RV32IMAC) at 144 MHz</td></tr>
         <tr><th>Memory</th><td>240 KB for your programs, plus video RAM</td></tr>
-        <tr><th>Video</th><td>HDMI / DVI, 640×480 at 60 Hz · 256×192 with border</td></tr>
+        <tr><th>Video</th><td>HDMI / DVI, 640×480 at 60 Hz · 256×192 with border, or 512×384</td></tr>
         <tr><th>Sound</th><td>2 × AY-3-8912, 12 sample channels (96 KB, 8-bit or ADPCM) + beeper, stereo over HDMI</td></tr>
-        <tr><th>Storage</th><td>microSD, FAT32 · ROM drive with examples</td></tr>
-        <tr><th>Input</th><td>USB keyboard, gamepads and mouse</td></tr>
+        <tr><th>Storage</th><td>microSD (FAT, FAT32 or exFAT) · ROM drive with examples · a folder on the PC as the <code>EXT:</code> drive</td></tr>
+        <tr><th>Input</th><td>USB keyboard and mouse, up to four gamepads (generic, PlayStation and wired Xbox); up to six devices through a hub</td></tr>
         <tr><th>Clock</th><td>Real-time clock, kept by a coin cell</td></tr>
-        <tr><th>Link</th><td>A UART to send programs from the PC and serve the <code>EXT:</code> drive</td></tr>
+        <tr><th>Link</th><td>A UART, or Wi-Fi with a Pico 2 W as the CPU, to send programs from the PC and serve the <code>EXT:</code> drive</td></tr>
       </table>
-      <ul class="timeline">
-        <li class="done">Emulator and ROM with BASIC<small>Windows, Linux and the browser</small></li>
-        <li class="done">Each Pico's firmware, tested on a breadboard</li>
-        <li class="done">The first board works · November 2026<small>The two Picos together, with <code>boardtest</code></small></li>
-        <li class="done">Open hardware release of the PCB<small>CERN-OHL-W v2, the KiCad design in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb">pcb/</a></small></li>
-        <li class="done">The whole board tested<small>The clock with its coin cell, the microSD card, USB, HDMI and sound</small></li>
-      </ul>
     </div>
+  </div>
+  <div class="make">
+    <h3>Make your own</h3>
+    <p>Everything is in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb">the repository</a>: the KiCad project, the files to make it and the case.</p>
+    <ol class="steps">
+      <li style="--c: var(--green)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d700" d="M1 2h9v1H1zM1 8h9v1H1zM1 3h1v5H1zM9 3h1v5H9zM3 4h2v1H3zM6 4h2v1H6zM3 6h1v1H3zM5 6h3v1H5z"/></svg><span class="n">1</span><h4>Order the board</h4><p>Send the Gerber files to any maker: 100 × 100 mm and two layers, the cheapest size almost everywhere.</p></li>
+      <li style="--c: var(--yellow)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#d7d700" d="M8 1h2v1H8zM7 2h2v1H7zM6 3h2v1H6zM5 4h2v1H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2zM1 9h2v1H1z"/></svg><span class="n">2</span><h4>Solder the parts</h4><p>Every part can be soldered by hand (0805, SOT-23, SOIC) and has two sources. Or order it with the parts on: the lists work with any assembler.</p></li>
+      <li style="--c: var(--cyan)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d7d7" d="M5 1h1v3H5zM3 4h5v1H3zM4 5h3v1H4zM5 6h1v1H5zM2 8h7v1H2zM3 9h1v1H3zM5 9h1v1H5zM7 9h1v1H7z"/></svg><span class="n">3</span><h4>Load the firmware</h4><p>One <code>.uf2</code> file on each Pico, from the PC. Later updates go from the microSD card or from the PC through J5.</p></li>
+    </ol>
+    <div class="chips">
+        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v1.1">The files to make it</a>
+        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v1.1/caja">The 3D-printed case (four M3 screws)</a>
+        <a class="chip" href="docs/en/hardware/board.html">The board guide</a>
+    </div>
+  </div>
   </div>
 </section>
 
@@ -262,15 +286,15 @@
 <section id="download">
   <div class="wrap">
     <div class="sec-head">
-      <div class="eyebrow">Download · <span data-version>v0.12.0</span></div>
+      <div class="eyebrow">Download · <span data-version>v0.13.0</span></div>
       <h2>Get the emulator.</h2>
       <p>Free, with the ROM, the examples and the documentation included.</p>
     </div>
     <div class="dl">
       <a href="https://github.com/cronomantic/ZX-V/releases/latest" style="--c: var(--cyan)"><span class="os">Windows</span><strong>Windows x64</strong><span>Unzip and run. Nothing to install.</span><code>zxv-windows-x64.zip</code></a>
       <a href="https://github.com/cronomantic/ZX-V/releases/latest" style="--c: var(--yellow)"><span class="os">Linux</span><strong>Linux x86-64</strong><span>AppImage or a plain tarball.</span><code>.AppImage · .tar.gz</code></a>
-      <a href="emulator/?lang=en" style="--c: var(--green)"><span class="os">Web</span><strong>In the browser</strong><span>Play now, or download it to use offline.</span><code>zxv-web.zip</code></a>
-      <a href="https://github.com/cronomantic/ZX-V/releases/latest" style="--c: var(--red)"><span class="os">Pico 2</span><strong>Firmware</strong><span>For the two Picos of the real machine; later updates, from the microSD card.</span><code>zxv-uf2.zip</code></a>
+      <a href="https://github.com/cronomantic/ZX-V/releases/latest/download/zxv-web.zip" style="--c: var(--green)"><span class="os">Web</span><strong>In the browser</strong><span>To use it offline: unzip it and open it in your browser.</span><code>zxv-web.zip</code></a>
+      <a href="https://github.com/cronomantic/ZX-V/releases/latest" style="--c: var(--red)"><span class="os">Pico 2</span><strong>Firmware</strong><span>For the two Picos of the real machine; later updates, from the microSD card or from the PC through J5.</span><code>zxv-uf2.zip</code></a>
     </div>
   </div>
 </section>
@@ -290,10 +314,16 @@
         <p>Wrote ZXV Chess, the chess game on the ROM disk: against the machine, or for two players. ximoKom also makes ZX Spectrum games.</p>
         <div class="links"><a href="play/chess/?lang=en">Play ZXV Chess</a><a href="https://ximokom.itch.io/">ximoKom on itch.io</a></div>
       </div>
+      <div class="thank" style="--c: var(--magenta)">
+        <div class="tag">Alicia</div>
+        <h3>José Luis Cebrián</h3>
+        <p>Wrote and drew Alicia a través del espejo, a text adventure in Sinclair BASIC for the Spectrum 128K, and let us bring it to ZX-V's BASIC. It is on the ROM disk, in Spanish like the original.</p>
+        <div class="links"><a href="play/alicia/?lang=en">Play Alicia</a><a href="https://www.ancientbytes.com/alicia/">Alicia on his website</a><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/alicia">The port and the original</a></div>
+      </div>
       <div class="thank" style="--c: var(--green)">
         <div class="tag">ZX Basic</div>
         <h3>José Rodríguez (Boriel)</h3>
-        <p>Wrote ZX Basic, the BASIC compiler for the ZX Spectrum that now also makes programs for ZX-V. Petit Soccer and Stardust are written with it.</p>
+        <p>Wrote ZX Basic, the BASIC compiler for the ZX Spectrum; a version of it makes programs for ZX-V. Petit Soccer and Stardust are written with it.</p>
         <div class="links"><a href="https://zxbasic.readthedocs.io">ZX Basic</a><a href="docs/en/zxbasic.html">ZX Basic on ZX-V</a></div>
       </div>
     </div>

@@ -7,6 +7,25 @@
   <description>Las versiones nuevas de ZX-V, un ordenador de 32 bits para aficionados inspirado en el ZX Spectrum, y sus noticias.</description>
   <language>es</language>
   <item>
+    <title>ZX-V 0.13.0: Más rápida en la placa, un emulador que lleva el tiempo de la placa, música MIDI y un conversor para los programas del Spectrum</title>
+    <link>https://zx-v.org/es/news/#v0.13.0</link>
+    <guid isPermaLink="true">https://zx-v.org/es/news/#v0.13.0</guid>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Más rápida en la placa&lt;/strong&gt;: - el segundo núcleo de la Pico ya no vacía la caché de la flash: los programas que dibujan mucho ganan hasta una sexta parte de cada frame; - la biblioteca de la ROM trabaja por palabras: en el BASIC, 400 &lt;code&gt;PRINT&lt;/code&gt; que desplazan la pantalla pasan de 44 frames a 19; - las líneas se dibujan un 40 % más deprisa (una de 8 píxeles, de 610 ciclos a 355), y cada llamada de dibujo cuesta menos de por sí; - &lt;code&gt;zxv_page.h&lt;/code&gt;: puntos y líneas directamente en la página, sin pasar por la ROM, para los programas que dibujan miles.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;El emulador lleva el tiempo de la placa&lt;/strong&gt;: cuenta los ciclos del núcleo Hazard3 y lo que cuesta ejecutar desde la flash, así que un programa tarda en el emulador lo que tarda en la máquina (las llamadas de dibujo, con un 1 a un 4 % de diferencia).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Especificación 0.4&lt;/strong&gt;: una pulsación rápida de una tecla o de un botón que llega y se va durante un frame largo ya no se pierde (&lt;code&gt;KEY_HITS&lt;/code&gt;, &lt;code&gt;JOYn_HITS&lt;/code&gt;; &lt;code&gt;zxv_input&lt;/code&gt; las usa). Un programa que lo necesite mira &lt;code&gt;zxv_api_version() &amp;gt;= 4&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Música MIDI&lt;/strong&gt;: &lt;code&gt;zxv-music&lt;/code&gt; y &lt;code&gt;zxv-tracker&lt;/code&gt; convierten un &lt;code&gt;.mid&lt;/code&gt; al formato propio de la máquina, &lt;code&gt;.zxm&lt;/code&gt;, o a PT3, con instrumentos de muestras (WAV, ondas, un kit de batería y SoundFonts) y el pitch bend.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Los programas del Spectrum&lt;/strong&gt;: &lt;code&gt;zxv-check --spectrum&lt;/code&gt; convierte los programas en BASIC de un &lt;code&gt;.tap&lt;/code&gt; o un &lt;code&gt;.tzx&lt;/code&gt; que usan trucos con la ROM del Spectrum (&lt;code&gt;RANDOMIZE USR 3582&lt;/code&gt;, &lt;code&gt;PRINT 65536-USR 7962&lt;/code&gt;, &lt;code&gt;LOAD ""&lt;/code&gt; de varios bloques...) y dice lo que no va a funcionar. Una página nueva, &lt;em&gt;Si vienes del Spectrum&lt;/em&gt;, repasa los trucos de entonces.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lo nuevo del BASIC&lt;/strong&gt;: &lt;code&gt;SCROLL LINE&lt;/code&gt; sube el texto de la pantalla una fila; &lt;code&gt;FREE&lt;/code&gt; da los bytes libres; &lt;code&gt;PEEK 23560&lt;/code&gt; (&lt;code&gt;LAST K&lt;/code&gt;) cambia con cada tecla también mientras el programa corre, como en el Spectrum.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Un ejemplo nuevo&lt;/strong&gt;: &lt;em&gt;Alicia a través del espejo&lt;/em&gt;, una aventura de texto en BASIC de José Luis Cebrián, en la unidad &lt;code&gt;ROM:&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;El SDK&lt;/strong&gt;: - la biblioteca 3D va más deprisa (la cámara por matriz, los vértices en 32 bits, sin divisiones de 64 bits) y ordena las caras con un árbol (BSP); - raíces y arcotangentes más rápidas en &lt;code&gt;zxv_math&lt;/code&gt;; &lt;code&gt;memcpy&lt;/code&gt; y &lt;code&gt;memset&lt;/code&gt; por palabras; - macros para la VRAM oculta; &lt;code&gt;ZXV_RESIDENT&lt;/code&gt; para las variables que tienen que durar en un fichero de banco; los bancos de código, sin las funciones que nadie llama; - al compilar se mide la pila que necesita un programa, y se puede parar si baja de un mínimo; - el perfil del emulador dice quién llama a cada función, y &lt;code&gt;--screenshot&lt;/code&gt; espera a lo que teclea &lt;code&gt;--type&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;La placa&lt;/strong&gt;: el diseño de la &lt;strong&gt;revisión 1.1&lt;/strong&gt;, el modelo básico para que cualquiera la monte con piezas genéricas y con cualquier fabricante. No se ha fabricado: es un diseño de referencia.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Arreglos&lt;/strong&gt;: en Gone Silent las paredes de los interiores se dibujan en su orden; Route 128, Umbra y Gone Silent usan las macros nuevas del SDK y el motor gráfico.&lt;/li&gt;
+&lt;li&gt;Con ella sale &lt;strong&gt;ZX Basic v1.19.0-zxv.9&lt;/strong&gt;: &lt;code&gt;POINT3D&lt;/code&gt;, el 3D más rápido de &lt;code&gt;zxv3d.bas&lt;/code&gt; y las pulsaciones de un frame largo en &lt;code&gt;CTRLPRESSED&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 0.12.0: Hasta cuatro mandos, los de Xbox, y un USB que ya no se cuelga</title>
     <link>https://zx-v.org/es/news/#v0.12.0</link>
     <guid isPermaLink="true">https://zx-v.org/es/news/#v0.12.0</guid>

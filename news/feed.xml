@@ -7,6 +7,25 @@
   <description>New versions of ZX-V, a 32-bit hobby computer inspired by the ZX Spectrum, and news about it.</description>
   <language>en</language>
   <item>
+    <title>ZX-V 0.13.0: Faster on the board, an emulator that keeps the board's time, MIDI music, and a converter for Spectrum BASIC programs</title>
+    <link>https://zx-v.org/news/#v0.13.0</link>
+    <guid isPermaLink="true">https://zx-v.org/news/#v0.13.0</guid>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Faster on the board&lt;/strong&gt;: - the Pico's second core no longer empties the flash cache: programs that draw a lot gain up to a sixth of each frame; - the ROM's library works by words: in BASIC, 400 &lt;code&gt;PRINT&lt;/code&gt;s that scroll the screen go from 44 frames to 19; - lines are drawn about 40 % faster (an 8-pixel line, from 610 cycles to 355), and every drawing call has less fixed cost; - &lt;code&gt;zxv_page.h&lt;/code&gt;: points and lines drawn straight into the page, without going through the ROM, for programs that draw thousands of them.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The emulator keeps the board's time&lt;/strong&gt;: it counts the cycles of the Hazard3 core and what it costs to run from the flash, so a program takes in the emulator what it takes on the machine (the drawing calls, within 1 to 4 %).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Specification 0.4&lt;/strong&gt;: a quick key press or button press that comes and goes during a long frame is no longer lost (&lt;code&gt;KEY_HITS&lt;/code&gt;, &lt;code&gt;JOYn_HITS&lt;/code&gt;; &lt;code&gt;zxv_input&lt;/code&gt; uses them). A program that needs it checks &lt;code&gt;zxv_api_version() &amp;gt;= 4&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MIDI music&lt;/strong&gt;: &lt;code&gt;zxv-music&lt;/code&gt; and &lt;code&gt;zxv-tracker&lt;/code&gt; turn a &lt;code&gt;.mid&lt;/code&gt; into the machine's own &lt;code&gt;.zxm&lt;/code&gt; format or into PT3, with sampled instruments (WAV, waves, a drum kit and SoundFonts) and pitch bend.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Spectrum programs&lt;/strong&gt;: &lt;code&gt;zxv-check --spectrum&lt;/code&gt; converts the BASIC programs of a &lt;code&gt;.tap&lt;/code&gt; or &lt;code&gt;.tzx&lt;/code&gt; that use tricks with the Spectrum's ROM (&lt;code&gt;RANDOMIZE USR 3582&lt;/code&gt;, &lt;code&gt;PRINT 65536-USR 7962&lt;/code&gt;, &lt;code&gt;LOAD ""&lt;/code&gt; of several blocks...) and says what will not work. A new page, &lt;em&gt;Coming from the Spectrum&lt;/em&gt;, goes over the tricks of the time.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New in BASIC&lt;/strong&gt;: &lt;code&gt;SCROLL LINE&lt;/code&gt; scrolls the screen text up one row; &lt;code&gt;FREE&lt;/code&gt; gives the free bytes; &lt;code&gt;PEEK 23560&lt;/code&gt; (&lt;code&gt;LAST K&lt;/code&gt;) changes with every key while the program runs, as on the Spectrum.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A new example&lt;/strong&gt;: &lt;em&gt;Alicia a través del espejo&lt;/em&gt;, a text adventure in BASIC by José Luis Cebrián (in Spanish), on the &lt;code&gt;ROM:&lt;/code&gt; drive.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The SDK&lt;/strong&gt;: - the 3D library is faster (the camera by matrix, vertices in 32 bits, without 64-bit divisions) and sorts the faces with a tree (BSP); - faster square roots and arctangents in &lt;code&gt;zxv_math&lt;/code&gt;; &lt;code&gt;memcpy&lt;/code&gt; and &lt;code&gt;memset&lt;/code&gt; by words; - macros for the hidden VRAM; &lt;code&gt;ZXV_RESIDENT&lt;/code&gt; for variables that must last in a code bank file; code banks without the functions nobody calls; - the build measures the stack a program needs, and can stop if it is below a minimum; - the emulator's profile shows who calls each function, and &lt;code&gt;--screenshot&lt;/code&gt; waits for what &lt;code&gt;--type&lt;/code&gt; types.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The board&lt;/strong&gt;: the design of &lt;strong&gt;revision 1.1&lt;/strong&gt;, the basic model for anyone to build with generic parts and any manufacturer. It has not been built: it is a reference design.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fixes&lt;/strong&gt;: in Gone Silent the walls of the interiors are drawn in the right order; Route 128, Umbra and Gone Silent use the new SDK macros and the drawing engine.&lt;/li&gt;
+&lt;li&gt;Together with it, &lt;strong&gt;ZX Basic v1.19.0-zxv.9&lt;/strong&gt;: &lt;code&gt;POINT3D&lt;/code&gt;, the faster 3D of &lt;code&gt;zxv3d.bas&lt;/code&gt;, and the presses in a long frame for &lt;code&gt;CTRLPRESSED&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 0.12.0: Up to four gamepads, Xbox controllers, and a USB that no longer hangs</title>
     <link>https://zx-v.org/news/#v0.12.0</link>
     <guid isPermaLink="true">https://zx-v.org/news/#v0.12.0</guid>
