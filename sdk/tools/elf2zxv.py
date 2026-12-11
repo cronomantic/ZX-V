@@ -6,7 +6,12 @@ imagen contigua.
 
 Uso: elf2zxv.py ENTRADA.elf SALIDA.zxv [--name NOMBRE] [--mode 0|1]
                 [--stack DIRECCIÓN] [--screen PANTALLA]
-                [--bank NOMBRE=FICHERO ...] [--pack]
+                [--bank NOMBRE=FICHERO ...] [--pack] [@FICHERO ...]
+
+Con @FICHERO, los argumentos que lleva FICHERO (D222), separados por
+espacios, tabuladores o saltos de línea, y entre comillas dobles los que
+llevan alguno: para cuando la orden no cabe en una línea (32.767 caracteres
+en Windows).
 
 La pantalla de carga es un PNG (de 256 x 192, 512 x 384 o el cuadro con el
 borde) o la primera pantalla de un .gfx (png2gfx.py --screen, zxv-gfx).
@@ -21,6 +26,7 @@ inglés.
 """
 import argparse
 import os
+import shlex
 import struct
 import sys
 import zlib
@@ -128,6 +134,39 @@ def load_segments(data):
     return entry, segs
 
 
+ARGS_FILE_DEPTH = 8                     # @FICHERO dentro de @FICHERO, como mucho
+
+
+def args_files(argv, depth=0):
+    """Los argumentos, con cada @FICHERO cambiado por lo que lleva (D222):
+    separados por espacios, tabuladores o saltos de línea, entre comillas
+    dobles si llevan alguno, y la \\ como está (las rutas de Windows). Para
+    las órdenes que no caben en una línea (32.767 caracteres en Windows)."""
+    out = []
+    for arg in argv:
+        if not arg.startswith("@") or len(arg) == 1:
+            out.append(arg)
+            continue
+        if depth >= ARGS_FILE_DEPTH:
+            raise SystemExit("elf2zxv: " + tr("{}: too many nested @files", "{}: demasiados @FICHERO uno dentro de otro").format(arg))
+        try:
+            with open(arg[1:], encoding="utf-8-sig") as f:
+                text = f.read()
+        except OSError as e:
+            raise SystemExit("elf2zxv: " + "{}: {}".format(arg, e.strerror))
+        lex = shlex.shlex(text, posix=True)
+        lex.whitespace_split = True
+        lex.quotes = '"'
+        lex.escape = ""
+        lex.commenters = ""
+        try:
+            words = list(lex)
+        except ValueError:
+            raise SystemExit("elf2zxv: " + tr("{}: unclosed quotes", "{}: unas comillas sin cerrar").format(arg))
+        out += args_files(words, depth + 1)
+    return out
+
+
 def address(v):
     return int(v, 0)
 
@@ -158,7 +197,9 @@ def main():
     ap.add_argument("--pack", action="store_true",
                     help=tr("compress each bank (deflate) when it gets smaller",
                             "comprime cada banco (deflate) si así ocupa menos"))
-    a = ap.parse_args()
+    ap.epilog = tr("@FILE: the arguments in FILE, separated by blanks (also @FILE inside it).",
+                   "@FICHERO: los argumentos que lleva FICHERO, separados por blancos (también @FICHERO dentro).")
+    a = ap.parse_args(args_files(sys.argv[1:]))
 
     with open(a.elf, "rb") as f:
         elf = f.read()

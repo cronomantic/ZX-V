@@ -329,7 +329,8 @@ cambios:
   (220 µF + 22 µF).
 - **Un reinicio más firme:** un condensador de 100 nF en cada extremo de la
   línea del reinicio.
-- **Un LED rojo de encendido** (`POWER`) junto al interruptor.
+- **Un LED rojo de encendido** (`POWER`) junto al interruptor; el del enlace
+  (`LINK`) pasa a ser azul.
 - **Los pads de depuración (SWD) de cada Pico, unidos a la otra**, para que
   una Pico pueda reprogramar a la otra por su puerto de depuración.
 - **Pensada para una caja impresa en 3D:** los conectores llegan a la cara de

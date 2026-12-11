@@ -35,7 +35,7 @@ elsewhere: `LOAD "platformer"` loads it, and `RUN` starts it.
 | Keys | Joystick |
 |---|---|
 | O, P or the cursor keys: walk | Left and right |
-| Q, Space or cursor up: jump | Up or fire |
+| Q, Space or cursor up: jump | Button 1 (not up, so walking on a diagonal does not jump) |
 
 ## How it is made
 

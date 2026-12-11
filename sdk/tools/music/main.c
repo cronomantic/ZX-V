@@ -305,7 +305,7 @@ int main(int argc, char **argv)
             }
             bad = zxms_from_midi(s, in, n, &o, &waves, say, (void *)src);
             zxm_midi_waves_free(&waves);
-        } else if (!bad && n >= 8 && !memcmp(in, ZXM_MAGIC, 8)) {
+        } else if (!bad && n >= 8 && (!memcmp(in, ZXM_MAGIC, 8) || !memcmp(in, ZXM_MAGIC_01, 8))) {   /* 01: la 0.13.0 */
             bad = zxms_load(s, in, n);
         } else if (!bad) {
             bad = zxms_from_pt3(s, in, n, say, (void *)src);

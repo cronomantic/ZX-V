@@ -35,7 +35,7 @@
 static int es;
 #define TR(en, sp)  (es ? (sp) : (en))
 
-static zxv_dirent_t files[MAX_FILES];
+static zxv_dirent files[MAX_FILES];
 static int nfiles, sel, top;
 
 /* Un módulo (o dos de un TurboSound) de hasta 120 KB. Un .vgz usa lo que
@@ -45,7 +45,7 @@ static uint8_t bank[0x8000];
 static uint8_t afx[0x2000];
 static int song_size, bank_n, bank_page;
 static char song_name[64], bank_name[64];
-static zxv_music_info_t info;
+static zxv_music_info info;
 static int loop = 1, on_ay2, paused;
 
 /* --- Texto ------------------------------------------------------------------- */
@@ -108,7 +108,7 @@ static int ext(const char *name, const char *e)
     return !*dot && !*e;
 }
 
-static int wanted(const zxv_dirent_t *e)
+static int wanted(const zxv_dirent *e)
 {
     static const char *const exts[] = { "zxm", "pt3", "pt2", "stc", "asc", "psg", "vgm", "vgz", "afb", "afx" };
     if (e->attr & ZXV_ATTR_DIR)
@@ -248,7 +248,7 @@ static void play_song(void)
 
 static void open_file(void)
 {
-    zxv_dirent_t *e = &files[sel];
+    zxv_dirent *e = &files[sel];
     if (e->attr & ZXV_ATTR_DIR) {
         zxv_dir_change(e->name);
         read_dir();
@@ -257,20 +257,20 @@ static void open_file(void)
     }
     if (ext(e->name, "afb")) {
         int n = zxv_file_load(e->name, bank, sizeof bank);
-        bank_n = n > 0 ? zxv_sfx_bank(bank, n) : 0;
+        bank_n = n > 0 ? zxv_music_sfx_bank(bank, n) : 0;
         bank_page = 0;
         cat(bank_name, e->name);
     } else if (ext(e->name, "afx")) {
         int n = zxv_file_load(e->name, afx, sizeof afx);
         if (n > 0)
-            zxv_sfx_play_data(afx, n, ZXV_SFX_AUTO);
+            zxv_music_sfx_play_data(afx, n, ZXV_MUSIC_SFX_AUTO);
     } else {
         zxv_music_stop();
         int n = zxv_file_load(e->name, song, sizeof song);
         song_size = 0;
         uint32_t used = ((uint32_t)n + 3) & ~3u;
         zxv_music_work(n > 0 && used + 32768 <= sizeof song ? song + used : 0);
-        if (n > 0 && zxv_music_info(song, n, &info) != ZXV_MUSIC_NONE) {
+        if (n > 0 && zxv_music_get_info(song, n, &info) != ZXV_MUSIC_NONE) {
             song_size = n;
             cat(song_name, e->name);
             play_song();
@@ -319,7 +319,7 @@ int main(void)
             play_song();
             draw_info();
         } else if (k >= '0' && k <= '9' && bank_n) {
-            zxv_sfx_play(bank_page * 10 + (k == '0' ? 9 : k - '1'), ZXV_SFX_AUTO);
+            zxv_music_sfx_play(bank_page * 10 + (k == '0' ? 9 : k - '1'), ZXV_MUSIC_SFX_AUTO);
         } else if (k == ',' && bank_page > 0) {
             bank_page--;
             draw_info();
@@ -336,7 +336,7 @@ int main(void)
         }
     }
     zxv_music_stop();
-    zxv_sfx_stop(ZXV_SFX_AUTO);
+    zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);
     for (int i = 0; i < 10; i++) {          /* que salga el silencio */
         zxv_music_update();
         zxv_wait_vblank();

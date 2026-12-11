@@ -46,7 +46,7 @@ It is also on the machine's ROM disk: `LOAD "ROM:mine"`.
   every 500 points. Losing in a bonus cave costs no life.
 - **On the title,** left and right choose the starting cave among the first
   four.
-- **High score** in `SD:mine.sav`, with the `zxv_save` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:mine.txt` of earlier versions) (on the card, even if the game was loaded
+- **High score** in `SD:mine.sav`, with the `zxv_save.h` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:mine.txt` of earlier versions) (on the card, even if the game was loaded
   from `ROM:`, which cannot be written to). Leaving a game with Esc also
   counts. Without a card, it lasts for the session.
 - **Demo:** if nothing is touched on the title screen, after 12 seconds an
@@ -60,13 +60,14 @@ It is also on the machine's ROM disk: `LOAD "ROM:mine"`.
 | Cursor keys or OPQA | D-pad | Move (and dig, collect, push) |
 | Space or M + direction | Button 1 or 2 + direction | Dig or collect without moving |
 | Enter | Start | Pause |
-| Esc | | To the title; on the title, to BASIC |
+| Esc | Select | To the title; on the title, to BASIC |
 
 ## How it is made
 
 | File | |
 |---|---|
 | `mine.h` | What the parts share: sizes, tiles, sprites, sound |
+| `logo.c`, `logo.h` | The title logo, made with [`ttf2gfx.py`](../../../docs/en/sdk/graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy) and the Sancreek font in [`logo/`](logo) (OFL licence); to remake it, `make logos` in `sdk/` |
 | `cave.h`, `cave.c` | The rules of the cave and the demo's autopilot, with nothing from the machine (it also compiles on the host) |
 | `caves.c` | The twelve caves, drawn with characters |
 | `draw.c` | The screen: double buffering, the 5 × 7 font (with accents and Ñ) and the sprites |

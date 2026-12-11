@@ -41,7 +41,7 @@ También está en el disco ROM de la máquina: `LOAD "ROM:umbra"`.
   mientras lo miras).
 - **Puntos** por cada runa (más en los niveles de más adelante), por los
   frascos y por cada nivel superado, más el aceite que te quede. **Récord**
-  en `SD:umbra.sav`, con la biblioteca `zxv_save` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:umbra.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue desde `ROM:`).
+  en `SD:umbra.sav`, con la biblioteca `zxv_save.h` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:umbra.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue desde `ROM:`).
 - **Demostración:** sin tocar nada en el título, a los 12 segundos un piloto
   automático juega: va a por la runa más cercana, a por aceite cuando le
   falta y a la puerta cuando está abierta.
@@ -52,12 +52,12 @@ También está en el disco ROM de la máquina: `LOAD "ROM:umbra"`.
 | Cursor arriba o Q | Arriba | Andar |
 | Cursor abajo o A | Abajo | Atrás |
 | Cursores izquierda y derecha, u O y P | Izquierda y derecha | Girar |
-| Z y X | | De lado, a la izquierda y a la derecha |
+| Z y X | L y R | De lado, a la izquierda y a la derecha |
 | M | Botón 2 | El mapa |
 | Espacio | Botón 1 | Empezar |
-| Intro | Start | Pausa |
+| Enter | Start | Pausa |
 | S | | La música, sí o no |
-| Esc | | Al título; en el título, al BASIC |
+| Esc | Select | Al título; en el título, al BASIC |
 
 ## Sus niveles, sus gráficos y su sonido, a tu gusto
 
@@ -144,6 +144,7 @@ segundo AY; la música, en el primero.
 | Fichero | |
 |---|---|
 | `umbra.h` | Lo que comparten las partes: tamaños, las celdas, los objetos y las sombras, el sonido |
+| `logo.c`, `logo.h` | El logotipo del título, con su paleta para la tabla 3, hecho con [`ttf2gfx.py`](../../../docs/es/sdk/graphics.md#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy) y la fuente Eater de [`logo/`](logo) (licencia OFL); para rehacerlo, `make logos` en `sdk/` |
 | `video.c` | La pantalla: doble buffer, las tablas de colores, la fuente de 5 × 7 y los sprites |
 | `art.c` | Los gráficos y los niveles de `umbra.gfx` (con `zxv_gfxfile.h`) |
 | `view.c` | La vista en 3D: las paredes, el suelo y el techo, las paletas de cada nivel, la niebla y los objetos |
@@ -171,6 +172,8 @@ segundo AY; la música, en el primero.
     ojos de las sombras y diez más. Los 4 últimos son solo para el techo o
     solo para el suelo. Son hasta 36 colores a la vez en la pantalla: 16 en
     el marcador y 20 en la vista.
+  - En el título, la franja de arriba (las líneas 0 a 51) va con la tabla 3,
+    con la paleta del logotipo (`logo.c`): el degradado verde y su contorno.
   - Al empezar un nivel, sus paletas se eligen con los colores que usan sus
     dibujos (contados al cargar `umbra.gfx`) a cada distancia de la
     lámpara, con el peso de lo que se ve cada uno. Los colores de cerca que

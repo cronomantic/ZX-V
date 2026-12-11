@@ -45,7 +45,7 @@ También está en el disco ROM de la máquina: `LOAD "ROM:mine"`.
   cada 500 puntos. En las cuevas de premio no se pierden vidas.
 - **En el título,** izquierda y derecha eligen la cueva de salida entre las
   cuatro primeras.
-- **Récord** en `SD:mine.sav`, con la biblioteca `zxv_save` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:mine.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
+- **Récord** en `SD:mine.sav`, con la biblioteca `zxv_save.h` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:mine.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
   desde `ROM:`, que no se puede escribir). Salir de la partida con Esc
   también cuenta. Sin tarjeta, dura lo que la sesión.
 - **Demostración:** sin tocar nada en el título, a los 12 segundos un
@@ -58,14 +58,15 @@ También está en el disco ROM de la máquina: `LOAD "ROM:mine"`.
 |---|---|---|
 | Cursores o OPQA | Cruceta | Moverse (y cavar, coger, empujar) |
 | Espacio o M + dirección | Botón 1 o 2 + dirección | Cavar o coger sin moverse |
-| Intro | Start | Pausa |
-| Esc | | Al título; en el título, al BASIC |
+| Enter | Start | Pausa |
+| Esc | Select | Al título; en el título, al BASIC |
 
 ## Cómo está hecho
 
 | Fichero | |
 |---|---|
 | `mine.h` | Lo que comparten las partes: tamaños, tiles, sprites, sonido |
+| `logo.c`, `logo.h` | El logotipo del título, hecho con [`ttf2gfx.py`](../../../docs/es/sdk/graphics.md#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy) y la fuente Sancreek de [`logo/`](logo) (licencia OFL); para rehacerlo, `make logos` en `sdk/` |
 | `cave.h`, `cave.c` | Las reglas de la cueva y el piloto automático de la demostración, sin nada de la máquina (se compila también en el anfitrión) |
 | `caves.c` | Las doce cuevas, dibujadas con caracteres |
 | `draw.c` | La pantalla: doble buffer, la fuente de 5 × 7 (con los acentos y la Ñ) y los sprites |

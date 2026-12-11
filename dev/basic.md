@@ -461,7 +461,8 @@ Si no existe: `X Label not found`. Las etiquetas no cambian al renumerar.
   en 512×384 y 256×768 solo se ve con el scroll hacia abajo.
 - **Doble buffer:** `SCREEN 1: CLS: …dibujar…: PAGE 1: SCREEN 0: …` y así
   sucesivamente.
-- Los informes y `INPUT` salen en la página que se ve.
+- Los informes salen en la página que se ve; `INPUT`, en la de dibujo (la de
+  `SCREEN`).
 - **El editor también usa la página 1.** Cuando un programa vuelve a usarla
   (con `PAGE 1` o `SCREEN 1`), se redibuja a partir de sus sombras: el texto
   se recupera tal cual; los gráficos, con el color de tinta de cada celda.

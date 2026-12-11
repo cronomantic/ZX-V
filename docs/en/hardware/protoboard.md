@@ -215,7 +215,7 @@ extension cable):
 
 D+ and D− go straight to the Pico, or through a 22 Ω resistor each (the PCB
 has them); no other resistors are needed. Plug in a keyboard, or a hub with the
-keyboard, a mouse and one or two gamepads.
+keyboard, a mouse and up to four gamepads.
 
 ## The clock (optional)
 

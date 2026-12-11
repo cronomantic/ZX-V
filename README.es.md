@@ -48,7 +48,7 @@ es [zx-v.org](https://zx-v.org/es/).
 | `zxv-web.zip` | La versión web: descomprímela y abre `index.html` (no hace falta servidor) |
 | `zxv-uf2.zip` | El firmware de las dos Pico de la máquina real |
 
-Ábrelo y estás en el BASIC. Escribe esto, pulsando Intro tras cada línea:
+Ábrelo y estás en el BASIC. Escribe esto, pulsando Enter tras cada línea:
 
 ```
 10 FOR i=1 TO 8: CIRCLE INK i;128,88,i*10: NEXT i

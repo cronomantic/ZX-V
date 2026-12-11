@@ -609,7 +609,7 @@ ModuleChannels moduleChannels(const std::vector<uint8_t> &data)
 
 int loadTune(const std::vector<uint8_t> &data, Tune &t, Warnings &w, TuneFormat *format, uint64_t channels)
 {
-    if (data.size() >= 8 && !std::memcmp(data.data(), ZXM_MAGIC, 8)) {
+    if (data.size() >= 8 && (!std::memcmp(data.data(), ZXM_MAGIC, 8) || !std::memcmp(data.data(), ZXM_MAGIC_01, 8))) {
         Zxms z;
         zxms_free(&z.s);
         if (zxms_load(&z.s, data.data(), data.size()))

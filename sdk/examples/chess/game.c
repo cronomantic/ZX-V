@@ -113,7 +113,7 @@ static const void *load_sprite(const zxv_gfxfile *f, int num, int w, int h)
 {
     static uint32_t pix[1024 / 4];              /* sus píxeles, en líneas alineadas */
     zxv_bitmap b;
-    uint32_t n = zxv_gfxf_sprite(f, num, &b, pix, sizeof pix);
+    uint32_t n = zxv_gfxfile_sprite(f, num, &b, pix, sizeof pix);
 
     if (!n || n > sizeof pix || (w && (b.w != w || b.h != h)))
         bad_gfx("piezas 0-11, de 24x24; puntero 12", "pieces 0-11, 24x24; pointer 12");
@@ -138,7 +138,7 @@ static void make_pieces(void)
     if (n >= 0)
         size = (uint32_t)n;
 #endif
-    if (!zxv_gfxf_open(&f, GFX_DATA, size))
+    if (!zxv_gfxfile_open(&f, GFX_DATA, size))
         bad_gfx("no vale", "not valid");
     pool_used = 0;
     for (int i = 0; i < 12; i++)
@@ -372,13 +372,14 @@ enum { B_OK = 1, B_BACK = 2, B_UNDO = 4, B_NEW = 8, B_MENU = 16, B_CLICK = 32, B
 
 typedef struct {
     int dx, dy;                                 /* movimiento (con repetición) */
+    int vheld;                                  /* arriba o abajo, pulsados ahora */
     unsigned ev;                                /* B_...: pulsaciones nuevas */
     int mx, my;                                 /* el puntero del ratón */
     int moved;                                  /* el ratón se ha movido */
     int wheel;                                  /* la rueda desde el frame anterior */
 } input_t;
 
-static zxv_mouse_t mouse;
+static zxv_mouse mouse;
 static int mouse_vis;                           /* el puntero se ve (desde que se mueve el ratón) */
 
 static int held(unsigned hid)
@@ -412,6 +413,7 @@ static void input_read(input_t *in)
     }
     in->dx = fire[1] - fire[0];
     in->dy = fire[3] - fire[2];
+    in->vheld = dir[2] || dir[3];
 
     unsigned now = 0;
     if (held(K_ENTER) || held(K_SPACE) || (joy & ZXV_JOY_FIRE1))
@@ -927,7 +929,10 @@ static int menu(void)
             sound(SND_SELECT);
             dirty = 1;
         }
-        if (in.dx) {                            /* izquierda y derecha: el tablero si está enfocado; si no, el nivel */
+        /* Izquierda y derecha: el tablero si está enfocado; si no, el nivel. No
+         * mientras se sube o se baja, para que una diagonal de la cruceta no
+         * cambie el nivel sin querer (D229). */
+        if (in.dx && !in.vheld) {
             if (menu_pos == menu_n + 1)
                 board_d = in.dx;
             else
@@ -945,8 +950,8 @@ static int menu(void)
             sound(SND_SELECT);
             dirty = 1;
         }
-        if (ev & B_BACK)
-            return 0;
+        if (ev & B_BACK)                        /* atrás: a la partida empezada, si la hay; si no, al BASIC (D229) */
+            return menu_items[0] == M_CONTINUE;
         if (ev & B_OK) {
             if (menu_pos == menu_n + 1) {       /* Intro en el selector de tablero: el siguiente */
                 board_sel = (board_sel + 1) % N_BOARDS;

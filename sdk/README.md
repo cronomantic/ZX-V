@@ -28,6 +28,7 @@ machine's specification as "spec §N": that is [dev/spec.md](../dev/spec.md)
 | `tools/music/` | `zxv-music`, which converts PT3, TurboSound, MOD, S3M, XM and MIDI to `.zxm` (and to PT3; no Qt): `cmake -S sdk/tools/music -B build-music` |
 | `tools/link/` | `zxv-link` and `zxv-link-gui` (with a window, Qt 6), which send programs from the PC to the board through its J5 header and run them; `zxv-link serve --folder` serves a folder as the machine's `EXT:` drive (`extserve.c`, the reference server): `cmake -S sdk/tools/link -B build-link` |
 | `tools/png2gfx.py` | Turns PNG images into `.gfx` graphics files for BASIC (`LOAD "x" GRAPHICS`) |
+| `tools/ttf2gfx.py` | Titles and logos from TrueType fonts: in C (`zxv_bitmap`), `.gfx` or PNG; needs Pillow. The example games' titles, with `make logos` |
 | `tools/mkweb.py` | Makes a web page with only your game, for itch.io or your website ([docs](../docs/en/sdk/web.md)) |
 | `examples/` | `hello`, `asmhello` (in assembly), `graphics`, `scroll`, `digital`, `files`, `boardtest`, `player` (a music and effects player), `samples` (the sample channels), `fases` (data and code banks) and `gfxedit` (a graphics editor), and eight complete games: `estela` (Estela), `route128` (Route 128), `mine` (The Mine), `street` (Street Justice), `umbra` (Umbra), `keep` (The Keep), `chess` (ZXV Chess, by ximoKom) and `gonesilent` (Gone Silent), each with its README |
 

@@ -46,14 +46,14 @@ Everything is in the `sdk` folder of the repository.
 | File | Contents |
 |---|---|
 | `include/zxv.h` | Addresses, registers and constants of the machine, as `#define`, so it also works in assembly (`.S` files); and, outside assembly, [`zxv_stack_unused`](#zxv_stack_unused) |
-| `include/zxv_api.h` | The API as `static inline` C functions, which call the ROM through the [API table](#api-function-numbers); the sample channels, the mouse pointer (`zxv_mouse_t`) and the types `zxv_dirent_t` and `zxv_clock_t`. Includes `zxv.h`, `<stdint.h>` and `<stddef.h>` (so `NULL` and `size_t` are available) |
+| `include/zxv_api.h` | The API as `static inline` C functions, which call the ROM through the [API table](#api-function-numbers); the sample channels, the mouse pointer (`zxv_mouse`) and the types `zxv_dirent` and `zxv_clock`. Includes `zxv.h`, `<stdint.h>` and `<stddef.h>` (so `NULL` and `size_t` are available) |
 | `include/zxv_gfx.h` | The [graphics engine](#graphics-engine): types, constants and functions. Includes `zxv_api.h` (define `ZXV_GFX_NO_API` first to get only the types and constants) |
 | `include/zxv_page.h` | [Points and lines written into the page](#drawing-on-the-page-zxv_pageh), without calling the ROM: header only, inline functions. Includes `zxv.h` |
 | `include/zxv_gfxfile.h`, `gfxfile.c` | Reads [`.gfx` graphics files](#gfx-graphics-files) (from `zxv-gfx`, the ROM's editor and `png2gfx.py`): sprites, tiles, maps and textures, in the `zxv_gfx.h` formats, and screens |
 | `include/zxv_music.h`, `music/` | [Music and effects](#music-and-effects): the own `.zxm` format, PT3, TurboSound, PT2, STC, ASC, PSG and VGM modules, and AYFX effects |
 | `include/zxv_bank.h`, `zxvbank.c` | Data [banks](#banks): `zxv_bank_load` and `zxv_bank_size` |
 | `zxvbankcode.c` | Code banks: what the bridges and `zxv_bank_preload` do. `tools/zxvbanks.py` links it; there is no need to add it by hand |
-| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_VERSION`, for example `"0.13.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.0.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` and `DIR` for picolibc's `<dirent.h>` |
 | `lib/` and its headers | The [optional libraries](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` and `lib/font_rom.c`) and `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | The machine's sound, the same code that plays in the Pico ULA, in the emulator and in `zxv-tracker`: the two AY chips (`aysynth`), the twelve sample channels (`smpsynth`, with the ADPCM encoder `smp_adpcm_encode`) and the mix (`sndsynth`, with the registers of `sndregs.h`) |
@@ -70,6 +70,7 @@ Everything is in the `sdk` folder of the repository.
 | `tools/zxvbanks.py` | Builds a program with code banks: compiles each bank separately, generates the bridges, links and calls `elf2zxv.py` |
 | `tools/zxvbanks-gdb.py` | For GDB: loads and drops the symbols of each code bank as the banks are loaded on the machine |
 | `tools/png2gfx.py` | Converts PNG images into a `.gfx` graphics file |
+| `tools/ttf2gfx.py` | Draws a title or a logo with a TrueType or OpenType font and saves it in C, in a `.gfx` or as a PNG (see [Titles and logos](graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy); needs Pillow) |
 | `tools/obj2c.py` | Converts an `.obj` model (Blender and almost every 3D program) into C for `zxv_3d.h` |
 | `tools/fontconv.py` | Converts bitmap fonts (Spectrum `.ch8`, `.psf`, `.bdf`, `.hex`, dumps...) into C for `zxv_font.h` |
 | `tools/mkweb.py` | The web page of a single game (see [Publishing your game on the web](web.md)) |
@@ -102,9 +103,10 @@ Everything is in the `sdk` folder of the repository.
   registers take effect at the next VBLANK.
 - Each entry says **since** which version of the machine specification it
   exists and, if it is an API function, its number. A program that uses
-  something from specification 0.2 or 0.3 must check the ROM's version
+  something from specification 0.2 or later must check the ROM's version
   first: see [`zxv_api_version`](#zxv_api_version). A function the ROM
-  does not have does nothing and returns −1; what arrived with 0.3
+  does not have does nothing and returns `ZXV_E_NOSYS` (−1 with a ROM from
+  before specification 1.0); what arrived with 0.3
   (`JOY2`, `JOY3`, fire 4, L and R) reads 0 on an older ROM. What arrived
   in a ROM later than the first published version (0.4.0) says so too:
   "ROM 0.6.0 or later".
@@ -270,10 +272,12 @@ The version of the machine specification that the ROM the program runs on
 meets. It is what says which functions and which system variables there
 are.
 
-**Returns:** `major << 16 | minor`. The current ROM gives **4** (version
-0.4); earlier ones, 3 (0.3), 2 (0.2) or 1 (0.1). It is the same as the system variable
-`ZXV_SV_VERSION`. `ZXV_SPEC_VERSION` (4) is the version of the headers you
-compile with, not that of the machine.
+**Returns:** `major << 16 | minor`. The current ROM gives **0x10000**
+(version 1.0, the frozen one, since ZX-V 1.0); earlier ones, 4 (0.4), 3
+(0.3), 2 (0.2) or 1 (0.1). It is the same as the system variable
+`ZXV_SV_VERSION`. `ZXV_SPEC_VERSION` (0x10000) is the version of the
+headers you compile with, not that of the machine. Always compare with the
+one you need (`>=`), never for equality: a later 1.x gives more.
 
 **Errors:** none.
 
@@ -286,11 +290,14 @@ and the banks give `ZXV_E_ACCESS`. The same with what arrived with 0.3 (`JOY2`,
 `JOY3`, fire 4, L and R): with an older ROM it reads 0. And with what
 arrived with 0.4 (the presses, `ZXV_I_KEY_HITS` and `ZXV_I_JOY0_HITS` to
 `ZXV_I_JOY3_HITS`): with an older ROM they do not change (`zxv_input.h`
-checks it by itself). Specification 0.4 is that of ZX-V 0.13.0 and later;
-0.3, that of 0.12.0; 0.2, that of 0.11.0; 0.1, that of the earlier ones.
+checks it by itself). Specification 1.0 is that of ZX-V 1.0 and later
+(it brings `ZXV_E_NOSYS` for the functions that are not there and `.zxv`
+headers longer than 72 bytes); 0.4, that of 0.13.0; 0.3, that of 0.12.0;
+0.2, that of 0.11.0; 0.1, that of the earlier ones. What 1.0 has, every
+1.x has.
 
-**The ZX-V version is not this.** `ZXV_VERSION` (from `zxv_version.h`, for
-example `"0.13.0"`) is the version of the ZX-V programs (the ROM, the
+**The ZX-V version is not this.** `ZXV_RELEASE` (from `zxv_version.h`, for
+example `"1.0.0"`) is the version of the ZX-V programs (the ROM, the
 emulator and the firmware, which are released together) this SDK came out
 with. It is a fixed string compiled into your program: it does not say
 which ROM the machine has, and many ZX-V versions meet the same
@@ -316,8 +323,8 @@ if (zxv_api_version() >= 2)         /* specification 0.2 or later */
 |---|---|---|
 | `ZXV_FRAME_HZ` | 60 | Frames per second (the VBLANKs) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Reference speed of the processor (Hz); the real one is in the system variable `ZXV_SV_CPU_HZ` |
-| `ZXV_SPEC_VERSION` | 4 | Version of the specification of these headers (0.4) |
-| `ZXV_VERSION` | `"0.13.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_SPEC_VERSION` | 0x10000 | Version of the specification of these headers (1.0) |
+| `ZXV_RELEASE` | `"1.0.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Screen and text
 
@@ -407,7 +414,7 @@ for (;;) {
 ### `zxv_cls`
 
 ```c
-void zxv_cls(int colour);
+void zxv_cls(int color);
 ```
 
 Fills the drawing page with a colour and moves the text cursor to the top
@@ -417,7 +424,7 @@ left. It does not change the text colours.
 
 | Parameter | Values | What it is |
 |---|---|---|
-| `colour` | 0–15 | The colour ([the palette](#palette)). Only the low 4 bits count. |
+| `color` | 0–15 | The colour ([the palette](#palette)). Only the low 4 bits count. |
 
 In mode 0 with the virtual playfield (`ZXV_V_VSIZE`) it fills the whole
 virtual page.
@@ -440,7 +447,7 @@ zxv_cls(1);                         /* all blue */
 ### `zxv_plot`
 
 ```c
-void zxv_plot(int x, int y, int colour);
+void zxv_plot(int x, int y, int color);
 ```
 
 Sets one pixel of the drawing page. It is simple and slow: to draw a lot,
@@ -451,7 +458,7 @@ use the [graphics engine](#graphics-engine).
 | Parameter | Values | What it is |
 |---|---|---|
 | `x`, `y` | inside the page | The pixel, counting from the top left. A point outside the page is not drawn (it is not an error). |
-| `colour` | 0–15 | The colour. Only the low 4 bits count. |
+| `color` | 0–15 | The colour. Only the low 4 bits count. |
 
 **Returns:** nothing.
 
@@ -708,7 +715,7 @@ if (j & ZXV_JOY_FIRE1)
 **See also:** [`zxv_key_get`](#zxv_key_get),
 [`zxv_input.h`](libraries.md#keyboard-and-gamepads-at-once-zxv_inputh).
 
-### The mouse: `zxv_mouse_t`, `zxv_mouse_init`, `zxv_mouse_update`
+### The mouse: `zxv_mouse`, `zxv_mouse_init`, `zxv_mouse_update`
 
 ```c
 typedef struct {
@@ -717,10 +724,10 @@ typedef struct {
     uint8_t buttons;            /* bits 0-2: left, right and middle */
     uint16_t rx, ry;            /* internal: the counters at the last call */
     uint8_t rw;
-} zxv_mouse_t;
+} zxv_mouse;
 
-void zxv_mouse_init(zxv_mouse_t *p, int x, int y);
-void zxv_mouse_update(zxv_mouse_t *p, int w, int h);
+void zxv_mouse_init(zxv_mouse *p, int x, int y);
+void zxv_mouse_update(zxv_mouse *p, int w, int h);
 ```
 
 A pointer in pixels that follows the USB mouse, like `MOUSE` in BASIC.
@@ -746,7 +753,7 @@ without a mouse, the pointer does not move.
 **Example**
 
 ```c
-zxv_mouse_t m;
+zxv_mouse m;
 zxv_mouse_init(&m, ZXV_MODE0_W / 2, ZXV_MODE0_H / 2);
 for (;;) {
     zxv_mouse_update(&m, ZXV_MODE0_W, ZXV_MODE0_H);
@@ -1357,7 +1364,7 @@ The essentials:
 ### Modules
 
 ```c
-int zxv_music_info(const void *data, uint32_t size, zxv_music_info_t *info);
+int zxv_music_get_info(const void *data, uint32_t size, zxv_music_info *info);
 int zxv_music_play(const void *data, uint32_t size, int flags);
 void zxv_music_stop(void);
 void zxv_music_samples(uint32_t base, int slot);
@@ -1421,19 +1428,19 @@ if (zxv_music_play(song, song_len, ZXV_MUSIC_LOOP) == ZXV_MUSIC_NONE)
 **Since:** SDK 0.6.0; `.zxm` and VGM, since 0.10.0.
 
 **See also:** [`zxv_music_update`](#zxv_music_update),
-[`zxv_music_stop`](#zxv_music_stop), [`zxv_music_info`](#zxv_music_info).
+[`zxv_music_stop`](#zxv_music_stop), [`zxv_music_get_info`](#zxv_music_get_info).
 
-#### `zxv_music_info`
+#### `zxv_music_get_info`
 
 ```c
-int zxv_music_info(const void *data, uint32_t size, zxv_music_info_t *info);
+int zxv_music_get_info(const void *data, uint32_t size, zxv_music_info *info);
 
 typedef struct {
     int format;                 /* ZXV_MUSIC_... */
     int chips;                  /* the AY chips it uses (below) */
     char title[33];
     char author[33];
-} zxv_music_info_t;
+} zxv_music_info;
 ```
 
 Says what a module is, without playing it: its format, the AY chips it
@@ -1462,8 +1469,8 @@ a known one.
 **Example**
 
 ```c
-zxv_music_info_t mi;
-if (zxv_music_info(song, song_len, &mi) != ZXV_MUSIC_NONE) {
+zxv_music_info mi;
+if (zxv_music_get_info(song, song_len, &mi) != ZXV_MUSIC_NONE) {
     zxv_print_str(mi.title);
     zxv_print_str(mi.chips == 3 ? " (two AYs)\n" : "\n");
 }
@@ -1827,12 +1834,12 @@ zxv_ay_event(t, 10, 15);            /* ...and yours, in order */
 ### AYFX effects
 
 ```c
-int zxv_sfx_bank(const void *data, uint32_t size);
-int zxv_sfx_play(int n, int channel);
-int zxv_sfx_play_data(const void *data, uint32_t size, int channel);
-void zxv_sfx_stop(int channel);
-void zxv_sfx_channels(int mask);
-int zxv_sfx_playing(int channel);
+int zxv_music_sfx_bank(const void *data, uint32_t size);
+int zxv_music_sfx_play(int n, int channel);
+int zxv_music_sfx_play_data(const void *data, uint32_t size, int channel);
+void zxv_music_sfx_stop(int channel);
+void zxv_music_sfx_channels(int mask);
+int zxv_music_sfx_playing(int channel);
 ```
 
 The effects of AYFX Editor (an `.afb` bank or a single `.afx` effect), 50
@@ -1844,13 +1851,13 @@ covers it while it plays. They play with
 Like the music functions, they give no errors: one that cannot do what it
 is asked does nothing, or says so in what it returns.
 
-#### `zxv_sfx_bank`
+#### `zxv_music_sfx_bank`
 
 ```c
-int zxv_sfx_bank(const void *data, uint32_t size);
+int zxv_music_sfx_bank(const void *data, uint32_t size);
 ```
 
-Sets the effect bank (`.afb`) for `zxv_sfx_play`. It must stay in memory
+Sets the effect bank (`.afb`) for `zxv_music_sfx_play`. It must stay in memory
 while it is used.
 
 **Parameters**
@@ -1867,17 +1874,17 @@ while it is used.
 **Example**
 
 ```c
-int n = zxv_sfx_bank(effects, effects_len);
+int n = zxv_music_sfx_bank(effects, effects_len);
 ```
 
 **Since:** SDK 0.6.0.
 
-**See also:** [`zxv_sfx_play`](#zxv_sfx_play).
+**See also:** [`zxv_music_sfx_play`](#zxv_music_sfx_play).
 
-#### `zxv_sfx_play`
+#### `zxv_music_sfx_play`
 
 ```c
-int zxv_sfx_play(int n, int channel);
+int zxv_music_sfx_play(int n, int channel);
 ```
 
 Plays an effect of the bank on a channel, from the start. If that channel
@@ -1888,10 +1895,10 @@ already had an effect, it replaces it with this one.
 | Parameter | Values | What it is |
 |---|---|---|
 | `n` | 0 to the bank's count − 1 | The effect. |
-| `channel` | 0–5, or `ZXV_SFX_AUTO` | The channel. `ZXV_SFX_AUTO` (or any negative value): a free one of those of [`zxv_sfx_channels`](#zxv_sfx_channels) or, if there is none, the one that has been playing longest. |
+| `channel` | 0–5, or `ZXV_MUSIC_SFX_AUTO` | The channel. `ZXV_MUSIC_SFX_AUTO` (or any negative value): a free one of those of [`zxv_music_sfx_channels`](#zxv_music_sfx_channels) or, if there is none, the one that has been playing longest. |
 
 **Returns:** the channel, or −1 if the effect does not exist, if `channel`
-is above 5 or if no channel is chosen for `ZXV_SFX_AUTO`.
+is above 5 or if no channel is chosen for `ZXV_MUSIC_SFX_AUTO`.
 
 **Errors:** none; see [AYFX effects](#ayfx-effects).
 
@@ -1899,21 +1906,21 @@ is above 5 or if no channel is chosen for `ZXV_SFX_AUTO`.
 
 ```c
 if (shot)
-    zxv_sfx_play(0, ZXV_SFX_AUTO);
+    zxv_music_sfx_play(0, ZXV_MUSIC_SFX_AUTO);
 ```
 
 **Since:** SDK 0.6.0.
 
-**See also:** [`zxv_sfx_play_data`](#zxv_sfx_play_data),
-[`zxv_sfx_stop`](#zxv_sfx_stop).
+**See also:** [`zxv_music_sfx_play_data`](#zxv_music_sfx_play_data),
+[`zxv_music_sfx_stop`](#zxv_music_sfx_stop).
 
-#### `zxv_sfx_play_data`
+#### `zxv_music_sfx_play_data`
 
 ```c
-int zxv_sfx_play_data(const void *data, uint32_t size, int channel);
+int zxv_music_sfx_play_data(const void *data, uint32_t size, int channel);
 ```
 
-Like `zxv_sfx_play`, with a single effect (`.afx`) instead of one from the
+Like `zxv_music_sfx_play`, with a single effect (`.afx`) instead of one from the
 bank. It must stay in memory while it plays.
 
 **Parameters**
@@ -1922,7 +1929,7 @@ bank. It must stay in memory while it plays.
 |---|---|---|
 | `data` | | The effect (`.afx`), whole in memory, and it must stay there while it plays. |
 | `size` | bytes | Its size. With 0 it plays nothing. |
-| `channel` | 0–5, or `ZXV_SFX_AUTO` | As in [`zxv_sfx_play`](#zxv_sfx_play). |
+| `channel` | 0–5, or `ZXV_MUSIC_SFX_AUTO` | As in [`zxv_music_sfx_play`](#zxv_music_sfx_play). |
 
 **Returns:** the channel, or −1 (`size` 0, `channel` above 5 or no
 channels).
@@ -1932,25 +1939,25 @@ channels).
 **Example**
 
 ```c
-zxv_sfx_play_data(explosion, explosion_len, 2);
+zxv_music_sfx_play_data(explosion, explosion_len, 2);
 ```
 
 **Since:** SDK 0.6.0.
 
-#### `zxv_sfx_stop`
+#### `zxv_music_sfx_stop`
 
 ```c
-void zxv_sfx_stop(int channel);
+void zxv_music_sfx_stop(int channel);
 ```
 
-Stops the effect on a channel (0–5), or all of them with `ZXV_SFX_AUTO`
+Stops the effect on a channel (0–5), or all of them with `ZXV_MUSIC_SFX_AUTO`
 (or any negative value).
 
 **Parameters**
 
 | Parameter | Values | What it is |
 |---|---|---|
-| `channel` | 0–5, or `ZXV_SFX_AUTO` | The channel; `ZXV_SFX_AUTO` (or any negative value), all of them. One above 5 stops nothing. |
+| `channel` | 0–5, or `ZXV_MUSIC_SFX_AUTO` | The channel; `ZXV_MUSIC_SFX_AUTO` (or any negative value), all of them. One above 5 stops nothing. |
 
 **Returns:** nothing.
 
@@ -1959,21 +1966,21 @@ Stops the effect on a channel (0–5), or all of them with `ZXV_SFX_AUTO`
 **Example**
 
 ```c
-zxv_sfx_stop(ZXV_SFX_AUTO);         /* silence all effects */
+zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);         /* silence all effects */
 ```
 
 **Since:** SDK 0.6.0.
 
-#### `zxv_sfx_channels`
+#### `zxv_music_sfx_channels`
 
 ```c
-void zxv_sfx_channels(int mask);
+void zxv_music_sfx_channels(int mask);
 ```
 
-Chooses the channels for `ZXV_SFX_AUTO`: bit *n*, channel *n* (only bits
+Chooses the channels for `ZXV_MUSIC_SFX_AUTO`: bit *n*, channel *n* (only bits
 0–5 count). By default, those of the AY the music does not use (all six if
 there is no music or if it uses both chips); once you call it, it no
-longer goes back to that: `zxv_sfx_channels(0x3F)` gives all six.
+longer goes back to that: `zxv_music_sfx_channels(0x3F)` gives all six.
 
 **Parameters**
 
@@ -1988,32 +1995,32 @@ longer goes back to that: `zxv_sfx_channels(0x3F)` gives all six.
 **Example**
 
 ```c
-zxv_sfx_channels(1 << 2 | 1 << 5); /* the effects, on the C channels of both AYs */
+zxv_music_sfx_channels(1 << 2 | 1 << 5); /* the effects, on the C channels of both AYs */
 ```
 
 **Since:** SDK 0.6.0.
 
-#### `zxv_sfx_playing`
+#### `zxv_music_sfx_playing`
 
 ```c
-int zxv_sfx_playing(int channel);
+int zxv_music_sfx_playing(int channel);
 ```
 
 **Parameters**
 
 | Parameter | Values | What it is |
 |---|---|---|
-| `channel` | 0–5, or `ZXV_SFX_AUTO` | The channel; `ZXV_SFX_AUTO` (or any negative value), any of them. One above 5 gives 0. |
+| `channel` | 0–5, or `ZXV_MUSIC_SFX_AUTO` | The channel; `ZXV_MUSIC_SFX_AUTO` (or any negative value), any of them. One above 5 gives 0. |
 
 **Returns:** 1 if an effect is playing on the channel (0–5), or on any,
-with `ZXV_SFX_AUTO` (or any negative value); 0 if not.
+with `ZXV_MUSIC_SFX_AUTO` (or any negative value); 0 if not.
 
 **Errors:** none; see [AYFX effects](#ayfx-effects).
 
 **Example**
 
 ```c
-while (zxv_sfx_playing(ZXV_SFX_AUTO)) {     /* let the explosion finish */
+while (zxv_music_sfx_playing(ZXV_MUSIC_SFX_AUTO)) {     /* let the explosion finish */
     zxv_music_update();
     zxv_wait_vblank();
 }
@@ -2031,7 +2038,7 @@ while (zxv_sfx_playing(ZXV_SFX_AUTO)) {     /* let the explosion finish */
 | `ZXV_MUSIC_ZXM`, `_VGM` | 7, 8 | The own format (`.zxm`: the two AYs and the sample channels); a VGM (`.vgm` or `.vgz`) with AY chips |
 | `ZXV_MUSIC_LOOP`, `ZXV_MUSIC_AY2` | 1, 2 | Options of `zxv_music_play` |
 | `ZXV_MUSIC_AHEAD_US` | 35000 | How far ahead the music goes, in µs |
-| `ZXV_SFX_AUTO` | −1 | A free channel (or all of them) |
+| `ZXV_MUSIC_SFX_AUTO` | −1 | A free channel (or all of them) |
 | `ZXV_MUSIC_BIT(f)` | `1u << f` | A format's bit in `ZXV_MUSIC_FORMATS` |
 | `ZXV_MUSIC_FORMATS` | `0x1FE` | The formats the library recognises ([below](#zxv_music_formats)) |
 
@@ -2058,7 +2065,7 @@ ones it wants, and link only their files:
 
 A module in another format gives `ZXV_MUSIC_NONE` from
 [`zxv_music_play`](#zxv_music_play) and
-[`zxv_music_info`](#zxv_music_info), like an unknown one.
+[`zxv_music_get_info`](#zxv_music_get_info), like an unknown one.
 
 **Values:** 0 to `0x1FE`; bit 0 does not count.
 
@@ -2365,13 +2372,13 @@ itself).
 ### `zxv_file_stat`
 
 ```c
-int zxv_file_stat(const char *name, zxv_dirent_t *e);
+int zxv_file_stat(const char *name, zxv_dirent *e);
 
 typedef struct {
     char name[64];              /* zero-terminated */
     uint32_t size;              /* in bytes (0 for a folder) */
     uint32_t attr;              /* ZXV_ATTR_DIR (bit 0): it is a folder */
-} zxv_dirent_t;
+} zxv_dirent;
 ```
 
 Says whether a file or folder exists, and its name, its size and whether
@@ -2400,7 +2407,7 @@ The same 72 bytes described for assembly: `ZXV_DIRENT_SIZE` (72),
 **Example**
 
 ```c
-zxv_dirent_t e;
+zxv_dirent e;
 if (zxv_file_stat("game.sav", &e) == 0 && !(e.attr & ZXV_ATTR_DIR))
     saved_game = e.size > 0;
 ```
@@ -2461,7 +2468,7 @@ int zxv_dir_make(const char *name);             /* create a folder */
 int zxv_dir_change(const char *name);           /* change the current folder */
 int zxv_dir_current(char *buf, uint32_t len);   /* the current folder */
 int zxv_dir_open(const char *name);             /* open a folder to list it */
-int zxv_dir_read(int d, zxv_dirent_t *e);       /* the next entry */
+int zxv_dir_read(int d, zxv_dirent *e);       /* the next entry */
 int zxv_dir_close(int d);                       /* close it */
 ```
 
@@ -2607,7 +2614,7 @@ Opens a folder to list it with `zxv_dir_read`.
 #### `zxv_dir_read`
 
 ```c
-int zxv_dir_read(int d, zxv_dirent_t *e);
+int zxv_dir_read(int d, zxv_dirent *e);
 ```
 
 Gives the next entry of an open folder (a file or a folder), in
@@ -2634,7 +2641,7 @@ card, hidden entries or entries with an invalid name do not appear
 **Example**
 
 ```c
-zxv_dirent_t e;
+zxv_dirent e;
 int d = zxv_dir_open("");
 if (d >= 0) {
     while (zxv_dir_read(d, &e) == 1) {
@@ -2685,7 +2692,7 @@ or on `EXT:` without a server, is closed all the same and gives 0.
 | `ZXV_MAX_FILES` | 8 | Files open at once (per drive) |
 | `ZXV_MAX_DIRS` | 4 | Folders open at once (per drive) |
 | `ZXV_ATTR_DIR` | 0x01 | Attribute: folder |
-| `ZXV_DIRENT_SIZE`, `ZXV_DE_NAME`, `_SIZE`, `_ATTR` | 72, 0, 64, 68 | `zxv_dirent_t` for assembly |
+| `ZXV_DIRENT_SIZE`, `ZXV_DE_NAME`, `_SIZE`, `_ATTR` | 72, 0, 64, 68 | `zxv_dirent` for assembly |
 
 ## Banks
 
@@ -2841,14 +2848,14 @@ with `tools/zxvbanks.py`.
 
 **See also:** [Code bank errors](#code-bank-errors).
 
-### `ZXV_RESIDENT`
+### `ZXV_BANK_RESIDENT`
 
 ```c
-#define ZXV_RESIDENT    __attribute__((section(".data.zxv_resident")))
+#define ZXV_BANK_RESIDENT    __attribute__((section(".data.zxv_resident")))
 ```
 
 A code bank's variables go back to their initial value each time the bank
-is loaded. One marked `ZXV_RESIDENT` does not: `tools/zxvbanks.py` puts it
+is loaded. One marked `ZXV_BANK_RESIDENT` does not: `tools/zxvbanks.py` puts it
 in the resident part, even if it is declared in the bank's file. Outside a
 bank it changes nothing.
 
@@ -2865,7 +2872,7 @@ last is better in the resident part. `zxvbanks.py` warns about a bank's
 #include "zxv_bank.h"
 
 /* valley.c, bank "valley": how many times you have been through the valley. */
-ZXV_RESIDENT static int visits;
+ZXV_BANK_RESIDENT static int visits;
 
 void valley_start(void)
 {
@@ -2932,10 +2939,10 @@ typedef struct {
     uint16_t year;                      /* 2000-2099 */
     uint8_t month, day, hour, min, sec;
     uint8_t wday;                       /* 1 Monday ... 7 Sunday (set by clock_get) */
-} zxv_clock_t;
+} zxv_clock;
 
-int zxv_clock_get(zxv_clock_t *c);
-int zxv_clock_set(const zxv_clock_t *c);
+int zxv_clock_get(zxv_clock *c);
+int zxv_clock_set(const zxv_clock *c);
 ```
 
 Read and set the date and time of the machine's clock: local time,
@@ -2975,7 +2982,7 @@ For assembly: `ZXV_CLOCK_SIZE` (8) and the offsets `ZXV_CK_YEAR` (0),
 **Example**
 
 ```c
-zxv_clock_t c;
+zxv_clock c;
 if (zxv_clock_get(&c) == 0 && c.month == 12 && c.day == 25)
     put_on_christmas_hat();
 ```
@@ -3208,7 +3215,7 @@ typedef struct {            /* a tile map */
 typedef struct {            /* a mode 7 texture */
     const uint8_t *texels;  /* 1 byte per texel (0-15), row by row */
     uint8_t log2size;       /* side = 2^log2size (1 to 10) */
-    uint8_t wrap;           /* not 0: repeats; 0: outside is colour 'out' */
+    uint8_t wrap;           /* not 0: repeats; 0: outside is color 'out' */
     uint8_t out;
     uint8_t flags;          /* ZXV_M7_TRANSPARENT; formerly 'reserved', 0 */
 } zxv_m7tex;
@@ -3258,6 +3265,7 @@ its attributes (the `ZXV_CELL_*` constants, below).
 | `ZXV_CELL_PRIO` | 0x8000 | Cell: priority (for the `zxv_map_draw` filter) |
 | `ZXV_MAP_ALL`, `ZXV_MAP_BACK`, `ZXV_MAP_FRONT` | 0, 1, 2 | `zxv_map_draw` filter: all cells, only those without priority, only those with it |
 | `ZXV_M7_TRANSPARENT` | 0x01 | `zxv_m7tex.flags`: colour 8 of the texture (and `out` if it is 8) is not drawn. Since specification 0.2 |
+| `ZXV_SPR_SIZE(w, h)` | 8 + h × ⌈w / 8⌉ × 8 | The bytes of a prepared sprite of w × h ([`zxv_spr_prepare`](#zxv_spr_prepare)); it will not grow in any 1.x. Since 1.0 |
 
 Angles (`zxv_m7cam.angle`, `zxv_m7aff.angle`) are in turns of 0x10000:
 0x4000 is a quarter turn. The maths library,
@@ -3462,7 +3470,7 @@ behaviour](#graphics-engine) and in the table below.
 
 ```c
 for (int i = 0; i < 16; i++)
-    zxv_gfx_line(128, 191, i * 17, 0, i);       /* a fan with the 16 colours */
+    zxv_gfx_line(128, 191, i * 17, 0, i);       /* a fan with the 16 colors */
 ```
 
 **Since:** specification 0.1 · API function no. 43.
@@ -3676,11 +3684,11 @@ behaviour](#graphics-engine) and in the table below.
 
 ```c
 static const uint8_t check[8] = { 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55 };
-zxv_gfx_pattern(check, 0);              /* checkerboard of the shape's colour and black */
+zxv_gfx_pattern(check, 0);              /* checkerboard of the shape's color and black */
 zxv_gfx_rect(16, 16, 96, 64, 2);
 zxv_gfx_pattern(check, ZXV_CLEAR);      /* here, what is underneath shows between the dots */
 zxv_gfx_circle(160, 100, 40, 6, 1);
-zxv_gfx_pattern(0, 0);                  /* plain colour again */
+zxv_gfx_pattern(0, 0);                  /* plain color again */
 ```
 
 **Since:** specification 0.2 · API function no. 56.
@@ -3719,7 +3727,7 @@ graphics engine.
 ```c
 typedef struct {
     uint8_t *pix;               /* the first byte of the page */
-    int stride;                 /* bytes per line: 128 in mode 0, 256 in mode 1 */
+    int stride;                 /* bytes per line, the width / 2: 128 in 256 × 192, 256 in mode 1 or 512 × 384, 512 in 1024 × 192 */
     int x0, y0, x1, y1;         /* the clip: x0 to x1 - 1 and y0 to y1 - 1 */
 } zxv_page;
 ```
@@ -3929,7 +3937,7 @@ behaviour](#graphics-engine) and in the table below.
 static uint32_t strip_pix[64 * 16 / 8];         /* 4 frames of 16 x 16 */
 const zxv_bitmap strip = { (uint8_t *)strip_pix, 32, 64, 16, 0 };
 int f = 2, x = 100, y = 80;
-/* Frame f, facing left, without its colour 8. */
+/* Frame f, facing left, without its color 8. */
 zxv_gfx_blit(&strip, f * 16, 0, 16, 16, x, y, ZXV_FLIP_H | ZXV_BLIT_TRANSPARENT);
 ```
 
@@ -3937,7 +3945,7 @@ zxv_gfx_blit(&strip, f * 16, 0, 16, 16, x, y, ZXV_FLIP_H | ZXV_BLIT_TRANSPARENT)
 
 **See also:** [`zxv_gfx_target`](#zxv_gfx_target),
 [`zxv_spr_prepare`](#zxv_spr_prepare),
-[`zxv_gfxf_sprite`](#zxv_gfxf_sprite).
+[`zxv_gfxfile_sprite`](#zxv_gfxfile_sprite).
 
 ### Sprites
 
@@ -3969,7 +3977,8 @@ size first.
 
 **Returns:** the size of the sprite in bytes, 8 + h × ⌈w / 8⌉ × 8 (264
 for a 16 × 16 one), whether it wrote it or not; 0 if it cannot be
-prepared.
+prepared. It is `ZXV_SPR_SIZE(w, h)` (since 1.0), and no 1.x will go
+above it: to reserve its room, aligned to 4, `static uint32_t spr[ZXV_SPR_SIZE(16, 16) / 4];`.
 
 **Errors:** none: what is out of range is handled as in the [common
 behaviour](#graphics-engine) and in the table below.
@@ -3995,18 +4004,18 @@ if (n && n <= sizeof ship)
 **Since:** specification 0.1 · API function no. 36.
 
 **See also:** [`zxv_spr_draw`](#zxv_spr_draw),
-[`zxv_gfxf_sprite`](#zxv_gfxf_sprite),
+[`zxv_gfxfile_sprite`](#zxv_gfxfile_sprite),
 [Graphics: sprites](graphics.md#sprites).
 
 ### `zxv_spr_draw`
 
 ```c
-void zxv_spr_draw(const void *spr, int x, int y, int flags, const uint8_t *colours);
+void zxv_spr_draw(const void *spr, int x, int y, int flags, const uint8_t *colors);
 ```
 
 Draws a prepared sprite with its top left corner at (x, y). Transparent
-pixels show what is underneath. With `colours`, it is **recoloured**:
-each pixel of colour *c* is drawn as `colours[c]`, without changing the
+pixels show what is underneath. With `colors`, it is **recoloured**:
+each pixel of colour *c* is drawn as `colors[c]`, without changing the
 transparent ones (an 8 in the table is drawn as colour 8, not as
 transparent). Without mirroring or recolouring and wholly inside
 horizontally, it takes a faster path.
@@ -4018,7 +4027,7 @@ horizontally, it takes a faster path.
 | `spr` | a sprite from `zxv_spr_prepare` | The sprite. |
 | `x`, `y` | any integer | Where its corner goes. |
 | `flags` | `ZXV_FLIP_H`, `ZXV_FLIP_V`, combined, or 0 | Mirroring. Other bits do not count. |
-| `colours` | a table of 16 bytes (0–15), or `NULL` | The recolouring. `NULL`: as it is. Of each byte its 4 low bits are used. |
+| `colors` | a table of 16 bytes (0–15), or `NULL` | The recolouring. `NULL`: as it is. Of each byte its 4 low bits are used. |
 
 **Returns:** nothing.
 
@@ -4040,7 +4049,7 @@ for (int i = 0; i < 16; i++)
     red[i] = (uint8_t)i;
 red[5] = 2;                                     /* cyan (5) shows as red (2) */
 zxv_spr_draw(ship, 120, 90, 0, NULL);           /* as it is */
-zxv_spr_draw(ship, 150, 90, ZXV_FLIP_H, red);   /* the other way round and another colour */
+zxv_spr_draw(ship, 150, 90, ZXV_FLIP_H, red);   /* the other way round and another color */
 ```
 
 **Since:** specification 0.1 · API function no. 37.
@@ -4051,7 +4060,7 @@ zxv_spr_draw(ship, 150, 90, ZXV_FLIP_H, red);   /* the other way round and anoth
 ### `zxv_spr_draw_scaled`
 
 ```c
-void zxv_spr_draw_scaled(const void *spr, int x, int y, int w, int h, int flags, const uint8_t *colours);
+void zxv_spr_draw_scaled(const void *spr, int x, int y, int w, int h, int flags, const uint8_t *colors);
 ```
 
 Draws a prepared sprite stretched or shrunk to `w` × `h` pixels, with its
@@ -4071,7 +4080,7 @@ and costs about three times as much as a sprite of its final size.
 | `x`, `y` | any integer | Where the corner goes. |
 | `w`, `h` | 1–4096 | The size it is drawn at. |
 | `flags` | `ZXV_FLIP_H`, `ZXV_FLIP_V`, or 0 | Mirroring, as in `zxv_spr_draw`. |
-| `colours` | a table of 16 bytes, or `NULL` | The recolouring, as in `zxv_spr_draw`. |
+| `colors` | a table of 16 bytes, or `NULL` | The recolouring, as in `zxv_spr_draw`. |
 
 **Returns:** nothing.
 
@@ -4206,7 +4215,7 @@ zxv_map_draw(&map, scroll_x, 0, 0, 0, 256, 192, ZXV_MAP_ALL);
 **Since:** specification 0.1 · API function no. 39.
 
 **See also:** [`zxv_map_cell`](#zxv_map_cell),
-[`zxv_gfxf_map`](#zxv_gfxf_map), [`zxv_m7_draw_map`](#zxv_m7_draw_map),
+[`zxv_gfxfile_map`](#zxv_gfxfile_map), [`zxv_m7_draw_map`](#zxv_m7_draw_map),
 the [`zxv_mapmove.h`](libraries.md#moving-through-a-tile-map-zxv_mapmoveh)
 library.
 
@@ -4327,7 +4336,7 @@ since specification 0.2).
 
 **See also:** [`zxv_m7_camera`](#zxv_m7_camera),
 [`zxv_m7_affine`](#zxv_m7_affine), [`zxv_m7_draw_map`](#zxv_m7_draw_map),
-[`zxv_gfxf_texture`](#zxv_gfxf_texture),
+[`zxv_gfxfile_texture`](#zxv_gfxfile_texture),
 [`FLOOR`](../basic/reference.md#floor) in BASIC.
 
 ### `zxv_m7_draw_map`
@@ -4512,13 +4521,13 @@ program. The objects in the file are not aligned, so each function copies
 its object into `buf`, which must be aligned to 4, and **returns the bytes
 `buf` needs**, whether it copied them or not. If `buf` is `NULL` or `room`
 is smaller, it copies nothing: that is how you ask for the size. If the
-object is not there, or `zxv_gfxf_open` did not accept the file, it
+object is not there, or `zxv_gfxfile_open` did not accept the file, it
 returns 0 (or `NULL`). None of them calls the ROM.
 
-### `zxv_gfxf_open`
+### `zxv_gfxfile_open`
 
 ```c
-int zxv_gfxf_open(zxv_gfxfile *f, const void *data, uint32_t size);
+int zxv_gfxfile_open(zxv_gfxfile *f, const void *data, uint32_t size);
 ```
 
 Checks that `data` is a whole, well-formed `.gfx` file and leaves `f`
@@ -4555,7 +4564,7 @@ graphics files](#gfx-graphics-files).
 static uint8_t data[16 * 1024];                 /* the whole .gfx file */
 zxv_gfxfile f;
 int n = zxv_file_load("art.gfx", data, sizeof data);
-if (n < 0 || !zxv_gfxf_open(&f, data, (uint32_t)n))
+if (n < 0 || !zxv_gfxfile_open(&f, data, (uint32_t)n))
     zxv_report_error(n < 0 ? n : 0, "Cannot read art.gfx");
 ```
 
@@ -4564,10 +4573,10 @@ if (n < 0 || !zxv_gfxf_open(&f, data, (uint32_t)n))
 **See also:** [`zxv_file_load`](#zxv_file_load),
 [The `.gfx` format](#the-gfx-format).
 
-### `zxv_gfxf_find`
+### `zxv_gfxfile_find`
 
 ```c
-const uint8_t *zxv_gfxf_find(const zxv_gfxfile *f, int kind, int num, uint32_t *len);
+const uint8_t *zxv_gfxfile_find(const zxv_gfxfile *f, int kind, int num, uint32_t *len);
 ```
 
 An object's data as it is in the file, neither aligned nor copied, to read
@@ -4578,7 +4587,7 @@ its dimensions or an object of a kind that has no function.
 | Parameter | Values | What it is |
 |---|---|---|
 | `f` | an open file | The file. |
-| `kind` | `ZXV_GFXF_SPRITE` ... `ZXV_GFXF_SCREEN` (table below) | The kind of object. |
+| `kind` | `ZXV_GFXFILE_SPRITE` ... `ZXV_GFXFILE_SCREEN` (table below) | The kind of object. |
 | `num` | 0–65535 | Its number (for tiles, the side: 8 or 16). |
 | `len` | a pointer, or `NULL` | If not `NULL`, it receives the length of the data. |
 
@@ -4592,7 +4601,7 @@ graphics files](#gfx-graphics-files).
 
 ```c
 uint32_t len;
-const uint8_t *d = zxv_gfxf_find(&f, ZXV_GFXF_SPRITE, 3, &len);
+const uint8_t *d = zxv_gfxfile_find(&f, ZXV_GFXFILE_SPRITE, 3, &len);
 int w = d ? d[0] | d[1] << 8 : 0;               /* the width of sprite 3 */
 ```
 
@@ -4600,10 +4609,10 @@ int w = d ? d[0] | d[1] << 8 : 0;               /* the width of sprite 3 */
 
 **See also:** [The `.gfx` format](#the-gfx-format).
 
-### `zxv_gfxf_sprite`
+### `zxv_gfxfile_sprite`
 
 ```c
-uint32_t zxv_gfxf_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room);
+uint32_t zxv_gfxfile_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room);
 ```
 
 Sprite `num` as a bitmap: `b` receives its dimensions and points to `buf`,
@@ -4634,7 +4643,7 @@ graphics files](#gfx-graphics-files).
 static uint32_t pix[4096];                      /* up to 16 KB of pixels */
 static uint32_t face[1024];                     /* the prepared sprite */
 zxv_bitmap b;
-uint32_t need = zxv_gfxf_sprite(&f, 0, &b, pix, sizeof pix);
+uint32_t need = zxv_gfxfile_sprite(&f, 0, &b, pix, sizeof pix);
 if (!need || need > sizeof pix || zxv_spr_prepare(&b, 0, 0, b.w, b.h, NULL) > sizeof face)
     zxv_report_error(0, "Sprite 0 does not fit");
 zxv_spr_prepare(&b, 0, 0, b.w, b.h, face);
@@ -4645,10 +4654,10 @@ zxv_spr_prepare(&b, 0, 0, b.w, b.h, face);
 **See also:** [`zxv_spr_prepare`](#zxv_spr_prepare),
 [`zxv_gfx_blit`](#zxv_gfx_blit).
 
-### `zxv_gfxf_tiles`
+### `zxv_gfxfile_tiles`
 
 ```c
-uint32_t zxv_gfxf_tiles(const zxv_gfxfile *f, int size, void *buf, uint32_t room, int *count);
+uint32_t zxv_gfxfile_tiles(const zxv_gfxfile *f, int size, void *buf, uint32_t room, int *count);
 ```
 
 The tiles of side `size`, one after another, as `zxv_tilemap.tiles` wants
@@ -4676,25 +4685,25 @@ graphics files](#gfx-graphics-files).
 ```c
 static uint32_t tiles[64 * 32 / 4];             /* up to 64 tiles of 8 x 8 */
 int count;
-uint32_t t = zxv_gfxf_tiles(&f, 8, tiles, sizeof tiles, &count);
+uint32_t t = zxv_gfxfile_tiles(&f, 8, tiles, sizeof tiles, &count);
 if (!t || t > sizeof tiles)
     zxv_report_error(0, "The tiles do not fit");
 ```
 
 **Since:** SDK 0.6.0.
 
-**See also:** [`zxv_gfxf_map`](#zxv_gfxf_map).
+**See also:** [`zxv_gfxfile_map`](#zxv_gfxfile_map).
 
-### `zxv_gfxf_map`
+### `zxv_gfxfile_map`
 
 ```c
-uint32_t zxv_gfxf_map(const zxv_gfxfile *f, int num, zxv_tilemap *m, const void *tiles,
+uint32_t zxv_gfxfile_map(const zxv_gfxfile *f, int num, zxv_tilemap *m, const void *tiles,
                       void *buf, uint32_t room);
 ```
 
 Map `num`: its cells are copied into `buf`, and `m` is left with them,
 with its size, the side of its tiles, its repetition (`ZXV_MAP_WRAP`) and
-`tiles`, the graphics of its tiles (those from `zxv_gfxf_tiles` of its
+`tiles`, the graphics of its tiles (those from `zxv_gfxfile_tiles` of its
 side). `m` is filled in even if nothing is copied.
 
 **Parameters**
@@ -4719,7 +4728,7 @@ graphics files](#gfx-graphics-files).
 ```c
 static uint16_t cells[1024];
 zxv_tilemap level;
-uint32_t c = zxv_gfxf_map(&f, 0, &level, tiles, cells, sizeof cells);
+uint32_t c = zxv_gfxfile_map(&f, 0, &level, tiles, cells, sizeof cells);
 if (!c || c > sizeof cells)
     zxv_report_error(0, "The map does not fit");
 zxv_map_draw(&level, 0, 0, 0, 0, 256, 192, ZXV_MAP_ALL);
@@ -4727,13 +4736,13 @@ zxv_map_draw(&level, 0, 0, 0, 0, 256, 192, ZXV_MAP_ALL);
 
 **Since:** SDK 0.6.0.
 
-**See also:** [`zxv_gfxf_tiles`](#zxv_gfxf_tiles),
+**See also:** [`zxv_gfxfile_tiles`](#zxv_gfxfile_tiles),
 [`zxv_map_draw`](#zxv_map_draw).
 
-### `zxv_gfxf_texture`
+### `zxv_gfxfile_texture`
 
 ```c
-uint32_t zxv_gfxf_texture(const zxv_gfxfile *f, int num, zxv_m7tex *t, void *buf, uint32_t room);
+uint32_t zxv_gfxfile_texture(const zxv_gfxfile *f, int num, zxv_m7tex *t, void *buf, uint32_t room);
 ```
 
 Mode 7 texture `num`: its texels are copied into `buf`, and `t` is left
@@ -4761,7 +4770,7 @@ graphics files](#gfx-graphics-files).
 ```c
 static uint8_t texels[128 * 128];
 zxv_m7tex floor_tex;
-uint32_t n = zxv_gfxf_texture(&f, 0, &floor_tex, texels, sizeof texels);
+uint32_t n = zxv_gfxfile_texture(&f, 0, &floor_tex, texels, sizeof texels);
 if (!n || n > sizeof texels)
     zxv_report_error(0, "The texture does not fit");
 ```
@@ -4770,10 +4779,10 @@ if (!n || n > sizeof texels)
 
 **See also:** [`zxv_m7_draw`](#zxv_m7_draw).
 
-### `zxv_gfxf_screen`
+### `zxv_gfxfile_screen`
 
 ```c
-uint32_t zxv_gfxf_screen(const zxv_gfxfile *f, int num, int *mode, int *border, void *buf, uint32_t room);
+uint32_t zxv_gfxfile_screen(const zxv_gfxfile *f, int num, int *mode, int *border, void *buf, uint32_t room);
 ```
 
 Screen `num` (those from `SAVE "x" SCREEN$`, `png2gfx.py --screen` and
@@ -4805,11 +4814,11 @@ graphics files](#gfx-graphics-files).
 ```c
 int mode, border;
 uint16_t pal[16];
-if (!zxv_gfxf_screen(&f, 0, &mode, &border, NULL, 0))   /* first, its mode */
+if (!zxv_gfxfile_screen(&f, 0, &mode, &border, NULL, 0))   /* first, its mode */
     zxv_report_error(0, "There is no screen 0");
 zxv_set_mode(mode);
-zxv_gfxf_screen(&f, 0, NULL, NULL, (void *)(uintptr_t)ZXV_VRAM1_BASE, ZXV_VRAM_PAGE_SIZE);
-zxv_gfxf_screen_palette(&f, 0, pal);
+zxv_gfxfile_screen(&f, 0, NULL, NULL, (void *)(uintptr_t)ZXV_VRAM1_BASE, ZXV_VRAM_PAGE_SIZE);
+zxv_gfxfile_screen_palette(&f, 0, pal);
 zxv_wait_vblank();
 for (int i = 0; i < 16; i++)
     ((volatile uint16_t *)(uintptr_t)ZXV_PALETTE(0))[i] = pal[i];
@@ -4819,13 +4828,13 @@ zxv_set_page(1);
 
 **Since:** SDK 0.7.0.
 
-**See also:** [`zxv_gfxf_screen_palette`](#zxv_gfxf_screen_palette),
+**See also:** [`zxv_gfxfile_screen_palette`](#zxv_gfxfile_screen_palette),
 [the loading screen](#the-loading-screen).
 
-### `zxv_gfxf_screen_palette`
+### `zxv_gfxfile_screen_palette`
 
 ```c
-int zxv_gfxf_screen_palette(const zxv_gfxfile *f, int num, uint16_t pal[16]);
+int zxv_gfxfile_screen_palette(const zxv_gfxfile *f, int num, uint16_t pal[16]);
 ```
 
 The 16 RGB565 colours screen `num` was shown with, to put them in a
@@ -4847,7 +4856,7 @@ with the usual colours (`ZXV_STD_RGB565`).
 **Errors:** none: what is not there gives 0 (or `NULL`); see [`.gfx`
 graphics files](#gfx-graphics-files).
 
-**Example:** the one of [`zxv_gfxf_screen`](#zxv_gfxf_screen).
+**Example:** the one of [`zxv_gfxfile_screen`](#zxv_gfxfile_screen).
 
 **Since:** SDK 0.7.0.
 
@@ -4857,11 +4866,11 @@ graphics files](#gfx-graphics-files).
 
 | Constant | Value | Kind of object (`kind`) |
 |---|---|---|
-| `ZXV_GFXF_SPRITE` | 1 | Sprite |
-| `ZXV_GFXF_TILES` | 2 | Tiles (its number is the side: 8 or 16) |
-| `ZXV_GFXF_MAP` | 3 | Map |
-| `ZXV_GFXF_TEXTURE` | 4 | Texture |
-| `ZXV_GFXF_SCREEN` | 5 | Screen |
+| `ZXV_GFXFILE_SPRITE` | 1 | Sprite |
+| `ZXV_GFXFILE_TILES` | 2 | Tiles (its number is the side: 8 or 16) |
+| `ZXV_GFXFILE_MAP` | 3 | Map |
+| `ZXV_GFXFILE_TEXTURE` | 4 | Texture |
+| `ZXV_GFXFILE_SCREEN` | 5 | Screen |
 
 ### The `.gfx` format
 
@@ -5055,7 +5064,7 @@ source until `ZXV_S_SMP_UPLOAD` goes back to 0. With `ZXV_S_SMP_LEN` at 0
 it finishes at once. It stays at 0x80, without copying anything, if
 `ZXV_S_SMP_LEN` is not a multiple of 4, if it does not fit from
 `ZXV_S_SMP_DST` in the sound memory, if the source is not in the
-machine's RAM (from `ZXV_SRAM_BASE` to `ZXV_RESERVED_BASE`) or, on the
+machine's RAM (from `0x2000_0000` to `ZXV_RESERVED_BASE`) or, on the
 board, if the Pico ULA does not answer within a second (an older
 firmware).
 
@@ -5094,7 +5103,7 @@ unless stated otherwise.
 | Variable | Offset | Contents |
 |---|---|---|
 | `ZXV_SV_FRAMES` | 0x00 | Frame counter, +1 at every VBLANK (60 per second; not while interrupts are off) |
-| `ZXV_SV_VERSION` | 0x04 | Version of the specification (`major << 16 \| minor`): 4, version 0.4, with this ROM (`ZXV_SPEC_VERSION`) |
+| `ZXV_SV_VERSION` | 0x04 | Version of the specification (`major << 16 \| minor`): 0x10000, version 1.0, with this ROM (`ZXV_SPEC_VERSION`); 4 with one of 0.13.0 |
 | `ZXV_SV_FRAME_HOOK` | 0x08 | The current frame hook (change it with `zxv_set_frame_hook`) |
 | `ZXV_SV_RAMTOP` | 0x0C | Top of the usable RAM; the system stack starts here (`ZXV_URAM_END`) |
 | `ZXV_SV_URAM_START`, `ZXV_SV_URAM_END` | 0x10, 0x14 | Start and end (excluded) of the user RAM |
@@ -5111,7 +5120,7 @@ unless stated otherwise.
 | Constant | Value | What it is |
 |---|---|---|
 | `ZXV_PREF_NO_CLICK` | 0x01 | The keys of the BASIC editor (and of `INPUT`, of the EDIT menu and of the waits for a key) do not click. It is changed in the editor's EDIT menu. Programs that read the keyboard never click |
-| `ZXV_PREFS_MASK` | 0x0F | The bits that exist; the others are always 0. Bits 1–3 are reserved (0) |
+| `ZXV_PREFS_MASK` | 0x0F | The bits that may have a meaning in a 1.x; the others are always 0. Bits 1–3 are reserved (0) |
 
 The ROM reads them from the platform on a cold start and passes them to
 it when they change; with an older firmware, they start at 0 every time
@@ -5139,12 +5148,17 @@ file number).
 | −11 | `ZXV_E_IO` | Read or write error |
 | −12 | `ZXV_E_NOCARD` | No SD card (or the platform has no files) |
 | −13 | `ZXV_E_NOSPC` | The card is full |
-| −14 | `ZXV_E_FORMAT` | Not a valid `.zxv`: signature, header, loading screen or CRC |
+| −14 | `ZXV_E_FORMAT` | A file that is not valid: a `.zxv` (signature, header, loading screen or CRC), its banks or an update |
 | −15 | `ZXV_E_RANGE` | It does not fit: the program in the user RAM, or the file or the bank in the buffer (`zxv_file_load`, `zxv_dir_current`, `zxv_bank_load`), or an upload to the sound memory (`zxv_smp_upload`) |
 | −16 | `ZXV_E_NOCLOCK` | The clock is not set, or the machine has no clock |
 | −17 | `ZXV_E_INVAL` | Value not valid: a date that does not exist (`zxv_clock_set`) or a language that is not valid (`zxv_lang_set`) |
 | −18 | `ZXV_E_OFFLINE` | The `EXT:` drive has no server, or it has stopped answering |
 | −19 | `ZXV_E_CHANGED` | The program's file changed while it ran: its [banks](#banks) are no longer those of the running program; or, in `zxv_exec`, while it was being loaded |
+| −20 | `ZXV_E_NOSYS` | The ROM does not have that function: an API number that is free (since specification 1.0; before, −1) |
+
+−1 to −63 are the ROM's; −64 to −127, those of the SDK libraries
+(`ZXV_SAVE_E_...`, `ZXV_INFLATE_E_...`). None changes its number in the 1.x,
+and a new one takes the next free one in its range.
 
 If the card is taken out, or stops answering, while files or folders are
 open, they keep their numbers (a file opened afterwards does not get one
@@ -5167,6 +5181,9 @@ entry and casts it to a function pointer of that type. In assembly:
     lw   t0, 4*ZXV_API_CLS(t0)
     jalr t0
 ```
+
+which is what the `ZXV_CALL(n)` macro of `zxv.h` writes in a `.S` file:
+`ZXV_CALL(ZXV_API_CLS)`.
 
 | n | Constant | Function | Since |
 |---|---|---|---|
@@ -5230,8 +5247,9 @@ entry and casts it to a function pointer of that type. In assembly:
 | 57 | `ZXV_API_M7_DRAW_MAP` | `zxv_m7_draw_map` | 0.2 |
 | 58 | `ZXV_API_M7_AFFINE` | `zxv_m7_affine` | 0.2 |
 
-Numbers 59 to 255 are free and return −1; a new function takes the next
-free number, whatever it is for. Unused entries do nothing: a program
+Numbers 59 to 255 are free and return `ZXV_E_NOSYS` (−20; −1 with a ROM
+from before specification 1.0); a new function takes the next free number,
+whatever it is for. Unused entries do nothing: a program
 that calls a function of specification 0.2 on a ROM of 0.1 does not hang. On a platform without files, the file functions
 return `ZXV_E_NOCARD`, and on one without a clock, the clock functions
 return `ZXV_E_NOCLOCK`.
@@ -5272,10 +5290,10 @@ a routine.
 | `0x2000_0800` | `ZXV_AY_FIFO` | AY queue (256 × 2 bytes) |
 | `0x2000_0A00` | `ZXV_BEEP_QUEUE` | Timed queue (256 × 8 bytes) |
 | `0x2000_1200` | `ZXV_REMAP_TABLES` | Colour remapping tables (4 × 16 bytes) |
-| `0x2000_1240` | `ZXV_PLATFORM_IF` | The ROM's interface with the platform ([internal](#internal-definitions)) |
+| `0x2000_1240` |  | The ROM's interface with the platform ([internal](#internal-definitions), no constant in the SDK) |
 | `0x2000_1800` | `ZXV_LINE_TABLE` | Line table (480 × 8 bytes) |
-| `0x2000_2700` | `ZXV_DBG_BOX` | BASIC debugger mailbox ([internal](#internal-definitions): used by the ROM and the emulator) |
-| `0x2000_2A00` | `ZXV_ROM_WORKSPACE` | The ROM's workspace, up to `ZXV_ROM_WORKSPACE_END` (`0x2000_4000`, [internal](#internal-definitions)) |
+| `0x2000_2700` | `ZXV_DBG_BOX` | BASIC debugger mailbox (public, version 2: [specification §8.2](../../../dev/spec.md); programs do not use it) |
+| `0x2000_2A00` |  | The ROM's workspace, up to `0x2000_4000` ([internal](#internal-definitions), no constant in the SDK) |
 
 The rest of the system area is for the ROM's internal use.
 
@@ -5296,7 +5314,8 @@ It defines these symbols:
 |---|---|
 | `__image_end` | End of what is stored in the `.zxv` |
 | `__bss_start`, `__bss_end` | The zeroed variables (the system clears them before starting) |
-| `__heap_start`, `__heap_end` | Free memory for picolibc's `malloc`: from the end of the BSS to 32 KB below the end of the user RAM |
+| `__heap_start`, `__heap_end` | Free memory for picolibc's `malloc`: from the end of the BSS to `__zxv_stack` bytes below the end of the user RAM |
+| `__zxv_stack` | What the heap leaves for the stack at the end of the user RAM: 32 KB unless said otherwise; another amount with `-Wl,--defsym=__zxv_stack=BYTES` when linking (not less than `STACK_MIN`, or the link fails). Since 1.0 |
 | `__tls_base` | Thread variables (picolibc's `errno`) |
 | `__vram0_start`, `__vram0_end`, `__vram1_start`, `__vram1_end` | What is declared with `ZXV_VRAM0_DATA` and `ZXV_VRAM1_DATA`: in the hidden VRAM of each page, from `ZXV_VRAMn_BASE + ZXV_VRAM_HIDDEN` (72 KB, `ZXV_VRAM_HIDDEN_SIZE`); `crt0.S` clears it |
 
@@ -5311,14 +5330,16 @@ The stack is the system's: it starts near `ZXV_URAM_END` and grows down.
 
 ## The `.zxv` file format
 
-A 72-byte header, followed by the loading screen, if there is one, and the
+A header of 72 bytes or more (in multiples of 4, up to `ZXV_HDR_SIZE_MAX`,
+4,096; what goes beyond 72 is skipped, since specification 1.0), followed by
+the loading screen, if there is one, and the
 program image, which is copied to the load address; after it, if there are
 any, the banks. All numbers are little-endian.
 
 | Offset | Constant | Size | Field |
 |---|---|---|---|
 | 0x00 | `ZXV_H_MAGIC` | 4 bytes | `ZXV1` (`ZXV_HDR_MAGIC`, 0x3156585A) |
-| 0x04 | `ZXV_H_HDR_SIZE` | 16 bits | Header size: 72 (`ZXV_HDR_SIZE`) |
+| 0x04 | `ZXV_H_HDR_SIZE` | 16 bits | Header size: 72 (`ZXV_HDR_SIZE`) or more, in multiples of 4, up to `ZXV_HDR_SIZE_MAX`; the loading screen goes after it |
 | 0x06 | `ZXV_H_PROFILE` | 16 bits | Specification profile: 1 (`ZXV_HDR_PROFILE`) |
 | 0x08 | `ZXV_H_LOAD` | 32 bits | Load address |
 | 0x0C | `ZXV_H_ENTRY` | 32 bits | Entry point |
@@ -5337,7 +5358,7 @@ When loading it, the ROM checks:
 
 | Check | If not |
 |---|---|
-| The signature, the header size (72) and the profile (1) | `ZXV_E_FORMAT` |
+| The signature, the header size (72 to `ZXV_HDR_SIZE_MAX`, a multiple of 4) and the profile (1) | `ZXV_E_FORMAT` |
 | That the load address is aligned to 4 and the entry point is even and inside the image | `ZXV_E_FORMAT` |
 | That the image and the BSS start in the user RAM and fit leaving 4 KB below the ROM's stack | `ZXV_E_RANGE` |
 | That a stack top other than 0 is aligned to 16 and lies between the end of the BSS and `ZXV_URAM_END` | `ZXV_E_RANGE` |
@@ -5416,9 +5437,9 @@ keeps its file open while the program runs (`ZXV_SV_PROG_FILE`).
 ## Tools
 
 The Python ones are in `sdk/tools` and need only Python 3 (no other
-packages). The C and C++ ones (`zxv-music`, `zxv-link`, `zxv-link-gui`,
+packages; `ttf2gfx.py` also needs Pillow). The C and C++ ones (`zxv-music`, `zxv-link`, `zxv-link-gui`,
 `zxv-gfx` and `zxv-tracker`) come compiled in the emulator packages.
-`elf2zxv.py`, `zxvbanks.py`, `png2gfx.py`, `mkweb.py`, `zxv-link` and the
+`elf2zxv.py`, `zxvbanks.py`, `png2gfx.py`, `ttf2gfx.py`, `mkweb.py`, `zxv-link` and the
 editors speak Spanish if the system is in Spanish (by `LC_ALL`,
 `LC_MESSAGES` or `LANG` or, on Windows, the user's language), and English
 otherwise; `obj2c.py`, `fontconv.py` and `zxv-music`, only Spanish.
@@ -5428,6 +5449,7 @@ otherwise; `obj2c.py`, `fontconv.py` and `zxv-music`, only Spanish.
 ```sh
 python3 sdk/tools/elf2zxv.py INPUT.elf OUTPUT.zxv [--name NAME] [--mode 0|1]
         [--stack ADDRESS] [--screen SCREEN] [--bank NAME=FILE ...] [--pack]
+        [@FILE ...]
 ```
 
 Converts a 32-bit RISC-V ELF, linked with `sdk/zxv.ld`, into a `.zxv`
@@ -5442,6 +5464,7 @@ after it, the banks. The SDK's `Makefile` calls it by itself.
 | `--screen SCREEN` | The loading screen: a PNG (256 × 192 or 512 × 384, or the whole frame with its border, 320 × 240 or 640 × 480, like `png2gfx.py --screen`) or a `.gfx` with a screen (the first one). The ROM puts it up before loading the program, which starts with it if it is in its mode |
 | `--bank NAME=FILE` | A data bank: the contents of `FILE`, which the program loads with `zxv_bank_load("NAME", ...)`. It can be repeated. The name, 1 to 15 ASCII characters with no spaces, not repeated |
 | `--pack` | Compresses each bank (deflate, level 9) if that makes it smaller |
+| `@FILE` | The arguments in `FILE`, as if they were in the command: separated by spaces, tabs or line breaks; between double quotes those that have any (`--bank "background=my things/background.bin"`); the `\` of paths, as they are. It can hold other `@FILE`s. For when the command does not fit in one line (on Windows, 32,767 characters: hundreds of banks). An argument that starts with `@` is always a file. Since 1.0 |
 
 It writes `OUTPUT.zxv` and prints the load address, the entry point and
 the sizes of the image and the BSS, and of each bank. It takes the code
@@ -5458,7 +5481,8 @@ banks.
 ```sh
 python3 sdk/tools/zxvbanks.py -o OUTPUT.zxv [--cc GCC] [--cflags "..."] [--sdk FOLDER]
         RESIDENT.c ... --code NAME[@REGION]=A.c,B.c ... [--bank NAME=FILE ...]
-        [--pack] [--name NAME] [--mode 0|1] [--screen SCREEN]
+        [--pack] [--name NAME] [--mode 0|1] [--screen SCREEN] [--stack-min BYTES]
+        [@FILE ...]
 ```
 
 Builds a program with **code banks**: functions that are not in memory
@@ -5473,10 +5497,12 @@ the bank if needed and jumps to the function.
 |---|---|
 | `-o OUTPUT.zxv` | The program to write (required) |
 | `RESIDENT.c ...` | The files of the resident part (`.c`, `.S`). The SDK's `crt0.S`, `zxvlib.c`, `zxvbank.c` and `zxvbankcode.c` are added by themselves |
-| `--code NAME[@REGION]=A.c,B.c` | A code bank and its files. The name, 1 to 15 letters, digits or `_`; the region, 0 to 7 (0 by default). It can be repeated; at least one is needed (without code banks, use `elf2zxv.py`) |
+| `--code NAME[@REGION]=A.c,B.c` | A code bank and its files. The name, 1 to 15 letters, digits or `_`; the region, 0 to 7 (0 by default). It can be repeated; at least one is needed (without code banks, use `elf2zxv.py`). A file can go in more than one bank: each gets its own copy, only for itself, with no bridge (its functions are called `F.BANK` in the ELF). Since 1.0 |
 | `--bank NAME=FILE` | A data bank, as in `elf2zxv.py`. It can be repeated |
 | `--pack` | Compresses the banks, as in `elf2zxv.py` |
+| `--stack-min BYTES` | The least stack the program needs (6 KB if not given): if it is not left, it does not link (`__zxv_stack_min`, like `STACK_MIN` in the Makefile) |
 | `--name`, `--mode`, `--screen` | As in `elf2zxv.py` |
+| `@FILE` | The arguments in `FILE`, as in `elf2zxv.py`. The data banks also reach `elf2zxv.py` in a file (`OUTPUT.bancos/bancos.args`), so the command sets no limit. Since 1.0 |
 | `--cc GCC` | The compiler (`riscv64-unknown-elf-gcc` by default); `objcopy`, `nm`, `objdump` and `readelf`, those with the same prefix |
 | `--cflags "..."` | The compiler options (by default, the SDK's: `-march=... -mabi=ilp32 -Os -g -Wall -Wextra -std=gnu11 -ffreestanding ...`), split as the system's command line does: on Windows, the `\` of paths stay and quotes group (`-I"C:\my stuff\include"`) |
 | `--sdk FOLDER` | The SDK folder (by default, the tool's) |
@@ -5485,7 +5511,11 @@ It writes `OUTPUT.zxv`, `OUTPUT.elf` (for debugging) and, in
 `OUTPUT.bancos/`, the intermediate files and the symbols for GDB
 (`gdb/residente.elf` and `gdb/BANK.elf`, for
 [`zxvbanks-gdb.py`](#zxvbanks-gdbpy)). It stops if two banks have the same
-name or the same function, if a bank exports a variable (make it `static`
+name or the same function, if a file is listed twice in a bank, if the
+resident part or another bank calls a function of a file that goes in
+several banks (each has its own copy, only for itself), if such a file
+exports a `ZXV_BANK_RESIDENT` variable (each bank would have its own: make
+it `static`), if a bank exports a variable (make it `static`
 or put it in the resident part: it would be wiped when another bank of its
 region is loaded), has thread variables or has variables in the hidden
 VRAM (`ZXV_VRAM0_DATA`, `ZXV_VRAM1_DATA`: declare them in the resident
@@ -5552,8 +5582,8 @@ python3 sdk/tools/obj2c.py MODEL.obj OUTPUT.bas NAME --bas [options]
 
 Converts a Wavefront `.obj` model (the one from Blender and almost every
 3D program) into C for [`zxv_3d.h`](libraries.md#simple-3d-zxv_3dh):
-`const zxv_model NAME`, with the vertices as 16-bit integers and the faces
-with their colours. Or, with `--bas`, into ZX Basic for `zxv3d.bas`. It is
+`const zxv_3d_model NAME`, a single block with the vertices as 16-bit
+integers and the faces with their colours. Or, with `--bas`, into ZX Basic for `zxv3d.bas`. It is
 explained, with examples, in
 [Models from Blender](libraries.md#models-from-blender-obj2cpy).
 
@@ -5564,21 +5594,37 @@ explained, with examples, in
 | `--mat NAME=DARK,LIGHT[,two][,flat][,decal]` | The colours (0–15) of a material, and its options: `two`, seen from both sides; `flat`, without light; `decal`, stuck on top of another face and drawn after it. It can be repeated |
 | `--default DARK,LIGHT` | The colours of faces without a material (1,9 by default: blue) |
 | `--two-sided` | All faces are seen from both sides |
-| `--bsp` | The tree of the faces (`NAME_bsp`, the model's `bsp` field): `zxv_3d` draws the model in the right order from any side. Not with `--bas`. Since 0.13.0 |
-| `--bas` | Outputs ZX Basic: the arrays `NAME_v` and `NAME_f` and `SUB NAME_model(n)`, which sets it as model `n` of `MODEL3D` |
+| `--bsp` | The tree of the faces, in the block (`ZXV_3D_HAS_BSP`): `zxv_3d` draws the model in the right order from any side. Since 0.13.0; with `--bas`, since 1.0 |
+| `--bsp-whole` | The tree made another way, without T-junctions (for a model that comes out with cracks with `--bsp`): the hull first, without splitting faces where it can. Since 1.0 |
+| `--chunk N` | The vertices of a chunk of the model, 32 to 256 (256 by default), no more than the program's `ZXV_3D_CHUNK`. Since 1.0 |
+| `--bas` | Outputs ZX Basic: the block in the array `NAME` and `SUB NAME_model(n)`, which sets it as model `n` of `MODEL3D` (since 1.0; before, the arrays `NAME_v` and `NAME_f`) |
 
 The colours of a face come from its material: one called
 `zxv_DARK_LIGHT[_two][_flat][_decal]` gives those; if not, the diffuse
 colour (`Kd`) from its `.mtl`, the closest of the 16 and its pair (bright
 and not bright); if not, `--default`. Non-convex faces and faces with
 more than 32 sides are split into convex pieces of up to 32 sides; faces
-with no area are dropped. It warns if there are more than 512 vertices
-(what `zxv_3d` accepts) or if a face crosses itself. It stops, with a
+with no area are dropped, and so are vertices that no face uses. It warns
+if a face crosses itself. It stops, with a
 message saying what and where, if a face uses a vertex that does not
 exist, if a vertex lacks its three numbers, if there are no vertices or
 faces, if some colours are not valid, if an option has no value or if
 `--size` is not a number greater than 0 or is too small. Comments (`#`)
 may go at the end of a line.
+
+### `ttf2gfx.py`
+
+```sh
+python3 sdk/tools/ttf2gfx.py TEXT FONT [options] OUTPUTS...
+```
+
+Draws a title or a logo with a TrueType or OpenType font (`.ttf`, `.otf`)
+and saves it in C (a `zxv_bitmap` for `zxv_gfx_blit`, with `--c`), as a
+sprite of a `.gfx` (`--gfx`) or as a PNG (`--png`). It needs Pillow, with
+FreeType. The options (size, colour bands, outline, shadow, `--own` for its
+own colours) and examples are in
+[Graphics](graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy).
+Since 1.0.
 
 ### `fontconv.py`
 
@@ -5799,7 +5845,7 @@ Programs compiled with picolibc and `zxvc.c` (see the
   | `ZXV_E_NOSPC` | `ENOSPC` |
   | `ZXV_E_FORMAT` | `ENOEXEC` |
   | `ZXV_E_RANGE` | `ERANGE` |
-  | The rest (`ZXV_E_IO`, `ZXV_E_NOCLOCK`, `ZXV_E_OFFLINE`, `ZXV_E_CHANGED`) | `EIO` |
+  | The rest (`ZXV_E_IO`, `ZXV_E_NOCLOCK`, `ZXV_E_OFFLINE`, `ZXV_E_CHANGED`, `ZXV_E_NOSYS`) | `EIO` |
 
 - Descriptors 0, 1 and 2 are the console; those of files are the API's
   plus 3.
@@ -5813,22 +5859,24 @@ Programs compiled with picolibc and `zxvc.c` (see the
   the accents, and `fgets` gives the keys typed in UTF-8 (`ñ` is two
   bytes). Letters the ROM font does not have come out as `?`.
 - The heap (`malloc`) goes from the end of the program to 32 KB below the
-  end of the user RAM, where the stack is.
+  end of the user RAM, where the stack is (another amount with
+  `__zxv_stack`: see the table of `zxv.ld` symbols).
 
 ## Internal definitions
 
-`zxv.h` is shared with the ROM, the firmware and the emulator, so it also
-defines things programs must not use. They are listed here only so that
-you recognise them; they may change without notice:
+What the ROM, the firmware and the emulator share and programs do not use
+(the ROM's interface with the platform, updating the firmware, the Wi-Fi of
+the EDIT menu, the ROM's workspace and the addresses of the flash and the
+SRAM) is not in the SDK since 1.0: before, it was in `zxv.h`. A few names
+are left in `zxv.h` that are not for programs either and may change without
+notice:
 
 | What | Constants |
 |---|---|
 | The header guards, and the one the ROM uses to get the `zxv_gfx.h` types without the calls | `ZXV_H`, `ZXV_GFX_H`, `ZXV_GFXFILE_H`...; `ZXV_GFX_NO_API` |
-| The ROM's interface with the platform (the firmware or the emulator) | `ZXV_PLATFORM_IF` and every `ZXV_PIF_...`, including the versions (`ZXV_PIF_VERSION_FS`, `_CLOCK`, `_LANG`, `_PREFS`, `_UPDATE`, `_WIFI`) |
-| Updating the firmware from the card (the EDIT menu) | `ZXV_UPDATE_FILE` (`"zxv-update.bin"`), `ZXV_UPDATE_INFO_SIZE` and `ZXV_UI_FILE`, `ZXV_UI_CPU`, `ZXV_UI_ULA` |
-| The Wi-Fi of a Pico 2 W (the Wi-Fi box of the EDIT menu) | Every `ZXV_WIFI_...` (the commands, `ZXV_WIFI_INFO_SIZE`, `ZXV_WIFI_LIST_MAX`, `_ENTRY`, `_SIZE`), `ZXV_WI_...` (the fields of the information), `ZXV_WS_...` (the states) and `ZXV_WP_...` (pairing) |
-| The BASIC debugger's mailbox | `ZXV_DBG_BOX` and every `ZXV_DBG_...`, `ZXV_DBGC_...`, `ZXV_DBGS_...`, `ZXV_DBGR_...` and `ZXV_DBGO_...` |
-| The ROM's workspace | `ZXV_ROM_WORKSPACE`, `ZXV_ROM_WORKSPACE_END` |
-| The flash addresses | `ZXV_FLASH_BASE`, `ZXV_FLASH_SIZE`, `ZXV_PLATFORM_BASE`, `ZXV_ROM_SIZE` |
-| The SRAM ones | `ZXV_SRAM_BASE`, `ZXV_SRAM_SIZE`, `ZXV_RESERVED_END` |
 | The arithmetic inside `ZXV_RGB` and `ZXV_STD_RGB565` | `ZXV_TO5`, `ZXV_TO6`, `ZXV_STD_CHAN5` (use the outer macros) |
+
+The BASIC debugger's mailbox (`ZXV_DBG_BOX` and the `ZXV_DBG_...`,
+`ZXV_DBGC_...`, `ZXV_DBGS_...`, `ZXV_DBGR_...` and `ZXV_DBGO_...`) is
+public, in its version 2: the specification describes it (§8.2), for anyone
+writing a debugger. Programs do not use it.

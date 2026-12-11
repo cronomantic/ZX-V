@@ -374,7 +374,8 @@ Lo que viaja va firmado, no cifrado: en tu red se puede leer lo que mandas.
 
 ### No hay imagen
 
-Fíjate en el **LED rojo del enlace** (`ENLACE` en la placa) al encender.
+Fíjate en el **LED del enlace** (`ENLACE` en la placa, rojo; `LINK` en la 1.1,
+azul) al encender.
 
 - **No parpadea nunca.** La Pico ULA no está ejecutando su firmware: mira que
   lleve `zxv_ula_link.uf2` y que le llegue corriente.

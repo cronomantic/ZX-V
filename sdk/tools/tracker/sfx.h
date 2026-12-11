@@ -1,6 +1,6 @@
 /*
  * sfx.h - Los efectos de sonido AYFX (los del AY Sound FX Editor de Shiru,
- * que toca sdk/music con zxv_sfx_play), sin Qt.
+ * que toca sdk/music con zxv_music_sfx_play), sin Qt.
  *
  * Un efecto es una lista de frames, uno por paso de 1/50 s: el volumen, si
  * suenan el tono y el ruido, y sus periodos. Un banco (.afb) tiene hasta

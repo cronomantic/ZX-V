@@ -67,6 +67,7 @@ MUSIC_SRC := $(wildcard music/*.c)
 LIB_INPUT := lib/input.c include/zxv_input.h
 LIB_MATH := lib/math.c include/zxv_math.h
 LIB_SAVE := lib/save.c include/zxv_save.h
+LIB_INFLATE := lib/inflate.c include/zxv_inflate.h
 LIB_M7 := lib/m7.c include/zxv_m7.h
 
 build/graphics.elf: $(LIB_M7) $(LIB_MATH)
@@ -81,7 +82,12 @@ build/route128.elf: examples/route128/route128.h examples/route128/route128.gfx 
 # unos 4,4 KB (D164); 8 KB, con margen.
 build/route128.elf: LDFLAGS += -Wl,--defsym=__zxv_stack_min=8192
 build/mine.elf: examples/mine/mine.h examples/mine/cave.h $(LIB_INPUT) $(LIB_SAVE)
-build/street.elf: examples/street/street.h $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE)
+build/street.elf: examples/street/street.h examples/street/floor.h examples/street/props.h zxvbank.c include/zxv_bank.h \
+                  $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE) $(LIB_INFLATE)
+# Las fachadas de las tres fases (D227), en bancos de datos: las hace dev/sprites3d/street_facades.py.
+build/street.zxv: build/street.elf examples/street/fachadas1.bin examples/street/fachadas2.bin examples/street/fachadas3.bin tools/elf2zxv.py
+	"$(PYTHON)" tools/elf2zxv.py $< $@ --pack --bank fachadas1=examples/street/fachadas1.bin \
+	    --bank fachadas2=examples/street/fachadas2.bin --bank fachadas3=examples/street/fachadas3.bin
 build/umbra.elf: examples/umbra/umbra.h examples/umbra/umbra.gfx examples/umbra/umbra.afb gfxfile.c include/zxv_gfxfile.h \
                  $(wildcard examples/umbra/*.pt3) $(MUSIC_SRC) music/music_int.h include/zxv_music.h \
                  $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE)
@@ -119,6 +125,27 @@ build/chess.gfx: examples/chess/art/pieces.png examples/chess/art/pointer.png to
 	"$(PYTHON)" tools/png2gfx.py $@ --sprites 0 examples/chess/art/pieces.png 24,24 \
 	          --sprite 12 examples/chess/art/pointer.png
 
+# Los logotipos de las pantallas de título (D226): tools/ttf2gfx.py los dibuja
+# con la fuente de examples/NOMBRE/logo/ (con su licencia). Se guardan hechos
+# (logo.c y logo.h): compilar los ejemplos no necesita Pillow. Para rehacerlos
+# después de cambiar una receta: make logos.
+TTF2GFX = "$(PYTHON)" tools/ttf2gfx.py
+logos:
+	$(TTF2GFX) ESTELA examples/estela/logo/Michroma-Regular.ttf --height 20 --spacing 2 --max-width 220 \
+	    --bands 15,15,7,7,13,5 --shadow 1,0,2 --c examples/estela/logo.c title_logo
+	$(TTF2GFX) "THE KEEP" examples/keep/logo/CinzelDecorative-Black.ttf --height 32 --max-width 210 --max-height 40 \
+	    --bands 15,14,14,6,6,2 --shadow 2,2,2 --c examples/keep/logo.c title_logo
+	$(TTF2GFX) "THE MINE" examples/mine/logo/Sancreek-Regular.ttf --height 26 --spacing 1 --max-width 230 --max-height 36 \
+	    --bands 15,14,6,10,2 --outline 1 --c examples/mine/logo.c title_logo
+	$(TTF2GFX) "ROUTE 128" examples/route128/logo/FasterOne-Regular.ttf --height 30 --max-width 244 --max-height 42 \
+	    --threshold 90 --bands 14,14,6,6,10,2 --shadow 0 --c examples/route128/logo.c title_logo
+	$(TTF2GFX) STREET examples/street/logo/Bangers-Regular.ttf --height 30 --spacing 1 --max-width 200 --max-height 32 \
+	    --bands 15,14,14,6,10,2 --outline 0 --shadow 3,2,2 --c examples/street/logo.c title_logo
+	$(TTF2GFX) JUSTICE examples/street/logo/Bangers-Regular.ttf --height 22 --spacing 1 --max-width 200 --max-height 24 \
+	    --bands 15,13,13,5,5,1 --outline 0 --shadow 3,2,2 --c examples/street/logo2.c title_logo2
+	$(TTF2GFX) UMBRA examples/umbra/logo/Eater-Regular.ttf --height 28 --spacing 2 --max-width 210 --max-height 42 \
+	    --own 15 --gradient E6FFE6,6EC88C,144632 --outline 05140F --shadow 000000,2,2 --c examples/umbra/logo.c title_logo
+
 build/%.zxv: build/%.elf tools/elf2zxv.py
 	"$(PYTHON)" tools/elf2zxv.py $< $@
 
@@ -154,4 +181,4 @@ clean:
 	rm -rf build
 
 .PRECIOUS: build/%.elf
-.PHONY: all run debug clean list-zxv
+.PHONY: all run debug clean list-zxv logos

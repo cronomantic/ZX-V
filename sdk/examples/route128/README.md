@@ -33,21 +33,25 @@ It is also on the machine's ROM disk: `LOAD "ROM:route128"`.
   by the road sends the car spinning, and catching another car, a bump that
   slows you down.
 - **Points** for speed and, at the goal, a thousand for each second left.
-  **High score** in `SD:route128.sav`, with the `zxv_save` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:route128.txt` of earlier versions) (on the card, even when the game is
+  **High score** in `SD:route128.sav`, with the `zxv_save.h` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:route128.txt` of earlier versions) (on the card, even when the game is
   loaded from `ROM:`).
 - **Demo:** if you touch nothing on the title screen, after 12 seconds an
   autopilot drives the first stage.
 - **Texts in Spanish or English**, following the machine's language.
+- **With a joystick**, as in racing games: the buttons accelerate and brake,
+  and up and down select the gear. That way, steering with the d-pad never
+  accelerates or brakes by mistake.
 
 | Key | Joystick | |
 |---|---|---|
-| Cursor up, Q or space | Up or button 1 | Accelerate |
-| Cursor down or A | Down or button 2 | Brake |
-| Z | Button 3 or Select | Change gear (LO or HI) |
-| Cursor left and right, or O and P | D-pad | Steer |
+| Cursor up, Q or space | Button 1 | Accelerate |
+| Cursor down or A | Button 2 | Brake |
+| Z | | Change gear (LO or HI) |
+| | Up, down | Select HI, LO |
+| Cursor left and right, or O and P | Left, right | Steer |
 | Enter | Start | Pause |
 | S | | Music on or off |
-| Esc | | To the title; on the title, to BASIC |
+| Esc | Select | To the title; on the title, to BASIC |
 
 ## Its graphics and music, your way
 
@@ -82,6 +86,7 @@ road they take) is in `art.c`.
 | File | |
 |---|---|
 | `route128.h` | What the parts share: sizes, fills, sprites, the track and the sound |
+| `logo.c`, `logo.h` | The title logo, made with [`ttf2gfx.py`](../../../docs/en/sdk/graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy) and the Faster One font in [`logo/`](logo) (OFL licence); to remake it, `make logos` in `sdk/` |
 | `video.c` | The screen: double buffer, the colour spans of the road, the 5 × 7 font and the sprites |
 | `art.c` | The graphics of `route128.gfx` (with `zxv_gfxfile.h`), and each stage's scenery |
 | `road.c` | The track and its projection: the road, the scenery, the objects and the cars |

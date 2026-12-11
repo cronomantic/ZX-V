@@ -55,16 +55,16 @@ void sound_init(void)
     for (int i = 0; i < FILES; i++) {
         files[i].size = (uint32_t)(files[i].end - files[i].data);
         int n = zxv_file_load(files[i].file, at, (uint32_t)(end - at));
-        zxv_music_info_t info;
-        if (n <= 0 || (i != F_BANK && zxv_music_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3))
+        zxv_music_info info;
+        if (n <= 0 || (i != F_BANK && zxv_music_get_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3))
             continue;                   /* no está, o no vale: el de dentro */
         files[i].data = at;
         files[i].size = (uint32_t)n;
         at += (n + 3) & ~3;
     }
-    if (zxv_sfx_bank(files[F_BANK].data, files[F_BANK].size) <= 0)
-        zxv_sfx_bank(fx_afb, (uint32_t)(fx_afb_end - fx_afb));
-    zxv_sfx_channels(7 << 3);           /* los efectos, en el segundo AY */
+    if (zxv_music_sfx_bank(files[F_BANK].data, files[F_BANK].size) <= 0)
+        zxv_music_sfx_bank(fx_afb, (uint32_t)(fx_afb_end - fx_afb));
+    zxv_music_sfx_channels(7 << 3);           /* los efectos, en el segundo AY */
 }
 
 static void stereo(int mode) { *(volatile uint8_t *)(uintptr_t)ZXV_S_AY_STEREO = (uint8_t)mode; }
@@ -85,19 +85,19 @@ void sound_song(int s)
     zxv_music_play(files[f].data, files[f].size, ZXV_MUSIC_LOOP);
 }
 
-void sound_fx(int fx) { zxv_sfx_play(fx, ZXV_SFX_AUTO); }
+void sound_fx(int fx) { zxv_music_sfx_play(fx, ZXV_MUSIC_SFX_AUTO); }
 
 void sound_ambient(int fx)
 {
     if (fx < 0) {
         if (ambient_now >= 0)
-            zxv_sfx_stop(AMBIENT);
+            zxv_music_sfx_stop(AMBIENT);
         ambient_now = -1;
         return;
     }
     /* Vuelve a empezar al acabar: un ambiente sin cortes. */
-    if (fx != ambient_now || !zxv_sfx_playing(AMBIENT)) {
-        zxv_sfx_play(fx, AMBIENT);
+    if (fx != ambient_now || !zxv_music_sfx_playing(AMBIENT)) {
+        zxv_music_sfx_play(fx, AMBIENT);
         ambient_now = fx;
     }
 }
@@ -107,7 +107,7 @@ void sound_frame(void) { zxv_music_update(); }
 void sound_done(void)
 {
     zxv_music_stop();
-    zxv_sfx_stop(ZXV_SFX_AUTO);
+    zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);
     zxv_music_update();
     stereo(saved_stereo);
 }

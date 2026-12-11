@@ -25,6 +25,7 @@
  * para ver lo difícil que es.
  */
 #include "keep.h"
+#include "logo.h"
 #include "zxv_input.h"
 #include "zxv_save.h"
 
@@ -73,8 +74,9 @@ static const zxv_input_map keys = {
         { 0x29 },                /* IN_ESC */
         { 0x16 },                /* IN_MUSIC: S */
     },
+    /* Con el mando, Select hace de Esc (D229). */
     .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, ZXV_JOY_FIRE1, ZXV_JOY_FIRE2,
-             ZXV_JOY_START },
+             ZXV_JOY_START, ZXV_JOY_SELECT },
     .pad = 0,
 };
 
@@ -551,7 +553,7 @@ static void frame_end(void)
 static void load_record(void)
 {
     uint32_t r[2];
-    if (zxv_load(RECORD_FILE, RECORD_VERSION, r, sizeof r) == ZXV_OK) {
+    if (zxv_save_read(RECORD_FILE, RECORD_VERSION, r, sizeof r) == ZXV_OK) {
         best_time = r[0];
         best_gold = r[1];
         return;
@@ -580,7 +582,7 @@ static void save_record(void)
 {
     /* Sin tarjeta, el récord dura lo que la partida. */
     uint32_t r[2] = { best_time, best_gold };
-    zxv_save(RECORD_FILE, RECORD_VERSION, r, sizeof r);
+    zxv_save_write(RECORD_FILE, RECORD_VERSION, r, sizeof r);
 }
 
 /* Lo de esta partida, en el récord; 1 si es nuevo. */
@@ -889,7 +891,7 @@ static int title(void)
         }
         draw_sprite(&spr[S_TOWER], W - 64, H - 88, 0, 0);
         int y = 14 + isin(t / 2) / 32;
-        text_big((W - 8 * 6 * 4) / 2, y, "THE KEEP", 4, 14);
+        zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H, (W - TITLE_LOGO_W) / 2, y - 6, ZXV_BLIT_TRANSPARENT);
         text_center(52, T("UNA AVENTURA PARA ZX-V", "AN ADVENTURE FOR ZX-V"), 13);
         char line[40];
         if (best_time)

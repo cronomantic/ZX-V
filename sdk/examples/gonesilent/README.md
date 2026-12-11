@@ -38,7 +38,7 @@ It is also on the machine's ROM disk: `LOAD "ROM:gonesilent"`.
   you what you need to go on. The ending depends on what you did.
 - **The map** (M) shows what you have explored of the zone you are in.
 - **The game is saved** when you reach a charging pad, in
-  `SD:gonesilent.sav`, with the `zxv_save` library (if the power goes off
+  `SD:gonesilent.sav`, with the `zxv_save.h` library (if the power goes off
   halfway, the previous one stays; those of earlier versions are still
   read); the title lets you continue or start again.
 - **Two video modes:** Tab switches between 256 × 192 and 512 × 384.
@@ -48,15 +48,15 @@ It is also on the machine's ROM disk: `LOAD "ROM:gonesilent"`.
 |---|---|---|
 | Cursor up and down, or Q and A | Up and down | Walk |
 | Cursor left and right, or O and P | Left and right | Turn |
-| Z and X | | Sidestep left and right |
+| Z and X | L and R | Sidestep left and right |
 | W and S (C, straight ahead) | | Look up and down |
 | Space | Button 1 | Fire |
 | Enter or U | Button 2 | Use or read what is in front of you |
-| I | | What you carry |
-| M | | The map |
+| I | Button 4 | What you carry |
+| M | Button 3 | The map |
 | H | | Help |
 | Tab | | Video mode |
-| Esc | | Back to BASIC |
+| Esc | Select | Back to BASIC |
 
 ## Its files
 

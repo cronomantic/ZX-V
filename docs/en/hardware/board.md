@@ -331,7 +331,8 @@ two layers, the same circuits and the same firmware) with these changes:
 - **Better USB power:** a 2 A resettable fuse and a USBLC6-2SC6 ESD protection
   chip on the USB-A port, and more capacitance on its 5 V (220 µF + 22 µF).
 - **A steadier reset:** a 100 nF capacitor at each end of the reset line.
-- **A red power LED** (`POWER`) next to the power switch.
+- **A red power LED** (`POWER`) next to the power switch; the link LED
+  (`LINK`) becomes blue.
 - **The debug (SWD) pads of each Pico wired to the other one**, so that one
   Pico can reprogram the other through its debug port.
 - **Made for a 3D-printed case:** the connectors reach the outer face of a

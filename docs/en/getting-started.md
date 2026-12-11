@@ -55,11 +55,11 @@ other programs of the package run through it too:
 for example), add `--appimage-extract-and-run`.
 
 Or unpack the archive (`tar xzf zxv-linux-x86_64.tar.gz`) and run
-`zxv-linux/zxv`. It needs Qt 6 and SDL 2, which most desktops already have; on
-Debian or Ubuntu:
+`zxv-linux/zxv`. It needs Qt 6 and SDL 2, which most desktops already have,
+and libvpx and libopus to record video; on Ubuntu 24.04:
 
 ```sh
-sudo apt install libqt6widgets6 libsdl2-2.0-0
+sudo apt install libqt6widgets6 libsdl2-2.0-0 libvpx9 libopus0
 ```
 
 **Web version:** unzip `zxv-web.zip` and double-click `index.html`. It works
@@ -164,6 +164,8 @@ CAT "ROM:"
 | `muncher.bas` | *Muncher*, eat the dots in the maze without being caught by its four chasers, in BASIC |
 | `cascade.bas` | *Cascade*, line up three gems of a colour before the well fills up, in BASIC (with `cascade.gfx`, `cascade.pt3` and `cascade.afb`) |
 | `alicia.bas` | *Alicia a través del espejo*, a text adventure by José Luis Cebrián, in Spanish, in BASIC (with `alicia.gfx` and the pictures `alicia01.gfx` to `alicia19.gfx`) |
+| `cuatro-en-raya.bas` | *Cuatro en raya*, four in a row by Tranqui69, for two or against the machine, in Spanish, in BASIC |
+| `duelo-de-tuercas.bas` | *Duelo de Tuercas*, two robots throwing nuts over the city by Tranqui69, in Spanish, in BASIC |
 | `mine.zxv` | *The Mine*, dig and gather diamonds among falling boulders |
 | `street.zxv` | *Street Justice*, brawling through the streets against the neighbourhood gangs |
 | `umbra.zxv` | *Umbra*, a 3D maze in the dark |
@@ -194,8 +196,9 @@ LOAD "ROM:graphics"
 ![The graphics example](../images/start-graphics.png)
 
 Press any key to go back to BASIC. Try `LOAD "ROM:estela"` too: it is a
-complete game (arrow keys or O, P, Q, A to move, Space or M to fire, Esc to
-quit).
+complete game (arrow keys, O, P, Q, A or the gamepad's d-pad to move; Space,
+M or button 1 to fire; Esc or Select go back to the title, and from it, to
+BASIC).
 
 BASIC games that load more files, like the platform game, find them on the
 `ROM:` drive by themselves: `LOAD "ROM:platformer"`. You can also go into the

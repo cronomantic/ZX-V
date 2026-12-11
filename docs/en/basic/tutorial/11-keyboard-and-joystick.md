@@ -145,8 +145,10 @@ To control a game with the keyboard and the joystick, join them with `OR`:
 `IF KEY 9 OR FN b(j,0) THEN ...`. In the emulator, the gamepads you plug
 into the PC, up to four, are joysticks 0 to 3, in the order you plug them in.
 
-**If you know the Spectrum:** the joystick is also seen as the number keys,
-as the Sinclair interface did (6 left, 7 right, 8 down, 9 up, 0 fire), so
+**If you know the Spectrum:** the first joystick is also seen as the number
+keys, as the Sinclair interface did (6 left, 7 right, 8 down, 9 up, 0 fire),
+and the second as the keys 1 to 5 ([`JOY n, mode`](../reference.md#joy)
+changes it), so
 old programs that read the keyboard with `INKEY$` or `IN` can be played with
 it. `KEY` only sees the real keyboard. The mouse is read with `MOUSE`; see
 the reference.

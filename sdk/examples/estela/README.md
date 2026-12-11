@@ -27,7 +27,7 @@ It is also on the machine's built-in `ROM:` drive: `LOAD "ROM:estela"`.
   which takes one hit.
 - **Three lives**, one more every 20,000 points, and a bonus for those
   left at the end. Losing a life keeps the weapon.
-- **High score** in `SD:estela.sav`, with the `zxv_save` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:estela.txt` of earlier versions) (on the card, even if the game was
+- **High score** in `SD:estela.sav`, with the `zxv_save.h` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:estela.txt` of earlier versions) (on the card, even if the game was
   loaded from `ROM:`, which cannot be written to). Without a card, it lasts
   for the session.
 - **Demo:** if nothing is touched on the title screen, after 12 seconds an
@@ -42,7 +42,7 @@ It is also on the machine's built-in `ROM:` drive: `LOAD "ROM:estela"`.
 | Space or M | Button 1 or 2 | Fire (hold it down for rapid fire) |
 | Enter | Start | Pause |
 | S | | Music on or off |
-| Esc | | To the title; on the title, to BASIC |
+| Esc | Select | To the title; on the title, to BASIC |
 
 ## Its graphics and music, your way
 
@@ -78,6 +78,7 @@ of the rock, metal, its two edges and a light.
 | File | |
 |---|---|
 | `estela.h` | What the parts share: sizes, sprites, sound, the random number generator and the sine table |
+| `logo.c`, `logo.h` | The title logo, made with [`ttf2gfx.py`](../../../docs/en/sdk/graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy) and the Michroma font in [`logo/`](logo) (OFL licence); to remake it, `make logos` in `sdk/` |
 | `draw.c` | The screen: double buffering, the 5 × 7 font (with accents and Ñ), the sprites of `estela.gfx` (with `zxv_gfxfile.h`), collisions and the stars in three layers |
 | `sound.c` | The music (first AY, with `zxv_music.h`), the effects (second AY) and the digitised samples |
 | `game.c` | The stages, the terrain, the enemies, the bosses, the title, the demo and the high score |

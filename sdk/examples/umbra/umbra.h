@@ -58,8 +58,9 @@ typedef struct {
     uint16_t w, h;
 } sprite_t;
 
-/* Las tablas de colores de la pantalla: la de siempre y las de la vista. */
-enum { PAL_UI, PAL_CEILING, PAL_FLOOR, PALETTES };
+/* Las tablas de colores de la pantalla: la de siempre, las de la vista y la
+ * del logotipo del título (la de logo.c, D226). */
+enum { PAL_UI, PAL_CEILING, PAL_FLOOR, PAL_TITLE, PALETTES };
 extern uint16_t video_pal[PALETTES][16];  /* RGB565; la 0 no cambia */
 
 void video_init(void);
@@ -68,6 +69,7 @@ void video_begin(void);                 /* elige la página oculta */
 void video_end(void);                   /* la enseña en el siguiente VBLANK y lo espera */
 void video_done(void);                  /* vuelve a la página 0 y a los colores de siempre */
 void video_ui(int y0, int y1);          /* esas líneas, con los colores de siempre en este frame */
+void video_title(int y0, int y1);       /* esas líneas, con la tabla del logotipo en este frame */
 uint32_t video_lost(void);              /* frames perdidos (el dibujo no cupo en uno) */
 uint8_t *video_page(void);              /* la página de dibujo */
 
@@ -172,7 +174,6 @@ void view_level(int wall);
  * luz bright (x 256) y el rojo de un golpe flash (x 256). */
 void view_colours(int bright, int flash);
 int view_border(void);                  /* el color del borde, en la tabla PAL_CEILING */
-int view_ui_colour(int c);              /* el más parecido al color c de siempre */
 /* Dibuja lo que se ve desde cam con la lámpara de alcance light (en celdas,
  * 16.16), y los objetos y las sombras; t, el tiempo, para animarlos. */
 void view_draw(const cam_t *cam, int32_t light, int t);

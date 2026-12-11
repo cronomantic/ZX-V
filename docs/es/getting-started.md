@@ -55,10 +55,10 @@ de FUSE (en un contenedor, por ejemplo), añade `--appimage-extract-and-run`.
 
 O descomprime el paquete (`tar xzf zxv-linux-x86_64.tar.gz`) y ejecuta
 `zxv-linux/zxv`. Necesita Qt 6 y SDL 2, que casi todos los escritorios ya
-tienen; en Debian o Ubuntu:
+tienen, y libvpx y libopus para grabar vídeo; en Ubuntu 24.04:
 
 ```sh
-sudo apt install libqt6widgets6 libsdl2-2.0-0
+sudo apt install libqt6widgets6 libsdl2-2.0-0 libvpx9 libopus0
 ```
 
 **Versión web:** descomprime `zxv-web.zip` y haz doble clic en `index.html`.
@@ -92,7 +92,7 @@ inglés: se elige en **Opciones > Idioma**. En la versión web, en
 ## Tu primer programa
 
 Un programa es una lista de líneas numeradas. Escribe esta línea tal cual y
-pulsa **Intro**:
+pulsa **Enter**:
 
 ```
 10 BORDER 0: PAPER 0: INK 7: CLS
@@ -103,7 +103,7 @@ muestran en mayúsculas. Puedes escribirlas en mayúsculas o en minúsculas, com
 prefieras: basta con escribir cada palabra letra a letra, como en cualquier
 ordenador.
 
-Ahora escribe las otras dos líneas, pulsando **Intro** después de cada una:
+Ahora escribe las otras dos líneas, pulsando **Enter** después de cada una:
 
 ```
 20 PRINT "Hola, soy ZX-V"
@@ -115,11 +115,11 @@ La pantalla quedará así:
 ![El programa escrito en el editor](../images/start-editor-es.png)
 
 Si te equivocas, mueve el cursor con las flechas y corrígelo como en un editor
-de textos: **Retroceso** y **Supr** borran, e **Intro** vuelve a guardar la
+de textos: **Retroceso** y **Supr** borran, y **Enter** vuelve a guardar la
 línea. Si una línea tiene un error, la máquina suelta un zumbido y deja el
 cursor donde está el problema.
 
-Ahora escribe `RUN` y pulsa **Intro**. El programa se ejecuta:
+Ahora escribe `RUN` y pulsa **Enter**. El programa se ejecuta:
 
 ![El programa en marcha](../images/start-run-es.png)
 
@@ -134,12 +134,12 @@ Algunas teclas que conviene conocer desde el principio:
 
 | Tecla | Qué hace |
 |---|---|
-| **Intro** | Guarda la línea, o ejecuta una orden escrita sin número de línea |
+| **Enter** | Guarda la línea, o ejecuta una orden escrita sin número de línea |
 | **Esc** | Para un programa en marcha (es la tecla **BREAK**); en el editor, deshace los cambios de la línea |
 | **Tab** | La tecla **EDIT**: abre el menú de opciones del editor (renumerar, ver la pantalla del programa, imprimir) |
 | Flechas, Inicio, Fin, RePág, AvPág | Se mueven por el listado |
 
-Para probar otra cosa, escribe `NEW` y pulsa **Intro**: borra el programa para
+Para probar otra cosa, escribe `NEW` y pulsa **Enter**: borra el programa para
 empezar de nuevo.
 
 El [curso de BASIC](basic/README.md) empieza aquí y te enseña el lenguaje paso
@@ -165,6 +165,8 @@ CAT "ROM:"
 | `muncher.bas` | *Muncher*, cómete los puntos del laberinto sin que te pillen sus cuatro perseguidores, en BASIC |
 | `cascade.bas` | *Cascade*, junta tres gemas del mismo color en línea antes de que se llene el pozo, en BASIC (con `cascade.gfx`, `cascade.pt3` y `cascade.afb`) |
 | `alicia.bas` | *Alicia a través del espejo*, una aventura de texto de José Luis Cebrián, en BASIC (con `alicia.gfx` y los dibujos `alicia01.gfx` a `alicia19.gfx`) |
+| `cuatro-en-raya.bas` | *Cuatro en raya*, de Tranqui69, a dos o contra la máquina, en BASIC |
+| `duelo-de-tuercas.bas` | *Duelo de Tuercas*, de Tranqui69, dos robots se lanzan tuercas por encima de la ciudad, en BASIC |
 | `mine.zxv` | *The Mine*, cava y junta diamantes entre piedras que caen |
 | `street.zxv` | *Street Justice*, peleas por las calles contra las bandas del barrio |
 | `umbra.zxv` | *Umbra*, un laberinto en 3D a oscuras |
@@ -195,8 +197,9 @@ LOAD "ROM:graphics"
 ![El ejemplo graphics](../images/start-graphics.png)
 
 Pulsa una tecla para volver al BASIC. Prueba también `LOAD "ROM:estela"`: es un
-juego completo (flechas o O, P, Q, A para moverte, espacio o M para disparar y
-Esc para salir).
+juego completo (flechas, O, P, Q, A o la cruceta del mando para moverte;
+espacio, M o el botón 1 para disparar; Esc o Select vuelven al título, y desde
+él, al BASIC).
 
 Los juegos en BASIC que cargan más ficheros, como el de plataformas, los
 encuentran en la unidad `ROM:` solos: `LOAD "ROM:platformer"`. También puedes

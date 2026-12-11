@@ -83,7 +83,7 @@ static sprite_t load_sprite(int num)
 {
     sprite_t s = { 0, 0, 0 };
     zxv_bitmap b;
-    if (zxv_gfxf_sprite(&gfx, num, &b, scratch, sizeof(scratch)) - 1 >= sizeof(scratch))
+    if (zxv_gfxfile_sprite(&gfx, num, &b, scratch, sizeof(scratch)) - 1 >= sizeof(scratch))
         return s;
     const void *p = prepare(&b, 0, 0, b.w, b.h);
     if (p)
@@ -96,7 +96,7 @@ const void *art_glyph(int g) { return g >= 0 && g < GLYPHS ? glyphs[g] : 0; }
 int art_floor(int f, uint16_t *out)
 {
     zxv_tilemap m;
-    uint32_t need = zxv_gfxf_map(&gfx, f, &m, tiles, out, MAP_W * MAP_H * 2);
+    uint32_t need = zxv_gfxfile_map(&gfx, f, &m, tiles, out, MAP_W * MAP_H * 2);
     return need && need <= MAP_W * MAP_H * 2 && m.w == MAP_W && m.h == MAP_H && m.size == TILE;
 }
 
@@ -116,10 +116,10 @@ void art_init(void)
         bad_gfx("demasiado grande", "too big");
     if (n < 0)
         n = (int)(keep_gfx_end - keep_gfx);
-    if (!zxv_gfxf_open(&gfx, keep_gfx, (uint32_t)n))
+    if (!zxv_gfxfile_open(&gfx, keep_gfx, (uint32_t)n))
         zxv_report_error(0, T("keep.gfx no vale", "keep.gfx is not valid"));
 
-    uint32_t need = zxv_gfxf_tiles(&gfx, TILE, tiles, sizeof(tiles), &ntiles);
+    uint32_t need = zxv_gfxfile_tiles(&gfx, TILE, tiles, sizeof(tiles), &ntiles);
     if (!need || need > sizeof(tiles) || ntiles < T_MARK + MARKS)
         bad_gfx("faltan tiles de 16", "16-pixel tiles missing");
     floor_map = (zxv_tilemap){ &cells[0][0], MAP_W, MAP_H, (const uint8_t *)tiles, TILE, 0 };
@@ -133,7 +133,7 @@ void art_init(void)
         if (i != S_FONT)
             spr[i] = load_sprite(i);
     zxv_bitmap b;
-    if (zxv_gfxf_sprite(&gfx, S_FONT, &b, scratch, sizeof(scratch)) - 1 < sizeof(scratch))
+    if (zxv_gfxfile_sprite(&gfx, S_FONT, &b, scratch, sizeof(scratch)) - 1 < sizeof(scratch))
         for (int g = 0; g < GLYPHS && (g + 1) * 6 <= b.w; g++)
             glyphs[g] = prepare(&b, g * 6, 0, 6, b.h < 9 ? b.h : 9);
 }

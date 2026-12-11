@@ -106,6 +106,12 @@ They come with the emulator, for Windows and Linux:
 - [Alicia a través del espejo in BASIC](../../examples/basic/alicia/README.md) — a text
   adventure with pictures by José Luis Cebrián, based on Lewis Carroll, brought
   from the Spectrum 128K with its author's permission (in Spanish).
+- [Cuatro en raya in BASIC](../../examples/basic/cuatro-en-raya/README.md) — four in
+  a row by Tranqui69 (MindStorm Games), for two players or against a machine
+  with three levels (in Spanish).
+- [Duelo de Tuercas in BASIC](../../examples/basic/duelo-de-tuercas/README.md) — two
+  robots throw nuts at each other over the city, by Tranqui69 (MindStorm
+  Games): angle, strength and wind (in Spanish).
 - [The Mine, a digging game in C](../../sdk/examples/mine/README.md) — boulders and
   diamonds that fall and roll, in caves bigger than the screen.
 - [Street Justice, a brawler in C](../../sdk/examples/street/README.md) — through the

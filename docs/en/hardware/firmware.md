@@ -380,7 +380,8 @@ what you send can be read.
 
 ### No picture
 
-Look at the red **link LED** (`ENLACE` on the board) when you switch on.
+Look at the **link LED** (`ENLACE` on the board, red; `LINK` on 1.1, blue)
+when you switch on.
 
 - **It never blinks.** The ULA Pico is not running its firmware: check that it
   has `zxv_ula_link.uf2` and that it gets power.

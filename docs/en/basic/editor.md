@@ -297,7 +297,7 @@ The line just above the bar shows:
 
 | Message | When |
 |---|---|
-| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 0.13.0`) | When ZX-V starts, and after `NEW` |
+| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 1.0.0`) | When ZX-V starts, and after `NEW` |
 | `The clock is not set: EDIT > Date and time` | Instead of the copyright when ZX-V starts, if the clock has no time: see [The date and time](#the-date-and-time) |
 | An error in red, such as `C Nonsense in BASIC` | When a line you tried to store or run has a mistake |
 | `Program renumbered`, `Cannot renumber` | After the Renumber option |

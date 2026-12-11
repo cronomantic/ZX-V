@@ -52,7 +52,7 @@
 3040 LET n=n+1: LET iz=0: LET de=0: LET sa=0
 3050 IF demo THEN PROC piloto: GO TO 3100
 3060 LET j=JOY 0: LET iz=KEY 8 OR KEY CODE "o" OR FN b(j,1): LET de=KEY 9 OR KEY CODE "p" OR FN b(j,0)
-3070 LET sa=KEY 11 OR KEY CODE "q" OR KEY 32 OR FN b(j,3) OR FN b(j,4)
+3070 LET sa=KEY 11 OR KEY CODE "q" OR KEY 32 OR FN b(j,4)
 3100 REM Movimiento, en pixeles por vuelta (30 por segundo): 75 por segundo andando; el salto
 3101 REM hace la misma parabola que con 25 vueltas (-8 y .8 por vuelta)
 3110 IF iz THEN LET vx=-2.5: LET fl=1

@@ -8,9 +8,14 @@
  *     de zxv_spr_draw): así los mismos sprites valen para todos. La cabeza va
  *     aparte, una por personaje, derecha o tumbada.
  *   - Los decorados: un fondo lejano de 256 píxeles que se repite, seis
- *     fachadas de 64 píxeles de ancho por fase y un suelo que se repite.
+ *     fachadas de 64 píxeles de ancho por fase y el suelo en perspectiva
+ *     (floor.c, de dev/sprites3d/street_floor.py): cada línea se copia con
+ *     su desplazamiento, más deprisa cuanto más cerca (rowscroll).
  */
 #include "street.h"
+#include "floor.h"
+#include "zxv_inflate.h"
+#include "zxv_bank.h"
 
 /* --- Los colores genéricos de los luchadores ----------------------------------- */
 
@@ -108,47 +113,179 @@ typedef void (*part_fn)(const body_t *b, const int *j, int c);
 enum { J_HX, J_HY, J_NX, J_NY, J_SX, J_SY, J_BEX, J_BEY, J_BHX, J_BHY, J_FEX, J_FEY, J_FHX, J_FHY,
        J_BKX, J_BKY, J_BAX, J_BAY, J_FKX, J_FKY, J_FAX, J_FAY, J_BA, J_FA, J_TOR, JOINTS };
 
+/* La luz viene de delante y de arriba (en el lienzo, x hacia delante e y hacia
+ * abajo): lo que mira hacia ella va en el tono de luz de su prenda y lo demás,
+ * en el de sombra. Lo de detrás (el brazo y la pierna del otro lado), todo en
+ * sombra. */
+#define LX          3
+#define LY          (-4)
+
+/* Un desplazamiento de d/16 píxeles a lo largo de (nx, ny), de largo len. */
+static int frac(int n, int d, int len) { int v = n * d / len; return (v + (v >= 0 ? 8 : -8)) / 16; }
+
+/* Un tramo con volumen, de (x0, y0) a (x1, y1), de ancho w0 a w1: el relleno
+ * en sombra y, encima, la mitad que mira a la luz en el tono de luz. Con
+ * c < 0, la silueta en negro, dos píxeles más ancha (el contorno). */
+static void limb(int x0, int y0, int w0, int x1, int y1, int w1, int lit, int dark, int c)
+{
+    if (c < 0) {
+        quad(x0, y0, w0 + 2, x1, y1, w1 + 2, 0);
+        disc(x0, y0, (w0 + 2) / 2, 0);
+        disc(x1, y1, (w1 + 2) / 2, 0);
+        return;
+    }
+    quad(x0, y0, w0, x1, y1, w1, dark);
+    disc(x0, y0, w0 / 2, dark);
+    disc(x1, y1, w1 / 2, dark);
+    if (lit == dark)
+        return;
+    int dx = x1 - x0, dy = y1 - y0, len = isqrt(dx * dx + dy * dy);
+    if (!len)
+        return;
+    int nx = -dy, ny = dx;
+    if (nx * LX + ny * LY < 0)
+        nx = -nx, ny = -ny;
+    /* La franja de luz: la mitad del ancho, corrida un cuarto hacia la luz. */
+    int ax = frac(nx, w0 * 4, len), ay = frac(ny, w0 * 4, len);
+    int bx = frac(nx, w1 * 4, len), by = frac(ny, w1 * 4, len);
+    quad(x0 + ax, y0 + ay, (w0 + 1) / 2, x1 + bx, y1 + by, (w1 + 1) / 2, lit);
+}
+
+/* Un músculo: un bulto en el tramo (x0, y0)-(x1, y1), a t/16 de su largo,
+ * hacia el lado side (1: el de la luz, -1: el otro), de radio r. */
+static void bulge(int x0, int y0, int x1, int y1, int t, int side, int r, int col)
+{
+    int dx = x1 - x0, dy = y1 - y0, len = isqrt(dx * dx + dy * dy);
+    if (!len)
+        return;
+    int nx = -dy, ny = dx;
+    if ((nx * LX + ny * LY < 0) != (side < 0))
+        nx = -nx, ny = -ny;
+    int cx = x0 + dx * t / 16 + frac(nx, (r - 1) * 16, len);
+    int cy = y0 + dy * t / 16 + frac(ny, (r - 1) * 16, len);
+    disc(cx, cy, r, col);
+}
+
 static void part_arm(const body_t *b, const int *j, int front, int c)
 {
     int e = front ? J_FEX : J_BEX, h = front ? J_FHX : J_BHX;
-    seg(j[J_SX], j[J_SY], j[e], j[e + 1], b->wuarm + (c < 0 ? 2 : 0), c < 0 ? 0 : front ? G_TOP : G_TOP2);
-    seg(j[e], j[e + 1], j[h], j[h + 1], b->wfarm + (c < 0 ? 2 : 0), c < 0 ? 0 : front ? G_ARM : G_ARM2);
-    disc(j[h], j[h + 1], b->wfarm / 2 + 1 + (c < 0), c < 0 ? 0 : G_SKIN);
+    int top = front ? G_TOP : G_TOP2, arm = front ? G_ARM : G_ARM2, armd = G_ARM2;
+    int sx = j[J_SX], sy = j[J_SY], ex = j[e], ey = j[e + 1], hx = j[h], hy = j[h + 1];
+    /* El brazo (la manga): del hombro, ancho, al codo; el antebrazo, más ancho
+     * en el codo que en la muñeca; el puño, grande, con los nudillos. */
+    limb(sx, sy, b->wuarm + 1, ex, ey, b->wuarm - 1, top, G_TOP2, c);
+    limb(ex, ey, b->wfarm + 1, hx, hy, b->wfarm - 1, arm, armd, c);
+    int r = b->wfarm / 2 + 1;
+    if (c < 0) {
+        disc(hx, hy, r + 1, 0);
+        return;
+    }
+    disc(sx, sy, b->wuarm / 2 + 1, top);                 /* el hombro */
+    if (front)
+        bulge(sx, sy, ex, ey, 7, 1, b->wuarm / 2, top);  /* el bíceps */
+    disc(hx, hy, r, G_SKIN);
+    int fx = hx - ex, fy = hy - ey, fl = isqrt(fx * fx + fy * fy);
+    if (fl) {                                           /* los nudillos, en la punta */
+        int kx = hx + frac(fx, (r - 1) * 16, fl), ky = hy + frac(fy, (r - 1) * 16, fl);
+        disc(kx, ky, 1, 0);
+        canvas_set(kx + off_x, ky + off_y, G_SKIN);
+    }
 }
 
 static void part_leg(const body_t *b, const int *j, int front, int c)
 {
     int k = front ? J_FKX : J_BKX, a = front ? J_FAX : J_BAX;
-    int col = front ? G_LEGS : G_LEGS2, o = c < 0 ? 2 : 0;
-    seg(j[J_HX], j[J_HY], j[k], j[k + 1], b->wthigh + o, c < 0 ? 0 : col);
-    seg(j[k], j[k + 1], j[a], j[a + 1], b->wshin + o, c < 0 ? 0 : col);
-    int fx = j[a], fy = j[a + 1];
-    step(&fx, &fy, j[front ? J_FA : J_BA] + 16, 4);
-    seg(j[a], j[a + 1], fx, fy, 3 + o, c < 0 ? 0 : G_SHOES);
+    int lit = front ? G_LEGS : G_LEGS2;
+    int hx = j[J_HX] + (front ? 1 : -1), hy = j[J_HY];
+    int kx = j[k], ky = j[k + 1], ax = j[a], ay = j[a + 1];
+    /* El muslo, ancho arriba; la pierna, con el gemelo detrás. */
+    limb(hx, hy, b->wthigh + 1, kx, ky, b->wshin + 1, lit, G_LEGS2, c);
+    limb(kx, ky, b->wshin + 1, ax, ay, b->wshin - 2, lit, G_LEGS2, c);
+    if (c >= 0)
+        bulge(kx, ky, ax, ay, 5, -1, b->wshin / 2, G_LEGS2);
+    /* El zapato: el talón en el tobillo, la puntera hacia delante y la suela. */
+    int ang = j[front ? J_FA : J_BA];
+    int tx = ax, ty = ay, px = ax, py = ay;
+    step(&tx, &ty, ang + 16, 5);                       /* la puntera */
+    step(&px, &py, ang, 2);                            /* la suela, bajo el tobillo */
+    int qx = tx, qy = ty;
+    step(&qx, &qy, ang, 2);
+    int hlx = ax, hly = ay;
+    step(&hlx, &hly, ang - 16, 2);                     /* el talón */
+    int hpx = hlx, hpy = hly;
+    step(&hpx, &hpy, ang, 2);
+    int16_t p[10] = {
+        (int16_t)(hlx + off_x), (int16_t)(hly + off_y), (int16_t)(ax + off_x), (int16_t)(ay - 1 + off_y),
+        (int16_t)(tx + off_x), (int16_t)(ty + off_y), (int16_t)(qx + off_x), (int16_t)(qy + off_y),
+        (int16_t)(hpx + off_x), (int16_t)(hpy + off_y),
+    };
+    if (c < 0) {
+        for (int i = 0; i < 10; i += 2) {
+            disc(p[i] - off_x, p[i + 1] - off_y, 1, 0);
+        }
+        zxv_gfx_poly(p, 5, 0);
+        return;
+    }
+    zxv_gfx_poly(p, 5, G_SHOES);
+    seg(hpx, hpy, qx, qy, 1, 0);                       /* la suela */
+}
+
+/* El tronco: en su eje (de la cadera al cuello) y su normal (hacia delante),
+ * la cadera, la cintura, el pecho y los hombros por delante, y los riñones y
+ * la espalda por detrás. g: lo que crece la silueta (el contorno). */
+static void torso_shape(const body_t *b, const int *j, int g, int col, int front_only)
+{
+    int hx = j[J_HX], hy = j[J_HY];
+    int ux = j[J_NX] - hx, uy = j[J_NY] - hy, len = isqrt(ux * ux + uy * uy);
+    if (!len)
+        return;
+    int nx = uy, ny = -ux;                              /* hacia delante (la cara) */
+    if (nx * isin(j[J_TOR] + 16) + ny * icos(j[J_TOR] + 16) < 0)
+        nx = -nx, ny = -ny;
+    /* Puntos: (t/16 del eje, d/16 de px hacia delante). */
+    static const int8_t fr[5][2] = { { 0, 0 }, { 6, -1 }, { 11, 2 }, { 15, 0 }, { 16, -4 } };
+    static const int8_t bk[4][2] = { { 16, -3 }, { 13, 1 }, { 5, -2 }, { 0, 0 } };
+    int16_t p[18];
+    int n = 0;
+    int whf = b->whip / 2, wsf = b->wsh / 2;
+    for (int i = 0; i < 5; i++) {
+        int t = fr[i][0];
+        int half = whf + (wsf - whf) * t / 16 + fr[i][1] / 2 + g;
+        if (b->belly && t >= 3 && t <= 8)
+            half += b->belly / 2;
+        p[n++] = (int16_t)(hx + ux * t / 16 + frac(nx, half * 16, len) + off_x);
+        p[n++] = (int16_t)(hy + uy * t / 16 + frac(ny, half * 16, len) + off_y);
+    }
+    for (int i = 0; i < 4; i++) {
+        int t = bk[i][0];
+        int half = whf + (wsf - whf) * t / 16 + bk[i][1] / 2 + g;
+        if (front_only)
+            half = -1;
+        p[n++] = (int16_t)(hx + ux * t / 16 - frac(nx, half * 16, len) + off_x);
+        p[n++] = (int16_t)(hy + uy * t / 16 - frac(ny, half * 16, len) + off_y);
+    }
+    zxv_gfx_poly(p, n / 2, col);
 }
 
 static void part_torso(const body_t *b, const int *j, int c)
 {
-    int o = c < 0 ? 2 : 0;
-    quad(j[J_HX], j[J_HY], b->whip + o, j[J_NX], j[J_NY], b->wsh + o, c < 0 ? 0 : G_TOP);
-    if (b->belly) {                     /* la barriga, hacia delante */
-        int x = j[J_HX], y = j[J_HY];
-        step(&x, &y, j[J_TOR], 5);
-        step(&x, &y, j[J_TOR] - 16, 2);
-        disc(x, y, b->belly + (c < 0), c < 0 ? 0 : G_TOP);
+    if (c < 0) {
+        torso_shape(b, j, 1, 0, 0);
+        return;
     }
-    /* El cinturón y el cuello. */
+    torso_shape(b, j, 0, G_TOP2, 0);                    /* en sombra... */
+    torso_shape(b, j, 0, G_TOP, 1);                     /* ... y la mitad de delante, a la luz */
+    /* El pantalón hasta la cintura y el cinturón. */
     int bx = j[J_HX], by = j[J_HY];
     step(&bx, &by, j[J_TOR], 2);
-    quad(j[J_HX], j[J_HY], b->whip + o, bx, by, b->whip + o, c < 0 ? 0 : G_LEGS);
-    if (c >= 0) {
-        int x0 = bx, y0 = by;
-        step(&x0, &y0, j[J_TOR], 1);
-        quad(bx, by, b->whip, x0, y0, b->whip, G_BELT);
-    }
+    quad(j[J_HX], j[J_HY], b->whip, bx, by, b->whip, G_LEGS);
+    int x0 = bx, y0 = by;
+    step(&x0, &y0, j[J_TOR], 1);
+    quad(bx, by, b->whip, x0, y0, b->whip, G_BELT);
+    /* El cuello. */
     int nx = j[J_NX], ny = j[J_NY];
     step(&nx, &ny, j[J_TOR], 3);
-    seg(j[J_NX], j[J_NY], nx, ny, 3 + o, c < 0 ? 0 : G_SKIN);
+    seg(j[J_NX], j[J_NY], nx, ny, 4, G_SKIN);
 }
 
 /* Las articulaciones de una pose. */
@@ -259,60 +396,89 @@ static void outline(int w, int h)
                 canvas_set(x, y, 0);
 }
 
+/* Las cabezas, dibujadas píxel a píxel (16 x 16, mirando a la derecha, el
+ * centro en (8, 8)): la cara de perfil con su oreja, el ojo, la ceja, la nariz,
+ * la boca y la barbilla, y encima lo de cada personaje. s piel, h pelo, e y x
+ * lo de la cabeza (sus dos colores), w blanco, k negro; . nada. */
+static const char face[16][17] = {
+    "................",
+    "................",
+    "......ssss......",
+    "....ssssssss....",
+    "...ssssssssss...",
+    "...ssssssssss...",
+    "...sssssskkks...",
+    "...sksssswkss...",
+    "...skssssssssss.",
+    "...sssssssssss..",
+    "....ssssssskss..",
+    ".....sssssssss..",
+    "......sssssss...",
+    ".......ssss.....",
+    "................",
+    "................",
+};
+
+static const char *const head_art[HEADS][16] = {
+    [HEAD_HERO] = {                                     /* pelo corto y la cinta */
+        "................", "................", "......hhhh......", "....hhhhhhhh....",
+        "...hhhhhhhhhh...", ".ee.eeeeeeeeee..", "xxxhh...........", "ee.hh...........",
+        "...h............", "...h............", 0, 0, 0, 0, 0, 0 },
+    [HEAD_PUNK] = {                                     /* la cresta y el pendiente */
+        "......h.h.......", ".....hhhhh......", "......hhhh......", ".....hhhhh......",
+        "................", "................", "................", "................",
+        "................", "....x...........", 0, 0, 0, 0, 0, 0 },
+    [HEAD_CAP] = {                                      /* la gorra, con la visera */
+        "................", "................", ".....eeeee......", "....eeeeeeee....",
+        "...eeeeeeeeee...", "...eeeeeeexxxxx.", "...hh...........", "...hh...........",
+        "...h............", 0, 0, 0, 0, 0, 0, 0 },
+    [HEAD_BALD] = {                                     /* calvo, gafas de sol y barba */
+        "................", "................", "................", ".....ww.........",
+        "................", "................", "................", "........kkkkk...",
+        "........kwk.....", "...........hhh..", "....hhhhhhh.hh..", ".....hhhhhhhh...",
+        "......hhhhhh....", ".......hhh......", 0, 0 },
+    [HEAD_BANDANA] = {                                  /* el pañuelo con el nudo, y barba */
+        "................", "................", "......eeee......", "....eeeeeeee....",
+        "...eeeeeeeeee...", "..exeeeeeeeee...", ".ee.............", "ee..............",
+        "................", "..........hhh...", "....hhhhhhhkhh..", ".....hhhhhhhh...",
+        "......hhhhhh....", ".......hhh......", 0, 0 },
+    [HEAD_LONG] = {                                     /* la melena y las gafas */
+        "................", "................", "......hhhh......", "....hhhhhhhh....",
+        "...hhhhhhhhhh...", "..hhhhhhh.......", "..hhh...........", "..hhh...kkkkk...",
+        "..hhh...kwk.....", "..hhh...........", "..hhh...........", "..hhhh..........",
+        "...hh...........", "...h............", 0, 0 },
+    [HEAD_BOSS] = {                                     /* engominado, con canas, y bigote */
+        "................", "................", "......hhhh......", "....heeehhhh....",
+        "...hhhhhhhhhh...", "...hhhhh........", "...hh...........", "...hh...........",
+        "...h............", "..........hhh...", 0, 0, 0, 0, 0, 0 },
+};
+
+static int head_colour(char ch)
+{
+    switch (ch) {
+    case 's': return G_SKIN;
+    case 'h': return G_HAIR;
+    case 'e': return G_EXTRA;
+    case 'x': return G_EXTRA2;
+    case 'w': return G_WHITE;
+    case 'k': return G_LINE;
+    default: return ZXV_TRANSPARENT;
+    }
+}
+
 static void make_head(int style)
 {
     static uint8_t keep[16 * 16];
     canvas(16, 16);
-    /* La cara mira a la derecha; el centro, en (8, 8). */
-    zxv_gfx_circle(8, 8, 4, G_SKIN, 1);
-    zxv_gfx_rect(11, 8, 2, 2, G_SKIN);                  /* la nariz y la barbilla */
-    switch (style) {
-    case HEAD_HERO:                                     /* pelo corto y una cinta */
-        zxv_gfx_circle(7, 6, 4, G_HAIR, 1);
-        zxv_gfx_rect(4, 7, 3, 3, G_HAIR);
-        zxv_gfx_rect(4, 5, 9, 2, G_EXTRA);
-        zxv_gfx_rect(1, 6, 3, 1, G_EXTRA);
-        zxv_gfx_rect(0, 8, 2, 1, G_EXTRA);
-        break;
-    case HEAD_PUNK:                                     /* la cresta */
-        zxv_gfx_rect(6, 1, 3, 4, G_HAIR);
-        zxv_gfx_rect(4, 2, 2, 3, G_HAIR);
-        zxv_gfx_rect(9, 2, 2, 2, G_HAIR);
-        zxv_gfx_rect(5, 9, 1, 2, G_EXTRA2);             /* el pendiente */
-        break;
-    case HEAD_CAP:                                      /* la gorra, con la visera */
-        zxv_gfx_circle(7, 6, 4, G_EXTRA, 1);
-        zxv_gfx_rect(3, 6, 9, 1, G_EXTRA);
-        zxv_gfx_rect(10, 5, 5, 2, G_EXTRA2);
-        zxv_gfx_rect(4, 7, 2, 3, G_HAIR);
-        break;
-    case HEAD_BALD:                                     /* calvo, gafas y barba */
-        zxv_gfx_rect(8, 7, 5, 2, 0);
-        zxv_gfx_rect(11, 7, 1, 1, G_WHITE);
-        zxv_gfx_rect(7, 10, 6, 3, G_HAIR);
-        break;
-    case HEAD_BANDANA:                                  /* pañuelo y barba */
-        zxv_gfx_circle(7, 6, 4, G_EXTRA, 1);
-        zxv_gfx_rect(3, 6, 10, 1, G_EXTRA);
-        zxv_gfx_rect(1, 7, 3, 2, G_EXTRA);
-        zxv_gfx_rect(7, 10, 6, 3, G_HAIR);
-        zxv_gfx_rect(8, 10, 3, 1, G_SKIN);
-        break;
-    case HEAD_LONG:                                     /* melena y gafas */
-        zxv_gfx_circle(7, 6, 4, G_HAIR, 1);
-        zxv_gfx_rect(3, 6, 4, 8, G_HAIR);
-        zxv_gfx_rect(8, 7, 5, 2, 0);
-        break;
-    default:                                            /* el jefe: engominado y bigote */
-        zxv_gfx_circle(7, 6, 4, G_HAIR, 1);
-        zxv_gfx_rect(3, 5, 10, 2, G_HAIR);
-        zxv_gfx_rect(4, 7, 2, 3, G_HAIR);
-        zxv_gfx_rect(9, 10, 4, 1, G_HAIR);
-        zxv_gfx_rect(9, 4, 3, 1, G_EXTRA);              /* las canas */
-        break;
-    }
-    if (style != HEAD_BALD && style != HEAD_LONG)
-        zxv_gfx_rect(10, 7, 1, 1, 0);                   /* el ojo */
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++) {
+            int c = head_colour(face[y][x]);
+            const char *row = head_art[style][y];
+            if (row && head_colour(row[x]) != ZXV_TRANSPARENT)
+                c = head_colour(row[x]);
+            if (c != ZXV_TRANSPARENT)
+                canvas_set(x, y, c);
+        }
     outline(16, 16);
     for (int y = 0; y < 16; y++)
         for (int x = 0; x < 16; x++)
@@ -333,34 +499,48 @@ static void make_head(int style)
 
 static void make_items(void)
 {
-    canvas(16, 20);                                     /* el cubo de basura */
-    zxv_gfx_rect(2, 4, 12, 15, 0);
-    zxv_gfx_rect(3, 5, 10, 13, 7);
-    for (int x = 4; x < 13; x += 3)
-        zxv_gfx_rect(x, 6, 1, 11, 15);
-    zxv_gfx_rect(1, 2, 14, 3, 0);
-    zxv_gfx_rect(2, 3, 12, 1, 15);
-    zxv_gfx_rect(6, 0, 4, 2, 0);
-    items[PROP_BIN] = canvas_sprite(0, 0, 16, 20);
+    /* A la escala de los luchadores (1,75 m, 50 px: unos 28,6 px por metro). */
+    canvas(16, 26);                                     /* el cubo de basura: 0,55 x 0,9 m */
+    zxv_gfx_rect(2, 6, 12, 20, 0);                      /* el cuerpo, algo más ancho arriba */
+    zxv_gfx_rect(1, 6, 14, 8, 0);
+    zxv_gfx_rect(3, 7, 10, 18, 7);
+    zxv_gfx_rect(2, 7, 12, 6, 7);
+    for (int x = 4; x < 13; x += 2)                     /* las estrías: luz a la izquierda */
+        zxv_gfx_rect(x, 8, 1, 16, x < 8 ? 15 : 1);
+    zxv_gfx_rect(3, 7, 1, 18, 15);
+    zxv_gfx_rect(0, 3, 16, 4, 0);                       /* la tapa y el asa */
+    zxv_gfx_rect(1, 4, 14, 2, 7);
+    zxv_gfx_rect(1, 4, 6, 1, 15);
+    zxv_gfx_rect(5, 0, 6, 3, 0);
+    zxv_gfx_rect(6, 1, 4, 1, 7);
+    items[PROP_BIN] = canvas_sprite(0, 0, 16, 26);
 
-    canvas(18, 16);                                     /* la caja de fruta */
-    zxv_gfx_rect(0, 3, 18, 13, 0);
-    zxv_gfx_rect(1, 4, 16, 11, 6);
-    zxv_gfx_rect(1, 8, 16, 1, 0);
-    zxv_gfx_rect(1, 12, 16, 1, 0);
-    for (int k = 0; k < 5; k++) {
-        zxv_gfx_circle(3 + k * 3, 2, 2, k & 1 ? 12 : 10, 1);
-        zxv_gfx_rect(3 + k * 3, 1, 1, 1, 15);
+    canvas(15, 11);                                     /* la caja de fruta: 0,5 x 0,3 m */
+    zxv_gfx_rect(0, 3, 15, 8, 0);
+    zxv_gfx_rect(1, 4, 13, 6, 6);
+    zxv_gfx_rect(1, 4, 13, 1, 14);
+    zxv_gfx_rect(1, 7, 13, 1, 0);                       /* las tablas */
+    zxv_gfx_rect(7, 4, 1, 6, 0);
+    for (int k = 0; k < 4; k++) {                       /* la fruta, asomando */
+        zxv_gfx_circle(2 + k * 3 + 1, 2, 2, k & 1 ? 12 : 10, 1);
+        canvas_set(2 + k * 3, 1, 15);
     }
-    items[PROP_CRATE] = canvas_sprite(0, 0, 18, 16);
+    items[PROP_CRATE] = canvas_sprite(0, 0, 15, 11);
 
-    canvas(16, 20);                                     /* el bidón */
-    zxv_gfx_rect(1, 1, 14, 19, 0);
-    zxv_gfx_rect(2, 2, 12, 17, 2);
-    zxv_gfx_rect(2, 6, 12, 1, 10);
-    zxv_gfx_rect(2, 13, 12, 1, 10);
-    zxv_gfx_rect(4, 3, 2, 15, 10);
-    items[PROP_BARREL] = canvas_sprite(0, 0, 16, 20);
+    canvas(18, 26);                                     /* el bidón: 0,58 x 0,88 m */
+    zxv_gfx_rect(1, 2, 16, 24, 0);
+    zxv_gfx_rect(2, 3, 14, 22, 2);
+    zxv_gfx_rect(3, 3, 3, 22, 10);                      /* la luz, a la izquierda */
+    zxv_gfx_rect(13, 3, 2, 22, 0);                      /* y la sombra, a la derecha */
+    for (int y = 9; y <= 17; y += 8) {                  /* los aros */
+        zxv_gfx_rect(1, y, 16, 1, 0);
+        zxv_gfx_rect(2, y - 1, 14, 1, 10);
+    }
+    zxv_gfx_rect(2, 0, 14, 4, 0);                       /* la tapa, vista un poco desde arriba */
+    zxv_gfx_rect(3, 1, 12, 2, 2);
+    zxv_gfx_rect(3, 1, 12, 1, 10);
+    zxv_gfx_rect(11, 1, 2, 1, 0);                       /* el tapón */
+    items[PROP_BARREL] = canvas_sprite(0, 0, 18, 26);
 
     canvas(8, 8);                                       /* la manzana */
     zxv_gfx_circle(4, 4, 3, 10, 1);
@@ -402,21 +582,21 @@ void art_init(void)
 
 /* --- Los decorados ------------------------------------------------------------------- */
 
-#define NFAC        6
 
 static uint32_t far_mem[256 * SKY_H / 8];
-static uint32_t floor_mem[256 * FLOOR_H / 8];
-static uint32_t fac_mem[NFAC][SLOT_W * FACADE_H / 8];
-static zxv_bitmap far_bmp, floor_bmp, fac_bmp[NFAC];
+static uint32_t floor_mem[FLOOR_BYTES / 4];
+static uint32_t floor_k[FLOOR_H];      /* la escala de cada línea del suelo, 16.16 */
+static const floor_joint *fjoints;      /* las juntas hacia el fondo de la fase */
+static int nfjoints;
+/* Las fachadas de la fase: sus tiles de 8 x 8 y su mapa, del banco
+ * fachadasN (dev/sprites3d/street_facades.py; el mayor, el de la calle, unos
+ * 42 KB). */
+#define FAC_STORE   43008
+static uint32_t fac_store[FAC_STORE / 4];
+static zxv_tilemap fac_map;
+static zxv_bitmap far_bmp, floor_bmp;
 static int mid_colour;
 
-const uint8_t *stage_slots;
-int stage_nslots;
-
-/* Las calles de cada fase: qué fachada va en cada hueco de 64 píxeles. */
-static const uint8_t slots1[] = { 0, 1, 3, 0, 2, 4, 1, 5, 0, 3, 1, 2, 4, 0, 5, 1, 3, 0, 2, 4, 1, 0, 5, 3, 1, 4 };
-static const uint8_t slots2[] = { 0, 1, 2, 4, 3, 0, 5, 1, 2, 0, 3, 4, 1, 5, 2, 0, 3, 1, 4, 2, 0, 5, 3, 1, 2, 4 };
-static const uint8_t slots3[] = { 0, 3, 1, 0, 2, 4, 0, 3, 5, 1, 0, 2, 3, 4, 0, 1, 5, 3, 0, 2, 4, 1, 3, 0, 5, 2 };
 
 static void bmp_init(zxv_bitmap *b, uint32_t *mem, int w, int h)
 {
@@ -487,40 +667,7 @@ static void skyline(int base, int lo, int hi, int col, int lit, int density)
     }
 }
 
-static void window(int x, int y, int w, int h, int frame, int glass)
-{
-    rect(x - 1, y - 1, w + 2, h + 2, frame);
-    rect(x, y, w, h, glass);
-    rect(x + w / 2, y, 1, h, frame);
-    rect(x, y + h / 2, w, 1, frame);
-}
-
 /* Unas pintadas: trazos de colores vivos. */
-static void graffiti(int x, int y, int w, int h)
-{
-    static const uint8_t cols[] = { 11, 12, 13, 14, 10, 9 };
-    for (int k = 0; k < 3; k++) {
-        int c = cols[rnd() % 6];
-        int x0 = x + (int)(rnd() % (unsigned)w), y0 = y + (int)(rnd() % (unsigned)h);
-        for (int s = 0; s < 4; s++) {
-            int x1 = x + (int)(rnd() % (unsigned)w), y1 = y + (int)(rnd() % (unsigned)h);
-            zxv_gfx_line(x0, y0, x1, y1, c);
-            zxv_gfx_line(x0, y0 + 1, x1, y1 + 1, c);
-            x0 = x1;
-            y0 = y1;
-        }
-    }
-}
-
-static void sign(int x, int y, int w, const char *s, int bg, int fg)
-{
-    rect(x, y, w, 11, 0);
-    rect(x + 1, y + 1, w - 2, 9, bg);
-    text_target(cur);
-    text(x + (w - text_width(s)) / 2, y + 2, s, fg);
-    text_target(0);
-}
-
 /* Fase 1, la calle de noche. */
 static void scene_street(void)
 {
@@ -535,102 +682,9 @@ static void scene_street(void)
     skyline(SKY_H - 2, 18, 44, 0, 6, 25);
     mid_colour = 0;
 
-    /* Las fachadas, a la escala de los luchadores (unos 50 píxeles): solo se
-     * ve la planta baja, con puertas y escaparates de 67 (1,35 veces un
-     * luchador) y los letreros por encima de las cabezas, y el borde del
-     * primer piso; los edificios siguen por encima de la pantalla. */
-    for (int f = 0; f < NFAC; f++) {
-        use(&fac_bmp[f]);
-        static const uint8_t wall[NFAC] = { 2, 5, 0, 3, 2, 1 };
-        int wc = wall[f];
-        if (f == 2) {                                   /* el callejón, entre dos edificios */
-            rect(0, 0, 64, FACADE_H, 0);
-            dither(8, 0, 48, FACADE_H, 0, 1);
-            for (int y = 6; y < 56; y += 10)            /* la escalera de incendios */
-                rect(10, y, 24, 1, 7);
-            zxv_gfx_line(12, 6, 32, 56, 7);
-            rect(10, 56, 24, 2, 7);
-            rect(28, 70, 30, 32, 4);                    /* el contenedor, a la cadera */
-            rect(28, 70, 30, 3, 0);
-            rect(30, 78, 26, 1, 0);
-            rect(30, 88, 26, 1, 0);
-            rect(0, 0, 6, FACADE_H, 2);
-            rect(58, 0, 6, FACADE_H, 1);
-            continue;
-        }
-        if (wc == 2)
-            rect(0, 0, 64, FACADE_H, wc);
-        else                                            /* de noche, más oscuras */
-            dither(0, 0, 64, FACADE_H, wc, wc == 1 ? 0 : 1);
-        if (wc == 2)                                    /* ladrillos */
-            for (int y = 2; y < 34; y += 4)
-                for (int x = (y / 4) & 1 ? 0 : 4; x < 64; x += 8) {
-                    rect(x, y, 7, 1, 10);
-                    px(x + 7, y + 1, 0);
-                }
-        for (int k = 0; k < 2; k++) {                   /* el primer piso: el pie de las ventanas */
-            int lit = rnd() % 3 == 0;
-            window(10 + k * 30, -8, 14, 18, 7, lit ? 14 : 1);
-            if (lit)
-                rect(11 + k * 30, 2, 6, 7, 6);          /* alguien dentro */
-            rect(7 + k * 30, 14, 20, 1, 0);             /* el balcón */
-            for (int x = 7 + k * 30; x < 27 + k * 30; x += 3)
-                rect(x, 10, 1, 4, 0);
-        }
-        rect(0, 18, 64, 2, 7);                          /* la moldura de la tienda */
-        rect(0, 20, 64, 1, 0);
-        static const char *const names[NFAC] = { "BAR", "24H", "", "PIZZA", "GYM", "CAFE" };
-        static const uint8_t sbg[NFAC] = { 10, 12, 0, 14, 13, 11 };
-        sign(4, 22, f == 4 ? 44 : 56, names[f], sbg[f], 0);
-        rect(2, 35, 60, FACADE_H - 35, 0);              /* el hueco de la planta baja */
-        if (f == 1 || f == 5) {                         /* un escaparate encendido y la puerta */
-            rect(3, 36, 38, FACADE_H - 36, f == 1 ? 5 : 6);
-            dither(3, 36, 38, 14, f == 1 ? 13 : 14, f == 1 ? 5 : 6);
-            rect(3, 74, 38, 2, 0);                      /* la repisa, a la cintura */
-            for (int k = 0; k < 4; k++)                 /* lo que se vende */
-                rect(6 + k * 9, 64, 6, 10, k & 1 ? 10 : 15);
-            rect(3, 76, 38, FACADE_H - 76, 1);
-            rect(44, 36, 16, FACADE_H - 36, 1);         /* la puerta */
-            rect(45, 38, 14, 30, f == 1 ? 5 : 6);       /* con cristal */
-            rect(56, 70, 2, 4, 14);                     /* el pomo */
-        } else {                                        /* el cierre metálico, con pintadas */
-            rect(3, 36, 58, FACADE_H - 36, 7);
-            for (int y = 37; y < FACADE_H; y += 2)
-                rect(3, y, 58, 1, 5);
-            rect(3, 36, 58, 3, 0);                      /* la caja del cierre */
-            graffiti(6, 60, 52, 34);
-        }
-        if (f == 4) {                                   /* un letrero de neón, de canto */
-            rect(51, 0, 11, 44, 0);
-            text_target(cur);
-            const char *n = "HOTEL";
-            for (int k = 0; n[k]; k++) {
-                char ch[2] = { n[k], 0 };
-                text(54, 2 + k * 8, ch, 11);
-            }
-            text_target(0);
-        }
-        if (f == 3) {                                   /* una farola */
-            rect(60, 4, 2, FACADE_H - 4, 0);
-            rect(53, 4, 9, 3, 0);
-            rect(53, 7, 5, 2, 14);
-        }
-    }
+    /* Las fachadas: la calle entera, renderizada en el PC (el banco
+     * fachadas1, de dev/sprites3d/street_facades.py); la carga scenery_make. */
 
-    use(&floor_bmp);
-    rect(0, 0, 256, 46, 7);                             /* la acera, ancha */
-    for (int y = 0; y < 46; y++)
-        for (int x = 0; x < 256; x += 32)
-            px(x + y / 2, y, 1);
-    rect(0, 15, 256, 1, 1);
-    rect(0, 30, 256, 1, 1);
-    rect(0, 46, 256, 3, 15);                            /* el bordillo */
-    rect(0, 49, 256, 1, 0);
-    rect(0, 50, 256, FLOOR_H - 50, 0);                  /* el asfalto */
-    for (int k = 0; k < 200; k++)
-        px((int)(rnd() % 256), 50 + (int)(rnd() % (FLOOR_H - 50)), 1);
-    for (int x = 0; x < 256; x += 64)
-        rect(x + 8, 63, 28, 2, 6);
 }
 
 /* Fase 2, el mercado de día. */
@@ -667,69 +721,7 @@ static void scene_market(void)
     rect(154, 26, 6, 10, 0);
     mid_colour = 6;
 
-    for (int f = 0; f < NFAC; f++) {
-        use(&fac_bmp[f]);
-        rect(0, 20, 64, FACADE_H - 20, 6);              /* la nave del mercado */
-        rect(0, 20, 64, 3, 14);
-        rect(0, 23, 64, 1, 2);
-        if (f == 0 || f == 4) {                         /* los arcos */
-            for (int k = 0; k < 2; k++) {
-                zxv_gfx_circle(16 + k * 32, 48, 10, 0, 1);
-                rect(6 + k * 32, 48, 21, FACADE_H - 48, 0);
-                zxv_gfx_circle(16 + k * 32, 48, 9, 1, 1);
-                rect(7 + k * 32, 48, 19, FACADE_H - 48, 1);
-            }
-            if (f == 4) {                               /* banderines */
-                for (int k = 0; k < 8; k++) {
-                    int16_t t[6] = { (int16_t)(k * 8), 26, (int16_t)(k * 8 + 8), 26, (int16_t)(k * 8 + 4), 32 };
-                    zxv_gfx_tri(t, k % 3 == 0 ? 10 : k % 3 == 1 ? 12 : 9);
-                }
-                zxv_gfx_line(0, 26, 63, 26, 0);
-            }
-            continue;
-        }
-        if (f == 5) {                                   /* cajas y un carro */
-            sign(6, 30, 52, "MERCADO", 10, 15);
-            for (int k = 0; k < 3; k++) {
-                rect(4 + k * 18, 82, 16, 20, 0);
-                rect(5 + k * 18, 83, 14, 18, 6);
-                rect(5 + k * 18, 90, 14, 1, 0);
-            }
-            rect(10, 70, 16, 12, 0);
-            rect(11, 71, 14, 10, 6);
-            for (int k = 0; k < 4; k++)
-                zxv_gfx_circle(13 + k * 3, 70, 2, 12, 1);
-            continue;
-        }
-        /* Un puesto con su toldo de rayas. */
-        static const uint8_t awn[NFAC] = { 0, 10, 12, 9, 0, 0 };
-        rect(4, 40, 56, FACADE_H - 40, 1);
-        for (int k = 0; k < 7; k++)
-            rect(2 + k * 8, 36, 8, 12, k & 1 ? 15 : awn[f]);
-        for (int k = 0; k < 7; k++)                     /* el borde ondulado */
-            zxv_gfx_circle(6 + k * 8, 48, 3, k & 1 ? 15 : awn[f], 1);
-        rect(2, 35, 60, 1, 0);
-        rect(6, 76, 52, 26, 0);                         /* el mostrador */
-        rect(7, 77, 50, 25, f == 3 ? 7 : 6);
-        rect(7, 84, 50, 1, 0);
-        for (int k = 0; k < 24; k++) {                  /* lo que se vende */
-            int c = f == 1 ? (k & 1 ? 10 : 14) : f == 2 ? (k & 1 ? 12 : 4) : (k & 1 ? 15 : 13);
-            int ix = 9 + (k % 12) * 4, iy = 70 + (k / 12) * 4;
-            if (f == 3)
-                rect(ix, iy + 1, 4, 2, c);
-            else
-                zxv_gfx_circle(ix + 1, iy + 1, 2, c, 1);
-        }
-        rect(30, 52, 4, 6, 14);                         /* la bombilla */
-        rect(31, 48, 2, 4, 0);
-    }
 
-    use(&floor_bmp);                                    /* los adoquines */
-    rect(0, 0, 256, FLOOR_H, 1);
-    for (int y = 0; y < FLOOR_H; y += 6)
-        for (int x = (y / 6) & 1 ? -4 : 0; x < 256; x += 8)
-            rect(x + 1, y + 1, 7, 5, (x * 7 + y) % 3 ? 7 : 15);
-    rect(0, 0, 256, 2, 0);
 }
 
 /* Fase 3, las azoteas al atardecer. */
@@ -744,84 +736,7 @@ static void scene_roofs(void)
     skyline(SKY_H, 8, 40, 1, 14, 18);
     mid_colour = 1;
 
-    for (int f = 0; f < NFAC; f++) {
-        use(&fac_bmp[f]);
-        switch (f) {
-        case 1:                                         /* un depósito de agua */
-            rect(14, 16, 36, 30, 0);
-            rect(15, 17, 34, 28, 7);
-            for (int y = 20; y < 44; y += 6)
-                rect(15, y, 34, 1, 5);
-            rect(14, 12, 36, 5, 0);
-            rect(18, 46, 2, 26, 0);
-            rect(44, 46, 2, 26, 0);
-            zxv_gfx_line(18, 50, 44, 68, 0);
-            zxv_gfx_line(44, 50, 18, 68, 0);
-            break;
-        case 2:                                         /* chimeneas y antena */
-            for (int k = 0; k < 2; k++) {
-                rect(8 + k * 24, 40 - k * 8, 14, 40, 0);
-                rect(9 + k * 24, 41 - k * 8, 12, 39, 2);
-                for (int y = 44 - k * 8; y < 78; y += 4)
-                    rect(9 + k * 24, y, 12, 1, 10);
-                rect(7 + k * 24, 38 - k * 8, 16, 3, 0);
-            }
-            rect(52, 6, 1, 70, 0);
-            for (int k = 0; k < 4; k++)
-                rect(46 + k, 10 + k * 8, 12 - 2 * k, 1, 0);
-            break;
-        case 3: {                                       /* la ropa tendida */
-            rect(4, 30, 2, 50, 0);
-            rect(58, 30, 2, 50, 0);
-            zxv_gfx_line(5, 32, 32, 36, 7);
-            zxv_gfx_line(32, 36, 58, 32, 7);
-            static const uint8_t cl[5] = { 10, 14, 9, 15, 12 };
-            for (int k = 0; k < 5; k++) {
-                int x = 9 + k * 10, y = 33 + (k == 2 || k == 1 ? 2 : 1);
-                rect(x - 1, y, 9, 12 + (k & 1) * 4, 0);
-                rect(x, y + 1, 7, 10 + (k & 1) * 4, cl[k]);
-                if (!(k & 1))
-                    rect(x - 2, y + 1, 11, 4, cl[k]);
-            }
-            break;
-        }
-        case 4:                                         /* la caseta de la escalera */
-            rect(6, 22, 52, 60, 0);
-            rect(7, 23, 50, 59, 6);
-            rect(4, 18, 56, 5, 2);
-            rect(4, 17, 56, 1, 0);
-            rect(22, 44, 18, 38, 0);
-            rect(23, 45, 16, 37, 1);
-            rect(36, 62, 2, 2, 14);
-            window(44, 32, 8, 8, 0, 13);
-            break;
-        case 5:                                         /* un cartel luminoso */
-            rect(4, 8, 56, 30, 0);
-            rect(6, 10, 52, 26, 1);
-            sign(8, 12, 48, "CITY", 11, 15);
-            sign(8, 24, 48, "NIGHTS", 14, 0);
-            for (int k = 0; k < 3; k++)
-                rect(12 + k * 18, 38, 2, 40, 0);
-            break;
-        default:
-            break;
-        }
-        /* El pretil, en todas. */
-        rect(0, 70, 64, FACADE_H - 70, 7);
-        rect(0, 70, 64, 2, 15);
-        rect(0, 72, 64, 1, 0);
-        for (int y = 76; y < FACADE_H; y += 6)
-            for (int x = (y / 6) & 1 ? 0 : 8; x < 64; x += 16)
-                rect(x, y, 15, 1, 5);
-    }
 
-    use(&floor_bmp);                                    /* las baldosas de barro */
-    rect(0, 0, 256, FLOOR_H, 0);
-    for (int y = 0; y < FLOOR_H; y += 8)
-        for (int x = (y / 8) & 1 ? -8 : 0; x < 256; x += 16) {
-            rect(x + 1, y + 1, 15, 7, 2);
-            rect(x + 1, y + 1, 15, 2, 10);
-        }
 }
 
 void scenery_make(int stage)
@@ -829,26 +744,41 @@ void scenery_make(int stage)
     uint32_t seed = rng_state;
     rng_state = 1234u + (uint32_t)stage * 77u;          /* el mismo barrio cada vez */
     bmp_init(&far_bmp, far_mem, 256, SKY_H);
-    bmp_init(&floor_bmp, floor_mem, 256, FLOOR_H);
-    for (int f = 0; f < NFAC; f++)
-        bmp_init(&fac_bmp[f], fac_mem[f], SLOT_W, FACADE_H);
+    floor_bmp.pix = (uint8_t *)floor_mem;  /* el suelo de la fase, ya en perspectiva */
+    floor_bmp.stride = FLOOR_WB / 2;
+    floor_bmp.w = FLOOR_WB;
+    floor_bmp.h = FLOOR_H;
+    int fs = stage < FLOOR_STAGES ? stage : FLOOR_STAGES - 1;
+    zxv_inflate(floor_data[fs], floor_size[fs], floor_mem, FLOOR_BYTES);
+    fjoints = floor_joints[fs];
+    nfjoints = floor_njoints[fs];
+    for (int r = 0; r < FLOOR_H; r++)
+        floor_k[r] = ((uint32_t)(FLOOR_Y + r - FLOOR_YH) << 16) / (uint32_t)(FLOOR_Y - FLOOR_YH);
     switch (stage) {
     case 0:
         scene_street();
-        stage_slots = slots1;
-        stage_nslots = sizeof(slots1);
         break;
     case 1:
         scene_market();
-        stage_slots = slots2;
-        stage_nslots = sizeof(slots2);
         break;
     default:
         scene_roofs();
-        stage_slots = slots3;
-        stage_nslots = sizeof(slots3);
         break;
     }
+    /* Las fachadas: tiles de 8 x 8 y su mapa (ver street_facades.py). */
+    char bank[] = "fachadas1";
+    bank[8] = (char)('1' + (stage < 2 ? stage : 2));
+    int n = zxv_bank_load(bank, fac_store, sizeof fac_store);
+    const uint16_t *hd = (const uint16_t *)fac_store;
+    if (n < 8 || 8 + (int)hd[0] * 32 + (int)hd[1] * hd[2] * 2 > n)
+        zxv_report_error(n < 0 ? n : ZXV_E_FORMAT, lang ? "Cannot load the stage's facades"
+                                                       : "No se pueden cargar las fachadas de la fase");
+    fac_map.tiles = (const uint8_t *)fac_store + 8;
+    fac_map.cells = (const uint16_t *)(fac_map.tiles + (uint32_t)hd[0] * 32u);
+    fac_map.w = hd[1];
+    fac_map.h = hd[2];
+    fac_map.size = 8;
+    fac_map.flags = 0;
     zxv_gfx_target(0);
     zxv_gfx_clip(0, 0, W, H);
     rng_state = seed;
@@ -861,10 +791,40 @@ void scenery_draw(int cam)
     if (off)
         zxv_gfx_blit(&far_bmp, 0, 0, off, SKY_H, 256 - off, SKY_Y, 0);
     zxv_gfx_rect(0, SKY_Y + SKY_H, W, FLOOR_Y - SKY_Y - SKY_H, mid_colour);
-    for (int s = cam / SLOT_W; s <= cam / SLOT_W + 4 && s < stage_nslots; s++)
-        zxv_gfx_blit(&fac_bmp[stage_slots[s]], 0, 0, SLOT_W, FACADE_H, s * SLOT_W - cam, HUD_H, ZXV_BLIT_TRANSPARENT);
-    off = cam & 255;
-    zxv_gfx_blit(&floor_bmp, off, 0, 256 - off, FLOOR_H, 0, FLOOR_Y, 0);
-    if (off)
-        zxv_gfx_blit(&floor_bmp, 0, 0, off, FLOOR_H, 256 - off, FLOOR_Y, 0);
+    zxv_gfx_clip(0, HUD_H, W, FLOOR_Y);
+    zxv_map_draw(&fac_map, cam, 0, 0, HUD_H, W, FLOOR_Y - HUD_H, ZXV_MAP_ALL);
+    zxv_gfx_clip(0, 0, W, H);
+    /* El suelo: cada línea, desde la columna (cam · k) mod (periodo · k). */
+    for (int r = 0; r < FLOOR_H; r++) {
+        uint32_t k = floor_k[r], p = FLOOR_PERIOD * k;
+        uint32_t o = (uint32_t)cam * k % p;
+        zxv_gfx_blit(&floor_bmp, (int)((o + 0x8000u) >> 16), r, W, 1, 0, FLOOR_Y + r, 0);
+    }
+    /* Las juntas hacia el fondo, proyectadas: rectas, sin el redondeo de cada
+     * línea del rowscroll. */
+    for (int i = 0; i < nfjoints; i++) {
+        const floor_joint *j = &fjoints[i];
+        int step = j->step, lo = cam + W / 2 - world_half(j->y0) - step;
+        int hi = cam + W / 2 + world_half(j->y0) + step;
+        int m = (lo - j->off) % step;
+        for (int wx = lo - (m < 0 ? m + step : m); wx <= hi; wx += step)
+            zxv_gfx_line(screen_x(wx, j->y0), j->y0, screen_x(wx, j->y1), j->y1, j->c);
+    }
+}
+
+static uint32_t k_at(int y)
+{
+    int r = y - FLOOR_Y;
+    return floor_k[r < 0 ? 0 : r >= FLOOR_H ? FLOOR_H - 1 : r];
+}
+
+int screen_x(int wx, int y)
+{
+    int32_t d = wx - cam - W / 2;
+    return W / 2 + (int)((d * (int32_t)k_at(y) + 0x8000) >> 16);
+}
+
+int world_half(int y)
+{
+    return (int)(((uint32_t)(W / 2) << 16) / k_at(y));
 }

@@ -19,7 +19,7 @@
 #define KEY_CTRL_Z  0x1A
 
 int es, tab, dirty = 1, modified, color_l = 0, color_r = TRANSP;
-zxv_mouse_t mouse;
+zxv_mouse mouse;
 int press, release;
 
 static char file_name[64];
@@ -71,7 +71,7 @@ static void save(void)
             dot = 1;
     if (!dot && n < 59)
         cat(name + n, ".gfx");
-    zxv_dirent_t e;
+    zxv_dirent e;
     int same = 1;
     for (int i = 0; name[i] || file_name[i]; i++)
         if ((name[i] | 0x20) != (file_name[i] | 0x20))

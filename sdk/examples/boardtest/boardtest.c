@@ -98,7 +98,7 @@ static void video(void)
 
 static void clock_test(void)
 {
-    zxv_clock_t a, b;
+    zxv_clock a, b;
     char s[40], *p = s;
     rest(10, 4);
     int r = zxv_clock_get(&a);
@@ -196,7 +196,7 @@ static void joystick(int n)
     }
 }
 
-static void mouse(zxv_mouse_t *m)
+static void mouse(zxv_mouse *m)
 {
     char s[40], *p = s;
     zxv_mouse_update(m, 256, 192);
@@ -469,7 +469,7 @@ int main(void)
     video();
     clock_test();
     card_test();
-    zxv_mouse_t m;
+    zxv_mouse m;
     zxv_mouse_init(&m, 128, 96);
     rest(10, 8);
     at(10, 8, AZUL, TR("press a key", "pulsa una tecla"));

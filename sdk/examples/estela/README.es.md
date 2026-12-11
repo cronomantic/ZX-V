@@ -27,7 +27,7 @@ También está en el disco ROM de la máquina: `LOAD "ROM:estela"`.
   aguanta un golpe.
 - **Tres vidas**, una más cada 20 000 puntos y una bonificación por las que
   queden al terminar. Al perder una vida, el arma se conserva.
-- **Récord** en `SD:estela.sav`, con la biblioteca `zxv_save` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:estela.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
+- **Récord** en `SD:estela.sav`, con la biblioteca `zxv_save.h` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:estela.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
   desde `ROM:`, que no se puede escribir). Sin tarjeta, dura lo que la
   sesión.
 - **Demostración:** sin tocar nada en el título, a los 12 segundos un piloto
@@ -39,9 +39,9 @@ También está en el disco ROM de la máquina: `LOAD "ROM:estela"`.
 |---|---|---|
 | Cursores o OPQA | Cruceta | Mover |
 | Espacio o M | Botón 1 o 2 | Disparar (manteniéndolo, en ráfaga) |
-| Intro | Start | Pausa |
+| Enter | Start | Pausa |
 | S | | La música, sí o no |
-| Esc | | Al título; en el título, al BASIC |
+| Esc | Select | Al título; en el título, al BASIC |
 
 ## Sus gráficos y su música, a tu gusto
 
@@ -76,6 +76,7 @@ abajo de la roca, metal, sus dos bordes y una luz.
 | Fichero | |
 |---|---|
 | `estela.h` | Lo que comparten las partes: tamaños, sprites, sonido, el generador aleatorio y la tabla del seno |
+| `logo.c`, `logo.h` | El logotipo del título, hecho con [`ttf2gfx.py`](../../../docs/es/sdk/graphics.md#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy) y la fuente Michroma de [`logo/`](logo) (licencia OFL); para rehacerlo, `make logos` en `sdk/` |
 | `draw.c` | La pantalla: doble buffer, la fuente de 5 × 7 (con los acentos y la Ñ), los sprites de `estela.gfx` (con `zxv_gfxfile.h`), colisiones y las estrellas en tres capas |
 | `sound.c` | La música (primer AY, con `zxv_music.h`), los efectos (segundo AY) y las muestras digitalizadas |
 | `game.c` | Las fases, el terreno, los enemigos, los jefes, el título, la demostración y el récord |

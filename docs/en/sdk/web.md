@@ -5,7 +5,7 @@
 With **`sdk/tools/mkweb.py`** you turn your game into a web page that has
 only that game: it can be uploaded as it is to [itch.io](https://itch.io) or
 to any server, and it also works opened from the disk. It works for C
-programs (`.zxv`), BASIC programs (`.zvb`, and `.bas` listings) and Spectrum
+programs (`.zxv`), BASIC programs (`.zvb`, and `.bas` or `.txt` listings) and Spectrum
 tapes (`.tap`, `.tzx`).
 
 **Contents**
@@ -145,7 +145,7 @@ The same, in a file you keep with the game:
   "id": "minigame",
   "lang": "auto",
   "border": 2,
-  "fit": "proporcion",
+  "fit": "aspect",
   "touch": "arrows"
 }
 ```

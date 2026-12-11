@@ -39,7 +39,7 @@ También está en el disco ROM de la máquina: `LOAD "ROM:gonesilent"`.
   hace falta para seguir. El final depende de lo que hayas hecho.
 - **El mapa** (M) dibuja lo que has recorrido de la zona en la que estás.
 - **La partida se guarda** al llegar a un punto de recarga, en
-  `SD:gonesilent.sav`, con la biblioteca `zxv_save` (si se va la luz a
+  `SD:gonesilent.sav`, con la biblioteca `zxv_save.h` (si se va la luz a
   medias, se queda la de antes; las de las versiones anteriores se siguen
   leyendo); en el título se puede continuar o empezar otra.
 - **Dos modos de vídeo:** Tab cambia entre 256 × 192 y 512 × 384.
@@ -49,15 +49,15 @@ También está en el disco ROM de la máquina: `LOAD "ROM:gonesilent"`.
 |---|---|---|
 | Cursor arriba y abajo, o Q y A | Arriba y abajo | Andar |
 | Cursores izquierda y derecha, u O y P | Izquierda y derecha | Girar |
-| Z y X | | De lado, a la izquierda y a la derecha |
+| Z y X | L y R | De lado, a la izquierda y a la derecha |
 | W y S (C, al frente) | | Mirar arriba y abajo |
 | Espacio | Botón 1 | Disparar |
-| Intro o U | Botón 2 | Usar o leer lo que tienes delante |
-| I | | Lo que llevas |
-| M | | El mapa |
+| Enter o U | Botón 2 | Usar o leer lo que tienes delante |
+| I | Botón 4 | Lo que llevas |
+| M | Botón 3 | El mapa |
 | H | | La ayuda |
 | Tab | | El modo de vídeo |
-| Esc | | Al BASIC |
+| Esc | Select | Al BASIC |
 
 ## Sus ficheros
 

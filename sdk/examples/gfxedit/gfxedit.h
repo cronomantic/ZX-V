@@ -43,7 +43,7 @@ extern int tab;
 extern int dirty;                       /* hay que volver a dibujar todo */
 extern int modified;                    /* hay cambios sin guardar */
 extern int color_l, color_r;            /* los colores de los dos botones */
-extern zxv_mouse_t mouse;
+extern zxv_mouse mouse;
 extern int press, release;              /* botones que se acaban de pulsar o soltar */
 
 /* --- ui.c ------------------------------------------------------------------ */

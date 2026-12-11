@@ -96,8 +96,8 @@ static void load_songs(void)
     for (int s = SONG_RACE; s <= SONG_OVER; s++) {
         songs[s].size = (uint32_t)(ends[s] - songs[s].data);
         int n = zxv_file_load(songs[s].file, at, (uint32_t)(MUSIC_MEM + MUSIC_ROOM - at));
-        zxv_music_info_t info;
-        if (n == ZXV_E_RANGE || (n >= 0 && zxv_music_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3))
+        zxv_music_info info;
+        if (n == ZXV_E_RANGE || (n >= 0 && zxv_music_get_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3))
             bad_song(songs[s].file);
         if (n >= 0) {
             songs[s].data = at;

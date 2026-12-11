@@ -96,7 +96,7 @@ directa** (sin número, que se ejecuta en cuanto pulsas Enter).
 - [Streams y canales](#streams-y-canales): `OPEN #`, `CLOSE #`, ficheros de
   texto
 - [Memoria y sistema](#memoria-y-sistema): `PEEK`, `POKE`, `USR`, `IN`,
-  `OUT`, `FREE`, `TIME`, `CLOCK`, `SPEED`, `LANGUAGE`
+  `OUT`, `FREE`, `TIME`, `CLOCK`, `SPEED`, `LANGUAGE`, `MONITOR`
 - [Órdenes de edición](#órdenes-de-edición): `LIST`, `EDIT`, `AUTO`,
   `RENUM`, `DELETE`, `FIND`, `REPLACE`, `NEW`
 - [Errores](#errores): informes, `ON ERROR`, `ERR`, `ERL`
@@ -735,7 +735,7 @@ dentro del procedimiento.
 | Informe | Cuándo |
 |---|---|
 | `Z PROC no encontrado` | No hay un `DEF PROC` con ese nombre. |
-| `Q Error en los parámetros` | El número o el tipo de los valores de `PROC` no coinciden con los parámetros, o hay más de 16. |
+| `Q Error en los parámetros` | El número o el tipo de los valores de `PROC` no coinciden con los parámetros; o más de 16 valores en un `PROC` o de 16 parámetros en un `DEF PROC` (al teclear la línea). |
 | `Y Error de estructura` | `END PROC` fuera de un procedimiento, o el programa llega a un `DEF PROC` que no tiene su `END PROC` antes del siguiente `DEF PROC`. |
 | `4 Sin memoria` | Más de 64 bucles y procedimientos unos dentro de otros, o no caben más valores guardados de parámetros y variables locales (8 KB entre todos). |
 | (comunes) | Ver [Errores en cualquier orden](#errores-en-cualquier-orden). |
@@ -775,7 +775,7 @@ Dentro de un procedimiento, hace locales esas variables: empiezan valiendo 0
 | Informe | Cuándo |
 |---|---|
 | `Y Error de estructura` | `LOCAL` fuera de un procedimiento. |
-| `Q Error en los parámetros` | Más de 16 nombres en un `LOCAL`. |
+| `Q Error en los parámetros` | Más de 16 nombres en un `LOCAL` (al teclear la línea). |
 | `4 Sin memoria` | No caben más valores guardados de parámetros y variables locales (8 KB entre todos). |
 | (comunes) | Ver [Errores en cualquier orden](#errores-en-cualquier-orden). |
 
@@ -1271,9 +1271,9 @@ haya parámetros: `DEF FN r()=INT (RND*6)+1` y `FN r()`.
 | Informe | Cuándo |
 |---|---|
 | `P FN sin DEF FN` | No hay un `DEF FN` con ese nombre (y ese tipo) en el programa. |
-| `Q Error en los parámetros` | El número o el tipo de los valores no coinciden con los parámetros, o hay más de 32 (contando los de las `FN` que se están calculando unas dentro de otras). |
+| `Q Error en los parámetros` | El número o el tipo de los valores no coinciden con los parámetros, o hay más de 32 (contando los de las `FN` que se están calculando unas dentro de otras; también una con parámetros que se llama a sí misma sin fin). |
 | `C Sintaxis incorrecta` | El tipo de la expresión no es el del nombre (al teclear el `DEF FN`). |
-| `4 Sin memoria` | Demasiadas `FN` unas dentro de otras (una que se llama a sí misma sin fin). |
+| `4 Sin memoria` | Demasiadas `FN` unas dentro de otras (una sin parámetros que se llama a sí misma sin fin). |
 | (comunes) | Y los del cálculo de la expresión. Ver [Errores en cualquier orden](#errores-en-cualquier-orden). |
 
 **Ejemplo**
@@ -1384,7 +1384,7 @@ Para el logaritmo en base 10, `LN x/LN 10`.
 
 | Parámetro | Valores | Qué es |
 |---|---|---|
-| `x` | en `EXP`, hasta unos 88,7; en `LN`, mayor que 0 | El exponente o el número. |
+| `x` | en `EXP`, hasta unos 88,02; en `LN`, mayor que 0 | El exponente o el número. |
 
 **Devuelve:** e elevado a `x`, o su logaritmo.
 
@@ -1392,7 +1392,7 @@ Para el logaritmo en base 10, `LN x/LN 10`.
 
 | Informe | Cuándo |
 |---|---|
-| `6 Número demasiado grande` | En `EXP`, `x` pasa de unos 88,7 (el resultado pasaría de 1,7E38). |
+| `6 Número demasiado grande` | En `EXP`, `x` pasa de unos 88,03 (el resultado pasaría de 1,7E38). |
 | `A Argumento no válido` | En `LN`, `x` es 0 o negativo. |
 | (comunes) | Ver [Errores en cualquier orden](#errores-en-cualquier-orden). |
 
@@ -1541,7 +1541,7 @@ distintos, a saltos de 1/65536, y la secuencia se repite cada 65536.
 ```
 
 > **Si conoces el Spectrum:** `RND` da exactamente la misma secuencia que en
-> el 48K (`RANDOMIZE 1: PRINT RND` da `0.0022735596` en los dos).
+> el 48K (`RANDOMIZE 1: PRINT RND` da `.0022735596` en los dos).
 
 **Ver también:** [INT](#abs-sgn-int), [TIME](#time).
 
@@ -1866,8 +1866,8 @@ Como `PRINT` y `LIST`, pero a la **impresora**. ZX-V no tiene impresora de
 papel: la impresora es el fichero de texto `printer.txt` de la raíz de la
 tarjeta SD, y todo lo que se imprime se añade al final, línea a línea (lo
 que queda de la última se escribe al pararse el programa). Se ignoran los
-colores y `AT` (salvo su columna). Las líneas tienen hasta 64 caracteres (32
-en el modo 0). Los caracteres que no son ASCII se escriben como `?` (la
+colores y `AT` (salvo su columna). Las líneas tienen tantos caracteres como
+columnas tenga la página, hasta 64. Los caracteres que no son ASCII se escriben como `?` (la
 libra, como `#`; el ©, como `c`), y las palabras clave, como palabras. Si
 no hay tarjeta, lo impreso se pierde sin dar error.
 
@@ -2344,7 +2344,8 @@ ZX-V tiene dos páginas de pantalla, la 0 y la 1. `PAGE` elige la que se ve;
 demás. Dibujar en la página oculta y luego enseñarla da animaciones suaves,
 sin parpadeo (el doble buffer).
 
-Los informes de error e `INPUT` salen siempre en la página que se ve. El
+Los informes de error salen siempre en la página que se ve; `INPUT`, en la
+de dibujo (la de `SCREEN`). El
 editor también usa la página 1: cuando un programa vuelve a usarla, se
 recuperan el texto y los dibujos de `PLOT` y `DRAW`, pero se pierden los
 gráficos rápidos (sprites, mapas...) que hubiera en ella.
@@ -2635,7 +2636,7 @@ sección pueden dar:
 
 | Informe | Cuándo |
 |---|---|
-| `A Argumento no válido` | El sprite, el mapa o la textura que se usa no existe, o al mapa le faltan tiles (tienen que existir todos los que usan sus celdas). |
+| `A Argumento no válido` | El sprite, el mapa o la textura que se usa no existe, o al mapa le faltan tiles (tienen que existir todos, hasta el más alto que se haya puesto en él desde su `MAP DIM`). |
 | `B Entero fuera de rango` | Un número está fuera de su rango: un número de sprite, mapa, textura o tile; una coordenada fuera de −32768 a 32767; un color negativo o mayor que 255. |
 | `K Color no válido` | Un color está entre 16 y 255. |
 | `4 Sin memoria` | El sprite, el juego de tiles, el mapa o la textura no cabe en la memoria. |
@@ -2680,7 +2681,7 @@ Define el sprite `n`.
 **Ejemplo**
 
 ```
-10 GRAB 0,8,"..2222..22222222.222222...2222..."
+10 GRAB 0,8,"..2222..22222222.222222...2222.."
 20 FOR x=0 TO 240 STEP 16: SPRITE 0,x,80: NEXT x
 ```
 
@@ -2904,7 +2905,7 @@ lo que hubiera). `MAP` también se usa detrás de [`FLOOR`](#floor) y
 
 | Informe | Cuándo |
 |---|---|
-| `A Argumento no válido` | El mapa no existe, o falta alguno de los tiles que usan sus celdas. |
+| `A Argumento no válido` | El mapa no existe, o falta alguno de sus tiles (todos, hasta el más alto que se haya puesto en él desde su `MAP DIM`). |
 | `B Entero fuera de rango` | `m` fuera de 0–15, `ancho` o `alto` fuera de 0–32767, `filtro` fuera de 0–2, o una coordenada fuera de −32768 a 32767. |
 
 **Ejemplo**
@@ -4386,7 +4387,8 @@ con el mismo número se sustituyen. Con las variables pasa lo mismo, como en
 el Spectrum: las del fichero sustituyen a las que tienen el mismo nombre y las
 demás se quedan. Vale con un `.zvb`, un programa de una cinta (`.tap`,
 `.tzx`) y un [listado en texto](#listados-en-texto) (`.bas`, que no lleva
-variables); sin extensión se prueba en ese orden. No arranca el programa
+variables); sin extensión se prueban `.zvb`, `.tap` y `.bas`, en ese orden
+(un `.tzx`, con su extensión). No arranca el programa
 aunque se grabara con `LINE`, y se puede deshacer con la opción
 **Deshacer** del editor.
 
@@ -5181,7 +5183,7 @@ el Spectrum se sacaba con `PRINT 65536-USR 7962`, que en ZX-V no funciona
 **Ejemplo**
 
 ```
-10 LET f=FREE: DIM m(1000): PRINT f-FREE; " bytes para la matriz"
+10 LET f=0: LET f=FREE: DIM m(1000): PRINT f-FREE; " bytes para la matriz"
 ```
 
 **Ver también:** [CLEAR](#clear), [Límites](#límites).
@@ -5670,7 +5672,8 @@ programa ha acabado bien. Pulsa una tecla para volver al editor (esa tecla
 cuenta también para el editor).
 
 `V Error de disco` añade el motivo entre paréntesis si se sabe, y `W Error
-en el código nativo`, el número o el mensaje del programa nativo (ver
+en el código nativo`, el número del programa nativo; si el programa da un
+mensaje propio, sale ese mensaje en vez del texto (ver
 [Programas nativos](#programas-nativos)). Los informes salen en el idioma de
 la máquina (ver [LANGUAGE](#language)). Un BREAK para también la música y
 los efectos.
@@ -5884,7 +5887,7 @@ con `CHR$`.
 | Lo que guardan `PROC` y `LOCAL` (los valores de antes de sus variables) | 8 KB |
 | Valores de `FN` en curso (sumando las que van una dentro de otra) | 32 |
 | Paréntesis anidados en una expresión | unos 190 (20 `FN` una dentro de otra) |
-| Memoria para el programa y las variables | unos 94 KB (se ve en la barra del editor y con [`FREE`](#free)) |
+| Memoria para el programa y las variables | 93.832 bytes al arrancar (se ve en la barra del editor y con [`FREE`](#free)) |
 | Ficheros abiertos | 8 por unidad (la tarjeta, `ROM:` y `EXT:`), en los streams 4 a 15 |
 | Sprites | 256 (0–255), cada uno de hasta 1024 × 1024 píxeles |
 | Tiles | 4096 de 8 × 8 y 4096 de 16 × 16 |
@@ -5926,14 +5929,14 @@ con `CHR$`.
 | `CLOSE #` | orden | [OPEN, CLOSE](#open-close) |
 | `CLS` | orden | [CLS](#cls) |
 | `CODE` | función; en `SAVE`, `LOAD`, `VERIFY` | [CHR$, CODE](#chr-code), [SAVE](#save), [LOAD](#load) |
-| `CONTINUE` | orden | [CONTINUE](#continue) |
+| `CONTINUE` | orden; en `MUSIC` | [CONTINUE](#continue), [MUSIC](#music) |
 | `COPY` | orden | [COPY](#copy) |
 | `COS` | función | [SIN, COS, TAN](#sin-cos-tan) |
 | `DATA` | orden; en `SAVE`, `LOAD`, `VERIFY` | [READ, DATA, RESTORE](#read-data-restore), [SAVE](#save), [LOAD](#load) |
 | `DEF FN` | orden | [DEF FN, FN](#def-fn-fn) |
 | `DEF PROC` | orden | [DEF PROC, PROC, END PROC](#def-proc-proc-end-proc) |
 | `DELETE` | orden | [DELETE](#delete) |
-| `DIM` | orden | [DIM](#dim) |
+| `DIM` | orden; en `MAP` | [DIM](#dim), [MAP DIM](#map-dim-map-poke) |
 | `DIR$` | función | [CD, DIR$](#cd-dir) |
 | `DISC` | orden | [DISC](#disc) |
 | `DRAW` | orden | [DRAW](#draw) |
@@ -5997,7 +6000,7 @@ con `CHR$`.
 | `PALETTE` | orden | [PALETTE](#palette) |
 | `PAPER` | orden, elemento | [INK, PAPER](#ink-paper) |
 | `PATTERN` | orden | [PATTERN](#pattern) |
-| `PAUSE` | orden | [PAUSE](#pause) |
+| `PAUSE` | orden; en `MUSIC` | [PAUSE](#pause), [MUSIC](#music) |
 | `PEEK` | función | [PEEK, POKE](#peek-poke) |
 | `PI` | función | [PI](#pi) |
 | `PIXEL` | función | [PIXEL](#pixel) |
@@ -6037,7 +6040,7 @@ con `CHR$`.
 | `SPRITE` | orden | [SPRITE](#sprite) |
 | `SQR` | función | [SQR](#sqr) |
 | `STEP` | en `FOR` | [FOR, NEXT](#for-next) |
-| `STOP` | orden | [STOP](#stop) |
+| `STOP` | orden; en `MUSIC`, `SFX`, `SAMPLE` | [STOP](#stop), [MUSIC](#music), [SFX](#sfx), [SAMPLE](#sample) |
 | `STR$` | función | [STR$, VAL, VAL$](#str-val-val) |
 | `TAB` | en `PRINT`, `INPUT` | [PRINT](#print), [INPUT](#input) |
 | `TAN` | función | [SIN, COS, TAN](#sin-cos-tan) |

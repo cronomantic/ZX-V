@@ -84,7 +84,7 @@ static uint8_t missing[64 * 128];
  * es de otro tamaño, la textura queda sin texels. */
 static void load_texture(int n, int side, zxv_m7tex *t, uint8_t **at, uint8_t *end)
 {
-    uint32_t need = zxv_gfxf_texture(&gfx, n, t, *at, (uint32_t)(end - *at));
+    uint32_t need = zxv_gfxfile_texture(&gfx, n, t, *at, (uint32_t)(end - *at));
     if (!need || *at + need > end || (1 << t->log2size) != side) {
         must_fit();
         t->texels = 0;
@@ -108,7 +108,7 @@ static sprite_t load_sprite(int num, colour_count count)
     sprite_t s = { 0, 0, 0 };
     zxv_bitmap b;
     static uint32_t pix[64 * 64 / 8];   /* hasta 64 x 64, para prepararlo */
-    if (zxv_gfxf_sprite(&gfx, num, &b, pix, sizeof(pix)) - 1 >= sizeof(pix)) {
+    if (zxv_gfxfile_sprite(&gfx, num, &b, pix, sizeof(pix)) - 1 >= sizeof(pix)) {
         must_fit();
         return s;
     }
@@ -140,7 +140,7 @@ const uint8_t *art_wall(int n)
 int art_levels(void)
 {
     int n = 0;
-    while (n < 16 && zxv_gfxf_find(&gfx, ZXV_GFXF_MAP, n, NULL))
+    while (n < 16 && zxv_gfxfile_find(&gfx, ZXV_GFXFILE_MAP, n, NULL))
         n++;
     return n;
 }
@@ -148,7 +148,7 @@ int art_levels(void)
 int art_level(int n, uint16_t *buf, uint32_t room, int *w, int *h)
 {
     zxv_tilemap m;
-    uint32_t need = zxv_gfxf_map(&gfx, n, &m, NULL, buf, room);
+    uint32_t need = zxv_gfxfile_map(&gfx, n, &m, NULL, buf, room);
     if (!need || need > room)
         return 0;
     *w = m.w;
@@ -166,7 +166,7 @@ void art_init(void)
     builtin = n < 0;
     if (n < 0)
         n = (int)(umbra_gfx_end - umbra_gfx);
-    if (!zxv_gfxf_open(&gfx, umbra_gfx, (uint32_t)n))
+    if (!zxv_gfxfile_open(&gfx, umbra_gfx, (uint32_t)n))
         zxv_report_error(0, T("umbra.gfx no vale", "umbra.gfx is not valid"));
 
     for (int y = 0; y < 64; y++)

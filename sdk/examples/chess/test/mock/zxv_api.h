@@ -7,9 +7,9 @@ typedef struct {
     uint8_t buttons;
     uint16_t rx, ry;
     uint8_t rw;
-} zxv_mouse_t;
-void zxv_mouse_init(zxv_mouse_t *p, int x, int y);
-void zxv_mouse_update(zxv_mouse_t *p, int w, int h);
+} zxv_mouse;
+void zxv_mouse_init(zxv_mouse *p, int x, int y);
+void zxv_mouse_update(zxv_mouse *p, int w, int h);
 void zxv_wait_vblank(void);
 void zxv_set_page(int page);
 void zxv_cls(int color);

@@ -37,6 +37,7 @@
 #define FLOOR_H     (H - FLOOR_Y)
 #define BAND_TOP    128                 /* por donde andan (los pies) */
 #define BAND_BOTTOM 186
+#define FURN_Y      165                 /* los pies del mobiliario: junto al bordillo */
 #define SLOT_W      64                  /* el ancho de cada fachada */
 #define FACADE_H    (FLOOR_Y - HUD_H)
 
@@ -109,8 +110,11 @@ void art_init(void);
 /* El decorado de una fase: el fondo lejano, las fachadas y el suelo. */
 void scenery_make(int stage);
 void scenery_draw(int cam);             /* cam: el píxel del mundo a la izquierda */
-extern const uint8_t *stage_slots;      /* las fachadas de la fase, de 64 en 64 */
-extern int stage_nslots;
+/* La columna de la pantalla del píxel wx del mundo (en la escala de las
+ * fachadas) con los pies en la línea y: con la perspectiva del suelo, lo de
+ * delante pasa más deprisa que las fachadas (la cámara A). */
+int screen_x(int wx, int y);
+int world_half(int y);                  /* la media pantalla, en píxeles del mundo, en la línea y */
 
 /* Lo que se rompe y lo que se come. */
 enum { PROP_BIN, PROP_CRATE, PROP_BARREL, FOOD_APPLE, FOOD_BREAD, FOOD_CHICKEN, ITEMS };
@@ -130,7 +134,8 @@ void sound_off(void);
 
 /* --- fight.c ------------------------------------------------------------------ */
 
-enum { IN_UP = 1, IN_DOWN = 2, IN_LEFT = 4, IN_RIGHT = 8, IN_A = 16, IN_B = 32, IN_PAUSE = 64, IN_ESC = 128 };
+enum { IN_UP = 1, IN_DOWN = 2, IN_LEFT = 4, IN_RIGHT = 8, IN_A = 16, IN_B = 32, IN_PAUSE = 64, IN_ESC = 128,
+       IN_SPIN = 256 };
 
 /* Lo que está haciendo un luchador. */
 enum { ST_IDLE, ST_WALK, ST_ATTACK, ST_JUMP, ST_HURT, ST_FALL, ST_DOWN, ST_GETUP, ST_GRAB, ST_HELD,

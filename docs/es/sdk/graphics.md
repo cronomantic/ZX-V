@@ -26,6 +26,7 @@ Para empezar con C en ZX-V, lee antes la [guía del SDK](README.md).
 - [Figuras con trama](#figuras-con-trama)
 - [Modo 7](#modo-7)
 - [Imágenes desde ficheros PNG: `png2gfx.py`](#imágenes-desde-ficheros-png-png2gfxpy)
+- [Rótulos y logotipos con fuentes TrueType: `ttf2gfx.py`](#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy)
 - [El editor de gráficos para el PC: `zxv-gfx`](#el-editor-de-gráficos-para-el-pc-zxv-gfx)
 - [El editor de gráficos de la máquina: `gfxedit`](#el-editor-de-gráficos-de-la-máquina-gfxedit)
 - [¿Cuánto cuesta?](#cuánto-cuesta)
@@ -188,8 +189,9 @@ un formato que se dibuja deprisa, con su máscara de transparencia ya
 calculada. Preparas cada sprite una vez y lo dibujas tantas veces como
 quieras:
 
-- **Tamaño del buffer:** 8 + h × ⌈w / 8⌉ × 8 bytes. `zxv_spr_prepare` con
-  el buffer a `NULL` devuelve ese número. Hasta 1024 × 1024 píxeles.
+- **Tamaño del buffer:** 8 + h × ⌈w / 8⌉ × 8 bytes, lo que da
+  `ZXV_SPR_SIZE(w, h)` (desde la 1.0). `zxv_spr_prepare` con el buffer a
+  `NULL` devuelve ese número. Hasta 1024 × 1024 píxeles.
 - `zxv_spr_draw(sprite, x, y, opciones, colores)` lo dibuja, con espejo si
   pones `ZXV_FLIP_H` o `ZXV_FLIP_V`. `colores`, si no es `NULL`, es una
   tabla de 16 bytes que lo **recolorea**: el color *c* se dibuja como
@@ -205,8 +207,8 @@ quieras:
 #include "zxv_gfx.h"
 
 static uint32_t sheet_pix[32 * 16 / 8];         /* una hoja de 32x16: dos dibujos de 16x16 */
-static uint32_t face[(8 + 16 * 2 * 8) / 4];     /* 8 + h * ceil(w/8) * 8 bytes */
-static uint32_t ball[(8 + 16 * 2 * 8) / 4];
+static uint32_t face[ZXV_SPR_SIZE(16, 16) / 4]; /* 8 + h * ceil(w/8) * 8 bytes */
+static uint32_t ball[ZXV_SPR_SIZE(16, 16) / 4];
 
 static void make_sheet(void)
 {
@@ -747,14 +749,14 @@ con el buffer a `NULL`, solo lo dice):
 
 | Función | Lo que hace |
 |---|---|
-| `zxv_gfxf_open(&f, datos, tamaño)` | 1 si es un `.gfx` bien formado (mira todos los objetos); deja `f` listo |
-| `zxv_gfxf_sprite(&f, n, &bitmap, buf, sitio)` | El sprite `n` como bitmap, para `zxv_spr_prepare`, `zxv_gfx_blit` o `zxv_gfx_target` |
-| `zxv_gfxf_tiles(&f, lado, buf, sitio, &cuántos)` | Los tiles de 8 o de 16 |
-| `zxv_gfxf_map(&f, n, &mapa, tiles, buf, sitio)` | El mapa `n`: sus celdas en `buf` y, en el `zxv_tilemap`, los tiles que se le den |
-| `zxv_gfxf_texture(&f, n, &textura, buf, sitio)` | La textura `n` de modo 7 |
-| `zxv_gfxf_screen(&f, n, &modo, &borde, buf, sitio)` | La pantalla `n`: sus píxeles en `buf`, como una página de la VRAM (por ejemplo, la que no se ve, para cambiar de página en el VBLANK) |
-| `zxv_gfxf_screen_palette(&f, n, pal)` | Los 16 colores RGB565 con que se veía la pantalla `n`, para ponerlos en una paleta (`ZXV_PALETTE(t)`): 1 si los lleva; si no, 0 y los de siempre |
-| `zxv_gfxf_find(&f, clase, n, &longitud)` | Los datos de un objeto tal cual están en el fichero (`clase`: `ZXV_GFXF_SPRITE` 1, `ZXV_GFXF_TILES` 2, `ZXV_GFXF_MAP` 3, `ZXV_GFXF_TEXTURE` 4, `ZXV_GFXF_SCREEN` 5) |
+| `zxv_gfxfile_open(&f, datos, tamaño)` | 1 si es un `.gfx` bien formado (mira todos los objetos); deja `f` listo |
+| `zxv_gfxfile_sprite(&f, n, &bitmap, buf, sitio)` | El sprite `n` como bitmap, para `zxv_spr_prepare`, `zxv_gfx_blit` o `zxv_gfx_target` |
+| `zxv_gfxfile_tiles(&f, lado, buf, sitio, &cuántos)` | Los tiles de 8 o de 16 |
+| `zxv_gfxfile_map(&f, n, &mapa, tiles, buf, sitio)` | El mapa `n`: sus celdas en `buf` y, en el `zxv_tilemap`, los tiles que se le den |
+| `zxv_gfxfile_texture(&f, n, &textura, buf, sitio)` | La textura `n` de modo 7 |
+| `zxv_gfxfile_screen(&f, n, &modo, &borde, buf, sitio)` | La pantalla `n`: sus píxeles en `buf`, como una página de la VRAM (por ejemplo, la que no se ve, para cambiar de página en el VBLANK) |
+| `zxv_gfxfile_screen_palette(&f, n, pal)` | Los 16 colores RGB565 con que se veía la pantalla `n`, para ponerlos en una paleta (`ZXV_PALETTE(t)`): 1 si los lleva; si no, 0 y los de siempre |
+| `zxv_gfxfile_find(&f, clase, n, &longitud)` | Los datos de un objeto tal cual están en el fichero (`clase`: `ZXV_GFXFILE_SPRITE` 1, `ZXV_GFXFILE_TILES` 2, `ZXV_GFXFILE_MAP` 3, `ZXV_GFXFILE_TEXTURE` 4, `ZXV_GFXFILE_SCREEN` 5) |
 
 Este programa carga `art.gfx` de la carpeta actual, prepara los dos sprites
 y el mapa (con tiles de 8), y los desplaza:
@@ -772,7 +774,7 @@ static uint16_t cells[1024];
 static int load_sprite(const zxv_gfxfile *f, int num, void *out, uint32_t room)
 {
     zxv_bitmap b;
-    uint32_t n = zxv_gfxf_sprite(f, num, &b, pix, sizeof(pix));
+    uint32_t n = zxv_gfxfile_sprite(f, num, &b, pix, sizeof(pix));
     if (!n || n > sizeof(pix) || zxv_spr_prepare(&b, 0, 0, b.w, b.h, NULL) > room)
         return 0;
     zxv_spr_prepare(&b, 0, 0, b.w, b.h, out);
@@ -784,11 +786,11 @@ int main(void)
     zxv_gfxfile f;
     zxv_tilemap level;
     int n = zxv_file_load("art.gfx", file, sizeof(file));     /* si cabe en 'file' */
-    if (n < 0 || !zxv_gfxf_open(&f, file, (uint32_t)n) ||
+    if (n < 0 || !zxv_gfxfile_open(&f, file, (uint32_t)n) ||
         !load_sprite(&f, 0, face, sizeof(face)) || !load_sprite(&f, 1, ball, sizeof(ball)))
         zxv_report_error(0, "No se puede cargar art.gfx");  /* vuelve al BASIC con este informe */
-    uint32_t t = zxv_gfxf_tiles(&f, 8, tiles, sizeof(tiles), NULL);
-    uint32_t c = zxv_gfxf_map(&f, 0, &level, tiles, cells, sizeof(cells));
+    uint32_t t = zxv_gfxfile_tiles(&f, 8, tiles, sizeof(tiles), NULL);
+    uint32_t c = zxv_gfxfile_map(&f, 0, &level, tiles, cells, sizeof(cells));
     if (!t || t > sizeof(tiles) || !c || c > sizeof(cells))
         zxv_report_error(0, "El mapa de art.gfx no cabe");
     int visible = 0;
@@ -816,11 +818,96 @@ el Makefile de arriba, `SOURCES := hello.c $(SDK)/gfxfile.c`), y pon
 gráficos: llevan su `.gfx` dentro del programa y, si en la tarjeta hay
 otro, usan ese.
 
+## Rótulos y logotipos con fuentes TrueType: `ttf2gfx.py`
+
+Un título escrito con la letra de la ROM ampliada queda impersonal.
+`sdk/tools/ttf2gfx.py` (desde la 1.0) dibuja un texto con una **fuente
+TrueType u OpenType** (`.ttf`, `.otf`) en el PC, con relleno en degradado,
+contorno, sombra y brillo, y lo guarda listo para ZX-V: **en C** (un
+`zxv_bitmap` para [`zxv_gfx_blit`](reference.md#zxv_gfx_blit), sin cargar
+nada), **como sprite de un `.gfx`** (para el BASIC y para
+`zxv_gfxfile.h`) o **en PNG** (para verlo o retocarlo en `zxv-gfx`).
+Necesita Python 3 con **Pillow** (`pip install pillow`, o `python3-pil`),
+que trae la FreeType.
+
+```sh
+python3 sdk/tools/ttf2gfx.py "THE KEEP" CinzelDecorative-Black.ttf --height 32 --max-width 210 \
+        --bands 15,14,14,6,6,2 --shadow 2,2,2 --c logo.c title_logo
+```
+
+Eso escribe `logo.c` y `logo.h` con el bitmap `title_logo` (y
+`TITLE_LOGO_W`, `TITLE_LOGO_H`), y dice lo que mide y los colores que usa.
+En el juego se dibuja así:
+
+```c
+#include "logo.h"
+
+zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H,
+             (256 - TITLE_LOGO_W) / 2, 12, ZXV_BLIT_TRANSPARENT);
+```
+
+| Opción | Qué hace |
+|---|---|
+| `--c FICHERO.c NOMBRE` | Escribe `FICHERO.c` y `FICHERO.h`: el `zxv_bitmap` `NOMBRE` (y, con `--own`, su paleta `NOMBRE_pal`). La cabecera de los dos dice la orden que los hizo |
+| `--gfx FICHERO.gfx N` | Un `.gfx` con el logotipo como sprite N (de 0 a 255) |
+| `--png FICHERO.png` | El logotipo en PNG, con sus colores exactos y lo transparente transparente |
+| `--height N` | La altura de las mayúsculas (la de la H), en píxeles (24) |
+| `--max-width N`, `--max-height N` | Si no cabe, se hace más pequeño hasta que quepa |
+| `--spacing N` | N píxeles más entre las letras (puede ser negativo) |
+| `--weight N` | El grosor de una fuente variable (100 a 900...) |
+
+Hace falta al menos una salida. Los colores van de una de estas dos
+maneras, según la paleta que tenga la pantalla donde va el logotipo:
+
+**Con los 15 colores de siempre** (sin `--own`): los colores son los
+números del BASIC (el 8, el transparente, no vale). Los bordes son nítidos:
+un píxel se pinta si la letra cubre al menos `--threshold` de 255 (110).
+
+| Opción | Qué hace |
+|---|---|
+| `--bands C,C,...` | El relleno, en bandas iguales de arriba abajo (`15`) |
+| `--outline C[,AN]` | Un contorno de AN píxeles (1) del color C |
+| `--shadow C[,DX,DY]` | Una sombra del color C, desplazada DX, DY (1, 1) |
+| `--highlight C` | Un brillo de 1 píxel del color C en el borde de arriba de cada trazo |
+| `--threshold N` | De 1 a 255: lo que tiene que cubrir la letra un píxel para pintarlo. Más bajo, los trazos finos no se pierden |
+
+**Con paleta propia** (`--own N`): hasta 15 colores de los 65.536, para
+una [tabla de color](#la-tabla-por-línea) que usen solo las líneas del
+logotipo. El degradado es suave y los bordes se funden con el fondo. La
+paleta es el fondo (el 0), el contorno, la sombra y, con lo que queda, el
+degradado en pasos iguales; el 8 queda transparente. En C va también
+`NOMBRE_pal`, los 16 colores RGB565 para `ZXV_PALETTE(t)`.
+
+| Opción | Qué hace |
+|---|---|
+| `--own N` | Una paleta de N colores (de 2 a 15) |
+| `--gradient RRGGBB,RRGGBB,...` | El relleno, de arriba abajo (hace falta con `--own`) |
+| `--outline RRGGBB[,AN]`, `--shadow RRGGBB[,DX,DY]` | Como arriba, con un color RGB |
+| `--background RRGGBB` | El color sobre el que va el logotipo, con el que se funden los bordes (`000000`) |
+
+Da un error claro con un color o un número que no vale, con opciones que no
+van juntas (`--bands` con `--own`, `--gradient` sin él), sin salida, con un
+nombre de C que no lo es o si el texto no cabe ni a 4 píxeles de alto.
+
+**Los juegos de ejemplo.** Estela, The Keep, The Mine, Route 128, Street
+Justice y Umbra dibujan así su título: la fuente de cada uno, con su
+licencia, está en `sdk/examples/NOMBRE/logo/`, y el `logo.c` ya hecho, al
+lado. Las órdenes están en el objetivo `logos` de `sdk/Makefile`: compilar
+los ejemplos no necesita Pillow, y `make logos` los rehace. Umbra usa la
+paleta propia: su franja de título va con la tabla 3, mientras la vista en
+3D sigue con las suyas.
+
+**La licencia de la fuente.** Las de [Google Fonts](https://fonts.google.com)
+son casi todas OFL o Apache 2.0: se pueden usar en un juego, también en uno
+que vendas. Guarda la licencia junto a la fuente si la repartes con tu
+código. Que se pueda dibujar con una fuente no quiere decir que se pueda
+repartir: mira la licencia de cada una.
+
 ## El editor de gráficos para el PC: `zxv-gfx`
 
 Para dibujar en el PC, los paquetes del emulador traen **`zxv-gfx`**, un
 editor de los mismos ficheros `.gfx` para Windows y Linux (en la AppImage,
-`./ZX-V-x86_64.AppImage zxv-gfx`). Es software libre con la licencia MIT: su
+`./ZX-V-*.AppImage zxv-gfx`). Es software libre con la licencia MIT: su
 código está en [`sdk/tools/gfx`](../../../sdk/tools/gfx), y se compila solo
 con Qt 6 (`cmake -S sdk/tools/gfx -B build-gfx`). Habla español o inglés,
 el del sistema (o el que se le pida: `zxv-gfx --lang en`).

@@ -27,7 +27,8 @@ It is also on the machine's ROM disk: `LOAD "ROM:chess"`.
 | Menu | M | START |
 
 In the menu, up and down choose and also reach the two selectors; Enter starts
-and Esc (or the Quit option) goes back to BASIC. The second to last row, in
+and Esc (or FIRE2) goes back to the game in progress, if there is one, or to
+BASIC (so does the Quit option). The second to last row, in
 magenta, is the **level** selector: left and right (or Enter, when it has the
 focus) change the level. The last one, in cyan, is the **board** selector:
 left and right change the board (Enter moves to the next one). With the

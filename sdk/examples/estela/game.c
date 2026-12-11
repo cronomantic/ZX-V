@@ -27,6 +27,7 @@
  * main() devuelve el récord.
  */
 #include "estela.h"
+#include "logo.h"
 #include "zxv_input.h"
 #include "zxv_math.h"
 #include "zxv_save.h"
@@ -106,8 +107,9 @@ static const zxv_input_map keys = {
         { 0x29 },                       /* IN_ESC */
         { 0x16 },                       /* IN_MUSIC: S */
     },
+    /* Con el mando, Select hace de Esc (D229). */
     .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, ZXV_JOY_FIRE1 | ZXV_JOY_FIRE2,
-             ZXV_JOY_START },
+             ZXV_JOY_START, ZXV_JOY_SELECT },
     .pad = 0,
 };
 
@@ -182,7 +184,7 @@ static void make_tiles(void)
     for (uint32_t i = 0; i < sizeof(tile_mem); i++)
         t[i] = ZXV_TRANSPARENT * 0x11;
     uint32_t len;
-    const uint8_t *d = zxv_gfxf_find(art_file(), ZXV_GFXF_TILES, 8, &len);
+    const uint8_t *d = zxv_gfxfile_find(art_file(), ZXV_GFXFILE_TILES, 8, &len);
     for (uint32_t i = 0; d && i + 4 < len && i < sizeof(tile_mem); i++)
         t[i] = d[4 + i];
 }
@@ -1045,7 +1047,7 @@ static void draw_world(void)
 
 static void load_record(void)
 {
-    if (zxv_load(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
+    if (zxv_save_read(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
         return;
     char buf[12];
     int f = zxv_file_open(RECORD_OLD, ZXV_O_READ);
@@ -1061,7 +1063,7 @@ static void load_record(void)
 static void save_record(void)
 {
     /* Sin tarjeta, el récord dura lo que la partida. */
-    zxv_save(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
+    zxv_save_write(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
 }
 
 /* --- Las pantallas ---------------------------------------------------------------- */
@@ -1222,7 +1224,6 @@ static void play(int demo_mode)
 /* El título: 0 para jugar, 1 para la demostración, -1 para salir. */
 static int title(void)
 {
-    static const uint8_t logo[7] = { 15, 14, 14, 6, 10, 2, 2 };
     video_border(0);
     sound_song(SONG_TITLE);
     for (int t = 0;; t++) {
@@ -1236,7 +1237,7 @@ static int title(void)
         video_begin();
         stars_draw(V(24));
         int y = 26 + isin_f(t * 50, ZXV_FRAME_HZ) / 16;
-        text_big((W - 6 * 6 * 4 + 4) / 2, y, "ESTELA", 4, logo);
+        zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H, (W - TITLE_LOGO_W) / 2, y, ZXV_BLIT_TRANSPARENT);
         draw_sprite(&s_ship, t * 100 / ZXV_FRAME_HZ % (W + 64) - 32,       /* a 100 píxeles por segundo */
                     74 + isin_f(t * 100, ZXV_FRAME_HZ) / 6, 0, 0);
         text_center(94, T("UN MATAMARCIANOS PARA ZX-V", "A SHOOT 'EM UP FOR ZX-V"), 5);

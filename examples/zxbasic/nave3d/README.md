@@ -16,9 +16,9 @@ in the ZX Basic fork, and the model comes from an `.obj` file
 
 ## How it is made
 
-- **The model:** `obj2c.py --bas` writes two arrays (`nave_v`, the vertices;
-  `nave_f`, the faces with their colours) and a `SUB nave_model(n)` that sets
-  them as model `n`. The colours come from the materials of the `.obj`: one
+- **The model:** `obj2c.py --bas` writes the model (its vertices and its
+  faces with their colours, in a single block) in the array `nave` and a
+  `SUB nave_model(n)` that sets it as model `n`. The colours come from the materials of the `.obj`: one
   called `zxv_1_9` is the ZX-V blue (1, the dark one; 9, the light one);
   `zxv_2_10_two`, the fin, is also seen from both sides.
 - **A model for the painter:** faces are painted from far to near by their
@@ -48,7 +48,9 @@ python sdk/tools/obj2c.py nave.obj nave.bas nave --size 4 --bas
 
 ## Building it
 
-It needs the ZX Basic fork (`cronomantic/zxbasic`), v1.19.0-zxv.7 or later,
+It needs the ZX Basic fork (`cronomantic/zxbasic`), v1.19.0-zxv.10 or later
+(the model in a single block; with an earlier one, the `nave.bas` of ZX-V
+0.13.0),
 and the RISC-V C compiler, the same one the SDK uses:
 
 ```

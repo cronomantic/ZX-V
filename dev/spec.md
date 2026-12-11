@@ -1,7 +1,8 @@
 # Especificación de la máquina ZX-V
 
-**Versión 0.4, candidata a la 1.0.** Hasta la 1.0 todo puede cambiar; con
-ella, lo que dice §11 vale para todas las 1.x.
+**Versión 1.0, congelada** (5-12-2026, D221): lo que dice §11 vale para
+todas las 1.x. La cumple ZX-V desde la 1.0; lo que trajo cada versión
+anterior, en §11.7.
 Licencia CC BY 4.0, como el resto de la documentación ([docs/LICENSE](../docs/LICENSE)).
 
 Este documento describe la máquina **tal como la ve el software**. La forma de
@@ -31,7 +32,7 @@ en [basic.md](basic.md).
    las entradas libres de la tabla de la API son para versiones futuras. Un
    programa escribe a 0 los huecos y los bits reservados (o deja lo que
    había), no escribe valores que no existen y no da por hecho nada de lo que
-   lea en ellos; una entrada libre de la API devuelve −1. Así una versión
+   lea en ellos; una entrada libre de la API devuelve `ZXV_E_NOSYS` (−20). Así una versión
    nueva puede darles un sentido sin romper los programas de antes.
 
 ---
@@ -522,14 +523,14 @@ El sistema actualiza estos registros con la información de los dispositivos USB
 | `+0x30` | `KEY_MODS` | u8 | Modificadores HID (Ctrl, Shift, Alt, GUI, izquierda y derecha) |
 | `+0x40` | `JOY0` | u16 | Mando del jugador 1 (ver 6.3) |
 | `+0x42` | `JOY1` | u16 | Mando del jugador 2 |
-| `+0x44` | `JOY2` | u16 | El tercer mando (D122). Desde la versión 0.3; antes, a 0 |
-| `+0x46` | `JOY3` | u16 | El cuarto mando (D122). Desde la versión 0.3; antes, a 0 |
+| `+0x44` | `JOY2` | u16 | El tercer mando (D122) |
+| `+0x46` | `JOY3` | u16 | El cuarto mando (D122) |
 | `+0x48` | `MOUSE_X` | i16 | Movimiento acumulado (circular), positivo a la derecha |
 | `+0x4A` | `MOUSE_Y` | i16 | Movimiento acumulado (circular), positivo hacia abajo |
 | `+0x4C` | `MOUSE_BTN` | u8 | Bits 0–2: izquierdo, derecho y central |
 | `+0x4D` | `MOUSE_WHEEL` | i8 | Rueda acumulada, positiva hacia arriba |
-| `+0x50` | `KEY_HITS` | 32 × u8 | Las pulsaciones (D157): un bit por código HID, como `KEYMAP`, que cambia (0 ↔ 1) cada vez que la tecla se pulsa, no al soltarla. Desde la versión 0.4; antes, el contenido no cambia |
-| `+0x70` | `JOY0_HITS` a `JOY3_HITS` | 4 × u16 | Las pulsaciones de cada mando (D157): el bit de cada botón (los de `JOYn`, sin «conectado») cambia cada vez que se pulsa. Desde la versión 0.4; antes, el contenido no cambia |
+| `+0x50` | `KEY_HITS` | 32 × u8 | Las pulsaciones (D157): un bit por código HID, como `KEYMAP`, que cambia (0 ↔ 1) cada vez que la tecla se pulsa, no al soltarla |
+| `+0x70` | `JOY0_HITS` a `JOY3_HITS` | 4 × u16 | Las pulsaciones de cada mando (D157): el bit de cada botón (los de `JOYn`, sin «conectado») cambia cada vez que se pulsa |
 | `+0x80` | `KEY_FIFO` | 64 × u16 | Cola de teclas tecleadas (ver 6.4) |
 
 **Pulsaciones.** Con `KEYMAP` y `JOYn` un programa solo ve lo que está
@@ -540,9 +541,6 @@ hace **antes** de poner `KEYMAP` o `JOYn` (quien ve la tecla pulsada ve ya
 su pulsación). El programa guarda la lectura anterior y compara (con
 o exclusivo): cada bit distinto, una pulsación al menos. Dos pulsaciones
 de la misma tecla entre dos lecturas dejan el bit como estaba y no se ven.
-Antes de la versión 0.4 el contenido no cambia, así que un programa que
-compara solo ve que no hay pulsaciones; mejor mira `VERSION` (§8.1) y,
-con una anterior, usa los flancos de `KEYMAP` y `JOYn`.
 
 **Ratón.** El sistema suma a `MOUSE_X`, `MOUSE_Y` y `MOUSE_WHEEL` lo que
 trae cada informe HID, sin aceleración ni límites: son contadores, no una
@@ -595,8 +593,6 @@ Traducción del teclado USB:
 | Bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 15 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Función | Derecha | Izquierda | Abajo | Arriba | Fuego 1 | Fuego 2 | Fuego 3 | Start | Select | Fuego 4 | L | R | Conectado |
-
-El fuego 4, L y R (bits 9 a 11, D118), desde la versión 0.3; antes, a 0.
 
 Los 5 bits bajos coinciden con la **interfaz Kempston**. Se admiten mandos HID
 genéricos, DualShock 4 o DualSense, y los XInput como el de Xbox 360 con cable
@@ -705,7 +701,7 @@ interceptar una rutina del sistema, igual que se hacía con los ganchos del Spec
 
 | n | Función | Descripción |
 |---|---|---|
-| 0 | `u32 api_version(void)` | La versión de la especificación que cumple la ROM (`mayor << 16 \| menor`, la misma que la variable `VERSION`, §8.1): para saber si tiene una función de las de después |
+| 0 | `u32 api_version(void)` | La versión de la especificación que cumple la ROM (`mayor << 16 \| menor`, la misma que la variable `VERSION`, §8.1): `0x00010000` en la 1.0; para saber si tiene una función de una 1.x posterior |
 | 1 | `void wait_vblank(void)` | Espera al siguiente VBLANK (equivale a `HALT`) |
 | 2 | `void set_frame_hook(void (*fn)(void))` | Instala (o quita, con NULL) la función que se llama en cada VBLANK |
 | 3 | `u32 time_us(void)` | Contador de microsegundos (circular) |
@@ -716,7 +712,7 @@ interceptar una rutina del sistema, igual que se hacía con los ganchos del Spec
 | 8 | `void print_char(int c)` | Imprime un carácter (su código Unicode) en la posición del cursor, con los colores de `text_colors`. Dibuja ASCII, `©` y las letras del español de la fuente de la ROM (§7.10); los demás salen como `?` |
 | 9 | `void print_str(const char *s)` | Imprime una cadena en UTF-8, como `print_char` |
 | 10 | `int key_get(void)` | Siguiente tecla de la cola, o −1 si está vacía |
-| 11 | `u32 joy_read(int n)` | Estado del mando `n` (0 a 3: `JOY0` a `JOY3`); con otro `n`, 0. Hasta la 0.11, cualquier `n` distinto de 0 leía `JOY1` |
+| 11 | `u32 joy_read(int n)` | Estado del mando `n` (0 a 3: `JOY0` a `JOY3`); con otro `n`, 0 |
 | 12 | `void ay_write(int reg, int valor)` | Escribe en el AY mediante la cola |
 | 13 | `void beeper_event(int nivel)` | Cambio del beeper con marca de tiempo |
 | 14 | `int file_open(const char *nombre, int modo)` | Abre un fichero de la SD |
@@ -725,7 +721,7 @@ interceptar una rutina del sistema, igual que se hacía con los ganchos del Spec
 | 17 | `int file_close(int f)` | Cierra un fichero |
 | 18 | `int file_load(const char *nombre, void *dir, u32 max)` | Carga un fichero entero en `dir` si cabe en `max` bytes (si no, `ZXV_E_RANGE` y no carga nada); devuelve su tamaño |
 | 19 | `void exit_to_basic(int código)` | Vuelve al BASIC: con 0, el informe `0 OK`; con otro código, `W` con ese número (§9.2) |
-| 20 | `void report_error(int código, const char *msg)` | Vuelve al BASIC con el informe `W` y el texto `msg` (UTF-8, hasta 79 bytes, que se copian; 47 antes de la versión 0.2), más ` (código)` si no es 0 (§9.2) |
+| 20 | `void report_error(int código, const char *msg)` | Vuelve al BASIC con el informe `W` y el texto `msg` (UTF-8, hasta 79 bytes, que se copian), más ` (código)` si no es 0 (§9.2) |
 | 21 | `int file_seek(int f, i32 desp, int desde)` | Mueve la posición (`desde`: 0 inicio, 1 actual, 2 final); devuelve la nueva |
 | 22 | `int file_stat(const char *nombre, dirent *e)` | Nombre, tamaño y atributos |
 | 23 | `int file_remove(const char *nombre)` | Borra un fichero o una carpeta vacía |
@@ -746,8 +742,8 @@ interceptar una rutina del sistema, igual que se hacía con los ganchos del Spec
 | 53 | `void text_colors(int tinta, int papel)` | Colores (0–15) del texto de `print_char` y `print_str`. Al arrancar, 0 y 7. `set_mode` borra con el papel |
 | 54 | `void text_at(int col, int fila)` | Lleva el cursor del texto a esa celda (desde 0, arriba a la izquierda) |
 | 55 | `void beeper_event_at(u32 tiempo_us, int nivel)` | Cambio del beeper a esa hora, por la cola con marca de tiempo (§5.4); con la cola llena, espera |
-| 56–58 | Gráficos | Ver §7.8 (desde la versión 0.2) |
-| 59–255 | Libres | Devuelven −1 (principio 5) |
+| 56–58 | Gráficos | Ver §7.8 |
+| 59–255 | Libres | Devuelven `ZXV_E_NOSYS` (principio 5) |
 
 Las funciones de ficheros devuelven un valor ≥ 0 si todo va bien o un código
 de error negativo (§7.7).
@@ -932,6 +928,11 @@ sobre memoria que contiene código es válido: después hay que ejecutar `fence.
 | −16 | `ZXV_E_NOCLOCK` | El reloj no está en hora (§7.9) |
 | −17 | `ZXV_E_INVAL` | Valor no válido (una fecha que no existe, §7.9) |
 | −18 | `ZXV_E_OFFLINE` | La unidad `EXT:` no tiene servidor (o ha dejado de contestar) |
+| −19 | `ZXV_E_CHANGED` | El fichero del programa ha cambiado: sus bancos, o al cargarlo (§9.2) |
+| −20 | `ZXV_E_NOSYS` | La ROM no tiene esa función: una entrada libre de la API (§7.3) |
+
+Del −1 al −63 son los de la ROM; del −64 al −127, los de las bibliotecas del
+SDK. Ninguno cambia de número en las 1.x.
 
 ### 7.8 Gráficos para juegos
 
@@ -983,7 +984,7 @@ typedef struct {            // Textura del modo 7
                             // RAM de usuario caben hasta 256 × 256, 64 KB)
     u8   wrap;              // 1: se repite; 0: fuera se ve el color 'out'
     u8   out;
-    u8   flags;             // bit 0: el 8 no se dibuja (desde 0.2; antes, 0)
+    u8   flags;             // bit 0: el 8 no se dibuja
 } m7tex;
 
 typedef struct { i32 u, v, du, dv; } m7line;   // coma fija 16.16
@@ -1075,9 +1076,9 @@ las nuevas, de lo que sean, toman el siguiente número libre (§7.3).
 | 45 | `void gfx_tri(const i16 *p, int c)` | Triángulo relleno (3 pares x, y) |
 | 46 | `void gfx_poly(const i16 *p, int n, int c)` | Polígono relleno de 3 a 64 vértices (regla par-impar) |
 | 47 | `void gfx_circle(int x, int y, int r, int c, int relleno)` | Círculo o disco |
-| 56 | `void gfx_pattern(const u8 *pat, int papel)` | Trama de 8 × 8 para las figuras (43–47); `NULL`, color liso. Desde la versión 0.2 |
-| 57 | `void m7_draw_map(const tilemap *m, const m7line *l, int y, int n, int fuera)` | Como `m7_draw`, con un mapa de tiles como plano; `fuera`: el color de lo de fuera de un mapa que no se repite, o `-1`. Desde la versión 0.2 |
-| 58 | `void m7_affine(m7line *l, int n, const m7aff *a)` | Calcula las líneas de un plano girado y ampliado alrededor de un punto. Desde la versión 0.2 |
+| 56 | `void gfx_pattern(const u8 *pat, int papel)` | Trama de 8 × 8 para las figuras (43–47); `NULL`, color liso |
+| 57 | `void m7_draw_map(const tilemap *m, const m7line *l, int y, int n, int fuera)` | Como `m7_draw`, con un mapa de tiles como plano; `fuera`: el color de lo de fuera de un mapa que no se repite, o `-1` |
+| 58 | `void m7_affine(m7line *l, int n, const m7aff *a)` | Calcula las líneas de un plano girado y ampliado alrededor de un punto |
 | 52 | `void spr_draw_scaled(const void *spr, int x, int y, int w, int h, int flags, const u8 *colores)` | Dibuja un sprite estirado o encogido a `w × h` (de 1 a 4096; si no, nada), con `flags` y `colores` como `spr_draw`: para lo que se acerca o se aleja |
 
 Reglas comunes:
@@ -1315,7 +1316,7 @@ actualización solo escucha a J5.
 | Desp. | Nombre | Tipo | Descripción |
 |---|---|---|---|
 | `+0x00` | `FRAMES` | u32 | Contador de frames (60 Hz). No es el `FRAMES` del Spectrum (23672 en el BASIC), que cuenta cincuentavos de segundo |
-| `+0x04` | `VERSION` | u32 | Versión de la especificación (`mayor << 16 \| menor`): 0.4 desde D157 (`KEY_HITS`, `JOY0_HITS` a `JOY3_HITS`); 0.3 desde D123 (`JOY2`, `JOY3`, el fuego 4, L y R); 0.2, desde D109 (`PROG_FILE` y `PROG_CRC`) |
+| `+0x04` | `VERSION` | u32 | Versión de la especificación (`mayor << 16 \| menor`): `0x00010000`, la 1.0 (las anteriores, en §11.7) |
 | `+0x08` | `FRAME_HOOK` | u32 | Gancho de frame actual (cámbialo con `set_frame_hook`) |
 | `+0x0C` | `RAMTOP` | u32 | Tope de la RAM usable; la pila del núcleo 0 empieza aquí |
 | `+0x10` | `URAM_START` | u32 | Inicio de la RAM de usuario |
@@ -1325,8 +1326,8 @@ actualización solo escucha a J5.
 | `+0x20` | `LANG` | u32 | El idioma de la máquina (§7.10). Solo lectura: se cambia con `lang_set` |
 | `+0x24` | `EDITOR` | u32 | 1 mientras el BASIC espera una orden (en el editor o con un informe en la pantalla); 0 mientras ejecuta algo, también un programa nativo. La escribe la ROM; la página de los juegos para la web (D85) la mira para empezarlos y volver a empezarlos |
 | `+0x28` | `PREFS` | u32 | Las preferencias de la máquina (§7.11). Solo lectura: las cambia la ROM |
-| `+0x2C` | `PROG_FILE` | u32 | El fichero del programa `.ZXV` en marcha, abierto si lleva bancos (§9.2): su número + 1; 0 si no. Desde la versión 0.2 |
-| `+0x30` | `PROG_CRC` | u32 | El CRC de la imagen del programa en marcha; 0 sin programa. Desde la versión 0.2 |
+| `+0x2C` | `PROG_FILE` | u32 | El fichero del programa `.ZXV` en marcha, abierto si lleva bancos (§9.2): su número + 1; 0 si no |
+| `+0x30` | `PROG_CRC` | u32 | El CRC de la imagen del programa en marcha; 0 sin programa |
 
 ### 8.2 Buzón del depurador del BASIC (`0x2000_2700`)
 
@@ -1410,13 +1411,14 @@ salen como los escribe `PRINT`.
 
 ### 9.2 Formato `.ZXV`
 
-Es un ejecutable con una cabecera de 72 bytes (little-endian), seguida de la
-pantalla de carga, si la hay, y de la imagen que se copia en `load_addr`:
+Es un ejecutable con una cabecera de 72 bytes o más (little-endian), seguida
+de la pantalla de carga, si la hay, y de la imagen que se copia en
+`load_addr`:
 
 | Desp. | Tipo | Campo |
 |---|---|---|
 | `0x00` | 4 B | Firma `ZXV1` |
-| `0x04` | u16 | Tamaño de la cabecera (72) |
+| `0x04` | u16 | Tamaño de la cabecera: 72, o más en múltiplos de 4 (hasta 4.096); lo de detrás de los 72 bytes que se describen aquí, de una 1.x posterior, se salta |
 | `0x06` | u16 | Versión del perfil de la especificación |
 | `0x08` | u32 | `load_addr`: dirección de carga |
 | `0x0C` | u32 | `entry`: punto de entrada |
@@ -1431,7 +1433,7 @@ pantalla de carga, si la hay, y de la imagen que se copia en `load_addr`:
 | `0x40` | u32 | Tamaño de la pantalla de carga (0 = no hay) |
 | `0x44` | u32 | Reservado (0) |
 
-- **La pantalla de carga** (D89) va justo detrás de la cabecera, antes de la
+- **La pantalla de carga** (D89) va justo detrás de la cabecera (donde dice su tamaño), antes de la
   imagen: los datos de un objeto pantalla de un `.gfx` (modo, color del
   borde, marcas, 0, la paleta si la lleva y los píxeles de la página;
   `dev/basic.md` §9.8). La ROM la pone antes de cargar la imagen, en el modo
@@ -1472,7 +1474,7 @@ pantalla de carga, si la hay, y de la imagen que se copia en `load_addr`:
     (`W Native code error (código)` en inglés);
   - `report_error(código, msg)`: `W` y el texto del programa, con
     ` (código)` si no es 0; por ejemplo, `W Fichero dañado (5), 0:1`. El
-    texto (UTF-8, hasta 79 bytes; 47 antes de la versión 0.2) se copia
+    texto (UTF-8, hasta 79 bytes) se copia
     antes de reiniciar la memoria.
     Con `msg` vacío, el texto de siempre;
   - una excepción (§7.5): `W Error en el código nativo, 0:1`.
@@ -1494,12 +1496,21 @@ pantalla de carga, si la hay, y de la imagen que se copia en `load_addr`:
 
 ### 9.3 SDK
 
-Ver [sdk/README.md](../sdk/README.md):
+Ver [sdk/README.md](../sdk/README.md). Sus cabeceras (`sdk/include`), las
+que promete §11.1:
 - `zxv.h`: direcciones y constantes.
 - `zxv_api.h`: la API desde C (incluye `<stdint.h>` y `<stddef.h>`, así que
   `NULL` y `size_t` están a mano); `zxv_gfx.h`, el motor gráfico.
 - `zxv_gfxfile.h` (`gfxfile.c`): lee los ficheros `.gfx`. `zxv_music.h`
-  (`music/`): la música y los efectos de los dos AY.
+  (`music/`): la música y los efectos de los dos AY. `zxv_bank.h`
+  (`zxvbank.c`): los bancos. `zxv_page.h`: dibujar en la página sin la ROM.
+  `zxv_version.h`: la versión de ZX-V con la que salió el SDK.
+- Las bibliotecas opcionales de `sdk/lib` (D111): `zxv_math.h`, `zxv_m7.h`,
+  `zxv_mapmove.h`, `zxv_fade.h`, `zxv_input.h`, `zxv_save.h`,
+  `zxv_inflate.h`, `zxv_font.h` y `zxv_3d.h`.
+- Lo que comparten la ROM, el firmware y el emulador y los programas no
+  usan (la interfaz con la plataforma, la actualización, el Wi-Fi) está en
+  `zxv_internal.h`, que no es del SDK (D221).
 - `zxv.ld` y `crt0.S`: enlazado y arranque.
 - La biblioteca estándar de C (picolibc), con los ficheros y carpetas sobre la API.
 - `tools/elf2zxv.py`: convierte un ELF en `.ZXV`; `tools/png2gfx.py`, los gráficos
@@ -1532,10 +1543,11 @@ versión web (WebAssembly). Ver [la guía del emulador](../docs/es/emulator.md).
   del RP2350, accesos a la zona reservada, accesos desalineados y escrituras en una
   página de VRAM en transferencia. Este último aviso solo se da para código fuera
   de la ROM, porque la ROM dibuja con un solo buffer a propósito.
-- **Velocidad**: por defecto, tantas instrucciones por frame como ciclos tiene la
-  CPU de referencia (`--cpu-hz`), y `--turbo` va mucho más deprisa. Cuenta una
-  instrucción por ciclo, así que da una idea del rendimiento real, no el exacto
-  del Hazard3.
+- **Velocidad**: por defecto, los ciclos por frame de la CPU de referencia
+  (`--cpu-hz`), y `--turbo` va mucho más deprisa. Cuenta los ciclos de cada
+  instrucción como el Hazard3 (las divisiones, las esperas de las cargas, los
+  saltos y ejecutar desde la flash: D175, D197); lo que no cuenta son los
+  fallos de la caché de la flash (§7.8).
 - **Depuración**: desensamblador, puntos de ruptura, vigilancias, paso a paso,
   visor de VRAM, de las colas del AY y de la tabla por línea, y **servidor GDB
   remoto** (`--gdb PUERTO`) para depurar con `riscv gdb`. Los puntos de ruptura
@@ -1547,7 +1559,7 @@ versión web (WebAssembly). Ver [la guía del emulador](../docs/es/emulator.md).
 
 ## 11. Compatibilidad en las 1.x
 
-Con la 1.0, esta especificación pasa a ser una promesa: **un programa hecho
+Desde la 1.0, esta especificación es una promesa: **un programa hecho
 para la 1.0, en BASIC o nativo, funciona igual en todas las 1.x, y los
 ficheros que guarda se siguen leyendo.** Lo nuevo de una 1.x puede faltar en
 una máquina anterior; cuando falta, se nota de una forma descrita (la función
@@ -1580,16 +1592,22 @@ rompe la promesa: se corrige, y lo dicen las notas de la versión.
   sus palabras en los ficheros (los de ZX-V, con el prefijo `0x01`,
   [basic.md](basic.md)): un `.zvb` de la 1.0 se carga en todas las 1.x. La
   memoria libre al arrancar (93.832 bytes) no baja.
-- **El SDK**: los nombres de `zxv.h`, `zxv_api.h` y las demás cabeceras se
-  conservan, así que un programa de la 1.0 se compila con el SDK de
-  cualquier 1.x. Un `.zxv` ya compilado no necesita compilarse otra vez.
+- **El SDK**: los nombres de todas sus cabeceras (§9.3) se conservan, con
+  sus tipos, la forma de sus estructuras y el significado de sus valores,
+  así que un programa de la 1.0 se compila con el SDK de cualquier 1.x. Un
+  `.zxv` ya compilado no necesita compilarse otra vez. Una biblioteca de
+  `sdk/lib` no ocupa más memoria en una 1.x con los mismos valores de sus
+  `-D` (`ZXV_3D_MAX_FACES`, `ZXV_3D_CHUNK`...): lo nuevo que cueste memoria
+  va con un `-D` suyo, apagado.
 
 ### 11.2 Cómo crece una 1.x
 
 - **Funciones nuevas:** toman el siguiente número libre de la tabla (§7.3) y
   la versión menor de la especificación sube. Un programa que las use mira
   antes `api_version` (o la variable `VERSION`): en una ROM anterior, esa
-  entrada da −1.
+  entrada da `ZXV_E_NOSYS`.
+- **Códigos de error nuevos:** el siguiente libre, del −1 al −63 los de la
+  ROM y del −64 al −127 los de las bibliotecas.
 - **Registros, variables, bits y valores nuevos:** van a lo reservado
   (principio 5). En una máquina anterior se leen como 0, así que se
   diseñan para que 0 sea «como antes».
@@ -1602,11 +1620,12 @@ rompe la promesa: se corrige, y lo dicen las notas de la versión.
 
 | Fichero | Lo que se lee siempre | Cómo crece |
 |---|---|---|
-| `.zxv` (§9.2) | La firma `ZXV1`, la cabecera de 72 bytes y el perfil 1, con los bancos (`ZXVBANK1`) | Los campos reservados, a 0. Usar funciones nuevas no cambia el perfil (el programa mira `api_version`); el perfil solo subiría si cambiara la forma de cargar, y entonces una ROM anterior lo rechaza |
+| `.zxv` (§9.2) | La firma `ZXV1`, la cabecera de 72 bytes o más y el perfil 1, con los bancos (`ZXVBANK1`) | Los campos reservados, a 0, y más cabecera detrás (que una ROM 1.0 se salta). Usar funciones nuevas no cambia el perfil (el programa mira `api_version`); el perfil solo subiría si cambiara la forma de cargar, y entonces una ROM anterior lo rechaza |
 | `.zvb`, `.zvd` ([basic.md](basic.md)) | La versión 1, con sus tipos y sus marcas | Las palabras nuevas, con códigos nuevos. Una marca o una versión que no se conoce no se carga (`R`): nunca se carga a medias |
 | `.gfx` ([basic.md](basic.md)) | La versión 1 y sus cinco tipos de objeto | Un tipo de objeto nuevo no cambia la versión: los lectores se saltan los que no conocen (la ROM y el SDK) |
-| `.zxm` (D98) | La firma `ZXVMUS01` | Lo que no se pueda leer igual lleva otra firma, que un reproductor anterior rechaza (`ZXV_MUSIC_NONE`) |
-| Los de `zxv_save` (SDK) | El contenedor `ZXVS` | La versión de los datos la pone el programa: si no es la suya, `zxv_load` no los carga |
+| `.zxm` (D98, D221) | La firma `ZXVMUS02` | Más cabecera (dice lo que mide), su versión menor, efectos nuevos (se saltan) y campos de casilla como efectos. Lo que un reproductor tiene que saber hacer va en un bit de lo obligatorio: uno anterior no la toca (`ZXV_MUSIC_NONE`). Lo que no se pueda leer igual, otra firma |
+| Los de `zxv_save.h` (SDK) | El contenedor `ZXVS`, versión 0 | La versión de los datos la pone el programa: si no es la suya, `zxv_save_read` no los carga; uno de otra versión del contenedor, tampoco |
+| Los modelos de `zxv_3d.h` (SDK, D220) | La firma `ZX3D`, la versión 1 | Marcas, bits del material y el byte reservado, a 0; lo que no conoce, la biblioteca no lo dibuja (`zxv_3d_add` da −1). Lo que no se pueda leer igual, otra versión |
 | Las instantáneas del emulador | Las de la versión 2 a la de la 1.0 | Bloques con nombre: los que no se conocen se saltan. Un emulador anterior no abre las de uno nuevo y lo dice |
 
 Y una máquina con la 1.0 se actualiza a cualquier 1.x, desde la tarjeta o por
@@ -1633,7 +1652,11 @@ firmware de la 1.0.
   plataforma (`0x2000_1240`) y el espacio de trabajo de la ROM
   (`0x2000_2A00`); además, la RAM reservada, el contenido de la flash (el
   código de la ROM y sus direcciones), el enlace entre las dos Pico y el
-  formato interno del fichero de actualización.
+  formato interno del fichero de actualización. Sus nombres están en
+  `zxv_internal.h`, que no es del SDK; en las cabeceras del SDK, las
+  guardas, `ZXV_GFX_NO_API`, las cuentas de dentro de `ZXV_RGB` y
+  `ZXV_STD_RGB565` (`ZXV_TO5`, `ZXV_TO6`, `ZXV_STD_CHAN5`) y lo que una
+  estructura de una biblioteca guarda para sí (`zxv_input.priv`).
 - **El tiempo**: las cifras de rendimiento (§7.8), la frecuencia de la CPU
   (`CPU_HZ`) y lo que tarda cada instrucción. Una 1.x puede ir más deprisa;
   los programas se sincronizan con el VBLANK (principio 3).
@@ -1651,9 +1674,25 @@ Cambiar algo de 11.1, quitarlo o darle otro sentido: mover una zona de
 memoria, cambiar un registro, una variable o una función, dejar de leer un
 fichero de la 1.0, o una máquina en la que los programas vean otra cosa.
 
+### 11.7 Las versiones anteriores a la 1.0
+
+Lo que una máquina con una ROM de antes de la 1.0 no tiene (la variable
+`VERSION` dice cuál es):
+
+| Versión | ZX-V | Lo que trajo |
+|---|---|---|
+| 0.1 | Hasta la 0.10.x | Todo lo demás |
+| 0.2 (D109) | 0.11.0 | Las funciones 56–58 (`gfx_pattern`, `m7_draw_map`, `m7_affine`); el bit 0 de `flags` de la textura del modo 7; `PROG_FILE` y `PROG_CRC` (los bancos); los mensajes de `report_error` de hasta 79 bytes (antes, 47) |
+| 0.3 (D123) | 0.12.0 | `JOY2` y `JOY3`; el fuego 4, L y R (bits 9 a 11, D118); `joy_read` de 0 a 3 (hasta la 0.11, cualquier `n` distinto de 0 leía `JOY1`) |
+| 0.4 (D157) | 0.13.0 | `KEY_HITS` y `JOY0_HITS` a `JOY3_HITS` (antes no cambian: un programa que los compara no ve pulsaciones; con una anterior, se usan los flancos de `KEYMAP` y `JOYn`) |
+| 1.0 (D221) | 1.0 | Las entradas libres de la API dan `ZXV_E_NOSYS` (antes, −1); la cabecera del `.zxv` puede medir más de 72 bytes; la versión, congelada |
+
+Lo que falta en una ROM anterior se lee a 0 o, si es una función, no hace
+nada (§11.2).
+
 ---
 
 ## 12. Pendiente
 
-Nada por ahora: los puntos abiertos de esta versión están cerrados (decisiones
-D51 a D53, y el escalado de sprites en D55). Lo que surja, aquí.
+Nada: la 1.0 está congelada (D221). Lo que se añada irá en una 1.x, como
+dice §11.2.

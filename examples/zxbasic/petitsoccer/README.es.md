@@ -37,7 +37,7 @@ Sale en el idioma de la máquina, en español o en inglés.
 
 ## Compilarlo
 
-Hace falta el fork de ZX Basic (`cronomantic/zxbasic`), v1.19.0-zxv.6 o
+Hace falta el fork de ZX Basic (`cronomantic/zxbasic`), v1.19.0-zxv.10 o
 posterior, y el compilador de C de RISC-V, el mismo que usa el
 SDK:
 
@@ -45,8 +45,9 @@ SDK:
 python build.py ruta/de/zxbc
 ```
 
-Es `zxbc --arch zxv --embed petitsoccer.pt3 --embed petitsoccer.afb
-petitsoccer.bas`: sale `petitsoccer.zxv`, con la música y los efectos dentro,
+Es `zxbc --arch zxv --stack 16384 --embed petitsoccer.pt3 --embed petitsoccer.afb
+petitsoccer.bas` (`--stack 16384`: 16 KB de pila, que usa unos 4, y el resto
+para el montón de los sprites y las cadenas): sale `petitsoccer.zxv`, con la música y los efectos dentro,
 así que funciona solo, desde la tarjeta o desde `ROM:`, donde viene incluido
 (`LOAD "ROM:petitsoccer"`). Un `petitsoccer.pt3` o `petitsoccer.afb` en la
 carpeta actual ocupa el lugar del de dentro.
@@ -73,19 +74,21 @@ máquina. Si no se toca nada, al rato empieza un partido de demostración.
 | | Jugador 1 | Jugador 2 |
 |---|---|---|
 | Moverse | Cursores, o el mando 1 | W, A, S y D, o el mando 2 |
-| Botón | Espacio, o el fuego | F, o el fuego |
+| Botón 1 | Espacio, o el botón 1 del mando | F, o el botón 1 del mando |
+| Botón 2 | Z, o el botón 2 del mando | G, o el botón 2 del mando |
 
 Se maneja al jugador de la flecha: el que lleva el balón, el que lo va a
 recibir o el que está más cerca.
 
 | Con el balón | |
 |---|---|
-| Un toque al botón | Un pase al compañero que tiene delante |
-| El botón mantenido | Un tiro, más fuerte y más alto cuanto más se aguanta. Mirando a la portería va a puerta: recto al centro, y en diagonal a un palo |
+| El botón 1 | Un pase al compañero que tiene delante |
+| El botón 2 | Un tiro al soltarlo, más fuerte y más alto cuanto más se aguanta. Mirando a la portería va a puerta: recto al centro, y en diagonal a un palo |
 
 | Sin el balón | |
 |---|---|
-| El botón | Una entrada por el suelo: si llega al balón, se lo quita al rival |
+| El botón 1 | Una entrada por el suelo: si llega al balón, se lo quita al rival |
+| El botón 2 | Pasa a manejar al compañero más cerca del balón |
 
-En los saques se elige la dirección y se suelta el botón. El portero juega
+En los saques se elige la dirección y se pulsa el botón 1. El portero juega
 solo. No hay fueras de juego ni faltas.

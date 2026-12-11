@@ -39,7 +39,7 @@ También está en el disco ROM de la máquina: `LOAD "ROM:keep"`.
   vez) y las **pociones** llenan los corazones.
 - **El sabio** de la entrada da un consejo, y lo que no deja pasar (una
   puerta cerrada, los pinchos, las zarzas) se explica la primera vez.
-- **Récord** en `SD:keep.sav`, con la biblioteca `zxv_save` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:keep.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
+- **Récord** en `SD:keep.sav`, con la biblioteca `zxv_save.h` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:keep.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
   desde `ROM:`): la victoria más rápida y el que más oro ha juntado.
 - **Demostración:** sin tocar nada en el título, a los 12 segundos un
   piloto juega solo.
@@ -51,9 +51,9 @@ También está en el disco ROM de la máquina: `LOAD "ROM:keep"`.
 | Cursores, u O, P, Q y A | Cruceta | Andar |
 | Espacio o M | Botón 1 | La espada; en un mensaje, seguir |
 | Z | Botón 2 | Beber una poción |
-| Intro | Start | Pausa (con el tiempo de la partida) |
+| Enter | Start | Pausa (con el tiempo de la partida) |
 | S | | La música, sí o no |
-| Esc | | Al título; en el título, al BASIC |
+| Esc | Select | Al título; en el título, al BASIC |
 
 ## Todo, a tu gusto
 
@@ -150,6 +150,7 @@ y la música, en el primero.
 | Fichero | |
 |---|---|
 | `keep.h` | Lo que comparten las partes: tamaños, tiles, marcas, actores y sonido |
+| `logo.c`, `logo.h` | El logotipo del título, hecho con [`ttf2gfx.py`](../../../docs/es/sdk/graphics.md#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy) y la fuente Cinzel Decorative de [`logo/`](logo) (licencia OFL); para rehacerlo, `make logos` en `sdk/` |
 | `video.c` | La pantalla: doble buffer, el texto con la fuente de `keep.gfx`, los sprites y los recuadros |
 | `art.c` | Los gráficos de `keep.gfx` (con `zxv_gfxfile.h`), preparados para el motor |
 | `world.c` | La planta: su mapa, lo que se pisa, las puertas y las marcas |

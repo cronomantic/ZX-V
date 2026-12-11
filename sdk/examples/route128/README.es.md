@@ -35,21 +35,25 @@ También está en el disco ROM de la máquina: `LOAD "ROM:route128"`.
   algo de la cuneta hace dar vueltas al coche, y alcanzar a otro coche, un
   golpe que frena.
 - **Puntos** por la velocidad y, al llegar, mil por cada segundo que sobre.
-  **Récord** en `SD:route128.sav`, con la biblioteca `zxv_save` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:route128.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
+  **Récord** en `SD:route128.sav`, con la biblioteca `zxv_save.h` (si se va la luz a medias, se queda el de antes; si no hay `.sav`, lee el `SD:route128.txt` de las versiones anteriores) (en la tarjeta, aunque el juego se cargue
   desde `ROM:`).
 - **Demostración:** sin tocar nada en el título, a los 12 segundos un piloto
   automático corre la primera etapa.
 - **Textos en español o en inglés**, según el idioma de la máquina.
+- **Con mando**, como en los juegos de carreras: los botones aceleran y
+  frenan, y arriba y abajo ponen la marcha. Así, al girar con la cruceta no
+  se acelera ni se frena sin querer.
 
 | Tecla | Mando | |
 |---|---|---|
-| Cursor arriba, Q o espacio | Arriba o botón 1 | Acelerar |
-| Cursor abajo o A | Abajo o botón 2 | Frenar |
-| Z | Botón 3 o Select | Cambiar de marcha (LO o HI) |
-| Cursores izquierda y derecha, u O y P | Cruceta | Girar |
-| Intro | Start | Pausa |
+| Cursor arriba, Q o espacio | Botón 1 | Acelerar |
+| Cursor abajo o A | Botón 2 | Frenar |
+| Z | | Cambiar de marcha (LO o HI) |
+| | Arriba, abajo | Poner la HI, la LO |
+| Cursores izquierda y derecha, u O y P | Izquierda, derecha | Girar |
+| Enter | Start | Pausa |
 | S | | La música, sí o no |
-| Esc | | Al título; en el título, al BASIC |
+| Esc | Select | Al título; en el título, al BASIC |
 
 ## Sus gráficos y su música, a tu gusto
 
@@ -83,6 +87,7 @@ carretera) está en `art.c`.
 | Fichero | |
 |---|---|
 | `route128.h` | Lo que comparten las partes: tamaños, los rellenos, los sprites, el circuito y el sonido |
+| `logo.c`, `logo.h` | El logotipo del título, hecho con [`ttf2gfx.py`](../../../docs/es/sdk/graphics.md#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy) y la fuente Faster One de [`logo/`](logo) (licencia OFL); para rehacerlo, `make logos` en `sdk/` |
 | `video.c` | La pantalla: doble buffer, los tramos de color de la carretera, la fuente de 5 × 7 y los sprites |
 | `art.c` | Los gráficos de `route128.gfx` (con `zxv_gfxfile.h`), y el paisaje de cada etapa |
 | `road.c` | El circuito y su proyección: la carretera, el paisaje, los objetos y los coches |

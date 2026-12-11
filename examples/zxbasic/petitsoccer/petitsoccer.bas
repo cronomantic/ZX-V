@@ -81,8 +81,9 @@ DIM ctl(1) AS LONG                          ' el jugador que se maneja
 DIM ctlsw(1) AS UBYTE
 DIM chase(1) AS LONG                        ' el que va al balón y el que le cubre
 DIM cover(1) AS LONG
-DIM fprev(1) AS UBYTE                       ' el botón, en la imagen anterior
-DIM fhold(1) AS UBYTE                       ' cuánto lleva pulsado
+DIM fprev(1) AS UBYTE                       ' el botón 1, en la imagen anterior
+DIM sprev(1) AS UBYTE                       ' el botón 2, en la imagen anterior
+DIM fhold(1) AS UBYTE                       ' cuánto lleva pulsado el tiro
 DIM fon(1) AS UBYTE
 DIM team(1) AS UBYTE                        ' qué equipo de la lista es
 
@@ -95,7 +96,8 @@ DIM seed AS ULONG
 DIM msg$ AS STRING
 DIM msgt AS LONG
 DIM ix, iy AS LONG
-DIM ifire AS UBYTE
+DIM ifire AS UBYTE                          ' el botón 1: pase, entrada, saque
+DIM ishoot AS UBYTE                         ' el botón 2: tiro; sin balón, cambiar de jugador
 DIM nd AS LONG                              ' la distancia que dio nearOpp
 DIM demo AS UBYTE
 DIM es AS UBYTE                             ' la máquina está en español
@@ -533,10 +535,10 @@ END SUB
 
 REM --- Los mandos ------------------------------------------------------------
 
-REM Deja en ix, iy e ifire lo que pulsa el jugador m (1 o 2)
+REM Deja en ix, iy, ifire e ishoot lo que pulsa el jugador m (1 o 2)
 SUB getin(m AS UBYTE)
     DIM j AS UINTEGER
-    ix = 0: iy = 0: ifire = 0
+    ix = 0: iy = 0: ifire = 0: ishoot = 0
     IF m = 1 THEN
         j = JOY(0)
         IF KEY(8) THEN ix = -1
@@ -544,6 +546,7 @@ SUB getin(m AS UBYTE)
         IF KEY(11) THEN iy = -1
         IF KEY(10) THEN iy = 1
         IF KEY(32) THEN ifire = 1
+        IF KEY(CODE "z") THEN ishoot = 1
     ELSE
         j = JOY(1)
         IF KEY(CODE "a") THEN ix = -1
@@ -551,12 +554,14 @@ SUB getin(m AS UBYTE)
         IF KEY(CODE "w") THEN iy = -1
         IF KEY(CODE "s") THEN iy = 1
         IF KEY(CODE "f") THEN ifire = 1
+        IF KEY(CODE "g") THEN ishoot = 1
     END IF
     IF j BAND 2 THEN ix = -1
     IF j BAND 1 THEN ix = 1
     IF j BAND 8 THEN iy = -1
     IF j BAND 4 THEN iy = 1
     IF j BAND 16 THEN ifire = 1
+    IF j BAND 32 THEN ishoot = 1
 END SUB
 
 REM Cualquier botón o tecla de empezar
@@ -565,6 +570,19 @@ FUNCTION anyfire() AS UBYTE
     IF (JOY(0) BAND 16) OR (JOY(1) BAND 16) THEN RETURN 1
     RETURN 0
 END FUNCTION
+
+REM Pasa el mando del equipo t al jugador de campo más cerca del balón
+SUB nearest(t AS LONG)
+    DIM k, c, d, best AS LONG
+    c = -1: best = 30000
+    FOR k = t * 7 + 1 TO t * 7 + 6
+        IF k <> ctl(t) THEN
+            d = dst(px(k) / F - tbx, py(k) / F - tby)
+            IF d < best THEN best = d: c = k
+        END IF
+    NEXT k
+    IF c >= 0 THEN ctl(t) = c: ctlsw(t) = 24
+END SUB
 
 REM El jugador que maneja el equipo t
 SUB humanPlayer(t AS LONG)
@@ -581,9 +599,14 @@ SUB humanPlayer(t AS LONG)
         ELSE
             pmv(i) = 0
         END IF
+        REM Con el balón, el botón 1 pasa al pulsarlo y el 2 tira: más fuerte
+        REM cuanto más se aguanta, al soltarlo (D229)
         IF owner = i THEN
-            IF ifire THEN
-                IF fprev(t) = 0 THEN fon(t) = 1: fhold(t) = 0
+            IF ifire AND fprev(t) = 0 THEN
+                fon(t) = 0
+                humanPass(i)
+            ELSEIF ishoot THEN
+                IF sprev(t) = 0 THEN fon(t) = 1: fhold(t) = 0
                 IF fon(t) THEN
                     fhold(t) = fhold(t) + 1
                     IF fhold(t) >= 40 THEN
@@ -592,20 +615,20 @@ SUB humanPlayer(t AS LONG)
                 END IF
             ELSEIF fon(t) THEN
                 fon(t) = 0
-                IF fhold(t) < 10 THEN
-                    humanPass(i)
-                ELSE
-                    humanShoot(i, fhold(t))
-                END IF
+                IF fhold(t) < 10 THEN fhold(t) = 10
+                humanShoot(i, fhold(t))
             END IF
         ELSE
+            REM Sin el balón, el 1 hace la entrada y el 2 cambia al más cercano
             fon(t) = 0
             IF ifire AND fprev(t) = 0 AND pcd(i) = 0 THEN
                 pst(i) = SSLIDE: ptm(i) = 18
+            ELSEIF ishoot AND sprev(t) = 0 THEN
+                nearest(t)
             END IF
         END IF
     END IF
-    fprev(t) = ifire
+    fprev(t) = ifire: sprev(t) = ishoot
 END SUB
 
 REM Quién maneja cada jugador: el que lleva el balón, el que lo va a recibir
@@ -696,7 +719,7 @@ SUB dotake()
     IF human(t) AND taker MOD 7 <> 0 THEN
         getin(human(t))
         IF ix <> 0 OR iy <> 0 THEN pd(taker) = dir8(ix, iy)
-        IF ifire = 0 AND fprev(t) = 1 AND gst > 20 THEN
+        IF ifire AND fprev(t) = 0 AND gst > 20 THEN    ' al pulsar el botón 1
             IF deadkind = 2 THEN
                 lobto(px(taker) / F + ddx(pd(taker)) * 110 / F, py(taker) / F + ddy(pd(taker)) * 110 / F, 420)
                 snd(0)
@@ -1201,14 +1224,15 @@ SUB menu()
         menurow(3, tr$("MINUTES", "MINUTOS"), STR$(minutes * 2))
         menurow(4, tr$("LEVEL", "NIVEL"), lv$(lvl))
         PRINT AT 20, 3; INK 7; BRIGHT 1; tr$("SPACE OR FIRE: PLAY", "ESPACIO O FUEGO: JUGAR")
-        PRINT AT 22, 3; INK 5; BRIGHT 1; tr$("1: CURSORS+SPACE  2: WASD+F", "1: CURSORES+ESPACIO 2: WASD+F")
+        PRINT AT 21, 3; INK 5; BRIGHT 1; tr$("1: CURSORS, SPACE AND Z", "1: CURSORES, ESPACIO Y Z")
+        PRINT AT 22, 3; INK 5; BRIGHT 1; tr$("2: WASD, F AND G", "2: WASD, F Y G")
         PAGE pg
         pg = 1 - pg
         WAIT
         getin(1)
         IF KEY(CODE "d") THEN demo = 1: EXIT DO
         idle = idle + 1
-        IF ix = 0 AND iy = 0 AND ifire = 0 THEN
+        IF ix = 0 AND iy = 0 AND ifire = 0 AND ishoot = 0 THEN
             held = 0
             IF idle > 15 * HZ THEN demo = 1: EXIT DO
         ELSEIF held = 0 THEN
@@ -1217,7 +1241,7 @@ SUB menu()
             opt = opt + iy
             IF opt < 0 THEN opt = 4
             IF opt > 4 THEN opt = 0
-            IF ix <> 0 THEN
+            IF ix <> 0 AND iy = 0 THEN              ' en diagonal, solo cambia de fila (D229)
                 IF opt = 0 THEN players1 = 3 - players1
                 IF opt = 1 THEN team(0) = (team(0) + NTEAMS + ix) MOD NTEAMS
                 IF opt = 2 THEN team(1) = (team(1) + NTEAMS + ix) MOD NTEAMS

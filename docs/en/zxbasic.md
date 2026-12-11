@@ -89,7 +89,8 @@ it shows in a few things (explained in [How it works][how]):
   page, in any mode: `PRINT`, `PLOT`, `DRAW`, `CIRCLE` and `CLS` do not go
   outside it. The shapes, sprites and maps of `zxv.bas` reach the whole page.
 - **Memory.** A program has 240 KB (code, data, heap and stack); the heap is
-  all that is left over, without `-H`. See
+  all that is left over, without `-H` (the stack, 32 KB; another amount with
+  `--stack`). See
   [How much memory a program has][cuanta].
 - **Compiler options.** There is no `tap`, `tzx` or `sna`: the output is a
   `.zxv` (or the assembler, with `-f asm`). `--org` and `-H` are accepted but
@@ -99,14 +100,14 @@ it shows in a few things (explained in [How it works][how]):
 
 ## The versions
 
-This page is the one for **v1.19.0-zxv.9**, which comes out together with
-ZX-V 0.13.0: `zxv.bas` with the modes, the pages, sprites, shapes, tile maps
+This page is the one for **v1.19.0-zxv.10**, which comes out together with
+ZX-V 1.0: `zxv.bas` with the modes, the pages, sprites, shapes, tile maps
 (`TILE`, `MAPDIM`, `MAP`, `CELL`...), mode 7 (`TEXTURE`, `FLOOR`,
 `FLOORMAP`, `ROTATE`, `ROTATEMAP`), patterns (`PATTERN`, `PATTERNBITS`), the
 keyboard, the four joysticks, the AY chips, music (`.zxm`, PT3, TurboSound,
 VGM...), effects and recorded sounds; `SAVE`, `LOAD` and `VERIFY`; the SDK
 libraries (`zxvinput.bas`... `zxv3d.bas`, with `POINT3D`); and the `--loading-screen`,
-`--embed` and `--code-bank` options. Its programs need ZX-V 0.7.0 or later,
+`--embed`, `--code-bank` and `--stack` options. Its programs need ZX-V 0.7.0 or later,
 and recorded sounds (`SAMPLE`), ZX-V 0.10.0 or later. Each entry of the
 [fork's documentation][fork] says which version it exists since; an earlier
 version of the fork does not have what came later.
@@ -125,8 +126,8 @@ frame.
 
 ## Installing it
 
-**On Windows:** download `zxbasic-1.19.0-zxv.9-win64.zip` from the
-[release page](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.9)
+**On Windows:** download `zxbasic-1.19.0-zxv.10-win64.zip` from the
+[release page](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.10)
 and unzip it anywhere. It has `zxbc.exe`, which does not need Python.
 
 **On Linux and macOS:** download the source code from that same page, or
@@ -173,7 +174,7 @@ as 1, without an error.
 
 ## More compiler options
 
-These three only exist with `--arch=zxv`:
+These four only exist with `--arch=zxv`:
 
 - **`--loading-screen title.png`** (since v1.19.0-zxv.5): a loading screen, a
   PNG or a `.gfx` with a screen, as with `elf2zxv.py --screen`. The machine
@@ -196,6 +197,13 @@ These three only exist with `--arch=zxv`:
   same region, the program stops with "Bank a in use": put them in different
   regions. See [Code banks][bancos] and the
   [`fases` example](../../examples/zxbasic/fases/README.md).
+- **`--stack 16384`** (since v1.19.0-zxv.10): what the heap leaves for the
+  stack at the end of the memory; 32 KB unless said otherwise. Less stack is
+  more heap: for a program that stops with "4 Out of memory" and does not go
+  deep in calls (Petit Soccer uses about 4 KB of stack and is compiled with
+  `--stack 16384`). Running out of stack gives no report: the program breaks,
+  so leave room. From 6144 to 196608 bytes. See
+  [How much memory a program has][cuanta].
 
 ## The examples
 
@@ -216,7 +224,7 @@ of the fork and ZX-V 0.11.0 or later.
 
 [Nave 3D](../../examples/zxbasic/nave3d/README.md) is the 3D one: a ship of
 flat faces, made as an `.obj` and turned into BASIC with `obj2c.py --bas`,
-that turns with light among stars. It needs v1.19.0-zxv.7 of the fork; with a
+that turns with light among stars. It needs v1.19.0-zxv.10 of the fork; with a
 ROM older than ZX-V 0.11.0, the faces come out without the shading patterns.
 
 ## The licence of your programs

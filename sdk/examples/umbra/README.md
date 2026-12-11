@@ -38,7 +38,7 @@ It is also on the machine's ROM disk: `LOAD "ROM:umbra"`.
   your surroundings; M shows the whole maze (the game stops while you look).
 - **Points** for each rune (more in later levels), for flasks and for each
   level cleared, plus the oil you have left. The **high score** is saved in
-  `SD:umbra.sav`, with the `zxv_save` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:umbra.txt` of earlier versions), on the card even when the game is loaded from `ROM:`.
+  `SD:umbra.sav`, with the `zxv_save.h` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:umbra.txt` of earlier versions), on the card even when the game is loaded from `ROM:`.
 - **Demo:** leave the title alone for 12 seconds and an autopilot plays. It
   goes for the nearest rune, for oil when it runs low, and for the gate once
   it is open.
@@ -49,12 +49,12 @@ It is also on the machine's ROM disk: `LOAD "ROM:umbra"`.
 | Cursor up or Q | Up | Walk |
 | Cursor down or A | Down | Back |
 | Cursor left and right, or O and P | Left and right | Turn |
-| Z and X | | Sidestep left and right |
+| Z and X | L and R | Sidestep left and right |
 | M | Button 2 | The map |
 | Space | Button 1 | Start |
 | Enter | Start | Pause |
 | S | | Music on or off |
-| Esc | | To the title; on the title, to BASIC |
+| Esc | Select | To the title; on the title, to BASIC |
 
 ## Its levels, graphics and sound, your way
 
@@ -150,6 +150,7 @@ The effects play on the second AY; the music plays on the first.
 | File | |
 |---|---|
 | `umbra.h` | What the parts share: sizes, cells, objects and shadows, sound |
+| `logo.c`, `logo.h` | The title logo, with its palette for table 3, made with [`ttf2gfx.py`](../../../docs/en/sdk/graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy) and the Eater font in [`logo/`](logo) (OFL licence); to remake it, `make logos` in `sdk/` |
 | `video.c` | The screen: double buffer, the colour tables, the 5 × 7 font and sprites |
 | `art.c` | The graphics and levels from `umbra.gfx` (with `zxv_gfxfile.h`) |
 | `view.c` | The 3D view: walls, floor and ceiling, each level's palettes, fog and objects |
@@ -176,6 +177,8 @@ The effects play on the second AY; the music plays on the first.
     same in both: black, the shadows' red eyes and ten more. The last 4 are
     for the ceiling, or for the floor, alone. That makes up to 36 colours on
     screen at once: 16 in the status bar and 20 in the view.
+  - On the title, the top strip (lines 0 to 51) uses table 3, with the
+    logo's palette (`logo.c`): the green gradient and its outline.
   - When a level starts, its palettes are chosen from the colours its
     drawings use (counted when `umbra.gfx` is loaded) at every distance from
     the lamp, weighted by how much each one shows. The near colours that

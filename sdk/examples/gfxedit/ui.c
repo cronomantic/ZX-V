@@ -348,7 +348,7 @@ int input(const char *prompt, char *buf, int max)
 
 /* Los nombres de la carpeta: las carpetas y los .gfx. */
 #define MAX_FILES   64
-static zxv_dirent_t files[MAX_FILES];
+static zxv_dirent files[MAX_FILES];
 static int nfiles;
 
 static int is_gfx(const char *s)

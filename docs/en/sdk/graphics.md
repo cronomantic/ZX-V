@@ -25,6 +25,7 @@ To get started with C on ZX-V, read the [SDK guide](README.md) first.
 - [Shapes with patterns](#shapes-with-patterns)
 - [Mode 7](#mode-7)
 - [Images from PNG files: `png2gfx.py`](#images-from-png-files-png2gfxpy)
+- [Titles and logos from TrueType fonts: `ttf2gfx.py`](#titles-and-logos-from-truetype-fonts-ttf2gfxpy)
 - [The graphics editor for the PC: `zxv-gfx`](#the-graphics-editor-for-the-pc-zxv-gfx)
 - [The graphics editor on the machine: `gfxedit`](#the-graphics-editor-on-the-machine-gfxedit)
 - [How fast is it?](#how-fast-is-it)
@@ -97,7 +98,7 @@ int main(void)
         ;                                       /* ...wait until it has been sent */
     for (int y = 0; y < 192; y++)
         for (int x = 0; x < 256; x++)
-            pset(x, y, (x ^ y) & 15);           /* a pattern in all the colours */
+            pset(x, y, (x ^ y) & 15);           /* a pattern in all the colors */
     while (zxv_key_get() < 0)
         zxv_wait_vblank();
     return 0;
@@ -182,13 +183,14 @@ A **sprite** is a piece of a bitmap converted with `zxv_spr_prepare` into
 a format that draws fast, with its transparency mask already computed. You
 prepare each sprite once and draw it as often as you like:
 
-- **Size of the buffer:** 8 + h × ⌈w / 8⌉ × 8 bytes. `zxv_spr_prepare`
-  with a `NULL` buffer returns that number. Up to 1024 × 1024 pixels.
-- `zxv_spr_draw(sprite, x, y, flags, colours)` draws it, mirrored with
-  `ZXV_FLIP_H` and `ZXV_FLIP_V`. `colours`, if not `NULL`, is a table of 16
-  bytes that **recolours** it: colour *c* is drawn as `colours[c]`.
+- **Size of the buffer:** 8 + h × ⌈w / 8⌉ × 8 bytes, what
+  `ZXV_SPR_SIZE(w, h)` gives (since 1.0). `zxv_spr_prepare` with a `NULL`
+  buffer returns that number. Up to 1024 × 1024 pixels.
+- `zxv_spr_draw(sprite, x, y, flags, colors)` draws it, mirrored with
+  `ZXV_FLIP_H` and `ZXV_FLIP_V`. `colors`, if not `NULL`, is a table of 16
+  bytes that **recolours** it: colour *c* is drawn as `colors[c]`.
   Transparent pixels stay transparent.
-- `zxv_spr_draw_scaled(sprite, x, y, w, h, flags, colours)` draws it
+- `zxv_spr_draw_scaled(sprite, x, y, w, h, flags, colors)` draws it
   stretched or shrunk to w × h pixels: for things that come closer or go
   away. It costs about three times as much as a normal sprite of the final
   size.
@@ -200,8 +202,8 @@ prepare each sprite once and draw it as often as you like:
 #include "zxv_gfx.h"
 
 static uint32_t sheet_pix[32 * 16 / 8];         /* a 32x16 sheet: two 16x16 frames */
-static uint32_t face[(8 + 16 * 2 * 8) / 4];     /* 8 + h * ceil(w/8) * 8 bytes */
-static uint32_t ball[(8 + 16 * 2 * 8) / 4];
+static uint32_t face[ZXV_SPR_SIZE(16, 16) / 4]; /* 8 + h * ceil(w/8) * 8 bytes */
+static uint32_t ball[ZXV_SPR_SIZE(16, 16) / 4];
 
 static void make_sheet(void)
 {
@@ -226,7 +228,7 @@ int main(void)
     zxv_spr_draw(face, 64, 16, ZXV_FLIP_V, 0);                  /* upside down */
 
     static const uint8_t green[16] = { 0, 1, 2, 3, 4, 5, 12, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
-    zxv_spr_draw(face, 88, 16, 0, green);                       /* colour 6 drawn as 12 */
+    zxv_spr_draw(face, 88, 16, 0, green);                       /* color 6 drawn as 12 */
 
     zxv_spr_draw_scaled(face, 16, 48, 64, 64, 0, 0);            /* four times bigger */
     zxv_spr_draw_scaled(face, 96, 48, 8, 8, 0, 0);              /* half size */
@@ -494,11 +496,11 @@ int main(void)
     volatile uint8_t *lines = (volatile uint8_t *)(uintptr_t)ZXV_LINE_TABLE;
 
     zxv_gfx_rect(0, 0, 256, 192, 0);
-    for (int i = 0; i < 6; i++)                 /* six bands in colours 1 to 6 */
+    for (int i = 0; i < 6; i++)                 /* six bands in colors 1 to 6 */
         zxv_gfx_rect(0, 40 + i * 16, 256, 16, 1 + i);
 
     /* Line table: every line of the 240-line frame (24 of top border first)
-     * gets its own border colour; the rest of each entry means "as usual". */
+     * gets its own border color; the rest of each entry means "as usual". */
     for (int l = 0; l < ZXV_FRAME_LINES(0); l++) {
         volatile uint8_t *e = lines + l * ZXV_LINE_ENTRY_SIZE;
         e[ZXV_LT_BORDER] = (uint8_t)(9 + (l / 8) % 7);     /* bright stripes */
@@ -512,7 +514,7 @@ int main(void)
     int frame = 0;
     while (zxv_key_get() < 0) {
         wait_frame();
-        if (frame % 8 == 0)                     /* rotate colours 1..6: the bands move */
+        if (frame % 8 == 0)                     /* rotate colors 1..6: the bands move */
             for (int v = 1; v <= 6; v++)
                 remap1[v] = (uint8_t)(1 + (v - 1 + frame / 8) % 6);
         frame++;
@@ -736,14 +738,14 @@ buffer, it only tells):
 
 | Function | What it does |
 |---|---|
-| `zxv_gfxf_open(&f, data, size)` | 1 if it is a well-formed `.gfx` (it checks every object); `f` is then ready |
-| `zxv_gfxf_sprite(&f, n, &bitmap, buf, room)` | Sprite `n` as a bitmap, for `zxv_spr_prepare`, `zxv_gfx_blit` or `zxv_gfx_target` |
-| `zxv_gfxf_tiles(&f, side, buf, room, &count)` | The 8 or 16 pixel tiles |
-| `zxv_gfxf_map(&f, n, &map, tiles, buf, room)` | Map `n`: its cells in `buf` and, in the `zxv_tilemap`, the tiles given |
-| `zxv_gfxf_texture(&f, n, &texture, buf, room)` | Mode 7 texture `n` |
-| `zxv_gfxf_screen(&f, n, &mode, &border, buf, room)` | Screen `n`: its pixels in `buf`, like a VRAM page (for example, the hidden one, to flip pages at VBLANK) |
-| `zxv_gfxf_screen_palette(&f, n, pal)` | The 16 RGB565 colours screen `n` was shown with, to put in a palette (`ZXV_PALETTE(t)`): 1 if it carries them; otherwise 0 and the usual ones |
-| `zxv_gfxf_find(&f, kind, n, &length)` | An object's data as it is in the file (`kind`: `ZXV_GFXF_SPRITE` 1, `ZXV_GFXF_TILES` 2, `ZXV_GFXF_MAP` 3, `ZXV_GFXF_TEXTURE` 4, `ZXV_GFXF_SCREEN` 5) |
+| `zxv_gfxfile_open(&f, data, size)` | 1 if it is a well-formed `.gfx` (it checks every object); `f` is then ready |
+| `zxv_gfxfile_sprite(&f, n, &bitmap, buf, room)` | Sprite `n` as a bitmap, for `zxv_spr_prepare`, `zxv_gfx_blit` or `zxv_gfx_target` |
+| `zxv_gfxfile_tiles(&f, side, buf, room, &count)` | The 8 or 16 pixel tiles |
+| `zxv_gfxfile_map(&f, n, &map, tiles, buf, room)` | Map `n`: its cells in `buf` and, in the `zxv_tilemap`, the tiles given |
+| `zxv_gfxfile_texture(&f, n, &texture, buf, room)` | Mode 7 texture `n` |
+| `zxv_gfxfile_screen(&f, n, &mode, &border, buf, room)` | Screen `n`: its pixels in `buf`, like a VRAM page (for example, the hidden one, to flip pages at VBLANK) |
+| `zxv_gfxfile_screen_palette(&f, n, pal)` | The 16 RGB565 colours screen `n` was shown with, to put in a palette (`ZXV_PALETTE(t)`): 1 if it carries them; otherwise 0 and the usual ones |
+| `zxv_gfxfile_find(&f, kind, n, &length)` | An object's data as it is in the file (`kind`: `ZXV_GFXFILE_SPRITE` 1, `ZXV_GFXFILE_TILES` 2, `ZXV_GFXFILE_MAP` 3, `ZXV_GFXFILE_TEXTURE` 4, `ZXV_GFXFILE_SCREEN` 5) |
 
 This program loads `art.gfx` from the current folder, prepares the two
 sprites and the map (with 8 pixel tiles), and scrolls them:
@@ -761,7 +763,7 @@ static uint16_t cells[1024];
 static int load_sprite(const zxv_gfxfile *f, int num, void *out, uint32_t room)
 {
     zxv_bitmap b;
-    uint32_t n = zxv_gfxf_sprite(f, num, &b, pix, sizeof(pix));
+    uint32_t n = zxv_gfxfile_sprite(f, num, &b, pix, sizeof(pix));
     if (!n || n > sizeof(pix) || zxv_spr_prepare(&b, 0, 0, b.w, b.h, NULL) > room)
         return 0;
     zxv_spr_prepare(&b, 0, 0, b.w, b.h, out);
@@ -773,11 +775,11 @@ int main(void)
     zxv_gfxfile f;
     zxv_tilemap level;
     int n = zxv_file_load("art.gfx", file, sizeof(file));     /* if it fits in 'file' */
-    if (n < 0 || !zxv_gfxf_open(&f, file, (uint32_t)n) ||
+    if (n < 0 || !zxv_gfxfile_open(&f, file, (uint32_t)n) ||
         !load_sprite(&f, 0, face, sizeof(face)) || !load_sprite(&f, 1, ball, sizeof(ball)))
         zxv_report_error(0, "Cannot load art.gfx");      /* back to BASIC with this report */
-    uint32_t t = zxv_gfxf_tiles(&f, 8, tiles, sizeof(tiles), NULL);
-    uint32_t c = zxv_gfxf_map(&f, 0, &level, tiles, cells, sizeof(cells));
+    uint32_t t = zxv_gfxfile_tiles(&f, 8, tiles, sizeof(tiles), NULL);
+    uint32_t c = zxv_gfxfile_map(&f, 0, &level, tiles, cells, sizeof(cells));
     if (!t || t > sizeof(tiles) || !c || c > sizeof(cells))
         zxv_report_error(0, "The map of art.gfx does not fit");
     int visible = 0;
@@ -805,11 +807,96 @@ same folder of the SD card as the program. The
 their graphics like this: they carry their `.gfx` inside the program and,
 if there is another one on the card, they use that one.
 
+## Titles and logos from TrueType fonts: `ttf2gfx.py`
+
+A title written with the ROM font scaled up looks impersonal.
+`sdk/tools/ttf2gfx.py` (since 1.0) draws a text with a **TrueType or
+OpenType font** (`.ttf`, `.otf`) on the PC, with a gradient fill, outline,
+shadow and highlight, and saves it ready for ZX-V: **in C** (a `zxv_bitmap`
+for [`zxv_gfx_blit`](reference.md#zxv_gfx_blit), with nothing to load), **as
+a sprite in a `.gfx`** (for BASIC and for `zxv_gfxfile.h`) or **as a PNG**
+(to look at it or touch it up in `zxv-gfx`). It needs Python 3 with
+**Pillow** (`pip install pillow`, or `python3-pil`), which brings FreeType.
+
+```sh
+python3 sdk/tools/ttf2gfx.py "THE KEEP" CinzelDecorative-Black.ttf --height 32 --max-width 210 \
+        --bands 15,14,14,6,6,2 --shadow 2,2,2 --c logo.c title_logo
+```
+
+That writes `logo.c` and `logo.h` with the bitmap `title_logo` (and
+`TITLE_LOGO_W`, `TITLE_LOGO_H`), and says its size and the colours it uses.
+The game draws it like this:
+
+```c
+#include "logo.h"
+
+zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H,
+             (256 - TITLE_LOGO_W) / 2, 12, ZXV_BLIT_TRANSPARENT);
+```
+
+| Option | What it does |
+|---|---|
+| `--c FILE.c NAME` | Writes `FILE.c` and `FILE.h`: the `zxv_bitmap` `NAME` (and, with `--own`, its palette `NAME_pal`). The header of both gives the command that made them |
+| `--gfx FILE.gfx N` | A `.gfx` with the logo as sprite N (0 to 255) |
+| `--png FILE.png` | The logo as a PNG, with its exact colours and the transparent part transparent |
+| `--height N` | The capital height (that of H), in pixels (24) |
+| `--max-width N`, `--max-height N` | If it does not fit, it gets smaller until it does |
+| `--spacing N` | N more pixels between letters (may be negative) |
+| `--weight N` | The weight of a variable font (100 to 900...) |
+
+At least one output is needed. The colours go one of these two ways,
+depending on the palette of the screen the logo goes on:
+
+**With the 15 standard colours** (without `--own`): colours are the BASIC
+numbers (8, the transparent one, is not allowed). Edges are sharp: a pixel
+is painted if the letter covers at least `--threshold` out of 255 (110).
+
+| Option | What it does |
+|---|---|
+| `--bands C,C,...` | The fill, in equal bands from top to bottom (`15`) |
+| `--outline C[,W]` | An outline W pixels wide (1) in colour C |
+| `--shadow C[,DX,DY]` | A shadow in colour C, moved DX, DY (1, 1) |
+| `--highlight C` | A 1-pixel highlight in colour C on the top edge of every stroke |
+| `--threshold N` | 1 to 255: how much of a pixel the letter must cover to paint it. Lower, thin strokes are not lost |
+
+**With an own palette** (`--own N`): up to 15 colours out of 65,536, for a
+[colour table](#the-line-table) used only by the logo's lines. The gradient
+is smooth and the edges blend into the background. The palette is the
+background (0), the outline, the shadow and, with what is left, the
+gradient in equal steps; 8 stays transparent. The C output also has
+`NAME_pal`, the 16 RGB565 colours for `ZXV_PALETTE(t)`.
+
+| Option | What it does |
+|---|---|
+| `--own N` | A palette of N colours (2 to 15) |
+| `--gradient RRGGBB,RRGGBB,...` | The fill, from top to bottom (needed with `--own`) |
+| `--outline RRGGBB[,W]`, `--shadow RRGGBB[,DX,DY]` | As above, with an RGB colour |
+| `--background RRGGBB` | The colour the logo goes on, which the edges blend into (`000000`) |
+
+It gives a clear error with a colour or number that is not valid, with
+options that do not go together (`--bands` with `--own`, `--gradient`
+without it), with no output, with a C name that is not one or if the text
+does not fit even 4 pixels high.
+
+**The example games.** Estela, The Keep, The Mine, Route 128, Street
+Justice and Umbra draw their title this way: each one's font, with its
+licence, is in `sdk/examples/NAME/logo/`, and the ready-made `logo.c` sits
+next to it. The commands are in the `logos` target of `sdk/Makefile`:
+building the examples does not need Pillow, and `make logos` remakes them.
+Umbra uses the own palette: its title strip uses table 3, while the 3D view
+keeps its own tables.
+
+**The font's licence.** Those from [Google Fonts](https://fonts.google.com)
+are almost all OFL or Apache 2.0: you can use them in a game, also one you
+sell. Keep the licence next to the font if you share it with your code.
+Being able to draw with a font does not mean you may share it: check each
+one's licence.
+
 ## The graphics editor for the PC: `zxv-gfx`
 
 To draw on the PC, the emulator packages come with **`zxv-gfx`**, an editor
 for the same `.gfx` files for Windows and Linux (in the AppImage,
-`./ZX-V-x86_64.AppImage zxv-gfx`). It is free software under the MIT
+`./ZX-V-*.AppImage zxv-gfx`). It is free software under the MIT
 licence: its code is in [`sdk/tools/gfx`](../../../sdk/tools/gfx), and it
 builds on its own with Qt 6 (`cmake -S sdk/tools/gfx -B build-gfx`). It
 speaks Spanish or English, the system's language (or the one you ask for:

@@ -36,14 +36,15 @@ It comes up in the machine's language, English or Spanish.
 
 ## Building it
 
-You need the ZX Basic fork (`cronomantic/zxbasic`), v1.19.0-zxv.6 or later, and the RISC-V C compiler, the same one the SDK uses:
+You need the ZX Basic fork (`cronomantic/zxbasic`), v1.19.0-zxv.10 or later, and the RISC-V C compiler, the same one the SDK uses:
 
 ```
 python build.py path/to/zxbc
 ```
 
-That is `zxbc --arch zxv --embed petitsoccer.pt3 --embed petitsoccer.afb
-petitsoccer.bas`: it gives `petitsoccer.zxv`, with the music and the effects
+That is `zxbc --arch zxv --stack 16384 --embed petitsoccer.pt3 --embed petitsoccer.afb
+petitsoccer.bas` (`--stack 16384`: 16 KB of stack, of which it uses about 4,
+and the rest for the heap of the sprites and the strings): it gives `petitsoccer.zxv`, with the music and the effects
 inside, so it works alone, from the card or from `ROM:`, where it comes built
 in (`LOAD "ROM:petitsoccer"`). A `petitsoccer.pt3` or `petitsoccer.afb` in the
 current folder takes the place of the one inside.
@@ -71,19 +72,21 @@ machine. If nothing is touched, a demonstration match starts after a while.
 | | Player 1 | Player 2 |
 |---|---|---|
 | Move | Cursor keys, or joystick 1 | W, A, S and D, or joystick 2 |
-| Button | Space, or fire | F, or fire |
+| Button 1 | Space, or joystick button 1 | F, or joystick button 1 |
+| Button 2 | Z, or joystick button 2 | G, or joystick button 2 |
 
 You control the player with the arrow: the one with the ball, the one about
 to receive it or the nearest one.
 
 | With the ball | |
 |---|---|
-| A tap of the button | A pass to the team-mate in front |
-| The button held | A shot, harder and higher the longer it is held. Facing the goal it goes on target: straight for the centre, and diagonally for a post |
+| Button 1 | A pass to the team-mate in front |
+| Button 2 | A shot when it is released, harder and higher the longer it is held. Facing the goal it goes on target: straight for the centre, and diagonally for a post |
 
 | Without the ball | |
 |---|---|
-| The button | A sliding tackle: if it reaches the ball, it takes it from the opponent |
+| Button 1 | A sliding tackle: if it reaches the ball, it takes it from the opponent |
+| Button 2 | Switch to the team-mate nearest the ball |
 
-At set pieces, choose the direction and release the button. The goalkeeper
+At set pieces, choose the direction and press button 1. The goalkeeper
 plays by himself. There are no offsides and no fouls.

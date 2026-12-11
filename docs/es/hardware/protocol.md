@@ -147,7 +147,7 @@ referencia):
 | `OPEN` (2) | tamaño (u32), ruta en la tarjeta | — (lo que llega se escribe aparte y pasa a su nombre al cerrar) |
 | `DATA` (3) | posición (u32), hasta 512 bytes | La posición siguiente (u32). Fuera de orden: `ZXV_E_INVAL` y la que espera; sin fichero abierto, `ZXV_E_BADF` |
 | `CLOSE` (4) | CRC-32 de todo (u32) | — (si no cuadra, `ZXV_E_IO` y no se escribe nada) |
-| `RUN` (5) | el texto que se teclea, con Intro detrás | — (con un programa en marcha, estado 1: abajo) |
+| `RUN` (5) | el texto que se teclea, con Enter detrás | — (con un programa en marcha, estado 1: abajo) |
 | `STAT` (6) | ruta en la tarjeta | Tamaño (u32) y CRC-32 (u32) |
 | `READY` (7) | — | — (cuando el BASIC espera una orden; con un programa en marcha, estado 1) |
 | `DBG_READ` (8) | desde (u16), cuántos (u16) | Esos bytes del buzón del depurador del BASIC |
@@ -208,7 +208,7 @@ endian:
 | Tipo | Quién | Qué lleva |
 |---|---|---|
 | `F` | PC | Buscar: el id del PC (8 bytes) y la versión del protocolo de la red del PC (u8). A la difusión de la red o a una dirección |
-| `f` | Máquina | El id de la máquina (8), su arranque (8, al azar en cada encendido), si está emparejada con ese PC (u8), la versión de las tramas (u16), su nombre (16, con ceros: `ZX-V-1A2B`, de su MAC), el firmware (texto: `ZX-V 0.13.0`), un 0 y la versión del protocolo de la red (u8) |
+| `f` | Máquina | El id de la máquina (8), su arranque (8, al azar en cada encendido), si está emparejada con ese PC (u8), la versión de las tramas (u16), su nombre (16, con ceros: `ZX-V-1A2B`, de su MAC), el firmware (texto: `ZX-V 1.0.0`), un 0 y la versión del protocolo de la red (u8) |
 | `P` | PC | Empezar a emparejar: id del PC (8), su clave pública X25519 (32) y su nombre |
 | `p` | Máquina | Estado (u8), su clave pública (32) y su compromiso (32) |
 | `N` | PC | id del PC (8) y su número al azar Npc (16). Desde la dirección y el puerto del `P` |

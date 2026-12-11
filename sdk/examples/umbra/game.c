@@ -42,6 +42,7 @@
  *     (la demostración o la puerta abierta).
  */
 #include "umbra.h"
+#include "logo.h"
 #include "zxv_input.h"
 #include "zxv_save.h"
 
@@ -73,8 +74,9 @@ static const zxv_input_map keys = {
         { 0x10 },                /* IN_MAP: M */
         { 0x16 },                /* IN_MUSIC: S */
     },
-    .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, 0, 0, ZXV_JOY_FIRE1, ZXV_JOY_START, 0,
-             ZXV_JOY_FIRE2 },
+    /* Con el mando, L y R van de lado y Select hace de Esc (D229). */
+    .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, ZXV_JOY_L, ZXV_JOY_R, ZXV_JOY_FIRE1,
+             ZXV_JOY_START, ZXV_JOY_SELECT, ZXV_JOY_FIRE2 },
     .pad = 0,
 };
 
@@ -449,7 +451,7 @@ static void frame_end(void)
 
 static void load_record(void)
 {
-    if (zxv_load(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
+    if (zxv_save_read(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
         return;
     char buf[12];
     int f = zxv_file_open(RECORD_OLD, ZXV_O_READ);
@@ -465,7 +467,7 @@ static void load_record(void)
 static void save_record(void)
 {
     /* Sin tarjeta, el récord dura lo que la partida. */
-    zxv_save(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
+    zxv_save_write(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
 }
 
 /* --- Un nivel ------------------------------------------------------------------------ */
@@ -758,11 +760,9 @@ static int game(void)
  * para la demostración, -1 para salir. */
 static int title(void)
 {
-    static const uint8_t logo_std[7] = { 15, 15, 13, 13, 5, 5, 1 };
-    uint8_t logo[7];
     start_level(0);
-    for (int i = 0; i < 7; i++)         /* con los colores del techo, debajo */
-        logo[i] = (uint8_t)view_ui_colour(logo_std[i]);
+    for (int i = 0; i < 16; i++)        /* el logotipo, con su tabla (D226) */
+        video_pal[PAL_TITLE][i] = title_logo_pal[i];
     sound_song(SONG_TITLE);
     sound_ambient(0, 0);
     for (int t = 0;; t++) {
@@ -778,7 +778,10 @@ static int title(void)
         pl.ang = (start_ang + t * TURN / (20 * ZXV_FRAME_HZ)) & (TURN - 1);  /* una vuelta en 20 s */
         video_begin();
         draw_world();
-        text_big((W - 5 * 6 * 5 + 5) / 2, 14, "UMBRA", 5, logo);
+        zxv_gfx_rect(0, 0, W, 52, 0);       /* la franja del logotipo, con su tabla */
+        video_title(0, 52);
+        zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H,
+                     (W - TITLE_LOGO_W) / 2, (52 - TITLE_LOGO_H) / 2, ZXV_BLIT_TRANSPARENT);
         zxv_gfx_rect(0, 52, W, 24, 0);      /* franjas para que se lean */
         zxv_gfx_rect(0, 116, W, 13, 0);
         video_ui(52, 76);

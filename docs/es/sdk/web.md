@@ -5,7 +5,7 @@
 Con **`sdk/tools/mkweb.py`** conviertes tu juego en una página web que solo
 tiene ese juego: se sube tal cual a [itch.io](https://itch.io) o a cualquier
 servidor, y también funciona abierta desde el disco. Vale para los programas
-en C (`.zxv`), los programas en BASIC (`.zvb`, y los listados `.bas`) y las
+en C (`.zxv`), los programas en BASIC (`.zvb`, y los listados `.bas` o `.txt`) y las
 cintas del Spectrum (`.tap`, `.tzx`).
 
 **Contenido**
@@ -98,7 +98,7 @@ controles debajo. Con `--touch` eliges cómo:
 | Preajuste | Cruceta | A | B | Abajo |
 |---|---|---|---|---|
 | `joystick` (por defecto) | El mando 1 | Fuego 1 | Fuego 2 | Esc |
-| `arrows` | Los cursores | Espacio | Intro | Esc |
+| `arrows` | Los cursores | Espacio | Enter | Esc |
 | `qaop` | Q, A, O y P | Espacio | M | Esc |
 | `none` | Sin controles táctiles | | | |
 

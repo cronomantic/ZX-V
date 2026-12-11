@@ -60,8 +60,8 @@ void sound_init(void)
     for (int s = SONG_TITLE; s <= SONG_OVER; s++) {
         songs[s].size = (uint32_t)(songs[s].end - songs[s].data);
         int n = zxv_file_load(songs[s].file, at, (uint32_t)(end - at));
-        zxv_music_info_t info;
-        if (n == ZXV_E_RANGE || (n >= 0 && zxv_music_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3))
+        zxv_music_info info;
+        if (n == ZXV_E_RANGE || (n >= 0 && zxv_music_get_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3))
             bad_file(songs[s].file);
         if (n >= 0) {
             songs[s].data = at;
@@ -78,9 +78,9 @@ void sound_init(void)
         bank = at;
         size = (uint32_t)n;
     }
-    if (zxv_sfx_bank(bank, size) <= 0)
+    if (zxv_music_sfx_bank(bank, size) <= 0)
         bad_file("keep.afb");
-    zxv_sfx_channels(7 << 3);           /* los efectos, en el segundo AY */
+    zxv_music_sfx_channels(7 << 3);           /* los efectos, en el segundo AY */
     *(volatile uint8_t *)(uintptr_t)ZXV_S_AY_STEREO = ZXV_AY_STEREO_ACB;
     song_now = SONG_NONE;
 }
@@ -103,7 +103,7 @@ int sound_song_now(void) { return song_now; }
 void sound_fx(int fx)
 {
     if (!muted)
-        zxv_sfx_play(fx, ZXV_SFX_AUTO);
+        zxv_music_sfx_play(fx, ZXV_MUSIC_SFX_AUTO);
 }
 
 void sound_frame(void) { zxv_music_update(); }
@@ -120,7 +120,7 @@ void sound_mute(int on)
 {
     muted = on;
     if (on)
-        zxv_sfx_stop(ZXV_SFX_AUTO);
+        zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);
     zxv_music_pause(muted || !music_on);
 }
 
@@ -129,7 +129,7 @@ void sound_mute(int on)
 void sound_off(void)
 {
     zxv_music_stop();
-    zxv_sfx_stop(ZXV_SFX_AUTO);
+    zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);
     for (int i = 0; i < 4; i++) {
         zxv_music_update();
         zxv_wait_vblank();

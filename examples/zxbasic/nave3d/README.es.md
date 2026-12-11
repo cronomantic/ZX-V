@@ -16,9 +16,9 @@ formato de Blender) con el conversor del SDK.
 
 ## Cómo está hecho
 
-- **El modelo:** `obj2c.py --bas` escribe dos matrices (`nave_v`, los
-  vértices; `nave_f`, las caras con sus colores) y un `SUB nave_model(n)`
-  que las pone como el modelo `n`. Los colores salen de los materiales del
+- **El modelo:** `obj2c.py --bas` escribe el modelo (sus vértices y sus
+  caras con sus colores, en un solo bloque) en la matriz `nave` y un
+  `SUB nave_model(n)` que lo pone como el modelo `n`. Los colores salen de los materiales del
   `.obj`: uno llamado `zxv_1_9` es el azul de ZX-V (1, el oscuro; 9, el
   claro); `zxv_2_10_two`, la deriva, se ve además por los dos lados.
 - **Un modelo para el pintor:** las caras se pintan de lejos a cerca por su
@@ -47,8 +47,9 @@ python sdk/tools/obj2c.py nave.obj nave.bas nave --size 4 --bas
 
 ## Compilarlo
 
-Hace falta el fork de ZX Basic (`cronomantic/zxbasic`), v1.19.0-zxv.7 o
-posterior, y el compilador de C de RISC-V, el mismo que usa el SDK:
+Hace falta el fork de ZX Basic (`cronomantic/zxbasic`), v1.19.0-zxv.10 o
+posterior (el modelo en un solo bloque; con una anterior, `nave.bas` de
+ZX-V 0.13.0), y el compilador de C de RISC-V, el mismo que usa el SDK:
 
 ```
 zxbc --arch zxv nave3d.bas

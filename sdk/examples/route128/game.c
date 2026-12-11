@@ -26,6 +26,7 @@
  * entero: para medir el rendimiento.
  */
 #include "route128.h"
+#include "logo.h"
 #include "zxv_input.h"
 #include "zxv_save.h"
 
@@ -55,7 +56,8 @@ static int per_frame(int *rest, int per_second)
 /* --- La entrada -------------------------------------------------------------------- */
 
 enum { IN_GAS = 1, IN_BRAKE = 2, IN_LEFT = 4, IN_RIGHT = 8, IN_START = 16, IN_PAUSE = 32, IN_ESC = 64,
-       IN_SHIFT = 128, IN_MUSIC = 256 };
+       IN_SHIFT = 128, IN_MUSIC = 256, IN_HI = 512, IN_LO = 1024 };
+#define IN_GEARS    (IN_SHIFT | IN_HI | IN_LO)  /* las que cuentan solo al pulsarlas */
 
 static int input_now, input_edge;
 
@@ -72,9 +74,14 @@ static const zxv_input_map keys = {
         { 0x29 },                /* IN_ESC */
         { 0x1D },                /* IN_SHIFT: Z */
         { 0x16 },                /* IN_MUSIC: S */
+        { 0 },                   /* IN_HI: solo con el mando */
+        { 0 },                   /* IN_LO: solo con el mando */
     },
-    .joy = { ZXV_JOY_UP | ZXV_JOY_FIRE1, ZXV_JOY_DOWN | ZXV_JOY_FIRE2, ZXV_JOY_LEFT, ZXV_JOY_RIGHT,
-             ZXV_JOY_FIRE1, ZXV_JOY_START, 0, ZXV_JOY_FIRE3 | ZXV_JOY_SELECT },
+    /* Con el mando, como en los juegos de carreras: los botones aceleran y
+     * frenan, y arriba y abajo ponen la marcha. Así, al girar con la cruceta
+     * no se acelera ni se frena sin querer. */
+    .joy = { ZXV_JOY_FIRE1, ZXV_JOY_FIRE2, ZXV_JOY_LEFT, ZXV_JOY_RIGHT,
+             ZXV_JOY_FIRE1, ZXV_JOY_START, ZXV_JOY_SELECT, 0, 0, ZXV_JOY_UP, ZXV_JOY_DOWN },
     .pad = 0,
 };
 
@@ -284,7 +291,8 @@ static void crash_into(void)
 }
 
 /* Lo que pasa en un frame de carrera: la conducción, los choques, los
- * controles. IN_SHIFT en in es cambiar de marcha (en ese frame). */
+ * controles. IN_SHIFT en in es cambiar de marcha, e IN_HI e IN_LO, poner esa
+ * (en ese frame). */
 static void race_update(int in)
 {
     int sp = pl.speed * 256 / SPEED_MAX;             /* de 0 a 256 */
@@ -303,8 +311,9 @@ static void race_update(int in)
         /* Cambiar de marcha da medio segundo de agarre: la curva empuja
          * menos. Cambiar otra vez mientras dura no lo alarga (de HI a LO y
          * a HI, para pasar una curva sin perder casi nada). */
-        if (in & IN_SHIFT) {
-            pl.gear ^= 1;
+        int gear = in & IN_SHIFT ? !pl.gear : in & IN_HI ? 1 : in & IN_LO ? 0 : pl.gear;
+        if (gear != pl.gear) {
+            pl.gear = gear;
             sound_fx(FX_SHIFT);
             if (!pl.grip)
                 pl.grip = GRIP_FRAMES;
@@ -529,7 +538,7 @@ static void frame_end(void)
 
 static void load_record(void)
 {
-    if (zxv_load(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
+    if (zxv_save_read(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
         return;
     char buf[12];
     int f = zxv_file_open(RECORD_OLD, ZXV_O_READ);
@@ -545,7 +554,7 @@ static void load_record(void)
 static void save_record(void)
 {
     /* Sin tarjeta, el récord dura lo que la partida. */
-    zxv_save(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
+    zxv_save_write(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
 }
 
 /* --- La partida --------------------------------------------------------------- */
@@ -577,6 +586,8 @@ static int countdown(void)
             sound_fx(t == 3 * COUNT_STEP ? FX_GO : FX_BEEP);
         if (input_edge & IN_SHIFT)      /* se sale en LO, pero se puede elegir */
             pl.gear ^= 1;
+        if (input_edge & (IN_HI | IN_LO))
+            pl.gear = (input_edge & IN_HI) != 0;
         video_begin();
         draw_world();
         hud();
@@ -637,7 +648,7 @@ static int race(void)
 #ifdef RUTA128_STATS
         stats_t0 = zxv_time_us();
 #endif
-        race_update(demo ? autopilot() : (input_now & ~IN_SHIFT) | (input_edge & IN_SHIFT));
+        race_update(demo ? autopilot() : (input_now & ~IN_GEARS) | (input_edge & IN_GEARS));
         cars_update();
         video_begin();
         draw_world();
@@ -672,7 +683,6 @@ static int race(void)
  * jugar, 1 para la demostración, -1 para salir. */
 static int title(void)
 {
-    static const uint8_t logo[7] = { 15, 14, 14, 6, 10, 2, 2 };
     race_reset();
     pl.z = 0;
     pl.x = 0;
@@ -694,7 +704,7 @@ static int title(void)
         video_begin();
         draw_world();
         int y = 26 + isin(t50) / 16;
-        text_big((W - 9 * 6 * 4 + 4) / 2, y, "ROUTE 128", 4, logo);
+        zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H, (W - TITLE_LOGO_W) / 2, y, ZXV_BLIT_TRANSPARENT);
         text_center(64, T("CARRERAS PARA ZX-V", "A RACING GAME FOR ZX-V"), 15);
         char buf[16], line[32];
         number(buf, record, 7);
@@ -709,11 +719,13 @@ static int title(void)
         rows(86, 148, SOLID(0));        /* una franja para las instrucciones; tapa la */
         rows(86, 87, SOLID(15));        /* pancarta de salida, que asomaría a medias */
         rows(147, 148, SOLID(15));
-        text_center(102, T("ARRIBA O ESPACIO: ACELERAR", "UP OR SPACE: ACCELERATE"), 15);
-        text_center(111, T("ABAJO: FRENAR", "DOWN: BRAKE"), 15);
-        text_center(120, T("IZQUIERDA Y DERECHA: GIRAR", "LEFT AND RIGHT: STEER"), 15);
-        text_center(129, T("Z: MARCHA, LO O HI", "Z: GEAR, LO OR HI"), 15);
-        text_center(138, T("INTRO: PAUSA  S: MÚSICA  ESC: SALIR", "ENTER: PAUSE  S: MUSIC  ESC: QUIT"), 13);
+        text_center(92, T("ARRIBA O ESPACIO: ACELERAR", "UP OR SPACE: ACCELERATE"), 15);
+        text_center(101, T("ABAJO: FRENAR   Z: MARCHA, LO O HI", "DOWN: BRAKE   Z: GEAR, LO OR HI"), 15);
+        text_center(110, T("IZQUIERDA Y DERECHA: GIRAR", "LEFT AND RIGHT: STEER"), 15);
+        text_center(119, T("INTRO: PAUSA  S: MÚSICA  ESC: SALIR", "ENTER: PAUSE  S: MUSIC  ESC: QUIT"), 13);
+        /* Con el mando, arriba no acelera: que no lo lea quien juega con él (D229) */
+        text_center(129, T("MANDO: BOTÓN 1 ACELERA, 2 FRENA", "JOYSTICK: BUTTON 1 ACCELERATES, 2 BRAKES"), 14);
+        text_center(138, T("ARRIBA Y ABAJO: MARCHA", "UP AND DOWN: GEAR"), 14);
         if (t & 32)
             text_center(160, T("PULSA ESPACIO O FUEGO", "PRESS SPACE OR FIRE"), 14);
         sound_frame();

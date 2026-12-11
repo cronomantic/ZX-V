@@ -71,15 +71,15 @@ static void load_files(void)
             bad_file(files[s].file);
         if (n < 0)
             continue;
-        zxv_music_info_t info;
-        if (s < SONGS ? zxv_music_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3
-                      : zxv_sfx_bank(at, (uint32_t)n) < FX_COUNT)
+        zxv_music_info info;
+        if (s < SONGS ? zxv_music_get_info(at, (uint32_t)n, &info) != ZXV_MUSIC_PT3
+                      : zxv_music_sfx_bank(at, (uint32_t)n) < FX_COUNT)
             bad_file(files[s].file);
         files[s].data = at;
         files[s].size = (uint32_t)n;
         at += (n + 3) & ~3;
     }
-    if (zxv_sfx_bank(files[SONGS].data, files[SONGS].size) < FX_COUNT)
+    if (zxv_music_sfx_bank(files[SONGS].data, files[SONGS].size) < FX_COUNT)
         bad_file(files[SONGS].file);
 }
 
@@ -103,7 +103,7 @@ int sound_music_on(void) { return music_on; }
 void sound_fx(int fx)
 {
     if (!muted)
-        zxv_sfx_play(fx, fx == FX_STEP ? CH_STEP : CH_EVENT);
+        zxv_music_sfx_play(fx, fx == FX_STEP ? CH_STEP : CH_EVENT);
 }
 
 void sound_ambient(int h, int w)
@@ -126,15 +126,15 @@ void sound_frame(void)
         static const uint8_t period[4] = { 0, 60, 42, 27 };     /* en frames */
         if (++heart_t >= period[heart > 3 ? 3 : heart]) {
             heart_t = 0;
-            zxv_sfx_play(FX_HEART, CH_HEART);
+            zxv_music_sfx_play(FX_HEART, CH_HEART);
         }
     } else {
         heart_t = 0;
     }
     /* El susurro: uno detrás de otro, más fuerte cuanto más cerca. */
-    if (whisper && !muted && ++whisper_t >= 12 && !zxv_sfx_playing(CH_STEP)) {
+    if (whisper && !muted && ++whisper_t >= 12 && !zxv_music_sfx_playing(CH_STEP)) {
         whisper_t = 0;
-        zxv_sfx_play(FX_WHISPER_1 + (whisper > 3 ? 3 : whisper) - 1, CH_STEP);
+        zxv_music_sfx_play(FX_WHISPER_1 + (whisper > 3 ? 3 : whisper) - 1, CH_STEP);
     }
     zxv_music_update();
 }
@@ -143,7 +143,7 @@ void sound_mute(int on)
 {
     muted = on;
     if (on)
-        zxv_sfx_stop(ZXV_SFX_AUTO);
+        zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);
     zxv_music_pause(muted || !music_on);
 }
 
@@ -152,7 +152,7 @@ void sound_mute(int on)
 void sound_off(void)
 {
     zxv_music_stop();
-    zxv_sfx_stop(ZXV_SFX_AUTO);
+    zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);
     for (int i = 0; i < 4; i++) {
         zxv_music_update();
         zxv_wait_vblank();

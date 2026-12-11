@@ -7,6 +7,7 @@ cuando se las llama.
     zxvbanks.py -o SALIDA.zxv [--cc GCC] [--cflags "..."] [--sdk CARPETA]
                 RESIDENTE.c ... --code NOMBRE[@ZONA]=A.c,B.c ... [--code ...]
                 [--bank NOMBRE=FICHERO ...] [--pack] [--name ...] [--screen ...]
+                [@FICHERO ...]
 
 Lo residente (lo que está siempre) va en la RAM como siempre. Cada banco de
 código se compila aparte y se enlaza en su zona (0 por defecto; hasta 8): una
@@ -23,16 +24,26 @@ zona mide lo que su banco más grande, y va detrás del BSS. Lo que se hace:
      que nadie llama y, con ellos, las funciones del banco que nadie usa
      (función a función con -ffunction-sections, como las CFLAGS del
      Makefile del SDK; sin ella, fichero a fichero).
+     Un fichero que va en más de un banco (D224; una biblioteca que hace
+     falta en dos bancos de la misma zona) tiene una copia en cada uno, y sus
+     funciones públicas no tienen puente: se renombran F.BANCO en todo el
+     banco, y solo las llama su banco. Si lo residente u otro banco llama a
+     una, un error que lo dice.
   2. Un banco no exporta variables (hazlas static, o ponlas en la parte
      residente): se borrarían al cargar otro banco. Ni variables de hilo, ni
      en la VRAM oculta (ZXV_VRAM0_DATA, ZXV_VRAM1_DATA): esas, en la parte
      residente, donde tampoco ocupan RAM de usuario. Sus variables vuelven a
-     su valor inicial cada vez que se carga: las marcadas con ZXV_RESIDENT
+     su valor inicial cada vez que se carga: las marcadas con ZXV_BANK_RESIDENT
      (zxv_bank.h, D160) van a la parte residente (y esas sí se pueden
      exportar), y de las static con valor inicial que no lo están, avisa.
   3. zxv.ld con las zonas (OVERLAY) en su sitio, el enlace (con crt0.S,
      zxvlib.c, zxvbank.c y zxvbankcode.c) y elf2zxv.py, que saca cada banco
      del ELF y lo pone al final del .zxv (con los de datos de --bank).
+
+Con @FICHERO, los argumentos que lleva FICHERO (D222), separados por
+espacios, tabuladores o saltos de línea, y entre comillas dobles los que
+llevan alguno: para cuando la orden no cabe en una línea (32.767 caracteres
+en Windows; cientos de bancos de datos, por ejemplo).
 
 Deja SALIDA.elf al lado (para depurar) y lo de en medio en SALIDA.bancos/.
 Para GDB, que solo sabe tener una función por dirección, también los
@@ -55,7 +66,7 @@ NEST_MAX = 32                           # llamadas a bancos anidadas
 SLOT = 48                               # lo que guarda un puente: ra, banco, función, a0-a7, sp
 LMA = 0x80000000                        # dónde «se cargan» en el ELF (no en la RAM)
 IN_PREFIX = ".zxvbank_in."              # las secciones de un banco: .zxvbank_in.NOMBRE.text...
-RESIDENT = ".data.zxv_resident"         # ZXV_RESIDENT (zxv_bank.h): no va al banco (D160)
+RESIDENT = ".data.zxv_resident"         # ZXV_BANK_RESIDENT (zxv_bank.h): no va al banco (D160)
 CFLAGS = ("-march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 -Os -g -Wall -Wextra -std=gnu11 "
           "-ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns")
 
@@ -87,6 +98,39 @@ def tr(en, es):
 
 def die(msg):
     sys.exit("zxvbanks: " + msg)
+
+
+ARGS_FILE_DEPTH = 8                     # @FICHERO dentro de @FICHERO, como mucho
+
+
+def args_files(argv, depth=0):
+    """Los argumentos, con cada @FICHERO cambiado por lo que lleva (D222):
+    separados por espacios, tabuladores o saltos de línea, entre comillas
+    dobles si llevan alguno, y la \\ como está (las rutas de Windows). Para
+    las órdenes que no caben en una línea (32.767 caracteres en Windows)."""
+    out = []
+    for arg in argv:
+        if not arg.startswith("@") or len(arg) == 1:
+            out.append(arg)
+            continue
+        if depth >= ARGS_FILE_DEPTH:
+            raise SystemExit("zxvbanks: " + tr("{}: too many nested @files", "{}: demasiados @FICHERO uno dentro de otro").format(arg))
+        try:
+            with open(arg[1:], encoding="utf-8-sig") as f:
+                text = f.read()
+        except OSError as e:
+            raise SystemExit("zxvbanks: " + "{}: {}".format(arg, e.strerror))
+        lex = shlex.shlex(text, posix=True)
+        lex.whitespace_split = True
+        lex.quotes = '"'
+        lex.escape = ""
+        lex.commenters = ""
+        try:
+            words = list(lex)
+        except ValueError:
+            raise SystemExit("zxvbanks: " + tr("{}: unclosed quotes", "{}: unas comillas sin cerrar").format(arg))
+        out += args_files(words, depth + 1)
+    return out
 
 
 def run(cmd, what, env=None):
@@ -455,7 +499,9 @@ def main():
     ap.add_argument("--mode")
     ap.add_argument("--screen")
     ap.add_argument("sources", nargs="+", help=tr("the resident files (.c, .S)", "los ficheros residentes (.c, .S)"))
-    a = ap.parse_args()
+    ap.epilog = tr("@FILE: the arguments in FILE, separated by blanks (also @FILE inside it).",
+                   "@FICHERO: los argumentos que lleva FICHERO, separados por blancos (también @FICHERO dentro).")
+    a = ap.parse_args(args_files(sys.argv[1:]))
 
     banks = [parse_code(s) for s in a.code]
     if not banks:
@@ -472,10 +518,20 @@ def main():
     nm, objcopy, objdump, readelf = (tool(a.cc, t) for t in ("nm", "objcopy", "objdump", "readelf"))
 
     # 1. Los bancos, compilados y con sus funciones públicas renombradas.
-    funcs, objs, owner = [], [], {}
+    # Un fichero en más de un banco (D224): una copia en cada uno, privada.
+    where = {}
+    for name, _, files in banks:
+        for src in files:
+            key = os.path.normcase(os.path.realpath(src))
+            if name in where.setdefault(key, []):
+                die(tr("bank {}: {} is listed twice", "banco {}: {} está dos veces").format(name, src))
+            where[key].append(name)
+    copied = {k: v for k, v in where.items() if len(v) > 1}
+    funcs, objs, owner, private = [], [], {}, {}
     for i, (name, region, files) in enumerate(banks):
         bank_objs = []
         for n, src in enumerate(files):
+            copies = copied.get(os.path.normcase(os.path.realpath(src)))
             obj = os.path.join(work, "zxvbank_%s-%d.o" % (name, n))
             run([a.cc] + cflags + ["-c", src, "-o", obj], tr("compiling {}", "compilar {}").format(src))
             for sec in sections(objdump, obj):
@@ -489,18 +545,29 @@ def main():
             resident = set()
             for var, sec, glob in objects(objdump, obj):
                 if sec == RESIDENT:
+                    if copies and glob:
+                        die(tr("bank {}: {} goes in banks {} and exports the ZXV_BANK_RESIDENT variable {}: each "
+                               "bank would have its own; make it static, or put it in the resident part",
+                               "banco {}: {} va en los bancos {} y exporta la variable ZXV_BANK_RESIDENT {}: cada "
+                               "banco tendría la suya; hazla static, o ponla en la parte residente")
+                            .format(name, src, ", ".join(copies), var))
                     resident.add(var)
                 elif not glob and sec.startswith((".data", ".sdata")):
                     print(tr("zxvbanks: warning: bank {}: the variable {} ({}) has an initial value and goes back "
-                             "to it each time the bank is loaded; if it must last, mark it ZXV_RESIDENT "
+                             "to it each time the bank is loaded; if it must last, mark it ZXV_BANK_RESIDENT "
                              "(zxv_bank.h), and if it never changes, make it const",
                              "zxvbanks: aviso: banco {}: la variable {} ({}) tiene valor inicial y vuelve a él cada "
-                             "vez que se carga el banco; si debe durar, márcala ZXV_RESIDENT (zxv_bank.h), y si no "
+                             "vez que se carga el banco; si debe durar, márcala ZXV_BANK_RESIDENT (zxv_bank.h), y si no "
                              "cambia nunca, hazla const").format(name, var.split(".")[0], src))
             for sym, kind in symbols(nm, obj):
                 if sym in resident:
                     continue
-                if kind in "TtW" and kind != "t":
+                if kind in "TtW" and kind != "t" and copies:
+                    if sym in private.get(name, {}):
+                        die(tr("{} is in bank {} twice ({} and {})", "{} está dos veces en el banco {} ({} y {})")
+                            .format(sym, name, private[name][sym], src))
+                    private.setdefault(name, {})[sym] = src
+                elif kind in "TtW" and kind != "t":
                     if sym in owner:
                         die(tr("{} is in banks {} and {}", "{} está en los bancos {} y {}").format(sym, owner[sym], name))
                     owner[sym] = name
@@ -517,14 +584,22 @@ def main():
                       .format(name, fn.replace("__zxvbank_real_", ""), src, name))
             bank_objs.append(obj)
         objs += bank_objs
+    for name, syms in private.items():
+        for sym, src in syms.items():
+            if sym in owner:
+                die(tr("{} is in bank {} and, from {} (in banks {}), in bank {}",
+                       "{} está en el banco {} y, de {} (en los bancos {}), en el banco {}")
+                    .format(sym, owner[sym], src, ", ".join(copied[os.path.normcase(os.path.realpath(src))]), name))
     for obj in objs:
         mine = owner_of(obj, banks)
         args = ["--prefix-alloc-sections=" + IN_PREFIX + mine]
         for sym, i in funcs:
             if banks[i][0] == mine:
                 args += ["--redefine-sym", "%s=__zxvbank_real_%s" % (sym, sym)]
+        for sym in private.get(mine, {}):
+            args += ["--redefine-sym", "%s=%s.%s" % (sym, sym, mine)]
         run([objcopy] + args + [obj], "objcopy")
-        # Las ZXV_RESIDENT, de vuelta a su nombre: la parte residente las
+        # Las ZXV_BANK_RESIDENT, de vuelta a su nombre: la parte residente las
         # coge con los demás datos (zxv.ld: .data*), y el banco no.
         if IN_PREFIX + mine + RESIDENT in sections(objdump, obj):
             run([objcopy, "--rename-section", "%s%s%s=%s" % (IN_PREFIX, mine, RESIDENT, RESIDENT), obj], "objcopy")
@@ -545,6 +620,7 @@ def main():
         obj = os.path.join(work, "res%d-%s.o" % (n, os.path.splitext(os.path.basename(src))[0]))
         run([a.cc] + cflags + ["-c", src, "-o", obj], tr("compiling {}", "compilar {}").format(src))
         res_objs.append(obj)
+    calls_private(nm, banks, objs, res_objs, private, owner)
 
     def link(inputs, out):
         stack = ["-Wl,--defsym=__zxv_stack_min=%d" % a.stack_min] if a.stack_min else []
@@ -560,10 +636,18 @@ def main():
     # (tools/zxvbanks-gdb.py los añade y los quita según se cargan).
     gdb_files(a, banks, objs, res_objs, bridges_o, elf, work, link, objcopy, readelf)
 
-    # 4. El .zxv, con los bancos de código (del ELF) y los de datos.
+    # 4. El .zxv, con los bancos de código (del ELF) y los de datos; los de
+    # datos, en un @FICHERO (D222): pueden ser cientos, y no caben en una
+    # orden (32.767 caracteres en Windows).
     cmd = [sys.executable, os.path.join(HERE, "elf2zxv.py"), elf, a.out]
-    for b in a.bank:
-        cmd += ["--bank", b]
+    if a.bank:
+        bank_args = os.path.join(work, "bancos.args")
+        with open(bank_args, "w", encoding="utf-8", newline="\n") as f:
+            for b in a.bank:
+                if '"' in b:
+                    die(tr("--bank {}: a name or a path cannot have \"", "--bank {}: un nombre o una ruta no puede llevar \"").format(b))
+                f.write('--bank "%s"\n' % b)
+        cmd.append("@" + bank_args)
     if a.pack:
         cmd.append("--pack")
     for opt in ("name", "mode", "screen"):
@@ -645,6 +729,33 @@ def gdb_files(a, banks, objs, res_objs, bridges_o, elf, work, link, objcopy, rea
              [o if o in mine else bare[o] for o in objs], out)
         same_layout(out)
         strip(out, lambda sec, n, s=sec_name: sec == s)
+
+
+def calls_private(nm, banks, objs, res_objs, private, owner):
+    """Lo residente u otro banco que llama a una función de un fichero que va
+    en más de un banco (D224): no hay puente al que ir, y el enlace solo diría
+    «undefined reference»."""
+    copies = {}
+    for name, syms in private.items():
+        for sym, src in syms.items():
+            copies.setdefault(sym, (src, []))[1].append(name)
+    if not copies:
+        return
+    defined = set(owner)
+    for obj in res_objs:
+        defined.update(s for s, _ in symbols(nm, obj))
+    for obj in res_objs + objs:
+        mine = owner_of(obj, banks)
+        for line in run([nm, "--undefined-only", obj], "nm").splitlines():
+            sym = line.split()[-1] if line.split() else ""
+            if sym in copies and sym not in defined:
+                src, names = copies[sym]
+                who = tr("bank {}", "el banco {}").format(mine) if mine else tr("the resident part", "la parte residente")
+                die(tr("{} calls {}, from {}: that file goes in banks {} and each has its own copy, only for that "
+                       "bank (put {} in the bank that calls it too, or the file in only one bank)",
+                       "{} llama a {}, de {}: ese fichero va en los bancos {} y cada uno tiene su copia, solo para "
+                       "él (pon {} también en el banco que la llama, o el fichero en un solo banco)")
+                    .format(who, sym, src, ", ".join(names), os.path.basename(src)))
 
 
 def owner_of(obj, banks):

@@ -440,7 +440,6 @@ void view_colours(int bright, int flash)
  * escribe sobre el techo. */
 int view_border(void) { return border_colour; }
 
-int view_ui_colour(int c) { return nearest(fog_rgb(c, 0), pal_ceiling, 16, 0); }
 
 /* --- Los rayos ------------------------------------------------------------------- */
 

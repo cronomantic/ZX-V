@@ -28,6 +28,7 @@
  * vidas que ha perdido y los frames perdidos.
  */
 #include "mine.h"
+#include "logo.h"
 #include "zxv_input.h"
 #include "zxv_save.h"
 
@@ -98,8 +99,9 @@ static const zxv_input_map keys = {
         { 0x28 },                /* IN_PAUSE: Intro */
         { 0x29 },                /* IN_ESC */
     },
+    /* Con el mando, Select hace de Esc (D229). */
     .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, ZXV_JOY_FIRE1 | ZXV_JOY_FIRE2,
-             ZXV_JOY_START },
+             ZXV_JOY_START, ZXV_JOY_SELECT },
     .pad = 0,
 };
 
@@ -155,7 +157,7 @@ static int msg_t;
 
 static void load_record(void)
 {
-    if (zxv_load(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
+    if (zxv_save_read(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
         return;
     char buf[12];
     int f = zxv_file_open(RECORD_OLD, ZXV_O_READ);
@@ -171,7 +173,7 @@ static void load_record(void)
 static void save_record(void)
 {
     /* Sin tarjeta, el récord dura lo que la sesión. */
-    zxv_save(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
+    zxv_save_write(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
 }
 
 /* Al acabar la partida (o salir de ella): ¿récord? */
@@ -655,7 +657,6 @@ static void play(int start, int demo_mode)
 /* El título: la cueva elegida (0..), STARTS + n para la demostración, -1 para salir. */
 static int title(int *choice)
 {
-    static const uint8_t logo[7] = { 15, 14, 14, 6, 6, 2, 2 };
     static int demos;
     video_border(0);
     sound_song(SONG_TITLE);
@@ -677,8 +678,7 @@ static int title(int *choice)
 
         video_begin();
         zxv_gfx_rect(0, 0, W, H, 0);
-        const char *name = "THE MINE";
-        text_big((W - text_width(name) * 4) / 2, 12, name, 4, logo);
+        zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H, (W - TITLE_LOGO_W) / 2, (46 - TITLE_LOGO_H) / 2, ZXV_BLIT_TRANSPARENT);
 
         /* Una galería: el minero cava una veta de diamantes. */
         uint16_t band[16 * 3];

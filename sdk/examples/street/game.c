@@ -29,6 +29,8 @@
  * main() devuelve 0.
  */
 #include "street.h"
+#include "logo.h"
+#include "logo2.h"
 #include "zxv_input.h"
 #include "zxv_save.h"
 
@@ -101,9 +103,12 @@ static const zxv_input_map keys = {
         { 0x11, 0x1D },          /* IN_B: N, Z */
         { 0x28 },                /* IN_PAUSE: Intro */
         { 0x29 },                /* IN_ESC */
+        { 0x1B },                /* IN_SPIN: X, la patada giratoria */
     },
+    /* Con el mando, Select hace de Esc, y la patada giratoria es el botón 3
+     * (sin combinar botones, D229). */
     .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, ZXV_JOY_FIRE1, ZXV_JOY_FIRE2,
-             ZXV_JOY_START },
+             ZXV_JOY_START, ZXV_JOY_SELECT, ZXV_JOY_FIRE3 },
     .pad = 0,
 };
 
@@ -500,7 +505,7 @@ static int run_stage(void)
 
 static void load_record(void)
 {
-    if (zxv_load(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
+    if (zxv_save_read(RECORD_FILE, RECORD_VERSION, &record, sizeof record) == ZXV_OK)
         return;
     char buf[12];
     int f = zxv_file_open(RECORD_OLD, ZXV_O_READ);
@@ -516,7 +521,7 @@ static void load_record(void)
 static void save_record(void)
 {
     /* Sin tarjeta, el récord dura lo que la partida. */
-    zxv_save(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
+    zxv_save_write(RECORD_FILE, RECORD_VERSION, &record, sizeof record);
 }
 
 /* El jugador celebra la victoria. */
@@ -604,8 +609,6 @@ static void play(int demo_mode)
 /* El título: 0 para jugar, 1 para la demostración, -1 para salir. */
 static int title(void)
 {
-    static const uint8_t logo[7] = { 15, 14, 14, 6, 10, 10, 2 };
-    static const uint8_t logo2[7] = { 15, 15, 13, 13, 5, 5, 1 };
     sound_song(SONG_TITLE);
     scenery_make(0);
     video_sync();
@@ -642,8 +645,8 @@ static int title(void)
         b->flash = (uint8_t)(beat >= F50(64) && beat < F50(67) ? 3 : 0);
         fight_draw();
         zxv_gfx_rect(0, HUD_H, W, 60, 0);
-        text_big((W - 6 * 6 * 4 + 4) / 2, 21 + isin(S50(t)) / 32, "STREET", 4, logo);
-        text_big((W - 7 * 6 * 3 + 3) / 2, 53, "JUSTICE", 3, logo2);
+        zxv_gfx_blit(&title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H, (W - TITLE_LOGO_W) / 2, 14 + isin(S50(t)) / 32, ZXV_BLIT_TRANSPARENT);
+        zxv_gfx_blit(&title_logo2, 0, 0, TITLE_LOGO2_W, TITLE_LOGO2_H, (W - TITLE_LOGO2_W) / 2, 51, ZXV_BLIT_TRANSPARENT);
         zxv_gfx_rect(0, 128, W, H - 128, 0);
         text_center(132, T("CURSORES O OPQA: ANDAR", "ARROWS OR OPQA: MOVE"), 7);
         text_center(141, T("ESPACIO O M: PEGAR   N O Z: SALTAR", "SPACE OR M: PUNCH   N OR Z: JUMP"), 7);

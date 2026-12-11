@@ -24,28 +24,28 @@ static void copy(void *d, const uint8_t *s, uint32_t n)
 static int valid(int kind, uint32_t num, const uint8_t *d, uint32_t len)
 {
     switch (kind) {
-    case ZXV_GFXF_SPRITE: {
+    case ZXV_GFXFILE_SPRITE: {
         if (len < 4)
             return 0;
         uint32_t w = rd16(d), h = rd16(d + 2);
         return w >= 1 && w <= 1024 && h >= 1 && h <= 1024 && len == 4 + (w + 1) / 2 * h;
     }
-    case ZXV_GFXF_TILES:
+    case ZXV_GFXFILE_TILES:
         return (num == 8 || num == 16) && len >= 4 && rd16(d) >= 1 &&
                len == 4 + rd16(d) * num * num / 2;
-    case ZXV_GFXF_MAP:
+    case ZXV_GFXFILE_MAP:
         return len >= 8 && rd16(d) >= 1 && rd16(d + 2) >= 1 && (d[4] == 8 || d[4] == 16) &&
                len == 8 + rd16(d) * rd16(d + 2) * 2;
-    case ZXV_GFXF_TEXTURE:
+    case ZXV_GFXFILE_TEXTURE:
         return len >= 4 && d[0] >= 1 && d[0] <= 10 && len == 4 + (1u << (2 * d[0]));
-    case ZXV_GFXF_SCREEN:
+    case ZXV_GFXFILE_SCREEN:
         return len >= ZXV_SCREEN_HEAD && d[0] <= 1 && d[1] <= 15 && !(d[2] & ~ZXV_SCREEN_F_PALETTE) &&
                !d[3] && len == ZXV_SCREEN_SIZE_F(d[0], d[2]);
     }
     return 1;                               /* clases nuevas: se saltan */
 }
 
-int zxv_gfxf_open(zxv_gfxfile *f, const void *data, uint32_t size)
+int zxv_gfxfile_open(zxv_gfxfile *f, const void *data, uint32_t size)
 {
     const uint8_t *p = data;
     f->data = NULL;
@@ -66,7 +66,7 @@ int zxv_gfxf_open(zxv_gfxfile *f, const void *data, uint32_t size)
     return 1;
 }
 
-const uint8_t *zxv_gfxf_find(const zxv_gfxfile *f, int kind, int num, uint32_t *len)
+const uint8_t *zxv_gfxfile_find(const zxv_gfxfile *f, int kind, int num, uint32_t *len)
 {
     if (!f->data)
         return NULL;
@@ -83,9 +83,9 @@ const uint8_t *zxv_gfxf_find(const zxv_gfxfile *f, int kind, int num, uint32_t *
     return NULL;
 }
 
-uint32_t zxv_gfxf_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room)
+uint32_t zxv_gfxfile_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room)
 {
-    const uint8_t *d = zxv_gfxf_find(f, ZXV_GFXF_SPRITE, num, NULL);
+    const uint8_t *d = zxv_gfxfile_find(f, ZXV_GFXFILE_SPRITE, num, NULL);
     if (!d)
         return 0;
     uint32_t w = rd16(d), h = rd16(d + 2), row = (w + 1) / 2, stride = (row + 3) & ~3u;
@@ -102,9 +102,9 @@ uint32_t zxv_gfxf_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf
     return stride * h;
 }
 
-uint32_t zxv_gfxf_tiles(const zxv_gfxfile *f, int size, void *buf, uint32_t room, int *count)
+uint32_t zxv_gfxfile_tiles(const zxv_gfxfile *f, int size, void *buf, uint32_t room, int *count)
 {
-    const uint8_t *d = zxv_gfxf_find(f, ZXV_GFXF_TILES, size, NULL);
+    const uint8_t *d = zxv_gfxfile_find(f, ZXV_GFXFILE_TILES, size, NULL);
     if (!d)
         return 0;
     uint32_t n = rd16(d), bytes = n * (uint32_t)size * (uint32_t)size / 2;
@@ -115,10 +115,10 @@ uint32_t zxv_gfxf_tiles(const zxv_gfxfile *f, int size, void *buf, uint32_t room
     return bytes;
 }
 
-uint32_t zxv_gfxf_map(const zxv_gfxfile *f, int num, zxv_tilemap *m, const void *tiles,
+uint32_t zxv_gfxfile_map(const zxv_gfxfile *f, int num, zxv_tilemap *m, const void *tiles,
                       void *buf, uint32_t room)
 {
-    const uint8_t *d = zxv_gfxf_find(f, ZXV_GFXF_MAP, num, NULL);
+    const uint8_t *d = zxv_gfxfile_find(f, ZXV_GFXFILE_MAP, num, NULL);
     if (!d)
         return 0;
     uint32_t w = rd16(d), h = rd16(d + 2), bytes = w * h * 2;
@@ -131,9 +131,9 @@ uint32_t zxv_gfxf_map(const zxv_gfxfile *f, int num, zxv_tilemap *m, const void 
     return bytes;
 }
 
-uint32_t zxv_gfxf_texture(const zxv_gfxfile *f, int num, zxv_m7tex *t, void *buf, uint32_t room)
+uint32_t zxv_gfxfile_texture(const zxv_gfxfile *f, int num, zxv_m7tex *t, void *buf, uint32_t room)
 {
-    const uint8_t *d = zxv_gfxf_find(f, ZXV_GFXF_TEXTURE, num, NULL);
+    const uint8_t *d = zxv_gfxfile_find(f, ZXV_GFXFILE_TEXTURE, num, NULL);
     if (!d)
         return 0;
     uint32_t bytes = 1u << (2 * d[0]);
@@ -143,10 +143,10 @@ uint32_t zxv_gfxf_texture(const zxv_gfxfile *f, int num, zxv_m7tex *t, void *buf
     return bytes;
 }
 
-uint32_t zxv_gfxf_screen(const zxv_gfxfile *f, int num, int *mode, int *border, void *buf, uint32_t room)
+uint32_t zxv_gfxfile_screen(const zxv_gfxfile *f, int num, int *mode, int *border, void *buf, uint32_t room)
 {
     uint32_t len;
-    const uint8_t *d = zxv_gfxf_find(f, ZXV_GFXF_SCREEN, num, &len);
+    const uint8_t *d = zxv_gfxfile_find(f, ZXV_GFXFILE_SCREEN, num, &len);
     if (!d)
         return 0;
     uint32_t need = ZXV_SCREEN_PIXELS(d[0]);
@@ -159,9 +159,9 @@ uint32_t zxv_gfxf_screen(const zxv_gfxfile *f, int num, int *mode, int *border, 
     return need;
 }
 
-int zxv_gfxf_screen_palette(const zxv_gfxfile *f, int num, uint16_t pal[16])
+int zxv_gfxfile_screen_palette(const zxv_gfxfile *f, int num, uint16_t pal[16])
 {
-    const uint8_t *d = zxv_gfxf_find(f, ZXV_GFXF_SCREEN, num, NULL);
+    const uint8_t *d = zxv_gfxfile_find(f, ZXV_GFXFILE_SCREEN, num, NULL);
     int has = d && (d[2] & ZXV_SCREEN_F_PALETTE);
     for (int i = 0; i < 16; i++)
         pal[i] = has ? (uint16_t)rd16(d + ZXV_SCREEN_HEAD + 2 * i) : ZXV_STD_RGB565(i);

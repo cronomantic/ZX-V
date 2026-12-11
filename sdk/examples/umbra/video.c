@@ -6,7 +6,8 @@
  * toma la paleta de una tabla. La 0 tiene los colores de siempre: el
  * marcador, los letreros y los mapas. La vista en 3D usa la 1 en las líneas
  * del techo y la 2 en las del suelo, con los colores del nivel que pone
- * view.c (video_pal) y que se cambian en cada frame, con la lámpara.
+ * view.c (video_pal) y que se cambian en cada frame, con la lámpara. La 3
+ * lleva la paleta del logotipo (logo.c) en la franja del título.
  */
 #include "umbra.h"
 
@@ -55,11 +56,15 @@ void video_colours_init(void)
     REG8(ZXV_V_FLAGS) = (uint8_t)(saved_flags | ZXV_VFLAG_LINETAB);
 }
 
-void video_ui(int y0, int y1)
+static void rows(int y0, int y1, int t)
 {
     for (int y = y0 < 0 ? 0 : y0; y < y1 && y < H; y++)
-        row_pal[y] = PAL_UI;
+        row_pal[y] = (uint8_t)t;
 }
+
+void video_ui(int y0, int y1) { rows(y0, y1, PAL_UI); }
+
+void video_title(int y0, int y1) { rows(y0, y1, PAL_TITLE); }
 
 /* --- El doble buffer --------------------------------------------------------- */
 

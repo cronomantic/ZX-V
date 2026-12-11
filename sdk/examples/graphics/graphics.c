@@ -204,7 +204,7 @@ static void draw_star(int frame)
 }
 
 /* Los conos del suelo: uno en el centro de cada cuadro de 64 x 64 texels de
- * la textura (que se repite). zxv_m7_project (zxv_m7.h) da, con la misma
+ * la textura (que se repite). zxv_m7cam_project (zxv_m7.h) da, con la misma
  * cámara que el suelo, dónde se apoya cada uno, a qué escala y a qué
  * profundidad; se dibujan de lejos a cerca.
  *
@@ -217,13 +217,13 @@ static void draw_star(int frame)
 
 static void draw_cones(const zxv_m7cam *cam)
 {
-    zxv_m7pos c[CONES_MAX];
+    zxv_m7cam_pos c[CONES_MAX];
     int n = 0;
     int bx = (cam->x >> 22) - 4, by = (cam->y >> 22) - 4;   /* el cuadro de la cámara */
     for (int j = 0; j < 9; j++)
         for (int i = 0; i < 9; i++) {
-            zxv_m7pos p;
-            if (!zxv_m7_project(cam, W, ZXV_FIX((bx + i) * 64 + 32), ZXV_FIX((by + j) * 64 + 32), 0, &p) ||
+            zxv_m7cam_pos p;
+            if (!zxv_m7cam_project(cam, W, ZXV_FIX((bx + i) * 64 + 32), ZXV_FIX((by + j) * 64 + 32), 0, &p) ||
                 p.depth < ZXV_FIX(24) || p.depth > ZXV_FIX(240))    /* detrás, o más allá del horizonte */
                 continue;
             int k = n++;                                /* ordenados de lejos a cerca */

@@ -92,7 +92,7 @@ Window::Window(bool spanish)
     headText->addWidget(what);
     head->addLayout(headText);
     head->addStretch(1);
-    auto *version = hint(QStringLiteral("zxv-link-gui " ZXV_VERSION));
+    auto *version = hint(QStringLiteral("zxv-link-gui " ZXV_RELEASE));
     version->setWordWrap(false);
     head->addWidget(version, 0, Qt::AlignBottom);
 

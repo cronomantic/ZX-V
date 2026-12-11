@@ -470,7 +470,7 @@ static void enc_cell(enc_t *e, int row, const zxc_cell_t *c)
         enc_byte(e, c->vol);
     for (int k = 0; k < 2; k++)
         if (c->has & (ZXM_C_FX1 << k)) {
-            enc_byte(e, c->fx[k]);
+            enc_byte(e, (unsigned)zxm_fx_byte(c->fx[k]));     /* los del MOD, el S3M y el XM: un byte */
             enc_byte(e, c->fxp[k]);
         }
     e->last = row;
@@ -623,6 +623,10 @@ static uint32_t song(zxm_conv_t *cv, uint8_t *out, uint32_t cap)
     uint32_t offs = w.n, off[8];
     for (int i = 0; i < 8; i++)
         put32(&w, 0);
+    put16(&w, ZXM_HEADER);              /* lo que mide la cabecera (D221) */
+    put8(&w, 0);                        /* lo que hace falta: nada más */
+    put8(&w, 0);
+    put32(&w, 0);
 
     off[ZXM_O_POSITIONS] = w.n;
     for (int p = 0; p < cv->npos; p++) {

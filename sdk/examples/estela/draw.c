@@ -266,7 +266,7 @@ void art_open(void)
         data = card;
         size = (uint32_t)n;
     }
-    if (!zxv_gfxf_open(&gfx, data, size))
+    if (!zxv_gfxfile_open(&gfx, data, size))
         zxv_report_error(0, T("estela.gfx no vale", "estela.gfx is not valid"));
 }
 
@@ -276,7 +276,7 @@ sprite_t art_sprite(int num)
 {
     sprite_t s = { 0, 0, 0 };
     zxv_bitmap b;
-    if (zxv_gfxf_sprite(&gfx, num, &b, bitmap, sizeof(bitmap)) - 1 >= sizeof(bitmap) || b.w > 255 || b.h > 255)
+    if (zxv_gfxfile_sprite(&gfx, num, &b, bitmap, sizeof(bitmap)) - 1 >= sizeof(bitmap) || b.w > 255 || b.h > 255)
         return s;                       /* no está, o es muy grande */
     uint32_t bytes = zxv_spr_prepare(&b, 0, 0, b.w, b.h, 0);
     if (pool_used + (bytes + 3) / 4 > sizeof(pool) / 4)

@@ -91,7 +91,8 @@ cosas (las explica [How it works][how]):
   `DRAW`, `CIRCLE` y `CLS` no salen de ahí. Las figuras, los sprites y los
   mapas de `zxv.bas` llegan a toda la página.
 - **La memoria.** Un programa tiene 240 KB (código, datos, montón y pila); el
-  montón es todo lo que sobra, sin `-H`. Ver
+  montón es todo lo que sobra, sin `-H` (la pila, 32 KB; otra cantidad, con
+  `--stack`). Ver
   [How much memory a program has][cuanta].
 - **Opciones del compilador.** No hay `tap`, `tzx` ni `sna`: sale un `.zxv`
   (o el ensamblador, con `-f asm`). `--org` y `-H` se aceptan pero no hacen
@@ -102,14 +103,14 @@ cosas (las explica [How it works][how]):
 
 ## Las versiones
 
-Esta página es la de la **v1.19.0-zxv.9**, que sale junto con ZX-V 0.13.0:
+Esta página es la de la **v1.19.0-zxv.10**, que sale junto con ZX-V 1.0:
 `zxv.bas` con los modos, las páginas, los sprites, las figuras, los mapas de
 tiles (`TILE`, `MAPDIM`, `MAP`, `CELL`...), el modo 7 (`TEXTURE`, `FLOOR`,
 `FLOORMAP`, `ROTATE`, `ROTATEMAP`), las tramas (`PATTERN`, `PATTERNBITS`),
 el teclado, los cuatro mandos, los AY, la música (`.zxm`, PT3, TurboSound, VGM...),
 los efectos y los sonidos grabados; `SAVE`, `LOAD` y `VERIFY`; las
 bibliotecas del SDK (`zxvinput.bas`... `zxv3d.bas`, con `POINT3D`); y las opciones
-`--loading-screen`, `--embed` y `--code-bank`. Sus programas necesitan ZX-V
+`--loading-screen`, `--embed`, `--code-bank` y `--stack`. Sus programas necesitan ZX-V
 0.7.0 o posterior, y los sonidos grabados (`SAMPLE`), ZX-V 0.10.0 o
 posterior. Cada entrada de la [documentación del fork][fork] dice desde qué
 versión existe; una versión anterior del fork no tiene lo que llegó después.
@@ -129,8 +130,8 @@ frame largo.
 
 ## Instalarlo
 
-**En Windows:** descarga `zxbasic-1.19.0-zxv.9-win64.zip` de la
-[página de la versión](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.9)
+**En Windows:** descarga `zxbasic-1.19.0-zxv.10-win64.zip` de la
+[página de la versión](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.10)
 y descomprímelo donde quieras. Trae `zxbc.exe`, que no necesita Python.
 
 **En Linux y macOS:** descarga el código de esa misma página, o clona la
@@ -178,7 +179,7 @@ como 1, sin error.
 
 ## Más opciones del compilador
 
-Estas tres solo existen con `--arch=zxv`:
+Estas cuatro solo existen con `--arch=zxv`:
 
 - **`--loading-screen titulo.png`** (desde la v1.19.0-zxv.5): una pantalla de
   carga, un PNG o un `.gfx` con una pantalla, como con `elf2zxv.py
@@ -202,6 +203,13 @@ Estas tres solo existen con `--arch=zxv`:
   llama a una de otro banco de su misma zona, el programa para con «Bank a in
   use»: ponlos en zonas distintas. Ver [Code banks][bancos] y el
   [ejemplo `fases`](../../examples/zxbasic/fases/README.es.md).
+- **`--stack 16384`** (desde la v1.19.0-zxv.10): lo que el montón deja para la
+  pila al final de la memoria; si no se dice, 32 KB. Con menos pila hay más
+  montón: para un programa que para con «4 Out of memory» y no hace llamadas
+  muy profundas (Petit Soccer usa unos 4 KB de pila y se compila con
+  `--stack 16384`). Quedarse sin pila no da informe: el programa se rompe,
+  así que deja margen. De 6144 a 196608 bytes. Ver
+  [How much memory a program has][cuanta].
 
 ## Los ejemplos
 
@@ -222,7 +230,7 @@ v1.19.0-zxv.7 del fork y ZX-V 0.11.0 o posterior.
 
 [Nave 3D](../../examples/zxbasic/nave3d/README.es.md) es el del 3D: una nave
 de caras planas, hecha en un `.obj` y pasada a BASIC con `obj2c.py --bas`,
-que gira con luz entre estrellas. Necesita la v1.19.0-zxv.7 del fork; con
+que gira con luz entre estrellas. Necesita la v1.19.0-zxv.10 del fork; con
 una ROM anterior a ZX-V 0.11.0, las caras salen sin las tramas del
 sombreado.
 

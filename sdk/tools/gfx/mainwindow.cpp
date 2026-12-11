@@ -658,7 +658,7 @@ void MainWindow::about()
                           "<p>Software libre con la licencia MIT: el código está en el SDK de ZX-V "
                           "(sdk/tools/gfx), en <a href=\"https://github.com/cronomantic/ZX-V\">"
                           "github.com/cronomantic/ZX-V</a>.</p>")
-                           .arg(QStringLiteral(ZXV_VERSION)));
+                           .arg(QStringLiteral(ZXV_RELEASE)));
 }
 
 /* --- La ventana ------------------------------------------------------------------------ */

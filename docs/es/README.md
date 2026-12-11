@@ -109,6 +109,12 @@ Vienen con el emulador, para Windows y Linux:
 - [Alicia a través del espejo en BASIC](../../examples/basic/alicia/README.es.md):
   una aventura de texto con dibujos de José Luis Cebrián, basada en Lewis
   Carroll, traída del Spectrum 128K con permiso de su autor.
+- [Cuatro en raya en BASIC](../../examples/basic/cuatro-en-raya/README.es.md): el
+  juego de mesa, de Tranqui69 (MindStorm Games), a dos o contra una máquina
+  con tres niveles.
+- [Duelo de Tuercas en BASIC](../../examples/basic/duelo-de-tuercas/README.es.md):
+  dos robots se lanzan tuercas por encima de la ciudad, de Tranqui69
+  (MindStorm Games): ángulo, fuerza y viento.
 - [The Mine, un juego de cavar en C](../../sdk/examples/mine/README.es.md):
   piedras y diamantes que caen y ruedan, en cuevas más grandes que la
   pantalla.

@@ -36,7 +36,7 @@ También está en el disco ROM de la máquina: `LOAD "ROM:cascade"` y `RUN`.
 | Cursor arriba, Q o Espacio | Gira a la derecha |
 | Z | Gira a la izquierda |
 | Cursor abajo o A | Baja deprisa |
-| Mando | La cruceta mueve y baja, arriba y el botón 1 giran a la derecha, el botón 2 a la izquierda; cualquier botón empieza la partida en el título |
+| Mando | La cruceta mueve y baja (arriba no hace nada, para que una diagonal no gire la pareja), el botón 1 gira a la derecha y el 2 a la izquierda; cualquier botón empieza la partida en el título |
 | M | Quita y pone la música |
 | Espacio o Enter | Empieza la partida en el título |
 | Esc | Para el programa (BREAK) |

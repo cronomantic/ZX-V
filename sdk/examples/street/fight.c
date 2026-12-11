@@ -10,6 +10,7 @@
  * la vez se acercan a pegar, los demás rondan a distancia.
  */
 #include "street.h"
+#include "props.h"
 
 fighter_t fighters[MAX_F];
 item_t things[MAX_ITEMS];
@@ -62,28 +63,29 @@ typedef struct {
     uint8_t col[2][16];
 } kind_t;
 
-/* Colores: contorno, piel, pelo, ropa de arriba (delante, detrás), piernas
- * (delante, detrás), zapatos, -, antebrazos (delante, detrás), cinturón, -,
- * lo de la cabeza (dos) y blanco. */
+/* Colores: contorno, piel, pelo, ropa de arriba (luz, sombra), piernas
+ * (luz, sombra), zapatos, -, antebrazos (luz, sombra), cinturón, -, lo de la
+ * cabeza (dos) y blanco. La luz y la sombra, una pareja de la paleta: el
+ * color brillante y el normal (D227). */
 static const kind_t kinds[KINDS] = {
     [K_HERO] = { "KAI", "KAI", BODY_NORMAL, HEAD_HERO, 16, 0, 100, 24, 16, A_JAB, A_JAB, 0,
                  { { 0, SK, 0, 15, 7, 9, 1, 10, 8, SK, SK, 0, 0, 10, 10, 15 },
                    { 0, SK, 0, 15, 7, 9, 1, 10, 8, SK, SK, 0, 0, 10, 10, 15 } } },
     [K_PUNK] = { "MACARRA", "PUNK", BODY_NORMAL, HEAD_PUNK, 16, 0, 30, 16, 11, A_PUNCH, A_PUNCH2, 500,
-                 { { 0, SK, 12, 11, 3, 1, 0, 7, 8, SK, SK, 6, 0, 14, 14, 15 },
-                   { 0, SK, 14, 12, 4, 1, 0, 7, 8, SK, SK, 6, 0, 13, 13, 15 } } },
+                 { { 0, SK, 12, 11, 3, 9, 1, 7, 8, SK, SK, 6, 0, 14, 14, 15 },
+                   { 0, SK, 14, 12, 4, 9, 1, 7, 8, SK, SK, 6, 0, 13, 13, 15 } } },
     [K_RUNNER] = { "CORREDOR", "RUNNER", BODY_NORMAL, HEAD_CAP, 15, 0, 22, 30, 18, A_KICK, A_KICK, 600,
-                   { { 0, SK, 0, 10, 2, 4, 0, 15, 8, 10, 2, 10, 0, 9, 9, 15 },
-                     { 0, SK, 0, 13, 5, 1, 0, 15, 8, 13, 5, 13, 0, 10, 10, 15 } } },
+                   { { 0, SK, 0, 10, 2, 12, 4, 15, 8, 10, 2, 10, 0, 9, 9, 15 },
+                     { 0, SK, 0, 13, 5, 9, 1, 15, 8, 13, 5, 13, 0, 10, 10, 15 } } },
     [K_BRUTE] = { "ARMARIO", "BRUISER", BODY_FAT, HEAD_BALD, 17, 0, 55, 12, 9, A_SLAM, A_CHARGE, 1000,
-                  { { 0, SK, 2, 15, 7, 4, 0, 0, 8, SK, SK, 0, 0, 0, 0, 15 },
-                    { 0, SK, 0, 10, 2, 1, 0, 0, 8, SK, SK, 0, 0, 0, 0, 15 } } },
+                  { { 0, SK, 2, 15, 7, 12, 4, 0, 8, SK, SK, 0, 0, 0, 0, 15 },
+                    { 0, SK, 0, 10, 2, 9, 1, 0, 8, SK, SK, 0, 0, 0, 0, 15 } } },
     [K_BOSS1] = { "LLAVE", "WRENCH", BODY_FAT, HEAD_BANDANA, 20, 1, 100, 14, 10, A_SWING, A_CHARGE, 5000,
                   { { 0, SK, 0, 9, 1, 1, 0, 0, 8, SK, SK, 14, 0, 10, 10, 15 },
                     { 0, SK, 0, 9, 1, 1, 0, 0, 8, SK, SK, 14, 0, 10, 10, 15 } } },
     [K_BOSS2] = { "CADENAS", "CHAINS", BODY_NORMAL, HEAD_LONG, 20, 2, 120, 20, 13, A_SWING, A_FLURRY, 10000,
-                  { { 0, SK, 14, 1, 0, 3, 3, 7, 8, 1, 0, 14, 0, 0, 0, 15 },
-                    { 0, SK, 14, 1, 0, 3, 3, 7, 8, 1, 0, 14, 0, 0, 0, 15 } } },
+                  { { 0, SK, 14, 9, 1, 11, 3, 7, 8, 9, 1, 14, 0, 0, 0, 15 },
+                    { 0, SK, 14, 9, 1, 11, 3, 7, 8, 9, 1, 14, 0, 0, 0, 15 } } },
     [K_BOSS3] = { "EL JEFE", "THE BOSS", BODY_NORMAL, HEAD_BOSS, 22, 3, 140, 20, 13, A_SWING, A_FLURRY, 15000,
                   { { 0, SK, 7, 15, 7, 15, 7, 0, 8, 15, 7, 10, 0, 15, 15, 15 },
                     { 0, SK, 7, 15, 7, 15, 7, 0, 8, 15, 7, 10, 0, 15, 15, 15 } } },
@@ -355,7 +357,7 @@ static void hero_frame(fighter_t *p, int in)
             p->combo = 0;               /* la serie se acaba si se espera */
         if (dx)
             p->face_left = dx < 0;      /* se vuelve antes de pegar */
-        if ((edge & IN_B) && (in & IN_A) && p->hp > 10) {   /* los dos: la patada giratoria */
+        if ((edge & IN_SPIN) && p->hp > 10) {   /* la patada giratoria */
             start_attack(p, A_SPIN);
             p->hp = (int16_t)(p->hp - 6);
             sound_fx(FX_SWING);
@@ -542,7 +544,7 @@ static void foe_frame(fighter_t *e)
             if (e->t >= pre && e->t < pre + a->act) {
                 e->vx = e->face_left ? -VEL(44) : VEL(44);
                 strike(e, a->rmin, a->rmax, a->dmg, a->knock);
-                int sx = e->x / FX - cam;
+                int sx = screen_x(e->x / FX, e->y / FX);
                 if (e->hitmask || sx < 8 || sx > W - 8)
                     e->t = (int16_t)(pre + a->act);
             } else {
@@ -763,7 +765,10 @@ static void body_frame(fighter_t *f, int i)
         f->y = BAND_TOP * FX;
     if (f->y > BAND_BOTTOM * FX)
         f->y = BAND_BOTTOM * FX;
-    int lo = cam + (i == 0 ? 10 : -40), hi = cam + W - (i == 0 ? 10 : -40);
+    /* El jugador, dentro de la pantalla a su profundidad (con la perspectiva,
+     * delante cabe algo menos de mundo). */
+    int half = world_half(f->y / FX);
+    int lo = cam + W / 2 - half + (i == 0 ? 10 : -40), hi = cam + W / 2 + half - (i == 0 ? 10 : -40);
     if (f->x < lo * FX)
         f->x = lo * FX;
     if (f->x > hi * FX)
@@ -881,7 +886,7 @@ static void draw_fighter(const fighter_t *f, int blink)
     int pose = pose_of(f);
     const frame_t *fr = &frames[k->body][pose];
     int sc = k->scale, flip = f->face_left ? ZXV_FLIP_H : 0;
-    int sx = f->x / FX - cam, sy = f->y / FX - f->z / FX;
+    int sx = screen_x(f->x / FX, f->y / FX), sy = f->y / FX - f->z / FX;
     shadow(sx, f->y / FX, 22 * sc / 16);
     if (blink)
         return;
@@ -908,10 +913,12 @@ static void draw_fighter(const fighter_t *f, int blink)
         draw_weapon(f, fr, sx, sy, sc);
 }
 
+#define MAX_FURN    8                   /* las piezas del mobiliario a la vez en pantalla */
+
 void fight_draw(void)
 {
     /* Por profundidad: lo del fondo, antes. */
-    int order[MAX_F + MAX_ITEMS], key[MAX_F + MAX_ITEMS], n = 0;
+    int order[MAX_F + MAX_ITEMS + MAX_FURN], key[MAX_F + MAX_ITEMS + MAX_FURN], n = 0;
     for (int i = 0; i < MAX_F; i++)
         if (fighters[i].alive) {
             order[n] = i;
@@ -922,6 +929,16 @@ void fight_draw(void)
             order[n] = MAX_F + i;
             key[n++] = things[i].y - 2;
         }
+    /* El mobiliario de la calle (props.c), junto al bordillo. */
+    int fs = stage < 3 ? stage : 2, nf = 0;
+    for (int i = 0; i < furn_count[fs] && nf < MAX_FURN; i++) {
+        int sx = screen_x(furn_stage[fs][i].x, FURN_Y);
+        if (sx > -24 && sx < W + 24) {
+            order[n] = MAX_F + MAX_ITEMS + i;
+            key[n++] = FURN_Y * FX;
+            nf++;
+        }
+    }
     for (int a = 1; a < n; a++)         /* por inserción: son pocos */
         for (int b = a; b > 0 && key[b - 1] > key[b]; b--) {
             int t = key[b];
@@ -937,10 +954,15 @@ void fight_draw(void)
             const fighter_t *f = &fighters[i];
             int blink = (f->invuln && (frame & 4)) || (f->state == ST_DEAD && (f->t & 4));
             draw_fighter(f, blink);
+        } else if (i >= MAX_F + MAX_ITEMS) {
+            const street_prop *pr = &furn_stage[fs][i - MAX_F - MAX_ITEMS];
+            const zxv_bitmap *b = &furn_bmp[pr->kind];
+            zxv_gfx_blit(b, 0, 0, b->w, b->h, screen_x(pr->x, FURN_Y) - furn_foot[pr->kind], FURN_Y - b->h + 1,
+                         ZXV_BLIT_TRANSPARENT);
         } else {
             const item_t *t = &things[i - MAX_F];
             const sprite_t *s = &items[t->kind];
-            int sx = t->x / FX - cam, sy = t->y / FX;
+            int sx = screen_x(t->x / FX, t->y / FX), sy = t->y / FX;
             if (t->kind >= FOOD_APPLE)
                 shadow(sx, sy, s->w);
             draw_sprite(s, sx - s->w / 2, sy - t->z / FX - s->h + 1, 0, 0);
@@ -1007,7 +1029,7 @@ int autopilot(int go)
         ty = ey;
         int dx = ex - px, adx = dx < 0 ? -dx : dx, ady = ey > py ? ey - py : py - ey;
         if (left && right && p->hp > 30 && p->state <= ST_WALK && phase % F50(40) == 0)
-            return IN_A | IN_B;         /* rodeado: la patada giratoria */
+            return IN_SPIN;             /* rodeado: la patada giratoria */
         if (ady <= 3 && adx >= 6 && adx <= 24 && hittable(e)) {
             in |= side > 0 ? (p->face_left ? IN_RIGHT : 0) : (p->face_left ? 0 : IN_LEFT);
             if (phase & 1)

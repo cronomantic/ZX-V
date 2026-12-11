@@ -521,7 +521,7 @@ private slots:
         }
         QVERIFY(listen && reset);
         listen->click();
-        QVERIFY(heard.size() > 136 && !memcmp(heard.data(), "ZXVMUS01", 8));
+        QVERIFY(heard.size() > 144 && !memcmp(heard.data(), "ZXVMUS02", 8));
         QVERIFY(heard == d.convert());
         /* Los ajustes junto al MIDI. */
         QTemporaryDir dir;

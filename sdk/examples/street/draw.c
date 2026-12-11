@@ -318,8 +318,33 @@ void canvas_end(void)
     zxv_gfx_clip(0, 0, W, H);
 }
 
+#ifdef STREET_SHEET
+/* Para revisar los dibujos en el PC (dev/sprites3d/street_sheet.py): cada
+ * sprite que se prepara, tal cual, en sheet.bin de la tarjeta: x e y en el
+ * lienzo, ancho, alto y un byte por píxel. */
+static void sheet_dump(int x, int y, int w, int h)
+{
+    static int first = 1;
+    int f = zxv_file_open("sheet.bin", ZXV_O_WRITE | ZXV_O_CREATE | (first ? ZXV_O_TRUNC : ZXV_O_APPEND));
+    first = 0;
+    if (f < 0)
+        return;
+    uint8_t row[66] = { (uint8_t)x, (uint8_t)y, (uint8_t)w, (uint8_t)h };
+    zxv_file_write(f, row, 4);
+    for (int yy = 0; yy < h; yy++) {
+        for (int xx = 0; xx < w; xx++)
+            row[xx] = (uint8_t)canvas_get(x + xx, y + yy);
+        zxv_file_write(f, row, (uint32_t)w);
+    }
+    zxv_file_close(f);
+}
+#endif
+
 sprite_t canvas_sprite(int x, int y, int w, int h)
 {
+#ifdef STREET_SHEET
+    sheet_dump(x, y, w, h);
+#endif
     sprite_t s = { 0, (uint8_t)w, (uint8_t)h };
     uint32_t bytes = zxv_spr_prepare(&canvas_bmp, x, y, w, h, 0);
     if (bytes && pool_used + (bytes + 3) / 4 <= sizeof(pool) / 4) {

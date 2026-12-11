@@ -150,7 +150,7 @@ static int blip_count, track_t, track_period;
 #define MAP_HUGE    10000               /* las piezas así de grandes no cuentan */
 /* La partida (la que se guarda, D117): dónde está y lo que lleva, las
  * criaturas destruidas y los objetos cogidos de cada zona (gone) y lo que se
- * ha visto de su mapa (seen). En una estructura para que zxv_save la escriba
+ * ha visto de su mapa (seen). En una estructura para que zxv_save_write la escriba
  * de una vez, sin copiarla. */
 typedef struct {
     uint16_t got;
@@ -216,9 +216,9 @@ void *memset(void *s, int c, size_t n);              /* los de zxvlib.c */
 void *memcpy(void *d, const void *s, size_t n);
 int memcmp(const void *a, const void *b, size_t n);
 
-/* Con zxv_save (D117): si se va la luz mientras se guarda, se queda la de
+/* Con zxv_save_write (D117): si se va la luz mientras se guarda, se queda la de
  * antes, en SAVE_FILE o, si se iba justo al cambiar una por otra, en
- * SAVE_FILE~ (zxv_load la busca ahí). La versión de los datos sigue a la del
+ * SAVE_FILE~ (zxv_save_read la busca ahí). La versión de los datos sigue a la del
  * formato de antes, el «GSV4» (cabecera y tablas tal cual, sin
  * comprobación), que se sigue leyendo. */
 #define SAVE_FILE   "SD:gonesilent.sav"
@@ -239,7 +239,7 @@ static int title_pick;                  /* en el título: 0 continuarla, 1 parti
 
 static int save_exists(void)
 {
-    zxv_dirent_t e;
+    zxv_dirent e;
     return zxv_file_stat(SAVE_FILE, &e) == ZXV_OK || zxv_file_stat(SAVE_TMP, &e) == ZXV_OK;
 }
 
@@ -501,7 +501,7 @@ static int game_save(void)
     prog.energy = energy;
     prog.yaw = yaw;
     prog.storm_clock = storm_clock;
-    saved = zxv_save(SAVE_FILE, SAVE_VERSION, &prog, sizeof prog) == ZXV_OK;
+    saved = zxv_save_write(SAVE_FILE, SAVE_VERSION, &prog, sizeof prog) == ZXV_OK;
     return saved;
 }
 
@@ -533,7 +533,7 @@ static int game_load_old(void)
 /* La guardada, en el punto de recarga donde se guardó; 0 si no se puede leer. */
 static int game_load(void)
 {
-    int ok = zxv_load(SAVE_FILE, SAVE_VERSION, &prog, sizeof prog) == ZXV_OK || game_load_old();
+    int ok = zxv_save_read(SAVE_FILE, SAVE_VERSION, &prog, sizeof prog) == ZXV_OK || game_load_old();
     if (!ok || prog.zone >= zone_count) {
         memset(&prog, 0, sizeof prog);  /* lo que se leyera a medias, fuera: partida nueva */
         return 0;
@@ -1284,7 +1284,7 @@ enum { IN_FWD = 1, IN_BACK = 2, IN_LEFT = 4, IN_RIGHT = 8, IN_SLEFT = 16, IN_SRI
        IN_USE = 4096, IN_ITEMS = 8192, IN_MAP = 16384, IN_HELP = 32768 };
 
 /* Las teclas y los botones de cada acción (zxv_input.h), en el orden de
- * sus bits: las dieciséis que admite la biblioteca. */
+ * sus bits: dieciséis (la biblioteca admite 32). */
 static const zxv_input_map keys = {
     .keys = {
         { 0x14, 0x52 },                 /* IN_FWD: Q, cursor arriba */
@@ -1304,8 +1304,11 @@ static const zxv_input_map keys = {
         { 0x10 },                       /* IN_MAP: M */
         { 0x0B },                       /* IN_HELP: H */
     },
-    .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, 0, 0, 0, 0, 0, 0, 0, ZXV_JOY_FIRE1,
-             ZXV_JOY_FIRE2 },
+    /* Con el mando, L y R van de lado, Select hace de Esc, el botón 3 abre el
+     * mapa y el 4 lo que llevas (D229). Mirar arriba y abajo, la ayuda y el
+     * modo de vídeo, con el teclado. */
+    .joy = { ZXV_JOY_UP, ZXV_JOY_DOWN, ZXV_JOY_LEFT, ZXV_JOY_RIGHT, ZXV_JOY_L, ZXV_JOY_R, 0, 0, 0, 0,
+             ZXV_JOY_SELECT, ZXV_JOY_FIRE1, ZXV_JOY_FIRE2, ZXV_JOY_FIRE4, ZXV_JOY_FIRE3 },
     .pad = 0,
 };
 
@@ -1905,14 +1908,18 @@ static void overlay(const camera_t *cam)
                      "ESPACIO: DISPARAR   INTRO O U: USAR\n"
                      "I: OBJETOS   M: MAPA   H: ESTA AYUDA\n"
                      "TAB: MODO DE VÍDEO   ESC: SALIR\n"
-                     "MANDO: BOTÓN 1 DISPARA, BOTÓN 2 USA",
+                     "MANDO: BOTÓN 1 DISPARA, BOTÓN 2 USA\n"
+                     "L R: DE LADO  3: MAPA  4: OBJETOS\n"
+                     "SELECT: SALIR",
                      "HELP\n\n"
                      "Q A O P, ARROWS: WALK AND TURN\n"
                      "Z X: SIDESTEP   W S C: LOOK\n"
                      "SPACE: FIRE   ENTER OR U: USE\n"
                      "I: ITEMS   M: MAP   H: THIS HELP\n"
                      "TAB: VIDEO MODE   ESC: QUIT\n"
-                     "JOYSTICK: BUTTON 1 FIRES, BUTTON 2 USES"));
+                     "JOYSTICK: BUTTON 1 FIRES, BUTTON 2 USES\n"
+                     "L R: SIDESTEP  3: MAP  4: ITEMS\n"
+                     "SELECT: QUIT"));
     else if (panel == P_TITLE)
         title_draw();
     else if (panel == P_INTRO)

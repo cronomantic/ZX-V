@@ -19,21 +19,22 @@ También está en el disco ROM de la máquina: `LOAD "ROM:chess"`.
 | Acción | Teclado | Mando |
 | --- | --- | --- |
 | Mover el cursor | cursores o WASD | cruceta |
-| Elegir pieza / mover | Intro o Espacio | FIRE1 |
+| Elegir pieza / mover | Enter o Espacio | FIRE1 |
 | Anular la elección | Esc o Retroceso | FIRE2 |
 | Deshacer (también la respuesta de la máquina) | U | SELECT |
 | Nueva partida (pide pulsar N otra vez) | N | |
 | Menú | M | START |
 
-En el menú: arriba/abajo eligen y llegan a los dos selectores, Intro empieza y
-Esc (o la opción Salir) vuelve al BASIC. La penúltima fila, en magenta, es el
-selector de **nivel**: izquierda/derecha (o Intro, cuando está enfocado) cambian
+En el menú: arriba/abajo eligen y llegan a los dos selectores, Enter empieza y
+Esc (o FIRE2) vuelve a la partida empezada, si la hay, o al BASIC (también la
+opción Salir). La penúltima fila, en magenta, es el
+selector de **nivel**: izquierda/derecha (o Enter, cuando está enfocado) cambian
 el nivel. La última, en cian, es el selector de **tablero**: izquierda/derecha
-cambian el tablero (Intro pasa al siguiente). Con el teclado, el selector
+cambian el tablero (Enter pasa al siguiente). Con el teclado, el selector
 enfocado muestra un `>`; si es el ratón el que lo enfoca al pasar por encima, se
 resalta sin `>`.
 Al coronar un peón aparece una rejilla de 2 x 2
-con dama, torre, alfil y caballo: se elige con los cursores e Intro.
+con dama, torre, alfil y caballo: se elige con los cursores y Enter.
 
 ## Ratón
 
@@ -46,7 +47,7 @@ teclado o al mando; se puede alternar cuando se quiera.
 | Menú: botón izquierdo | elige la opción (empezar, continuar o salir) |
 | Menú: clic en `<` / `>` (o la rueda) del selector de nivel o del de tablero | baja / sube el nivel o cambia el tablero |
 | Partida: mover | el cursor sigue al puntero |
-| Partida: botón izquierdo sobre el tablero | elige pieza y mueve (como Intro) |
+| Partida: botón izquierdo sobre el tablero | elige pieza y mueve (como Enter) |
 | Partida: botón derecho | anula la elección (como Esc) |
 | Partida: clic en `U atras`, `N nueva` o `M menu` (filas de texto 18, 20 y 22 del panel) | hace lo mismo que esa tecla; la primera letra va siempre en rojo y el resto se pone amarillo al pasar el puntero, como la opción marcada del menú principal |
 | Coronación: clic en la pieza de la rejilla | corona con ella |

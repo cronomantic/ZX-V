@@ -197,7 +197,11 @@ static void align4(buf_t *o)
 
 static void put_cell(buf_t *o, const zxms_cell_t *c)
 {
-    put8(o, 0x80 | (c->has & 0x7F));
+    int has = c->has & 0x7F;
+    for (int k = 0; k < 2; k++)
+        if (zxm_fx_byte(c->fx[k]) < 0)
+            has &= ~(ZXM_C_FX1 << k);
+    put8(o, 0x80u | (unsigned)has);
     if (c->has & ZXM_C_NOTE)
         put8(o, c->note);
     if (c->has & ZXM_C_INS)
@@ -211,8 +215,8 @@ static void put_cell(buf_t *o, const zxms_cell_t *c)
         put16(o, c->env_period);
     }
     for (int k = 0; k < 2; k++)
-        if (c->has & (ZXM_C_FX1 << k)) {
-            put8(o, c->fx[k]);
+        if (has & (ZXM_C_FX1 << k)) {
+            put8(o, (unsigned)zxm_fx_byte(c->fx[k]));
             put(o, c->fxp[k], (size_t)zxm_fx_len(c->fx[k]));
         }
 }
@@ -355,6 +359,8 @@ uint8_t *zxms_save(const zxms_t *s, size_t *size)
     h[ZXM_H_SAMPLES] = (uint8_t)s->n_samples;
     h[ZXM_H_AY2] = (uint8_t)(s->ay2 >= 0 ? s->ay2 : (s->ay_table & 3) | (s->flags & 0x70));
     memcpy(h + ZXM_H_PAN, s->pan, 12);
+    h[ZXM_H_SIZE] = (uint8_t)ZXM_HEADER;
+    h[ZXM_H_SIZE + 1] = (uint8_t)(ZXM_HEADER >> 8);
     put(&o, h, sizeof h);
 
     uint32_t off[8] = { 0 };
@@ -444,7 +450,7 @@ static int load_blob(const rd_t *r, size_t table, int i, int line, zxms_blob_t *
 }
 
 /* Un patrón desde at: sus casillas, en p (con rows filas ya puestas). */
-static int load_pattern(const rd_t *r, size_t at, zxms_pattern_t *p)
+static int load_pattern(const rd_t *r, size_t at, zxms_pattern_t *p, int v01)
 {
     if (!rd_ok(r, at, 3))
         return -1;
@@ -480,10 +486,17 @@ static int load_pattern(const rd_t *r, size_t at, zxms_pattern_t *p)
         }
         for (int k = 0; k < 2; k++)
             if (c->has & (ZXM_C_FX1 << k)) {
-                c->fx[k] = (uint8_t)rd8(r, q++);
-                int len = zxm_fx_len(c->fx[k]);
-                for (int i = 0; i < len; i++)
-                    c->fxp[k][i] = (uint8_t)rd8(r, q++);
+                /* ZXVMUS01: la letra; 02: el byte con el número y la longitud
+                 * (uno que no se conoce, fuera). */
+                int b = (int)rd8(r, q++), len = v01 ? zxm_fx_len(b) : ZXM_FX_PARAM(b);
+                c->fx[k] = (uint8_t)(v01 ? b : zxm_fx_code(b));
+                for (int i = 0; i < len; i++) {
+                    uint8_t v = (uint8_t)rd8(r, q++);
+                    if (i < 3)
+                        c->fxp[k][i] = v;
+                }
+                if (!c->fx[k])
+                    c->has &= (uint8_t)~(ZXM_C_FX1 << k);
             }
         if (!rd_ok(r, q, 0))
             return -1;
@@ -495,7 +508,10 @@ int zxms_load(zxms_t *s, const uint8_t *m, size_t n)
 {
     zxms_init(s);
     rd_t r = { m, n };
-    if (n < ZXM_HEADER || memcmp(m, ZXM_MAGIC, 8))
+    /* ZXVMUS02, o la ZXVMUS01 de la 0.13.0 (D221). */
+    int v01 = n >= ZXM_HEADER_01 && !memcmp(m, ZXM_MAGIC_01, 8);
+    if (!v01 && (n < ZXM_HEADER || memcmp(m, ZXM_MAGIC, 8) || rd16(&r, ZXM_H_SIZE) < ZXM_HEADER ||
+                 (m[ZXM_H_REQUIRED] & ~ZXM_R_KNOWN)))
         return -1;
     for (int i = 0; i < 32; i++) {
         s->title[i] = (char)m[ZXM_H_TITLE + i];
@@ -548,7 +564,7 @@ int zxms_load(zxms_t *s, const uint8_t *m, size_t n)
     for (int i = 0; !bad && i < npat; i++) {
         s->npat = i + 1;
         s->pat[i].rows = rows[i];
-        bad = load_pattern(&r, rd32(&r, off[ZXM_O_PATTERNS] + 4u * (unsigned)i), &s->pat[i]);
+        bad = load_pattern(&r, rd32(&r, off[ZXM_O_PATTERNS] + 4u * (unsigned)i), &s->pat[i], v01);
     }
     free(rows);
     if (bad)

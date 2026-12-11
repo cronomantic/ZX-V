@@ -5,8 +5,13 @@
     python build.py [ZXBC]      compila petitsoccer.zxv y apunta sus huellas
     python build.py --check     comprueba que petitsoccer.zxv es el de las fuentes
 
-ZXBC es zxbc (o zxbc.py) de la rama zxv del fork de ZX Basic, v1.19.0-zxv.6 o
-posterior (--embed); sin él, la variable ZXBC o zxbc en el PATH.
+ZXBC es zxbc (o zxbc.py) de la rama zxv del fork de ZX Basic, v1.19.0-zxv.10 o
+posterior (--embed y --stack); sin él, la variable ZXBC o zxbc en el PATH.
+
+--stack 16384: el juego usa unos 4,3 KB de pila en un partido entero (medido
+con la RAM que sigue a 0xA5) y le hace falta montón para los sprites y las
+cadenas; con los 32 KB de pila de siempre le quedaban unos 2 KB de montón
+(ZX-V D230).
 
 El .zxv va en el repositorio porque la CI no tiene zxbc (necesita Python 3.14):
 el disco ROM y los paquetes lo copian tal cual. petitsoccer.sha256 apunta las
@@ -61,7 +66,7 @@ def check():
 
 def build(zxbc):
     cmd = [zxbc] if not zxbc.endswith('.py') else [sys.executable, zxbc]
-    cmd += ['--arch', 'zxv', '--embed', 'petitsoccer.pt3', '--embed', 'petitsoccer.afb',
+    cmd += ['--arch', 'zxv', '--stack', '16384', '--embed', 'petitsoccer.pt3', '--embed', 'petitsoccer.afb',
             '-o', OUTPUT, 'petitsoccer.bas']
     r = subprocess.run(cmd, cwd=HERE)
     if r.returncode:

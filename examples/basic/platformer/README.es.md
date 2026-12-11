@@ -35,7 +35,7 @@ parte: `LOAD "platformer"` lo carga y `RUN` lo arranca.
 | Teclas | Mando |
 |---|---|
 | O, P o cursores: andar | Izquierda y derecha |
-| Q, espacio o cursor arriba: saltar | Arriba o fuego |
+| Q, espacio o cursor arriba: saltar | Botón 1 (arriba no, para no saltar al andar en diagonal) |
 
 ## Cómo está hecho
 

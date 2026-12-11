@@ -95,7 +95,7 @@ static sprite_t load_sprite(int num)
 {
     sprite_t s = { 0, 0, 0 };
     zxv_bitmap b;
-    if (zxv_gfxf_sprite(&gfx, num, &b, BG_MEM, BG_ROOM) - 1 >= BG_ROOM) {
+    if (zxv_gfxfile_sprite(&gfx, num, &b, BG_MEM, BG_ROOM) - 1 >= BG_ROOM) {
         must_fit();
         return s;
     }
@@ -121,7 +121,7 @@ void art_background(int theme)
     uint8_t *at = BG_MEM;
     for (int i = 0; i < 3; i++) {
         zxv_bitmap *b = layers[i];
-        uint32_t need = zxv_gfxf_sprite(&gfx, SPR_BACKGROUND + theme * 3 + i, b, at,
+        uint32_t need = zxv_gfxfile_sprite(&gfx, SPR_BACKGROUND + theme * 3 + i, b, at,
                                         (uint32_t)(BG_MEM + BG_ROOM - at));
         if (!need || at + need > BG_MEM + BG_ROOM || b->w < W) {
             must_fit();
@@ -144,7 +144,7 @@ void art_init(void)
     builtin = n < 0;
     if (n < 0)
         n = (int)(route128_gfx_end - route128_gfx);
-    if (!zxv_gfxf_open(&gfx, route128_gfx, (uint32_t)n))
+    if (!zxv_gfxfile_open(&gfx, route128_gfx, (uint32_t)n))
         zxv_report_error(0, T("route128.gfx no vale", "route128.gfx is not valid"));
 
     static const struct { uint16_t w; uint8_t solid, mirror; } info[OBJ_COUNT] = {

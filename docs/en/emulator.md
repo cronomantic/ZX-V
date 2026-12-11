@@ -50,6 +50,7 @@ time.
 | EXT: drive | The folder that serves the `EXT:` drive: a folder or none (no server); and open that folder on your PC ([see below](#the-ext-drive)) |
 | Save screenshot (Alt+S) | Save the screen as a PNG in your *Pictures/ZX-V* folder |
 | Record sound... | Record everything the machine plays to a `.wav` file, until you choose the item again to stop |
+| Record video... (Alt+W) | Record the screen with its border and the sound to a `.webm` video, until you choose the item again to stop ([see below](#screenshots-sound-and-video)) |
 | Quit (Alt+Q) | Close the emulator |
 
 **Machine**
@@ -132,6 +133,7 @@ Alt on its own does not open the menu bar.
 | Alt+R | Full reset |
 | Alt+P | Pause or continue |
 | Alt+S | Save a screenshot |
+| Alt+W | Record video, or stop |
 | Alt+Enter | Full screen |
 | Alt+D | The debugger |
 | Alt+B | [The BASIC debugger](#the-basic-debugger) (in `zxv-sdl` and the web version, Alt+B changes the border) |
@@ -287,15 +289,20 @@ its banks give `ZXV_E_CHANGED` (it has to be loaded again). The emulator's
 settings are not saved in it either, nor is the key click: it stays as you have
 it now.
 
-### Screenshots and sound
+### Screenshots, sound and video
 
 - **Alt+S** (File > Save screenshot) saves the screen as you see it, with the
   border from **View > Border**, as `zxv-DATE-TIME.png` in *Pictures/ZX-V*.
 - **File > Record sound...** records everything the machine plays to a WAV file
   (48 kHz, stereo, 16 bits) until you stop it.
 
-There is no video recording; to capture video, use a screen recorder on your
-PC.
+- **Alt+W** (File > Record video...) records the screen with its border
+  (640 × 480, at 60 frames per second) and the sound to a WebM video (VP9 and
+  Opus) until you stop it: for a game's videos, on a website, on itch.io or
+  on YouTube. The picture comes out sharp, without the window's filter or
+  size. A minute of play takes about 5 MB. Since 1.0; `zxv-sdl` does it with
+  Alt+W and `zxv-cli` with `--video` (below), the best for a video made with
+  a script: it always comes out the same.
 
 ### Speed
 
@@ -337,6 +344,7 @@ mouse as in `zxv`, and you control the emulator with these keys:
 |---|---|
 | Alt+Enter | Full screen |
 | Alt+S | Save a screenshot (`zxv-NNNN.bmp`, in the current folder) |
+| Alt+W | Start recording video (`zxv-NNNN.webm`, in the current folder) or stop it |
 | Alt+R | Full reset |
 | Alt+I, Alt+U | Save a snapshot (in `zxv.zxvs`, or the last one opened); go back to it |
 | Alt+P, Alt+N, Alt+F | Pause or continue; one instruction; to the end of the frame |
@@ -352,8 +360,9 @@ messages use your system's language.
 
 ## Command-line options
 
-`zxv`, `zxv-sdl` and `zxv-cli` accept the same options (and `zxv-cli --help`
-lists them all). These are the ones you are most likely to use:
+`zxv`, `zxv-sdl` and `zxv-cli` accept the same options (`--help` lists them
+all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
+`zxv` and `zxv-sdl`). These are the ones you are most likely to use:
 
 | Option | What it does |
 |---|---|
@@ -378,8 +387,9 @@ lists them all). These are the ones you are most likely to use:
 | `--screenshot F.bmp` | Save the screen at the end: the one of the last frame of `--frames`, even if what `--type` types (and its `{WAIT}`) ends earlier. For another moment, `--shots` with `--shots-from` |
 | `--shots PREFIX` | Save the screen of every frame, `PREFIX00001.bmp`, `PREFIX00002.bmp`... (`zxv-cli`): the frames of an animation. With `--shots-every N`, only one of every N frames; with `--shots-from N`, from frame N on |
 | `--wav F.wav` | Record the sound to a WAV file |
+| `--video F.webm` | Record the screen with its border and the sound to a WebM video, from the start (in `zxv-cli`, until `--frames`). Since 1.0 |
 | `--strict` | Strict mode: warn about anything the real machine would not allow |
-| `--version` | Print the ZX-V version (`ZX-V 0.13.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
+| `--version` | Print the ZX-V version (`ZX-V 1.0.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
 
 The rest (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) are for programmers:
@@ -429,7 +439,9 @@ game.bas:30:1: warning: repeated line number: LOAD keeps the last one
 Each problem gives the file line and the column (in characters), like
 compilers do, so editors understand it. `--lang en` or `--lang es` picks
 the language of the reports (otherwise, the system's), and `--json` gives
-it as JSON. It exits with 0 if there are no errors and with 1 if there are.
+it as JSON. It exits with 0 if there are no errors, with 1 if there are,
+and with 2 if it could not read the file or the options are wrong.
+`--version` prints the version and exits.
 
 It only looks at the syntax of each line: the errors that come up when the
 program runs (a variable that does not exist, a `NEXT` without `FOR`...)

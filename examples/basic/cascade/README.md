@@ -35,7 +35,7 @@ It is also on the machine's ROM disk: `LOAD "ROM:cascade"`, then `RUN`.
 | Up arrow, Q or Space | Rotate clockwise |
 | Z | Rotate anticlockwise |
 | Down arrow or A | Drop faster |
-| Joystick | The d-pad moves and drops, up and button 1 rotate clockwise, button 2 anticlockwise; any button starts the game on the title screen |
+| Joystick | The d-pad moves and drops (up does nothing, so a diagonal does not rotate the pair), button 1 rotates clockwise, button 2 anticlockwise; any button starts the game on the title screen |
 | M | Music on and off |
 | Space or Enter | Starts the game on the title screen |
 | Esc | Stops the program (BREAK) |

@@ -52,7 +52,7 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("zxv-link-gui"));
-    app.setApplicationVersion(QStringLiteral(ZXV_VERSION));
+    app.setApplicationVersion(QStringLiteral(ZXV_RELEASE));
     app.setOrganizationName(QStringLiteral("ZX-V"));
 
     QCommandLineParser args;

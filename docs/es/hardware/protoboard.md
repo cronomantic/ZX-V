@@ -215,7 +215,7 @@ alargador USB cortado):
 
 D+ y D− van directos a la Pico, o por una resistencia de 22 Ω cada uno (la
 placa las lleva); no hacen falta más resistencias. Enchufa un teclado, o un hub
-con el teclado, un ratón y uno o dos mandos.
+con el teclado, un ratón y hasta cuatro mandos.
 
 ## El reloj (opcional)
 

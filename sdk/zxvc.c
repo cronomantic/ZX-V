@@ -130,7 +130,7 @@ int open(const char *path, int flags, ...)
     if (flags & O_APPEND)
         f |= ZXV_O_APPEND;
     if ((flags & O_EXCL) && (flags & O_CREAT)) {
-        zxv_dirent_t e;
+        zxv_dirent e;
         if (zxv_file_stat(path, &e) == ZXV_OK)
             return fail(ZXV_E_EXIST);
     }
@@ -192,7 +192,7 @@ int mkdir(const char *path, mode_t mode)
     return api(zxv_dir_make(path)) < 0 ? -1 : 0;
 }
 
-static void fill_stat(const zxv_dirent_t *e, struct stat *st)
+static void fill_stat(const zxv_dirent *e, struct stat *st)
 {
     memset(st, 0, sizeof(*st));
     st->st_size = (off_t)e->size;
@@ -202,7 +202,7 @@ static void fill_stat(const zxv_dirent_t *e, struct stat *st)
 
 int stat(const char *path, struct stat *st)
 {
-    zxv_dirent_t e;
+    zxv_dirent e;
     int r = zxv_file_stat(path, &e);
     if (r < 0)
         return fail(r);
@@ -280,7 +280,7 @@ DIR *opendir(const char *path)
 
 struct dirent *readdir(DIR *d)
 {
-    zxv_dirent_t e;
+    zxv_dirent e;
     if (d->handle < 0 && (d->handle = zxv_dir_open(d->path)) < 0) {
         fail(d->handle);
         return NULL;
@@ -330,9 +330,9 @@ static int32_t days_from_civil(int y, unsigned m, unsigned d)
 int gettimeofday(struct timeval *tv, void *tz)
 {
     (void)tz;
-    zxv_clock_t c;
+    zxv_clock c;
     if (zxv_clock_get(&c) != ZXV_OK)
-        c = (zxv_clock_t){ 2026, 1, 1, 0, 0, 0, 4 };
+        c = (zxv_clock){ 2026, 1, 1, 0, 0, 0, 4 };
     tv->tv_sec = (time_t)days_from_civil(c.year, c.month, c.day) * 86400 + c.hour * 3600 + c.min * 60 + c.sec;
     tv->tv_usec = 0;
     return 0;

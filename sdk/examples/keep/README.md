@@ -39,7 +39,7 @@ It is also on the machine's ROM disk: `LOAD "ROM:keep"`.
   hearts.
 - **The sage** at the entrance gives advice, and whatever blocks the way (a
   locked door, the spikes, the brambles) is explained the first time.
-- **Records** in `SD:keep.sav`, with the `zxv_save` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:keep.txt` of earlier versions) (on the card, even when the game is loaded
+- **Records** in `SD:keep.sav`, with the `zxv_save.h` library (if the power goes off halfway, the previous one stays; without a `.sav`, it reads the `SD:keep.txt` of earlier versions) (on the card, even when the game is loaded
   from `ROM:`): the fastest win and the most gold.
 - **Demo:** leave the title screen alone for 12 seconds and a pilot plays by
   itself.
@@ -53,7 +53,7 @@ It is also on the machine's ROM disk: `LOAD "ROM:keep"`.
 | Z | Button 2 | Drink a potion |
 | Enter | Start | Pause (with the game time) |
 | S | | Music on or off |
-| Esc | | Back to the title; on the title, back to BASIC |
+| Esc | Select | Back to the title; on the title, back to BASIC |
 
 ## Make it yours
 
@@ -149,6 +149,7 @@ and 15 the spikes. They play on the second AY, and the music on the first.
 | File | |
 |---|---|
 | `keep.h` | What the parts share: sizes, tiles, markers, actors and sound |
+| `logo.c`, `logo.h` | The title logo, made with [`ttf2gfx.py`](../../../docs/en/sdk/graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy) and the Cinzel Decorative font in [`logo/`](logo) (OFL licence); to remake it, `make logos` in `sdk/` |
 | `video.c` | The screen: double buffer, text with the font in `keep.gfx`, sprites and boxes |
 | `art.c` | The graphics in `keep.gfx` (with `zxv_gfxfile.h`), prepared for the engine |
 | `world.c` | The floor: its map, what can be walked on, the doors and the markers |

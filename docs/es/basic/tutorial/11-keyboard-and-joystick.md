@@ -144,9 +144,10 @@ Para manejar un juego con el teclado y con el mando, júntalos con `OR`:
 `IF KEY 9 OR FN b(j,0) THEN ...`. En el emulador, los mandos que conectas al
 PC, hasta cuatro, son los mandos 0 a 3, en el orden en que los conectas.
 
-**Si conoces el Spectrum:** el mando también se ve como las teclas de los
-números, como hacía el interfaz de Sinclair (6 izquierda, 7 derecha, 8 abajo,
-9 arriba, 0 disparo), así que los programas antiguos que leen el teclado con
+**Si conoces el Spectrum:** el primer mando también se ve como las teclas de
+los números, como hacía el interfaz de Sinclair (6 izquierda, 7 derecha,
+8 abajo, 9 arriba, 0 disparo), y el segundo como las de 1 a 5
+([`JOY n, modo`](../reference.md#joy) lo cambia), así que los programas antiguos que leen el teclado con
 `INKEY$` o `IN` se pueden jugar con él. `KEY` solo ve el teclado de verdad.
 El ratón se lee con `MOUSE`; mira la referencia.
 

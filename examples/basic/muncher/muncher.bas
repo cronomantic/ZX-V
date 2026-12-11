@@ -49,7 +49,7 @@
 640 IF ee=4 THEN IF c=15 AND r=8 THEN LET e(i)=5: LET d(i)=1: END PROC
 650 LET c=c+3: LET r=r+1: LET dd=o(d(i)): LET n=0
 660 IF ee=2 AND (z(i) OR (i=4 AND RND<.35)) THEN
-670 REM Asustado (o Chispa, a veces): un camino cualquiera, sin dar la vuelta
+670 REM Asustado (o Greeny, a veces): un camino cualquiera, sin dar la vuelta
 680 LET k=INT (RND*4)
 690 FOR l=1 TO 4
 700 LET ww=1+k-4*INT (k/4): LET k=k+1
@@ -470,10 +470,10 @@
 9080 REM Donde empieza cada perseguidor: x, y, direccion y estado
 9090 @casa: DATA 124,64,2,2,124,88,4,0,108,88,3,0,140,88,3,0
 9100 REM Sus nombres, su color y lo que hacen
-9110 @nombres: DATA "RUFO",2,"TE PERSIGUE","CHASES YOU"
+9110 @nombres: DATA "REDDY",2,"TE PERSIGUE","CHASES YOU"
 9120 DATA "LILA",3,"TE CORTA EL PASO","CUTS YOU OFF"
-9130 DATA "NIEBLA",5,"VIGILA SU RINCON","GUARDS HER CORNER"
-9140 DATA "CHISPA",4,"VA A SU AIRE","WANDERS ABOUT"
+9130 DATA "BLUEY",5,"VIGILA SU RINCON","GUARDS HER CORNER"
+9140 DATA "GREENPY",4,"VA A SU AIRE","WANDERS ABOUT"
 9200 REM El laberinto: # pared, . punto, o pildora, = puerta, h casa, espacio pasillo
 9210 @laberinto: DATA "################","#..............#","#.###.######.#.#","#o###.######.#.#"
 9220 DATA "#...............","#.###.##.#######","#.....##......##","#####.###.###.##"

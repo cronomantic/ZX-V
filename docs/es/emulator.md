@@ -50,6 +50,7 @@ para la próxima vez.
 | Unidad EXT: | La carpeta que sirve la unidad `EXT:`: una carpeta o ninguna (sin servidor); y abre esa carpeta en el PC ([ver abajo](#la-unidad-ext)) |
 | Guardar la imagen (Alt+S) | Guarda la pantalla en PNG, en tu carpeta *Imágenes/ZX-V* |
 | Grabar el sonido... | Graba todo lo que suena en un fichero `.wav`, hasta que vuelves a elegir la opción para parar |
+| Grabar vídeo... (Alt+W) | Graba la pantalla con su borde y el sonido en un vídeo `.webm`, hasta que vuelves a elegir la opción para parar ([ver abajo](#capturas-sonido-y-vídeo)) |
 | Salir (Alt+Q) | Cierra el emulador |
 
 **Máquina**
@@ -62,7 +63,7 @@ para la próxima vez.
 | Pegar texto (Alt+V) | Teclea en la máquina el texto del portapapeles, como si lo escribieras tú |
 
 **Ver**: el tamaño de la ventana (x1 es 640 × 480, hasta x4), el borde, el
-escalado, la pantalla completa (Alt+Intro, sin menús) y la barra de estado. El borde es
+escalado, la pantalla completa (Alt+Enter, sin menús) y la barra de estado. El borde es
 lo que rodea el área de 512 × 384 en la que se dibuja: **Completo** enseña lo
 que la máquina de verdad manda a la pantalla (640 × 480), **Pequeño**
 (576 × 432) lo recorta y **Sin borde** deja solo el área de dibujo. Se recuerda para la próxima vez. **Escalado** dice cómo llena la
@@ -108,7 +109,7 @@ teclas del PC:
 
 | Tecla | En ZX-V |
 |---|---|
-| Intro | Guarda la línea o ejecuta una orden |
+| Enter | Guarda la línea o ejecuta una orden |
 | Esc | **BREAK**: para el programa en marcha. En el editor, deshace los cambios de la línea |
 | Tab | **EDIT**: el menú de opciones del editor |
 | Flechas, Inicio, Fin, RePág, AvPág, Ctrl+←/→ | Se mueven por el listado |
@@ -132,7 +133,8 @@ tecla Alt sola no abre la barra de menús.
 | Alt+R | Reinicio completo |
 | Alt+P | Parar o seguir |
 | Alt+S | Guardar la imagen |
-| Alt+Intro | Pantalla completa |
+| Alt+W | Grabar vídeo, o parar |
+| Alt+Enter | Pantalla completa |
 | Alt+D | El depurador |
 | Alt+B | [El depurador del BASIC](#el-depurador-del-basic) (en `zxv-sdl` y en la versión web, Alt+B cambia el borde) |
 | Alt+N, Alt+F | Una instrucción; hasta el final del frame |
@@ -290,7 +292,7 @@ programa lo encuentra cerrado; si lo has recompilado entre medias, sus bancos
 dan `ZXV_E_CHANGED` (hay que volver a cargarlo). Tampoco guarda los ajustes del
 emulador, ni el clic de las teclas: se queda como lo tengas ahora.
 
-### Capturas y sonido
+### Capturas, sonido y vídeo
 
 - **Alt+S** (Archivo > Guardar la imagen) guarda la pantalla tal como se ve,
   con el borde de **Ver > Borde**, en `zxv-FECHA-HORA.png` dentro de
@@ -298,7 +300,13 @@ emulador, ni el clic de las teclas: se queda como lo tengas ahora.
 - **Archivo > Grabar el sonido...** graba todo lo que suena en un fichero WAV
   (48 kHz, estéreo, 16 bits) hasta que lo paras.
 
-No se graba vídeo; para eso, usa un programa de grabación de pantalla en tu PC.
+- **Alt+W** (Archivo > Grabar vídeo...) graba la pantalla con su borde
+  (640 × 480, a 60 imágenes por segundo) y el sonido en un vídeo WebM (VP9 y
+  Opus), hasta que lo paras: para los vídeos de un juego, en una web, en
+  itch.io o en YouTube. El dibujo sale nítido, sin el filtro ni el tamaño de
+  la ventana. Un minuto de juego ocupa unos 5 MB. Desde la 1.0; `zxv-sdl` lo
+  hace con Alt+W y `zxv-cli` con `--video` (abajo), que es lo mejor para un
+  vídeo hecho con un guion: sale siempre igual.
 
 ### La velocidad
 
@@ -339,8 +347,9 @@ ratón como en `zxv`, y el emulador se maneja con estas teclas:
 
 | Tecla | Qué hace |
 |---|---|
-| Alt+Intro | Pantalla completa |
+| Alt+Enter | Pantalla completa |
 | Alt+S | Guarda la imagen (`zxv-NNNN.bmp`, en la carpeta actual) |
+| Alt+W | Empieza a grabar vídeo (`zxv-NNNN.webm`, en la carpeta actual) o lo para |
 | Alt+R | Reinicio completo |
 | Alt+I, Alt+U | Guarda una instantánea (en `zxv.zxvs`, o en la última que se abrió); vuelve a ella |
 | Alt+P, Alt+N, Alt+F | Parar o seguir; una instrucción; hasta el final del frame |
@@ -356,8 +365,9 @@ dice otra cosa, la máquina y los mensajes van en el idioma del sistema.
 
 ## Opciones de la línea de órdenes
 
-`zxv`, `zxv-sdl` y `zxv-cli` admiten las mismas opciones (`zxv-cli --help` las
-lista todas). Estas son las que más vas a usar:
+`zxv`, `zxv-sdl` y `zxv-cli` admiten las mismas opciones (`--help` las
+lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
+`zxv` y `zxv-sdl`). Estas son las que más vas a usar:
 
 | Opción | Qué hace |
 |---|---|
@@ -374,7 +384,7 @@ lista todas). Estas son las que más vas a usar:
 | `--turbo` | CPU sin límite de velocidad |
 | `--cpu-hz N` | La velocidad del procesador emulado, en Hz (144000000 si no se dice) |
 | `--clock FECHA` | El reloj: `host` (la hora de tu PC, la de partida), `"2026-01-31 12:00:00"` (esa hora al arrancar, y luego avanza) u `off` (sin hora hasta que un programa la ponga) |
-| `--type TEXTO` | Teclea TEXTO al arrancar. `\n` o `{ENTER}` es Intro; también `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` espera n imágenes, `{RESET}` pulsa Ctrl+Alt+Supr, `{MOUSE dx,dy,botones}` mueve el ratón dx y dy píxeles y deja sus botones así (los de [`MOUSE 2`](basic/reference.md#mouse): 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y `{JOY bits}` deja el mando 1 con esos botones (los de [`JOY`](basic/reference.md#joy)) hasta el siguiente `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` lo lleva a la derecha un segundo; `{JOYn bits}` hace lo mismo con el mando de `JOY n` (de 0 a 3): `{JOY2 16}` |
+| `--type TEXTO` | Teclea TEXTO al arrancar. `\n` o `{ENTER}` es Enter; también `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` espera n imágenes, `{RESET}` pulsa Ctrl+Alt+Supr, `{MOUSE dx,dy,botones}` mueve el ratón dx y dy píxeles y deja sus botones así (los de [`MOUSE 2`](basic/reference.md#mouse): 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y `{JOY bits}` deja el mando 1 con esos botones (los de [`JOY`](basic/reference.md#joy)) hasta el siguiente `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` lo lleva a la derecha un segundo; `{JOYn bits}` hace lo mismo con el mando de `JOY n` (de 0 a 3): `{JOY2 16}` |
 | `--paste FICHERO` | Teclea el contenido de un fichero de texto (un listado BASIC, por ejemplo) después de `--type`, mucho más deprisa que tecla a tecla |
 | `--load-snapshot F.zxvs` | Empieza desde una instantánea |
 | `--save-snapshot F.zxvs` | Guarda una instantánea al terminar (`zxv-cli`) |
@@ -382,8 +392,9 @@ lista todas). Estas son las que más vas a usar:
 | `--screenshot F.bmp` | Guarda la pantalla al terminar: la del último frame de `--frames`, aunque lo tecleado con `--type` (y sus `{WAIT}`) acabe antes. Para la de otro momento, `--shots` con `--shots-from` |
 | `--shots PREFIJO` | Guarda la pantalla de cada frame, `PREFIJO00001.bmp`, `PREFIJO00002.bmp`... (`zxv-cli`): los fotogramas de una animación. Con `--shots-every N`, solo uno de cada N frames; con `--shots-from N`, a partir del frame N |
 | `--wav F.wav` | Graba el sonido en un fichero WAV |
+| `--video F.webm` | Graba la pantalla con su borde y el sonido en un vídeo WebM, desde el principio (en `zxv-cli`, hasta `--frames`). Desde la 1.0 |
 | `--strict` | Modo estricto: avisa de lo que la máquina real no permitiría |
-| `--version` | Escribe la versión de ZX-V (`ZX-V 0.13.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
+| `--version` | Escribe la versión de ZX-V (`ZX-V 1.0.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
 
 Las demás (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) son para programadores:
@@ -416,7 +427,7 @@ zxv-cli --sd mitarjeta --type 'LOAD "juego"\n' --frames 600 --wav musica.wav
 
 `zxv-check` comprueba un listado BASIC (`.bas`) sin la máquina: lee cada
 línea como `LOAD` (el mismo tokenizador y la misma comprobación de la
-sintaxis que el editor al pulsar Intro) y dice cuáles tienen errores, sin
+sintaxis que el editor al pulsar Enter) y dice cuáles tienen errores, sin
 pararse en el primero. Avisa también de los números de línea repetidos.
 Viene con el emulador; la extensión de ZX-V para VS Code
 usa lo mismo para marcar los errores mientras escribes.
@@ -433,7 +444,9 @@ juego.bas:30:1: warning: número de línea repetido: LOAD se queda con la últim
 Cada problema dice la línea del fichero y la columna (en caracteres), como
 los compiladores, para que los editores lo entiendan. `--lang es` o
 `--lang en` elige el idioma de los informes (si no, el del sistema), y
-`--json` lo da como JSON. Termina con 0 si no hay errores y con 1 si los hay.
+`--json` lo da como JSON. Termina con 0 si no hay errores, con 1 si los hay
+y con 2 si no pudo leer el fichero o las opciones están mal. `--version`
+escribe la versión y termina.
 
 Solo mira la sintaxis de cada línea: los errores que salen al ejecutar (una
 variable que no existe, un `NEXT` sin `FOR`...) los da `RUN`.
@@ -542,7 +555,7 @@ tecla Alt de la izquierda):
 |---|---|
 | Archivo | Abrir... (Alt+O), La tarjeta SD..., Unidad EXT: una carpeta del PC..., Unidad EXT: sin servidor, Grabar el programa... (Alt+G), Guardar una instantánea (Alt+I), Volver a la instantánea (Alt+U), Descargar la instantánea, Guardar la imagen (Alt+S), Grabar el sonido |
 | Máquina | Reiniciar (Alt+R), Ctrl+Alt+Supr (reinicia la máquina), Pegar texto (Alt+V), Parar/Seguir (Alt+P), Una instrucción (Alt+N), Panel de depuración (Alt+D) |
-| Ver | Sonido sí o no, Cambiar el borde (Alt+B), Pantalla completa (Alt+Intro), Opciones..., Abrir en una pestaña aparte (solo cuando la página está dentro de otra) |
+| Ver | Sonido sí o no, Cambiar el borde (Alt+B), Pantalla completa (Alt+Enter), Opciones..., Abrir en una pestaña aparte (solo cuando la página está dentro de otra) |
 | Ayuda | El teclado y los atajos (con la versión de ZX-V en el título), la documentación (en la web), el proyecto (GitHub), los términos de uso y los avisos de terceros |
 
 Ctrl+Alt+Supr está en el menú Máquina porque el sistema operativo se queda esas

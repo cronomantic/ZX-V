@@ -199,7 +199,7 @@ void zxv_print_str(const char *s)
 
 static int mock_mx = 128, mock_my = 96, mock_mb, mock_wheel;
 
-void zxv_mouse_init(zxv_mouse_t *p, int x, int y)
+void zxv_mouse_init(zxv_mouse *p, int x, int y)
 {
     p->x = x;
     p->y = y;
@@ -211,7 +211,7 @@ void zxv_mouse_init(zxv_mouse_t *p, int x, int y)
     mock_wheel = 0;
 }
 
-void zxv_mouse_update(zxv_mouse_t *p, int w, int h)
+void zxv_mouse_update(zxv_mouse *p, int w, int h)
 {
     p->x = mock_mx < 0 ? 0 : mock_mx >= w ? w - 1 : mock_mx;
     p->y = mock_my < 0 ? 0 : mock_my >= h ? h - 1 : mock_my;
@@ -270,20 +270,20 @@ void zxv_report_error(int code, const char *msg)
 
 /* Lo de gfxfile.c que usa el juego, con el formato de png2gfx.py: "ZXVG", la versión 1,
  * el número de objetos y cada uno con su clase, su número, su longitud y sus datos. */
-int zxv_gfxf_open(zxv_gfxfile *f, const void *data, uint32_t size)
+int zxv_gfxfile_open(zxv_gfxfile *f, const void *data, uint32_t size)
 {
     f->data = data;
     f->size = size;
     return size >= 8 && !memcmp(data, "ZXVG", 4) && f->data[4] == 1;
 }
 
-uint32_t zxv_gfxf_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room)
+uint32_t zxv_gfxfile_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room)
 {
     const uint8_t *d = f->data;
     uint32_t pos = 8;
     for (int i = 0; i < (d[6] | d[7] << 8) && pos + 8 <= f->size; i++) {
         uint32_t len = d[pos + 4] | d[pos + 5] << 8 | d[pos + 6] << 16 | (uint32_t)d[pos + 7] << 24;
-        if (d[pos] == ZXV_GFXF_SPRITE && (d[pos + 2] | d[pos + 3] << 8) == num) {
+        if (d[pos] == ZXV_GFXFILE_SPRITE && (d[pos + 2] | d[pos + 3] << 8) == num) {
             const uint8_t *s = d + pos + 8;
             int w = s[0] | s[1] << 8, h = s[2] | s[3] << 8, line = (w + 1) / 2;
             uint32_t stride = (uint32_t)(line + 3) & ~3u;
