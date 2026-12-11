@@ -61,9 +61,29 @@
       <h1>What's new in ZX-V.</h1>
       <p>New versions and news about the project, newest first. <a class="rss" href="feed.xml">Follow it by RSS</a></p>
     </div>
-<article class="release" id="v0.13.0" style="--c: var(--red)">
+<article class="release" id="v1.0.0" style="--c: var(--red)">
   <div class="when">
-    <a class="ver" href="#v0.13.0">v0.13.0</a><span class="latest">Latest</span>
+    <a class="ver" href="#v1.0.0">v1.0.0</a><span class="latest">Latest</span>
+    <time datetime="2026-12-11">11 December 2026</time>
+  </div>
+  <div class="what">
+    <h2>ZX-V 1.0: the specification is frozen, and a program made for 1.0 will work on every 1.x. The emulator records video, and every built-in game can be played with a gamepad</h2>
+<ul>
+<li><strong>A promise for every 1.x</strong>: the memory map, the registers, the API (its numbers, what each function does and its errors), BASIC and its files, the formats (<code>.zxv</code>, <code>.gfx</code>, <code>.zxm</code>, saved games, 3D models) and the names of the SDK headers stay as they are. A 1.x only adds, and a program checks <code>zxv_api_version()</code> before using something new. The details are in the specification (§11) and a summary in the SDK guide.</li>
+<li><strong>Video recording</strong>: <code>zxv</code>, <code>zxv-sdl</code> and <code>zxv-cli</code> record the screen with its border and the sound to a WebM video (VP9 and Opus) — File &gt; Record video... (Alt+W), Alt+W, or <code>--video</code>. With <code>zxv-cli</code> and a script, a game's preview video always comes out the same.</li>
+<li><strong>Gamepads in every game</strong>: the d-pad moves and never does anything else, button 1 is the main action, Select goes back to the title, and menus are driven with the d-pad. Route 128 accelerates and brakes with the buttons and changes gear with up and down; Street Justice's spinning kick is button 3; Umbra and Gone Silent sidestep with L and R. <em>Cuatro en raya</em> and <em>Duelo de Tuercas</em> can now be played with a gamepad.</li>
+<li><strong>Two new games</strong> on the <code>ROM:</code> drive, by Tranqui69: <em>Cuatro en raya</em> (four in a row, against the machine or for two) and <em>Duelo de Tuercas</em> (two robots throwing nuts over the city), in BASIC and in Spanish.</li>
+<li><strong>New graphics</strong>: Street Justice with a floor in perspective, rendered facades and street furniture, better fighters and objects at their real size; title logos for the SDK games, made with TrueType fonts (<code>ttf2gfx.py</code>, a new tool).</li>
+<li><strong>The SDK</strong>: 3D models in a single block with a signature (<code>obj2c.py</code>), and <code>--bsp-whole</code> for models without cracks; a file can go in more than one code bank; <code>@FILE</code> for very long commands; <code>ZXV_SPR_SIZE</code>; the stack the heap leaves can be changed (<code>__zxv_stack</code>).</li>
+<li><strong>Fixes</strong>: an error report from a ZX Basic program shows on the page being shown; in BASIC, <code>LPRINT</code> writes the pound sign as <code>#</code>; the numeric keypad's Enter is Enter in the emulator. The documentation has been reviewed against the code, in both languages.</li>
+<li>Together with it, <strong>ZX Basic v1.19.0-zxv.10</strong>: the SDK of the frozen specification, <code>--stack</code>, and error reports on the page being shown.</li>
+</ul>
+    <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.0">Downloads for v1.0.0 →</a></p>
+  </div>
+</article>
+<article class="release" id="v0.13.0" style="--c: var(--yellow)">
+  <div class="when">
+    <a class="ver" href="#v0.13.0">v0.13.0</a>
     <time datetime="2026-12-05">5 December 2026</time>
   </div>
   <div class="what">
@@ -84,7 +104,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.13.0">Downloads for v0.13.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.12.0" style="--c: var(--yellow)">
+<article class="release" id="v0.12.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.12.0">v0.12.0</a>
     <time datetime="2026-11-26">26 November 2026</time>
@@ -109,7 +129,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.12.0">Downloads for v0.12.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.11.0" style="--c: var(--green)">
+<article class="release" id="v0.11.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.11.0">v0.11.0</a>
     <time datetime="2026-11-24">24 November 2026</time>
@@ -133,7 +153,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.11.0">Downloads for v0.11.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.10.0" style="--c: var(--cyan)">
+<article class="release" id="v0.10.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.10.0">v0.10.0</a>
     <time datetime="2026-11-22">22 November 2026</time>
@@ -156,7 +176,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.10.0">Downloads for v0.10.0 →</a></p>
   </div>
 </article>
-<article class="release" id="2026-11-19-las-placas" style="--c: var(--red)">
+<article class="release" id="2026-11-19-las-placas" style="--c: var(--yellow)">
   <div class="when">
     <a class="kind" href="#2026-11-19-las-placas">News</a>
     <time datetime="2026-11-19">19 November 2026</time>
@@ -170,7 +190,7 @@
 <p>If you want to build one, <a href="https://zx-v.org/docs/en/hardware/board.html">the board guide</a> has the files for JLCPCB, the parts list and how to fit the Picos.</p>
   </div>
 </article>
-<article class="release" id="v0.9.0" style="--c: var(--yellow)">
+<article class="release" id="v0.9.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.9.0">v0.9.0</a>
     <time datetime="2026-11-04">4 November 2026</time>
@@ -184,7 +204,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.9.0">Downloads for v0.9.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.8.0" style="--c: var(--green)">
+<article class="release" id="v0.8.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.8.0">v0.8.0</a>
     <time datetime="2026-11-04">4 November 2026</time>
@@ -200,7 +220,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.8.0">Downloads for v0.8.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.2" style="--c: var(--cyan)">
+<article class="release" id="v0.7.2" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.7.2">v0.7.2</a>
     <time datetime="2026-11-02">2 November 2026</time>
@@ -214,7 +234,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.2">Downloads for v0.7.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.1" style="--c: var(--red)">
+<article class="release" id="v0.7.1" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.7.1">v0.7.1</a>
     <time datetime="2026-11-01">1 November 2026</time>
@@ -228,7 +248,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.1">Downloads for v0.7.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.0" style="--c: var(--yellow)">
+<article class="release" id="v0.7.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.7.0">v0.7.0</a>
     <time datetime="2026-10-31">31 October 2026</time>
@@ -247,7 +267,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.0">Downloads for v0.7.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.2" style="--c: var(--green)">
+<article class="release" id="v0.6.2" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.6.2">v0.6.2</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -263,7 +283,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.2">Downloads for v0.6.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.1" style="--c: var(--cyan)">
+<article class="release" id="v0.6.1" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.6.1">v0.6.1</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -280,7 +300,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.1">Downloads for v0.6.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.0" style="--c: var(--red)">
+<article class="release" id="v0.6.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.6.0">v0.6.0</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -298,7 +318,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.0">Downloads for v0.6.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.5.0" style="--c: var(--yellow)">
+<article class="release" id="v0.5.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.5.0">v0.5.0</a>
     <time datetime="2026-10-29">29 October 2026</time>
@@ -318,7 +338,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.5.0">Downloads for v0.5.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.1" style="--c: var(--green)">
+<article class="release" id="v0.4.1" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.4.1">v0.4.1</a>
     <time datetime="2026-10-28">28 October 2026</time>
@@ -331,7 +351,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.4.1">Downloads for v0.4.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.0" style="--c: var(--cyan)">
+<article class="release" id="v0.4.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.4.0">v0.4.0</a>
     <time datetime="2026-10-28">28 October 2026</time>

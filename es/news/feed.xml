@@ -7,6 +7,22 @@
   <description>Las versiones nuevas de ZX-V, un ordenador de 32 bits para aficionados inspirado en el ZX Spectrum, y sus noticias.</description>
   <language>es</language>
   <item>
+    <title>ZX-V 1.0.0: ZX-V 1.0: la especificación queda congelada, y un programa hecho para la 1.0 funcionará en todas las 1.x. El emulador graba vídeo, y todos los juegos de serie se juegan con mando</title>
+    <link>https://zx-v.org/es/news/#v1.0.0</link>
+    <guid isPermaLink="true">https://zx-v.org/es/news/#v1.0.0</guid>
+    <pubDate>Fri, 11 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Una promesa para todas las 1.x&lt;/strong&gt;: el mapa de memoria, los registros, la API (sus números, lo que hace cada función y sus errores), el BASIC y sus ficheros, los formatos (&lt;code&gt;.zxv&lt;/code&gt;, &lt;code&gt;.gfx&lt;/code&gt;, &lt;code&gt;.zxm&lt;/code&gt;, las partidas guardadas, los modelos 3D) y los nombres de las cabeceras del SDK se quedan como están. Una 1.x solo añade, y un programa mira &lt;code&gt;zxv_api_version()&lt;/code&gt; antes de usar algo nuevo. El detalle está en la especificación (§11) y un resumen, en la guía del SDK.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Grabar vídeo&lt;/strong&gt;: &lt;code&gt;zxv&lt;/code&gt;, &lt;code&gt;zxv-sdl&lt;/code&gt; y &lt;code&gt;zxv-cli&lt;/code&gt; graban la pantalla con su borde y el sonido en un vídeo WebM (VP9 y Opus): Archivo &amp;gt; Grabar vídeo... (Alt+W), Alt+W o &lt;code&gt;--video&lt;/code&gt;. Con &lt;code&gt;zxv-cli&lt;/code&gt; y un guion, el vídeo de un juego sale siempre igual.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Mando en todos los juegos&lt;/strong&gt;: la cruceta mueve y nunca hace otra cosa, el botón 1 es la acción principal, Select vuelve al título y los menús se llevan con la cruceta. Route 128 acelera y frena con los botones y cambia de marcha con arriba y abajo; la patada giratoria de Street Justice es el botón 3; en Umbra y Gone Silent, L y R van de lado. &lt;em&gt;Cuatro en raya&lt;/em&gt; y &lt;em&gt;Duelo de Tuercas&lt;/em&gt; ya se juegan con mando.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Dos juegos nuevos&lt;/strong&gt; en la unidad &lt;code&gt;ROM:&lt;/code&gt;, de Tranqui69: &lt;em&gt;Cuatro en raya&lt;/em&gt; (contra la máquina o a dos) y &lt;em&gt;Duelo de Tuercas&lt;/em&gt; (dos robots se lanzan tuercas por encima de la ciudad), en BASIC.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Gráficos nuevos&lt;/strong&gt;: Street Justice con el suelo en perspectiva, fachadas y mobiliario renderizados, mejores luchadores y los objetos a su tamaño real; logotipos en los títulos de los juegos del SDK, hechos con fuentes TrueType (&lt;code&gt;ttf2gfx.py&lt;/code&gt;, una herramienta nueva).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;El SDK&lt;/strong&gt;: los modelos 3D en un solo bloque con firma (&lt;code&gt;obj2c.py&lt;/code&gt;), y &lt;code&gt;--bsp-whole&lt;/code&gt; para modelos sin grietas; un fichero puede ir en más de un banco de código; &lt;code&gt;@FICHERO&lt;/code&gt; para las órdenes muy largas; &lt;code&gt;ZXV_SPR_SIZE&lt;/code&gt;; la pila que deja el montón se puede cambiar (&lt;code&gt;__zxv_stack&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Arreglos&lt;/strong&gt;: el informe de error de un programa de ZX Basic sale en la página que se ve; en el BASIC, &lt;code&gt;LPRINT&lt;/code&gt; escribe la libra como &lt;code&gt;#&lt;/code&gt;; en el emulador, el Enter del teclado numérico es Enter. La documentación, revisada contra el código en las dos lenguas.&lt;/li&gt;
+&lt;li&gt;Con ella sale &lt;strong&gt;ZX Basic v1.19.0-zxv.10&lt;/strong&gt;: el SDK de la especificación congelada, &lt;code&gt;--stack&lt;/code&gt; y los informes de error en la página que se ve.&lt;/li&gt;
+&lt;/ul&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 0.13.0: Más rápida en la placa, un emulador que lleva el tiempo de la placa, música MIDI y un conversor para los programas del Spectrum</title>
     <link>https://zx-v.org/es/news/#v0.13.0</link>
     <guid isPermaLink="true">https://zx-v.org/es/news/#v0.13.0</guid>

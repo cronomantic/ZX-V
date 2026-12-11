@@ -7,6 +7,22 @@
   <description>New versions of ZX-V, a 32-bit hobby computer inspired by the ZX Spectrum, and news about it.</description>
   <language>en</language>
   <item>
+    <title>ZX-V 1.0.0: ZX-V 1.0: the specification is frozen, and a program made for 1.0 will work on every 1.x. The emulator records video, and every built-in game can be played with a gamepad</title>
+    <link>https://zx-v.org/news/#v1.0.0</link>
+    <guid isPermaLink="true">https://zx-v.org/news/#v1.0.0</guid>
+    <pubDate>Fri, 11 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A promise for every 1.x&lt;/strong&gt;: the memory map, the registers, the API (its numbers, what each function does and its errors), BASIC and its files, the formats (&lt;code&gt;.zxv&lt;/code&gt;, &lt;code&gt;.gfx&lt;/code&gt;, &lt;code&gt;.zxm&lt;/code&gt;, saved games, 3D models) and the names of the SDK headers stay as they are. A 1.x only adds, and a program checks &lt;code&gt;zxv_api_version()&lt;/code&gt; before using something new. The details are in the specification (§11) and a summary in the SDK guide.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Video recording&lt;/strong&gt;: &lt;code&gt;zxv&lt;/code&gt;, &lt;code&gt;zxv-sdl&lt;/code&gt; and &lt;code&gt;zxv-cli&lt;/code&gt; record the screen with its border and the sound to a WebM video (VP9 and Opus) — File &amp;gt; Record video... (Alt+W), Alt+W, or &lt;code&gt;--video&lt;/code&gt;. With &lt;code&gt;zxv-cli&lt;/code&gt; and a script, a game's preview video always comes out the same.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Gamepads in every game&lt;/strong&gt;: the d-pad moves and never does anything else, button 1 is the main action, Select goes back to the title, and menus are driven with the d-pad. Route 128 accelerates and brakes with the buttons and changes gear with up and down; Street Justice's spinning kick is button 3; Umbra and Gone Silent sidestep with L and R. &lt;em&gt;Cuatro en raya&lt;/em&gt; and &lt;em&gt;Duelo de Tuercas&lt;/em&gt; can now be played with a gamepad.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Two new games&lt;/strong&gt; on the &lt;code&gt;ROM:&lt;/code&gt; drive, by Tranqui69: &lt;em&gt;Cuatro en raya&lt;/em&gt; (four in a row, against the machine or for two) and &lt;em&gt;Duelo de Tuercas&lt;/em&gt; (two robots throwing nuts over the city), in BASIC and in Spanish.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New graphics&lt;/strong&gt;: Street Justice with a floor in perspective, rendered facades and street furniture, better fighters and objects at their real size; title logos for the SDK games, made with TrueType fonts (&lt;code&gt;ttf2gfx.py&lt;/code&gt;, a new tool).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The SDK&lt;/strong&gt;: 3D models in a single block with a signature (&lt;code&gt;obj2c.py&lt;/code&gt;), and &lt;code&gt;--bsp-whole&lt;/code&gt; for models without cracks; a file can go in more than one code bank; &lt;code&gt;@FILE&lt;/code&gt; for very long commands; &lt;code&gt;ZXV_SPR_SIZE&lt;/code&gt;; the stack the heap leaves can be changed (&lt;code&gt;__zxv_stack&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fixes&lt;/strong&gt;: an error report from a ZX Basic program shows on the page being shown; in BASIC, &lt;code&gt;LPRINT&lt;/code&gt; writes the pound sign as &lt;code&gt;#&lt;/code&gt;; the numeric keypad's Enter is Enter in the emulator. The documentation has been reviewed against the code, in both languages.&lt;/li&gt;
+&lt;li&gt;Together with it, &lt;strong&gt;ZX Basic v1.19.0-zxv.10&lt;/strong&gt;: the SDK of the frozen specification, &lt;code&gt;--stack&lt;/code&gt;, and error reports on the page being shown.&lt;/li&gt;
+&lt;/ul&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 0.13.0: Faster on the board, an emulator that keeps the board's time, MIDI music, and a converter for Spectrum BASIC programs</title>
     <link>https://zx-v.org/news/#v0.13.0</link>
     <guid isPermaLink="true">https://zx-v.org/news/#v0.13.0</guid>
