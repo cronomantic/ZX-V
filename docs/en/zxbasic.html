@@ -179,7 +179,8 @@ it shows in a few things (explained in <a href="https://github.com/cronomantic/z
   page, in any mode: <code>PRINT</code>, <code>PLOT</code>, <code>DRAW</code>, <code>CIRCLE</code> and <code>CLS</code> do not go
   outside it. The shapes, sprites and maps of <code>zxv.bas</code> reach the whole page.</li>
 <li><strong>Memory.</strong> A program has 240 KB (code, data, heap and stack); the heap is
-  all that is left over, without <code>-H</code>. See
+  all that is left over, without <code>-H</code> (the stack, 32 KB; another amount with
+  <code>--stack</code>). See
   <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md#how-much-memory-a-program-has">How much memory a program has</a>.</li>
 <li><strong>Compiler options.</strong> There is no <code>tap</code>, <code>tzx</code> or <code>sna</code>: the output is a
   <code>.zxv</code> (or the assembler, with <code>-f asm</code>). <code>--org</code> and <code>-H</code> are accepted but
@@ -188,14 +189,14 @@ it shows in a few things (explained in <a href="https://github.com/cronomantic/z
   other memory without an error. The list, in <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md#compiler-options">Compiler options</a>.</li>
 </ul>
 <h2 id="the-versions">The versions<a class="ancla" href="#the-versions" aria-hidden="true">#</a></h2>
-<p>This page is the one for <strong>v1.19.0-zxv.9</strong>, which comes out together with
-ZX-V 0.13.0: <code>zxv.bas</code> with the modes, the pages, sprites, shapes, tile maps
+<p>This page is the one for <strong>v1.19.0-zxv.10</strong>, which comes out together with
+ZX-V 1.0: <code>zxv.bas</code> with the modes, the pages, sprites, shapes, tile maps
 (<code>TILE</code>, <code>MAPDIM</code>, <code>MAP</code>, <code>CELL</code>...), mode 7 (<code>TEXTURE</code>, <code>FLOOR</code>,
 <code>FLOORMAP</code>, <code>ROTATE</code>, <code>ROTATEMAP</code>), patterns (<code>PATTERN</code>, <code>PATTERNBITS</code>), the
 keyboard, the four joysticks, the AY chips, music (<code>.zxm</code>, PT3, TurboSound,
 VGM...), effects and recorded sounds; <code>SAVE</code>, <code>LOAD</code> and <code>VERIFY</code>; the SDK
 libraries (<code>zxvinput.bas</code>... <code>zxv3d.bas</code>, with <code>POINT3D</code>); and the <code>--loading-screen</code>,
-<code>--embed</code> and <code>--code-bank</code> options. Its programs need ZX-V 0.7.0 or later,
+<code>--embed</code>, <code>--code-bank</code> and <code>--stack</code> options. Its programs need ZX-V 0.7.0 or later,
 and recorded sounds (<code>SAMPLE</code>), ZX-V 0.10.0 or later. Each entry of the
 <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md">fork's documentation</a> says which version it exists since; an earlier
 version of the fork does not have what came later.</p>
@@ -211,8 +212,8 @@ earlier ROM they read 0. With <strong>specification 0.4</strong>, that of ZX-V 0
 later, <code>CTRLPRESSED</code> also counts a quick tap that came and went during a long
 frame.</p>
 <h2 id="installing-it">Installing it<a class="ancla" href="#installing-it" aria-hidden="true">#</a></h2>
-<p><strong>On Windows:</strong> download <code>zxbasic-1.19.0-zxv.9-win64.zip</code> from the
-<a href="https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.9">release page</a>
+<p><strong>On Windows:</strong> download <code>zxbasic-1.19.0-zxv.10-win64.zip</code> from the
+<a href="https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.10">release page</a>
 and unzip it anywhere. It has <code>zxbc.exe</code>, which does not need Python.</p>
 <p><strong>On Linux and macOS:</strong> download the source code from that same page, or
 clone the fork's <code>zxv</code> branch (<code>git clone -b zxv https://github.com/cronomantic/zxbasic</code>). You need
@@ -246,7 +247,7 @@ decimals, and with a bigger type the counters that reach the limit. The same
 goes for arguments: if a parameter of <code>zxv.bas</code> is a <code>UByte</code>, a 257 arrives
 as 1, without an error.</p>
 <h2 id="more-compiler-options">More compiler options<a class="ancla" href="#more-compiler-options" aria-hidden="true">#</a></h2>
-<p>These three only exist with <code>--arch=zxv</code>:</p>
+<p>These four only exist with <code>--arch=zxv</code>:</p>
 <ul>
 <li><strong><code>--loading-screen title.png</code></strong> (since v1.19.0-zxv.5): a loading screen, a
   PNG or a <code>.gfx</code> with a screen, as with <code>elf2zxv.py --screen</code>. The machine
@@ -269,6 +270,13 @@ as 1, without an error.</p>
   same region, the program stops with "Bank a in use": put them in different
   regions. See <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md#code-banks">Code banks</a> and the
   <a href="https://github.com/cronomantic/ZX-V/blob/main/examples/zxbasic/fases/README.md"><code>fases</code> example</a>.</li>
+<li><strong><code>--stack 16384</code></strong> (since v1.19.0-zxv.10): what the heap leaves for the
+  stack at the end of the memory; 32 KB unless said otherwise. Less stack is
+  more heap: for a program that stops with "4 Out of memory" and does not go
+  deep in calls (Petit Soccer uses about 4 KB of stack and is compiled with
+  <code>--stack 16384</code>). Running out of stack gives no report: the program breaks,
+  so leave room. From 6144 to 196608 bytes. See
+  <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md#how-much-memory-a-program-has">How much memory a program has</a>.</li>
 </ul>
 <h2 id="the-examples">The examples<a class="ancla" href="#the-examples" aria-hidden="true">#</a></h2>
 <p><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/zxbasic/stardust/README.md">Stardust</a> is a small game made
@@ -285,7 +293,7 @@ two stages, each one in its own file and its own bank. It needs v1.19.0-zxv.7
 of the fork and ZX-V 0.11.0 or later.</p>
 <p><a href="https://github.com/cronomantic/ZX-V/blob/main/examples/zxbasic/nave3d/README.md">Nave 3D</a> is the 3D one: a ship of
 flat faces, made as an <code>.obj</code> and turned into BASIC with <code>obj2c.py --bas</code>,
-that turns with light among stars. It needs v1.19.0-zxv.7 of the fork; with a
+that turns with light among stars. It needs v1.19.0-zxv.10 of the fork; with a
 ROM older than ZX-V 0.11.0, the faces come out without the shading patterns.</p>
 <h2 id="the-licence-of-your-programs">The licence of your programs<a class="ancla" href="#the-licence-of-your-programs" aria-hidden="true">#</a></h2>
 <p>The compiler is AGPL 3, but what goes inside your programs (ZX Basic's runtime

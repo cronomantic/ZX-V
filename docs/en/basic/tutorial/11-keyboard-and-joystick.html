@@ -272,8 +272,10 @@ when the value 2^n is included in <code>j</code> (n = 0 for right, 1 left, 2 dow
 <p>To control a game with the keyboard and the joystick, join them with <code>OR</code>:
 <code>IF KEY 9 OR FN b(j,0) THEN ...</code>. In the emulator, the gamepads you plug
 into the PC, up to four, are joysticks 0 to 3, in the order you plug them in.</p>
-<p><strong>If you know the Spectrum:</strong> the joystick is also seen as the number keys,
-as the Sinclair interface did (6 left, 7 right, 8 down, 9 up, 0 fire), so
+<p><strong>If you know the Spectrum:</strong> the first joystick is also seen as the number
+keys, as the Sinclair interface did (6 left, 7 right, 8 down, 9 up, 0 fire),
+and the second as the keys 1 to 5 (<a href="../reference.html#joy"><code>JOY n, mode</code></a>
+changes it), so
 old programs that read the keyboard with <code>INKEY$</code> or <code>IN</code> can be played with
 it. <code>KEY</code> only sees the real keyboard. The mouse is read with <code>MOUSE</code>; see
 the reference.</p>

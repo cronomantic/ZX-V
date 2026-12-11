@@ -131,6 +131,7 @@ bibliotecas del SDK</a>.</p>
 <li><a href="#depurar">Depurar</a></li>
 <li><a href="#que-vaya-rápido">Que vaya rápido</a></li>
 <li><a href="#distribuir-tu-programa">Distribuir tu programa</a></li>
+<li><a href="#lo-que-se-promete-en-las-1x">Lo que se promete en las 1.x</a></li>
 </ul>
 <h2 id="programa-nativo-o-basic">¿Programa nativo o BASIC?<a class="ancla" href="#programa-nativo-o-basic" aria-hidden="true">#</a></h2>
 <p>Usa el <strong>BASIC</strong> cuando quieras probar ideas deprisa, aprender o escribir
@@ -491,7 +492,8 @@ llama un <code>.zxv</code>. Solo el BASIC lanza programas.</p>
 <li>El programa y sus variables van abajo en la RAM de usuario, y la pila
   arriba. Deja sitio a la pila: el sistema solo comprueba que quedan 4 KB
   libres al cargar el programa. 32 KB, lo que deja picolibc, es una
-  cantidad cómoda. Con <code>STACK_MIN</code> en el Makefile (arriba), el programa no
+  cantidad cómoda (otra, con <code>-Wl,--defsym=__zxv_stack=BYTES</code> al enlazar,
+  desde la 1.0: ver <a href="reference.html#cómo-coloca-el-sdk-un-programa">cómo coloca el SDK un programa</a>). Con <code>STACK_MIN</code> en el Makefile (arriba), el programa no
   enlaza si no deja esa pila; y
   <a href="reference.html#zxv_stack_unused"><code>zxv_stack_unused</code></a> dice, mientras
   juegas, cuánta no se ha usado nunca: lo que le sobra a tu <code>STACK_MIN</code>.</li>
@@ -516,13 +518,12 @@ llama un <code>.zxv</code>. Solo el BASIC lanza programas.</p>
   por ejemplo) y vuelve al 0, lo que hubiera detrás se ha perdido: apúntalo
   al cambiar de modo y vuelve a hacerlo o a cargarlo antes de usarlo. Lo
   que solo se usa en momentos distintos puede compartir sitio con una
-  <code>union</code>. Por ejemplo, el búfer donde un juego sintetiza los sonidos al
-  empezar y las texturas de los planetas, que hace después y rehace al
-  cerrar cada menú:</p>
+  <code>union</code>. Por ejemplo, el búfer donde un juego sintetiza sus sonidos al
+  empezar y los niveles que descomprime después, al empezar cada fase:</p>
 <p><code>c
   ZXV_VRAM1_DATA union {
-      int8_t sonido[22404];                   /* solo al empezar */
-      uint8_t texturas[5][8192];              /* después */
+      int8_t sonidos[24000];                  /* solo al empezar */
+      uint8_t niveles[4][12288];              /* después */
   } pagina1;</code>
 - Los 72 KB que hay encima de la RAM de usuario son del sistema: tocarlos
   detiene tu programa.</p>
@@ -799,7 +800,10 @@ lo hace por ti, con su recorte.</p>
 </ul>
 <p>Todo eso, con ejemplos completos, está en <a href="graphics.html">Gráficos</a>,
 incluido cómo convertir tus imágenes PNG con
-<a href="graphics.html#imágenes-desde-ficheros-png-png2gfxpy"><code>png2gfx.py</code></a>.</p>
+<a href="graphics.html#imágenes-desde-ficheros-png-png2gfxpy"><code>png2gfx.py</code></a> y cómo
+hacer el logotipo de tu juego con una fuente TrueType con
+<a href="graphics.html#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy"><code>ttf2gfx.py</code></a>
+(desde la 1.0).</p>
 <h2 id="sonido">Sonido<a class="ancla" href="#sonido" aria-hidden="true">#</a></h2>
 <p>ZX-V tiene un <strong>beeper</strong> (de un bit, como el del Spectrum), <strong>dos chips
 de sonido AY-3-8912</strong>, el del Spectrum 128, cada uno con tres canales de
@@ -1066,10 +1070,10 @@ int main(void)
     int n = zxv_file_load(&quot;tema.pt3&quot;, song, sizeof song);
     zxv_music_play(song, n, ZXV_MUSIC_LOOP);
     n = zxv_file_load(&quot;efectos.afb&quot;, sfx, sizeof sfx);
-    zxv_sfx_bank(sfx, n);
+    zxv_music_sfx_bank(sfx, n);
     for (int k = 0; k != 0x1B; k = zxv_key_get()) {     /* hasta Esc */
         if (k == ' ')
-            zxv_sfx_play(0, ZXV_SFX_AUTO);      /* el efecto 0 del banco */
+            zxv_music_sfx_play(0, ZXV_MUSIC_SFX_AUTO);      /* el efecto 0 del banco */
         zxv_music_update();
         zxv_wait_vblank();
     }
@@ -1094,19 +1098,19 @@ int main(void)
 <li><strong>Los AY:</strong> un módulo de un AY suena en el primero (con
   <code>ZXV_MUSIC_AY2</code>, en el segundo); un TurboSound, en los dos. Los efectos
   van, por defecto, al AY que no usa la música: así no la interrumpen.
-  <code>zxv_sfx_channels</code> elige otros canales, y un efecto en un canal de la
+  <code>zxv_music_sfx_channels</code> elige otros canales, y un efecto en un canal de la
   música lo tapa mientras suena. La biblioteca solo escribe en los AY que
   usa: en el otro puedes tocar tú.</li>
 <li><strong>La memoria:</strong> el módulo y el banco tienen que seguir donde están
   mientras suenan (no se copian); si el programa los mueve, se lo dice con
   <code>zxv_music_moved(módulo, banco)</code> y siguen sonando. Un PT3 cabe en 64 KB; un TurboSound, en
   128.</li>
-<li><code>zxv_music_info</code> da el formato, el título y el autor de un módulo sin
+<li><code>zxv_music_get_info</code> da el formato, el título y el autor de un módulo sin
   tocarlo; <code>zxv_music_pause</code>, <code>zxv_music_playing</code> y <code>zxv_music_steps</code>
   (los pasos de 1/50 s que lleva) completan la API.</li>
-<li>Para los efectos, <code>zxv_sfx_play_data(efecto, tamaño, canal)</code> toca un
-  efecto suelto (<code>.afx</code>) sin banco, <code>zxv_sfx_stop(canal)</code> para uno (todos,
-  con <code>ZXV_SFX_AUTO</code>) y <code>zxv_sfx_playing(canal)</code> dice si suena alguno. Los
+<li>Para los efectos, <code>zxv_music_sfx_play_data(efecto, tamaño, canal)</code> toca un
+  efecto suelto (<code>.afx</code>) sin banco, <code>zxv_music_sfx_stop(canal)</code> para uno (todos,
+  con <code>ZXV_MUSIC_SFX_AUTO</code>) y <code>zxv_music_sfx_playing(canal)</code> dice si suena alguno. Los
   detalles, en la <a href="reference.html#música-y-efectos">referencia</a>.</li>
 </ul>
 <p>Para usarla, compila tu programa con los ficheros de <code>sdk/music</code>: en el
@@ -1120,7 +1124,7 @@ enseña los registros de los dos AY.</p>
 <h4 id="el-tracker-para-el-pc-zxv-tracker">El tracker para el PC: <code>zxv-tracker</code><a class="ancla" href="#el-tracker-para-el-pc-zxv-tracker" aria-hidden="true">#</a></h4>
 <p>Para hacer la música, los paquetes del emulador traen <strong><code>zxv-tracker</code></strong>, un
 tracker para Windows y Linux (en la AppImage,
-<code>./ZX-V-x86_64.AppImage zxv-tracker</code>). Guarda canciones <strong><code>.zxm</code></strong>, con los
+<code>./ZX-V-*.AppImage zxv-tracker</code>). Guarda canciones <strong><code>.zxm</code></strong>, con los
 dos AY y hasta 12 pistas de muestras (el <a href="#el-formato-propio-zxm-y-zxv-music">formato propio</a>);
 módulos <strong>PT3</strong>, los de Vortex Tracker y los reproductores del Spectrum, si
 solo usan los AY; y bancos de efectos <strong>AYFX</strong>. Es todo lo que toca esta
@@ -1253,7 +1257,7 @@ biblioteca, y el BASIC, con <a href="../basic/reference.html#music"><code>MUSIC<
 </table>
 <p>En los instrumentos AY, los ornamentos y los efectos, el espacio o un clic
 cambia los interruptores (T, N, E), Insert y Supr meten y quitan líneas, y
-el volumen se pinta arrastrando el ratón por su barra; Intro toca el efecto.
+el volumen se pinta arrastrando el ratón por su barra; Enter toca el efecto.
 En las envolventes de los instrumentos de muestras, un clic añade un punto,
 arrastrarlo lo mueve y el botón derecho lo quita.</p>
 <h4 id="el-formato-propio-zxm-y-zxv-music">El formato propio (<code>.zxm</code>) y <code>zxv-music</code><a class="ancla" href="#el-formato-propio-zxm-y-zxv-music" aria-hidden="true">#</a></h4>
@@ -1262,7 +1266,9 @@ pistas de los dos chips AY y doce de los canales de muestras, con un solo
 tempo, que tocan el BASIC (<code>LOAD … MUSIC</code>) y <code>zxv_music_play</code>. Las pistas
 del AY son las del PT3 (sus instrumentos y ornamentos, byte a byte); las de
 muestras tienen sus instrumentos (con envolventes) y los efectos de los
-trackers de muestras (MOD, S3M, XM). Lo describe <code>sdk/music/zxm_format.h</code>.</p>
+trackers de muestras (MOD, S3M, XM). Lo describe <code>sdk/music/zxm_format.h</code>.
+Desde la 1.0 es la versión <code>ZXVMUS02</code>, que puede crecer sin dejar de
+tocarse en las máquinas de antes.</p>
 <p>Se hace con <a href="#el-tracker-para-el-pc-zxv-tracker"><code>zxv-tracker</code></a>, o
 convirtiendo un PT3, un TurboSound, un MOD, un S3M, un XM o un MIDI con
 <strong><code>zxv-music</code></strong>, que va con el emulador:</p>
@@ -1414,7 +1420,7 @@ devuelve −1 si está vacía. Es lo que quieres para escribir texto o
 manejar menús: no se pierde ninguna tecla, y una tecla mantenida se repite.</p>
 <ul>
 <li>Un carácter es su código <strong>Unicode</strong>: <code>'a'</code> es 0x61 y <code>ñ</code>, 0xF1.</li>
-<li>Intro es 13 (0x0D), Retroceso 8, Tab 9 y Esc 27 (0x1B).</li>
+<li>Enter es 13 (0x0D), Retroceso 8, Tab 9 y Esc 27 (0x1B).</li>
 <li>Las demás teclas (F1–F12, los cursores, Inicio...) son
   <code>ZXV_KEY_SPECIAL | código HID</code> (0xF000 más el código de la tecla, ver la
   tabla de abajo).</li>
@@ -1485,7 +1491,7 @@ vez. Los códigos más usados (los demás, en
 <td>0x1E a 0x26, 0x27</td>
 </tr>
 <tr>
-<td>Intro, Esc, Retroceso, Tab, Espacio</td>
+<td>Enter, Esc, Retroceso, Tab, Espacio</td>
 <td>0x28, 0x29, 0x2A, 0x2B, 0x2C</td>
 </tr>
 <tr>
@@ -1568,7 +1574,7 @@ static int held(unsigned hid)                   /* ¿está pulsada ahora? */
 }
 
 static uint32_t ship_pix[16 * 16 / 8];          /* un bitmap de 16x16: 8 bytes por línea */
-static uint32_t ship[(8 + 16 * 2 * 8) / 4];     /* el sprite preparado */
+static uint32_t ship[ZXV_SPR_SIZE(16, 16) / 4]; /* el sprite preparado */
 
 static void make_ship(void)
 {
@@ -1611,7 +1617,7 @@ int main(void)
 }
 </code></pre>
 <h3 id="el-ratón">El ratón<a class="ancla" href="#el-ratón" aria-hidden="true">#</a></h3>
-<p>La máquina solo sabe cuánto se ha movido el ratón. <code>zxv_mouse_t</code> lo
+<p>La máquina solo sabe cuánto se ha movido el ratón. <code>zxv_mouse</code> lo
 convierte en un puntero: <code>zxv_mouse_init</code> lo coloca, y <code>zxv_mouse_update</code>,
 llamada una vez por frame, lo mueve y lo mantiene dentro de la zona que le
 digas. Este pequeño programa de dibujo pinta con el botón izquierdo y
@@ -1620,7 +1626,7 @@ borra con el derecho:</p>
 
 int main(void)
 {
-    zxv_mouse_t m;
+    zxv_mouse m;
     zxv_mouse_init(&amp;m, 128, 96);                /* el puntero empieza en el centro */
     zxv_gfx_rect(0, 0, 256, 192, 7);
     while (zxv_key_get() &lt; 0) {
@@ -1708,7 +1714,7 @@ int main(void)
     }
 
     /* La carpeta raíz de la tarjeta: nombre y tamaño. */
-    zxv_dirent_t e;
+    zxv_dirent e;
     int d = zxv_dir_open(&quot;SD:/&quot;);
     while (d &gt;= 0 &amp;&amp; zxv_dir_read(d, &amp;e) == 1) {
         zxv_print_str(e.name);
@@ -1734,7 +1740,7 @@ int main(void)
 <ul>
 <li><strong>Guardar:</strong> escribe en <code>SD:</code> expresamente, como arriba. Tu programa
   puede haberse cargado desde <code>ROM:</code>, y escribir allí falla con
-  <code>ZXV_E_ACCESS</code>. Por eso Estela guarda su récord en <code>SD:estela.sav</code> (con <a href="libraries.html#guardar-datos-zxv_saveh"><code>zxv_save</code></a>).</li>
+  <code>ZXV_E_ACCESS</code>. Por eso Estela guarda su récord en <code>SD:estela.sav</code> (con <a href="libraries.html#guardar-datos-zxv_saveh"><code>zxv_save.h</code></a>).</li>
 <li><strong>Cargar un fichero entero:</strong> <code>zxv_file_load(nombre, dirección, máx)</code> lo
   lee de una vez en memoria y devuelve su tamaño. <code>máx</code> es el tamaño de tu
   buffer: si el fichero es más grande, no se carga nada y te da
@@ -1807,7 +1813,7 @@ se trae a la memoria cuando hace falta. Por eso:</p>
   resultado.</li>
 <li><strong>Lo único que no se comparte son las variables de un banco</strong> (las que se
   definen en sus ficheros): vuelven a empezar cada vez que se carga y no se
-  pueden exportar, salvo las marcadas <code>ZXV_RESIDENT</code> (abajo).</li>
+  pueden exportar, salvo las marcadas <code>ZXV_BANK_RESIDENT</code> (abajo).</li>
 <li><strong>Los bancos de datos</strong> son bytes que <code>zxv_bank_load</code> deja donde le digas:
   en una variable residente, los usan todos los bancos.</li>
 </ul>
@@ -1852,7 +1858,7 @@ VS Code al depurar, no lo enlaza sin los bancos:</p>
 </tr>
 <tr>
 <td><code>--code NOMBRE[@ZONA]=a.c,b.c</code></td>
-<td>Un banco de código con esos ficheros, en la zona 0 a 7 (la 0 si no se dice); se puede repetir. El nombre, de 1 a 15 letras, cifras o <code>_</code></td>
+<td>Un banco de código con esos ficheros, en la zona 0 a 7 (la 0 si no se dice); se puede repetir. El nombre, de 1 a 15 letras, cifras o <code>_</code>. Un fichero puede ir en más de un banco: cada uno, su copia (desde la 1.0)</td>
 </tr>
 <tr>
 <td><code>--bank NOMBRE=FICHERO</code>, <code>--pack</code></td>
@@ -1869,6 +1875,10 @@ VS Code al depurar, no lo enlaza sin los bancos:</p>
 <tr>
 <td><code>--name</code>, <code>--mode</code>, <code>--screen</code></td>
 <td>Pasan a <code>elf2zxv.py</code></td>
+</tr>
+<tr>
+<td><code>@FICHERO</code></td>
+<td>Los argumentos que lleva <code>FICHERO</code>, separados por blancos (entre comillas dobles los que llevan espacios): para cientos de bancos, que en Windows no caben en una orden (32.767 caracteres). Desde la 1.0</td>
 </tr>
 </tbody>
 </table>
@@ -1894,12 +1904,12 @@ VS Code al depurar, no lo enlaza sin los bancos:</p>
 <li><strong>Las variables de un banco vuelven a empezar</strong> cada vez que se carga:
   las inicializadas recuperan su valor y las demás se ponen a cero. Lo que
   tiene que durar o compartirse, en la parte residente (arriba), o en el
-  propio fichero del banco marcado con <code>ZXV_RESIDENT</code> (de <code>zxv_bank.h</code>, desde
-  el SDK 0.13.0), que lo lleva a la parte residente:</li>
+  propio fichero del banco marcado con <code>ZXV_BANK_RESIDENT</code> (de <code>zxv_bank.h</code>, desde
+  la 1.0), que lo lleva a la parte residente:</li>
 </ul>
 <p>```c
   #include "zxv_bank.h"</p>
-<p>ZXV_RESIDENT static int visitas;        /<em> no vuelve a 0 al recargar el banco </em>/
+<p>ZXV_BANK_RESIDENT static int visitas;        /<em> no vuelve a 0 al recargar el banco </em>/
   ```</p>
 <p>Ocupa en el fichero lo que mide, porque va con los datos con valor
   inicial: un búfer grande que deba durar, mejor en la parte residente. Las
@@ -1923,6 +1933,14 @@ VS Code al depurar, no lo enlaza sin los bancos:</p>
   programa para con un mensaje que lo dice.
 - <strong>Las bibliotecas</strong> (<code>zxvlib.c</code>, libgcc...) van siempre en la parte
   residente, aunque solo las use un banco.
+- <strong>Un fichero en más de un banco</strong> (desde la 1.0): lo que hace falta en
+  dos bancos de la misma zona (la música en la pantalla de título y en el
+  juego, por ejemplo) se pone en los dos <code>--code</code>. Cada banco tiene su
+  copia, solo para él: sus funciones, sin puente (las llamadas van
+  directas), y sus variables. La parte residente y los demás bancos no
+  pueden llamarlas (<code>zxvbanks.py</code> da un error que lo dice): lo que haga
+  falta en todas partes, en la parte residente. Cuesta lo que mide cada
+  copia, en el <code>.zxv</code> y en su banco.
 - <strong>Lo que cuesta una llamada:</strong> pasar por el puente es más caro que una
   llamada normal. Lo que se hace muchas veces por frame, mejor dentro del
   banco: una llamada por frame, como <code>valle_draw</code>.
@@ -2159,13 +2177,16 @@ conecte:</p>
   depurador. Sin depurador, para el programa como un fallo.</li>
 </ul>
 <h3 id="dónde-se-va-el-tiempo">Dónde se va el tiempo<a class="ancla" href="#dónde-se-va-el-tiempo" aria-hidden="true">#</a></h3>
-<p><code>--profile perfil.txt</code> apunta dónde pasa el tiempo el procesador. El emulador cuenta los ciclos de
+<p><code>--profile perfil.txt</code> apunta dónde pasa el tiempo el procesador: una línea
+por dirección, con cuántas muestras cayeron en ella y, detrás de <code>&lt;</code>, la pila
+de llamadas de esas muestras. <code>riscv64-unknown-elf-addr2line -f -e hello.elf
+DIRECCIÓN</code> dice de qué función y de qué línea es. El emulador cuenta los ciclos de
 cada instrucción como el procesador de la placa (una división de 32 bits son
 19 ciclos; un salto que se toma, 2), y lo que cuesta ejecutar la ROM desde
 la flash; en la máquina real, alguna llamada de dibujo de la ROM tarda algo
 más cuando falla la caché de la flash (hasta un 10 % más). Deja algo de
 tiempo libre en cada frame.</p>
-<p>Cada muestra lleva también la pila de llamadas de ese momento.</p>
+<p>.</p>
 <h3 id="con-bancos-de-código">Con bancos de código<a class="ancla" href="#con-bancos-de-código" aria-hidden="true">#</a></h3>
 <p>Las funciones de los <a href="#bancos-de-código-más-código-del-que-cabe-a-la-vez">bancos de código</a>
 de una zona están en las mismas direcciones. El programa apunta cuál está
@@ -2270,15 +2291,15 @@ están incluidos.</p>
 </tr>
 <tr>
 <td><a href="libraries.html#3d-sencillo-zxv_3dh"><code>zxv_3d_add</code></a>, con el modelo entero en la vista (medido en el emulador)</td>
-<td>Unos 620 por vértice y 1.100 por cara (también las que dan la espalda)</td>
+<td>Unos 440 por vértice y 880 por cara (también las que dan la espalda; desde la 1.0: antes, 620 y 1.100)</td>
 </tr>
 <tr>
 <td><code>zxv_3d_add</code>, con el modelo cortado por un borde de la vista</td>
-<td>Unos 1.000 por vértice y 4.400 por cara</td>
+<td>Unos 810 por vértice y 3.850 por cara (antes de la 1.0, 1.000 y 4.400)</td>
 </tr>
 <tr>
-<td><code>zxv_3d_add</code> con el árbol de caras (<code>bsp</code>)</td>
-<td>Unos 350 más por cara, y luego no hay que ordenarlas</td>
+<td><code>zxv_3d_add</code> con el árbol de caras (<code>obj2c.py --bsp</code>)</td>
+<td>Unos 340 más por cara, y luego no hay que ordenarlas</td>
 </tr>
 <tr>
 <td><code>zxv_3d_draw</code>, por cara</td>
@@ -2309,7 +2330,7 @@ oculta</a>) va a la misma velocidad, sin caché.</p>
   la vista cuesta hasta tres veces más (hay que recortarlo). A lo lejos,
   un modelo con menos caras; y al dibujar, lo que cuenta es lo alta que sale
   cada cara en la pantalla, no su superficie. Un modelo de 64 vértices y 34
-  caras, entero en la vista: unos 76.000 ciclos (un 3 % del frame) antes de
+  caras, entero en la vista: unos 59.000 ciclos (un 2,5 % del frame) antes de
   dibujarlo.</li>
 <li><strong>Muchas figuras pequeñas:</strong> cada llamada al motor gráfico cuesta unos
   150 ciclos además de su trabajo. Para muchos
@@ -2370,7 +2391,7 @@ Para dárselo a alguien:</p>
 </tr>
 <tr>
 <td><code>--stack DIRECCIÓN</code></td>
-<td>Usar una pila propia que empieza en esa dirección (alineada a 16, por encima del programa)</td>
+<td>Usar una pila propia que empieza en esa dirección (alineada a 16, por encima del programa). No es lo mismo que <code>__zxv_stack</code>, la pila que deja el montón</td>
 </tr>
 <tr>
 <td><code>--screen PANTALLA</code></td>
@@ -2383,6 +2404,10 @@ Para dárselo a alguien:</p>
 <tr>
 <td><code>--pack</code></td>
 <td>Comprime cada banco (deflate) si así ocupa menos</td>
+</tr>
+<tr>
+<td><code>@FICHERO</code></td>
+<td>Los argumentos que lleva <code>FICHERO</code>, separados por blancos (entre comillas dobles los que llevan espacios), para órdenes que no caben en una línea; un argumento que empieza por <code>@</code> es siempre un fichero. Desde la 1.0</td>
 </tr>
 </tbody>
 </table>
@@ -2402,6 +2427,32 @@ Para dárselo a alguien:</p>
 puedes distribuir con la licencia que quieras, también cerrada. Basta con
 que el aviso de la licencia MIT del SDK vaya con él, por ejemplo en su
 documentación.</p>
+<h2 id="lo-que-se-promete-en-las-1x">Lo que se promete en las 1.x<a class="ancla" href="#lo-que-se-promete-en-las-1x" aria-hidden="true">#</a></h2>
+<p>Desde la 1.0, <strong>un programa hecho para la 1.0 funciona igual en todas las
+1.x, y los ficheros que guarda se siguen leyendo</strong>. El detalle está en la
+especificación (§11); para quien programa, esto:</p>
+<ul>
+<li><strong>Lo que no cambia:</strong> el mapa de memoria (la RAM de usuario, de
+  <code>0x2003_4000</code> a <code>0x2006_FFFF</code>), los registros y las variables del sistema,
+  los números y lo que hace cada función de la API, con sus errores, y los
+  60 Hz con su VBLANK.</li>
+<li><strong>El SDK:</strong> los nombres de las cabeceras, sus tipos, la forma de sus
+  estructuras y lo que significan sus valores. Un programa de la 1.0 se
+  compila con el SDK de cualquier 1.x, y un <code>.zxv</code> ya compilado no hace
+  falta compilarlo otra vez. Una biblioteca de <code>sdk/lib</code> no ocupa más
+  memoria en una 1.x con los mismos <code>-D</code>.</li>
+<li><strong>Los ficheros:</strong> el <code>.zxv</code>, los <code>.zvb</code> y <code>.zvd</code> del BASIC, los <code>.gfx</code>,
+  los <code>.zxm</code>, los de <code>zxv_save.h</code> y los modelos de <code>zxv_3d.h</code> de la 1.0 se
+  siguen leyendo.</li>
+<li><strong>Cómo crece una 1.x:</strong> las funciones nuevas toman números nuevos y suben
+  la versión menor. Antes de usar una, compara <code>zxv_api_version()</code> con la
+  versión que la trae (<code>1 &lt;&lt; 16 | menor</code>) con <code>&gt;=</code>, nunca con una igual:
+  llamada en una máquina con una ROM anterior, da <code>ZXV_E_NOSYS</code>. Lo nuevo de los registros se lee como 0 en una máquina
+  anterior, que quiere decir «como antes».</li>
+<li><strong>Lo que no se promete:</strong> el tiempo (lo que tarda cada cosa: una 1.x puede
+  ir más deprisa, así que sincroniza con el VBLANK), lo interno de la ROM y
+  lo que la especificación no describe.</li>
+</ul>
 <nav class="pasos"><a class="anterior" href="../basic/spectrum.html"><small>Anterior</small>← Si vienes del Spectrum</a><a class="siguiente" href="graphics.html"><small>Siguiente</small>Gráficos →</a></nav>
 <footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
 </main>

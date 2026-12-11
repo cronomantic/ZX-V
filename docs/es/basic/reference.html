@@ -191,7 +191,7 @@ el 128K, no con una sola tecla.</p>
 <li><a href="#streams-y-canales">Streams y canales</a>: <code>OPEN #</code>, <code>CLOSE #</code>, ficheros de
   texto</li>
 <li><a href="#memoria-y-sistema">Memoria y sistema</a>: <code>PEEK</code>, <code>POKE</code>, <code>USR</code>, <code>IN</code>,
-  <code>OUT</code>, <code>FREE</code>, <code>TIME</code>, <code>CLOCK</code>, <code>SPEED</code>, <code>LANGUAGE</code></li>
+  <code>OUT</code>, <code>FREE</code>, <code>TIME</code>, <code>CLOCK</code>, <code>SPEED</code>, <code>LANGUAGE</code>, <code>MONITOR</code></li>
 <li><a href="#órdenes-de-edición">Órdenes de edición</a>: <code>LIST</code>, <code>EDIT</code>, <code>AUTO</code>,
   <code>RENUM</code>, <code>DELETE</code>, <code>FIND</code>, <code>REPLACE</code>, <code>NEW</code></li>
 <li><a href="#errores">Errores</a>: informes, <code>ON ERROR</code>, <code>ERR</code>, <code>ERL</code></li>
@@ -1111,7 +1111,7 @@ dentro del procedimiento.</p>
 </tr>
 <tr>
 <td><code>Q Error en los parámetros</code></td>
-<td>El número o el tipo de los valores de <code>PROC</code> no coinciden con los parámetros, o hay más de 16.</td>
+<td>El número o el tipo de los valores de <code>PROC</code> no coinciden con los parámetros; o más de 16 valores en un <code>PROC</code> o de 16 parámetros en un <code>DEF PROC</code> (al teclear la línea).</td>
 </tr>
 <tr>
 <td><code>Y Error de estructura</code></td>
@@ -1174,7 +1174,7 @@ dentro del procedimiento.</p>
 </tr>
 <tr>
 <td><code>Q Error en los parámetros</code></td>
-<td>Más de 16 nombres en un <code>LOCAL</code>.</td>
+<td>Más de 16 nombres en un <code>LOCAL</code> (al teclear la línea).</td>
 </tr>
 <tr>
 <td><code>4 Sin memoria</code></td>
@@ -1875,7 +1875,7 @@ haya parámetros: <code>DEF FN r()=INT (RND*6)+1</code> y <code>FN r()</code>.</
 </tr>
 <tr>
 <td><code>Q Error en los parámetros</code></td>
-<td>El número o el tipo de los valores no coinciden con los parámetros, o hay más de 32 (contando los de las <code>FN</code> que se están calculando unas dentro de otras).</td>
+<td>El número o el tipo de los valores no coinciden con los parámetros, o hay más de 32 (contando los de las <code>FN</code> que se están calculando unas dentro de otras; también una con parámetros que se llama a sí misma sin fin).</td>
 </tr>
 <tr>
 <td><code>C Sintaxis incorrecta</code></td>
@@ -1883,7 +1883,7 @@ haya parámetros: <code>DEF FN r()=INT (RND*6)+1</code> y <code>FN r()</code>.</
 </tr>
 <tr>
 <td><code>4 Sin memoria</code></td>
-<td>Demasiadas <code>FN</code> unas dentro de otras (una que se llama a sí misma sin fin).</td>
+<td>Demasiadas <code>FN</code> unas dentro de otras (una sin parámetros que se llama a sí misma sin fin).</td>
 </tr>
 <tr>
 <td>(comunes)</td>
@@ -2016,7 +2016,7 @@ Para el logaritmo en base 10, <code>LN x/LN 10</code>.</p>
 <tbody>
 <tr>
 <td><code>x</code></td>
-<td>en <code>EXP</code>, hasta unos 88,7; en <code>LN</code>, mayor que 0</td>
+<td>en <code>EXP</code>, hasta unos 88,02; en <code>LN</code>, mayor que 0</td>
 <td>El exponente o el número.</td>
 </tr>
 </tbody>
@@ -2033,7 +2033,7 @@ Para el logaritmo en base 10, <code>LN x/LN 10</code>.</p>
 <tbody>
 <tr>
 <td><code>6 Número demasiado grande</code></td>
-<td>En <code>EXP</code>, <code>x</code> pasa de unos 88,7 (el resultado pasaría de 1,7E38).</td>
+<td>En <code>EXP</code>, <code>x</code> pasa de unos 88,03 (el resultado pasaría de 1,7E38).</td>
 </tr>
 <tr>
 <td><code>A Argumento no válido</code></td>
@@ -2211,7 +2211,7 @@ distintos, a saltos de 1/65536, y la secuencia se repite cada 65536.</p>
 </code></pre>
 <blockquote>
 <p><strong>Si conoces el Spectrum:</strong> <code>RND</code> da exactamente la misma secuencia que en
-el 48K (<code>RANDOMIZE 1: PRINT RND</code> da <code>0.0022735596</code> en los dos).</p>
+el 48K (<code>RANDOMIZE 1: PRINT RND</code> da <code>.0022735596</code> en los dos).</p>
 </blockquote>
 <p><strong>Ver también:</strong> <a href="#abs-sgn-int">INT</a>, <a href="#time">TIME</a>.</p>
 <p><strong>Desde:</strong> 0.1.0.</p>
@@ -2636,8 +2636,8 @@ LLIST [#stream [, | ;]] [línea]
 papel: la impresora es el fichero de texto <code>printer.txt</code> de la raíz de la
 tarjeta SD, y todo lo que se imprime se añade al final, línea a línea (lo
 que queda de la última se escribe al pararse el programa). Se ignoran los
-colores y <code>AT</code> (salvo su columna). Las líneas tienen hasta 64 caracteres (32
-en el modo 0). Los caracteres que no son ASCII se escriben como <code>?</code> (la
+colores y <code>AT</code> (salvo su columna). Las líneas tienen tantos caracteres como
+columnas tenga la página, hasta 64. Los caracteres que no son ASCII se escriben como <code>?</code> (la
 libra, como <code>#</code>; el ©, como <code>c</code>), y las palabras clave, como palabras. Si
 no hay tarjeta, lo impreso se pierde sin dar error.</p>
 <p><strong>Parámetros</strong></p>
@@ -3359,7 +3359,8 @@ SCREEN n
 <code>SCREEN</code>, aquella en la que dibujan <code>PRINT</code>, <code>CLS</code>, <code>PLOT</code>, los sprites y las
 demás. Dibujar en la página oculta y luego enseñarla da animaciones suaves,
 sin parpadeo (el doble buffer).</p>
-<p>Los informes de error e <code>INPUT</code> salen siempre en la página que se ve. El
+<p>Los informes de error salen siempre en la página que se ve; <code>INPUT</code>, en la
+de dibujo (la de <code>SCREEN</code>). El
 editor también usa la página 1: cuando un programa vuelve a usarla, se
 recuperan el texto y los dibujos de <code>PLOT</code> y <code>DRAW</code>, pero se pierden los
 gráficos rápidos (sprites, mapas...) que hubiera en ella.</p>
@@ -3790,7 +3791,7 @@ sección pueden dar:</p>
 <tbody>
 <tr>
 <td><code>A Argumento no válido</code></td>
-<td>El sprite, el mapa o la textura que se usa no existe, o al mapa le faltan tiles (tienen que existir todos los que usan sus celdas).</td>
+<td>El sprite, el mapa o la textura que se usa no existe, o al mapa le faltan tiles (tienen que existir todos, hasta el más alto que se haya puesto en él desde su <code>MAP DIM</code>).</td>
 </tr>
 <tr>
 <td><code>B Entero fuera de rango</code></td>
@@ -3883,7 +3884,7 @@ GRAB n, ancho, a$
 </tbody>
 </table>
 <p><strong>Ejemplo</strong></p>
-<pre><code>10 GRAB 0,8,&quot;..2222..22222222.222222...2222...&quot;
+<pre><code>10 GRAB 0,8,&quot;..2222..22222222.222222...2222..&quot;
 20 FOR x=0 TO 240 STEP 16: SPRITE 0,x,80: NEXT x
 </code></pre>
 <p><strong>Ver también:</strong> <a href="#sprite">SPRITE</a>, <a href="#hit">HIT</a>, <a href="#tile">TILE</a>.</p>
@@ -4278,7 +4279,7 @@ lo que hubiera). <code>MAP</code> también se usa detrás de <a href="#floor"><c
 <tbody>
 <tr>
 <td><code>A Argumento no válido</code></td>
-<td>El mapa no existe, o falta alguno de los tiles que usan sus celdas.</td>
+<td>El mapa no existe, o falta alguno de sus tiles (todos, hasta el más alto que se haya puesto en él desde su <code>MAP DIM</code>).</td>
 </tr>
 <tr>
 <td><code>B Entero fuera de rango</code></td>
@@ -6665,7 +6666,8 @@ con el mismo número se sustituyen. Con las variables pasa lo mismo, como en
 el Spectrum: las del fichero sustituyen a las que tienen el mismo nombre y las
 demás se quedan. Vale con un <code>.zvb</code>, un programa de una cinta (<code>.tap</code>,
 <code>.tzx</code>) y un <a href="#listados-en-texto">listado en texto</a> (<code>.bas</code>, que no lleva
-variables); sin extensión se prueba en ese orden. No arranca el programa
+variables); sin extensión se prueban <code>.zvb</code>, <code>.tap</code> y <code>.bas</code>, en ese orden
+(un <code>.tzx</code>, con su extensión). No arranca el programa
 aunque se grabara con <code>LINE</code>, y se puede deshacer con la opción
 <strong>Deshacer</strong> del editor.</p>
 <p><strong>Parámetros</strong></p>
@@ -7784,7 +7786,7 @@ el Spectrum se sacaba con <code>PRINT 65536-USR 7962</code>, que en ZX-V no func
 <p><strong>Devuelve:</strong> el número de bytes, de 0 a unos 94 000.</p>
 <p><strong>Errores:</strong> ninguno.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code>10 LET f=FREE: DIM m(1000): PRINT f-FREE; &quot; bytes para la matriz&quot;
+<pre><code>10 LET f=0: LET f=FREE: DIM m(1000): PRINT f-FREE; &quot; bytes para la matriz&quot;
 </code></pre>
 <p><strong>Ver también:</strong> <a href="#clear">CLEAR</a>, <a href="#límites">Límites</a>.</p>
 <p><strong>Desde:</strong> 0.13.0.</p>
@@ -8415,7 +8417,8 @@ la línea 20; la línea 0 es una orden directa). <code>0 OK</code> quiere decir 
 programa ha acabado bien. Pulsa una tecla para volver al editor (esa tecla
 cuenta también para el editor).</p>
 <p><code>V Error de disco</code> añade el motivo entre paréntesis si se sabe, y <code>W Error
-en el código nativo</code>, el número o el mensaje del programa nativo (ver
+en el código nativo</code>, el número del programa nativo; si el programa da un
+mensaje propio, sale ese mensaje en vez del texto (ver
 <a href="#programas-nativos">Programas nativos</a>). Los informes salen en el idioma de
 la máquina (ver <a href="#language">LANGUAGE</a>). Un BREAK para también la música y
 los efectos.</p>
@@ -9002,7 +9005,7 @@ con <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td>Memoria para el programa y las variables</td>
-<td>unos 94 KB (se ve en la barra del editor y con <a href="#free"><code>FREE</code></a>)</td>
+<td>93.832 bytes al arrancar (se ve en la barra del editor y con <a href="#free"><code>FREE</code></a>)</td>
 </tr>
 <tr>
 <td>Ficheros abiertos</td>
@@ -9189,8 +9192,8 @@ con <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>CONTINUE</code></td>
-<td>orden</td>
-<td><a href="#continue">CONTINUE</a></td>
+<td>orden; en <code>MUSIC</code></td>
+<td><a href="#continue">CONTINUE</a>, <a href="#music">MUSIC</a></td>
 </tr>
 <tr>
 <td><code>COPY</code></td>
@@ -9224,8 +9227,8 @@ con <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>DIM</code></td>
-<td>orden</td>
-<td><a href="#dim">DIM</a></td>
+<td>orden; en <code>MAP</code></td>
+<td><a href="#dim">DIM</a>, <a href="#map-dim-map-poke">MAP DIM</a></td>
 </tr>
 <tr>
 <td><code>DIR$</code></td>
@@ -9544,8 +9547,8 @@ con <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>PAUSE</code></td>
-<td>orden</td>
-<td><a href="#pause">PAUSE</a></td>
+<td>orden; en <code>MUSIC</code></td>
+<td><a href="#pause">PAUSE</a>, <a href="#music">MUSIC</a></td>
 </tr>
 <tr>
 <td><code>PEEK</code></td>
@@ -9744,8 +9747,8 @@ con <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>STOP</code></td>
-<td>orden</td>
-<td><a href="#stop">STOP</a></td>
+<td>orden; en <code>MUSIC</code>, <code>SFX</code>, <code>SAMPLE</code></td>
+<td><a href="#stop">STOP</a>, <a href="#music">MUSIC</a>, <a href="#sfx">SFX</a>, <a href="#sample">SAMPLE</a></td>
 </tr>
 <tr>
 <td><code>STR$</code></td>

@@ -189,7 +189,7 @@ typed letter by letter, as on the 128K, not with single keys.</p>
 <li><a href="#streams-and-channels">Streams and channels</a>: <code>OPEN #</code>, <code>CLOSE #</code>,
   text files</li>
 <li><a href="#memory-and-system">Memory and system</a>: <code>PEEK</code>, <code>POKE</code>, <code>USR</code>, <code>IN</code>,
-  <code>OUT</code>, <code>FREE</code>, <code>TIME</code>, <code>CLOCK</code>, <code>SPEED</code>, <code>LANGUAGE</code></li>
+  <code>OUT</code>, <code>FREE</code>, <code>TIME</code>, <code>CLOCK</code>, <code>SPEED</code>, <code>LANGUAGE</code>, <code>MONITOR</code></li>
 <li><a href="#editing-commands">Editing commands</a>: <code>LIST</code>, <code>EDIT</code>, <code>AUTO</code>, <code>RENUM</code>,
   <code>DELETE</code>, <code>FIND</code>, <code>REPLACE</code>, <code>NEW</code></li>
 <li><a href="#error-handling">Error handling</a>: reports, <code>ON ERROR</code>, <code>ERR</code>, <code>ERL</code></li>
@@ -1100,7 +1100,7 @@ procedure.</p>
 </tr>
 <tr>
 <td><code>Q Parameter error</code></td>
-<td>The number or the type of the values of <code>PROC</code> do not match the parameters, or there are more than 16.</td>
+<td>The number or the type of the values of <code>PROC</code> do not match the parameters; or more than 16 values in a <code>PROC</code> or 16 parameters in a <code>DEF PROC</code> (when typing the line).</td>
 </tr>
 <tr>
 <td><code>Y Structure error</code></td>
@@ -1163,7 +1163,7 @@ and get their old values back at <code>END PROC</code>.</p>
 </tr>
 <tr>
 <td><code>Q Parameter error</code></td>
-<td>More than 16 names in one <code>LOCAL</code>.</td>
+<td>More than 16 names in one <code>LOCAL</code> (when typing the line).</td>
 </tr>
 <tr>
 <td><code>4 Out of memory</code></td>
@@ -1862,7 +1862,7 @@ with no parameters: <code>DEF FN r()=INT (RND*6)+1</code> and <code>FN r()</code
 </tr>
 <tr>
 <td><code>Q Parameter error</code></td>
-<td>The number or the type of the values do not match the parameters, or there are more than 32 (counting those of the <code>FN</code> being worked out one inside another).</td>
+<td>The number or the type of the values do not match the parameters, or there are more than 32 (counting those of the <code>FN</code> being worked out one inside another; also one with parameters that calls itself without end).</td>
 </tr>
 <tr>
 <td><code>C Nonsense in BASIC</code></td>
@@ -1870,7 +1870,7 @@ with no parameters: <code>DEF FN r()=INT (RND*6)+1</code> and <code>FN r()</code
 </tr>
 <tr>
 <td><code>4 Out of memory</code></td>
-<td>Too many <code>FN</code> one inside another (one that calls itself without end).</td>
+<td>Too many <code>FN</code> one inside another (one without parameters that calls itself without end).</td>
 </tr>
 <tr>
 <td>(common)</td>
@@ -2003,7 +2003,7 @@ logarithm. For a logarithm in base 10, use <code>LN x/LN 10</code>.</p>
 <tbody>
 <tr>
 <td><code>x</code></td>
-<td>in <code>EXP</code>, up to about 88.7; in <code>LN</code>, greater than 0</td>
+<td>in <code>EXP</code>, up to about 88.02; in <code>LN</code>, greater than 0</td>
 <td>The exponent or the number.</td>
 </tr>
 </tbody>
@@ -2020,7 +2020,7 @@ logarithm. For a logarithm in base 10, use <code>LN x/LN 10</code>.</p>
 <tbody>
 <tr>
 <td><code>6 Number too big</code></td>
-<td>In <code>EXP</code>, <code>x</code> is more than about 88.7 (the result would be more than 1.7E38).</td>
+<td>In <code>EXP</code>, <code>x</code> is more than about 88.03 (the result would be more than 1.7E38).</td>
 </tr>
 <tr>
 <td><code>A Invalid argument</code></td>
@@ -2200,7 +2200,7 @@ at the same point; neither <code>RUN</code> nor <code>NEW</code> changes it.</p>
 </code></pre>
 <blockquote>
 <p><strong>If you know the Spectrum:</strong> <code>RND</code> gives exactly the same sequence as on
-the 48K (<code>RANDOMIZE 1: PRINT RND</code> gives <code>0.0022735596</code> on both).</p>
+the 48K (<code>RANDOMIZE 1: PRINT RND</code> gives <code>.0022735596</code> on both).</p>
 </blockquote>
 <p><strong>See also:</strong> <a href="#abs-sgn-int">INT</a>, <a href="#time">TIME</a>.</p>
 <p><strong>Since:</strong> 0.1.0.</p>
@@ -2623,7 +2623,8 @@ LLIST [#stream [, | ;]] [line]
 the printer is the text file <code>printer.txt</code> at the root of the SD card, and
 everything printed is added to its end, line by line (what is left of the
 last one is written when the program stops). Colours and <code>AT</code> (except its
-column) are ignored. Lines are up to 64 characters long (32 in mode 0).
+column) are ignored. Lines have as many characters as the page has columns,
+up to 64.
 Characters that are not ASCII are written as <code>?</code> (the pound sign as <code>#</code>,
 the © as <code>c</code>), and keywords as words. If there is no card, what is printed
 is lost with no error.</p>
@@ -3343,7 +3344,8 @@ SCREEN n
 <code>SCREEN</code> chooses the one where <code>PRINT</code>, <code>CLS</code>, <code>PLOT</code>, sprites and so on
 draw. Drawing on the hidden page and then showing it gives smooth animation
 without flicker (double buffering).</p>
-<p>Error reports and <code>INPUT</code> always appear on the page being shown. The editor
+<p>Error reports always appear on the page being shown; <code>INPUT</code>, on the
+drawing page (that of <code>SCREEN</code>). The editor
 also uses page 1: when a program uses page 1 again, the text and the <code>PLOT</code>
 and <code>DRAW</code> drawings are restored, but the fast graphics (sprites, maps...)
 drawn there are lost.</p>
@@ -3772,7 +3774,7 @@ give:</p>
 <tbody>
 <tr>
 <td><code>A Invalid argument</code></td>
-<td>The sprite, map or texture used does not exist, or the map is missing tiles (all the tiles its cells use must exist).</td>
+<td>The sprite, map or texture used does not exist, or the map is missing tiles (all of them must exist, up to the highest one put in it since its <code>MAP DIM</code>).</td>
 </tr>
 <tr>
 <td><code>B Integer out of range</code></td>
@@ -3865,7 +3867,7 @@ GRAB n, width, a$
 </tbody>
 </table>
 <p><strong>Example</strong></p>
-<pre><code>10 GRAB 0,8,&quot;..2222..22222222.222222...2222...&quot;
+<pre><code>10 GRAB 0,8,&quot;..2222..22222222.222222...2222..&quot;
 20 FOR x=0 TO 240 STEP 16: SPRITE 0,x,80: NEXT x
 </code></pre>
 <p><strong>See also:</strong> <a href="#sprite">SPRITE</a>, <a href="#hit">HIT</a>, <a href="#tile">TILE</a>.</p>
@@ -4258,7 +4260,7 @@ stays). <code>MAP</code> is also used after <a href="#floor"><code>FLOOR</code><
 <tbody>
 <tr>
 <td><code>A Invalid argument</code></td>
-<td>The map does not exist, or one of the tiles its cells use is missing.</td>
+<td>The map does not exist, or one of its tiles is missing (all of them, up to the highest one put in it since its <code>MAP DIM</code>).</td>
 </tr>
 <tr>
 <td><code>B Integer out of range</code></td>
@@ -6641,7 +6643,8 @@ number are replaced. The same goes for the variables, as on the Spectrum:
 those in the file replace the ones with the same name, and the others stay.
 It works with a <code>.zvb</code>, a program from a tape (<code>.tap</code>, <code>.tzx</code>) and a
 <a href="#listings-in-text">listing in text</a> (<code>.bas</code>, which has no variables);
-without an extension they are tried in that order. It does not start the
+without an extension <code>.zvb</code>, <code>.tap</code> and <code>.bas</code> are tried, in that order (a
+<code>.tzx</code>, with its extension). It does not start the
 program even if it was saved with <code>LINE</code>, and it can be undone with the
 editor's <strong>Undo</strong> option.</p>
 <p><strong>Parameters</strong></p>
@@ -7750,7 +7753,7 @@ code in the Spectrum's ROM).</p>
 <p><strong>Returns:</strong> the number of bytes, from 0 to about 94,000.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
-<pre><code>10 LET f=FREE: DIM m(1000): PRINT f-FREE; &quot; bytes for the array&quot;
+<pre><code>10 LET f=0: LET f=FREE: DIM m(1000): PRINT f-FREE; &quot; bytes for the array&quot;
 </code></pre>
 <p><strong>See also:</strong> <a href="#clear">CLEAR</a>, <a href="#limits">Limits</a>.</p>
 <p><strong>Since:</strong> 0.13.0.</p>
@@ -8379,7 +8382,8 @@ statement of line 20; line 0 means a direct command). <code>0 OK</code> means th
 program ended normally. Press a key to go back to the editor (that key also
 counts for the editor).</p>
 <p><code>V Disk error</code> adds the reason in brackets if it is known, and <code>W Native code
-error</code> the number or the message of the native program (see <a href="#native-programs">Native
+error</code> the number of the native program; if the program gives a message of
+its own, that message comes out instead of the text (see <a href="#native-programs">Native
 programs</a>). The reports appear in the language of the
 machine (see <a href="#language">LANGUAGE</a>). A BREAK also stops the music and the
 effects.</p>
@@ -8963,7 +8967,7 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td>Memory for program and variables</td>
-<td>about 94 KB (shown in the editor's bar and by <a href="#free"><code>FREE</code></a>)</td>
+<td>93,832 bytes at start (shown in the editor's bar and by <a href="#free"><code>FREE</code></a>)</td>
 </tr>
 <tr>
 <td>Open files</td>
@@ -9150,8 +9154,8 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>CONTINUE</code></td>
-<td>statement</td>
-<td><a href="#continue">CONTINUE</a></td>
+<td>statement; in <code>MUSIC</code></td>
+<td><a href="#continue">CONTINUE</a>, <a href="#music">MUSIC</a></td>
 </tr>
 <tr>
 <td><code>COPY</code></td>
@@ -9185,8 +9189,8 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>DIM</code></td>
-<td>statement</td>
-<td><a href="#dim">DIM</a></td>
+<td>statement; in <code>MAP</code></td>
+<td><a href="#dim">DIM</a>, <a href="#map-dim-map-poke">MAP DIM</a></td>
 </tr>
 <tr>
 <td><code>DIR$</code></td>
@@ -9505,8 +9509,8 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>PAUSE</code></td>
-<td>statement</td>
-<td><a href="#pause">PAUSE</a></td>
+<td>statement; in <code>MUSIC</code></td>
+<td><a href="#pause">PAUSE</a>, <a href="#music">MUSIC</a></td>
 </tr>
 <tr>
 <td><code>PEEK</code></td>
@@ -9705,8 +9709,8 @@ user-defined graphics are written with <code>CHR$</code>.</p>
 </tr>
 <tr>
 <td><code>STOP</code></td>
-<td>statement</td>
-<td><a href="#stop">STOP</a></td>
+<td>statement; in <code>MUSIC</code>, <code>SFX</code>, <code>SAMPLE</code></td>
+<td><a href="#stop">STOP</a>, <a href="#music">MUSIC</a>, <a href="#sfx">SFX</a>, <a href="#sample">SAMPLE</a></td>
 </tr>
 <tr>
 <td><code>STR$</code></td>

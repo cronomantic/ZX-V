@@ -154,7 +154,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_api.h</code></td>
-<td>La API como funciones <code>static inline</code> de C, que llaman a la ROM por la <a href="#números-de-las-funciones-de-la-api">tabla de la API</a>; los canales de muestras, el puntero del ratón (<code>zxv_mouse_t</code>) y los tipos <code>zxv_dirent_t</code> y <code>zxv_clock_t</code>. Incluye <code>zxv.h</code>, <code>&lt;stdint.h&gt;</code> y <code>&lt;stddef.h&gt;</code> (así que <code>NULL</code> y <code>size_t</code> están disponibles)</td>
+<td>La API como funciones <code>static inline</code> de C, que llaman a la ROM por la <a href="#números-de-las-funciones-de-la-api">tabla de la API</a>; los canales de muestras, el puntero del ratón (<code>zxv_mouse</code>) y los tipos <code>zxv_dirent</code> y <code>zxv_clock</code>. Incluye <code>zxv.h</code>, <code>&lt;stdint.h&gt;</code> y <code>&lt;stddef.h&gt;</code> (así que <code>NULL</code> y <code>size_t</code> están disponibles)</td>
 </tr>
 <tr>
 <td><code>include/zxv_gfx.h</code></td>
@@ -182,7 +182,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_version.h</code></td>
-<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_VERSION</code>, por ejemplo <code>"0.13.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
+<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.0.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
 </tr>
 <tr>
 <td><code>include/sys/dirent.h</code></td>
@@ -238,6 +238,10 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 <tr>
 <td><code>tools/png2gfx.py</code></td>
 <td>Convierte imágenes PNG en un fichero de gráficos <code>.gfx</code></td>
+</tr>
+<tr>
+<td><code>tools/ttf2gfx.py</code></td>
+<td>Dibuja un rótulo o un logotipo con una fuente TrueType u OpenType y lo guarda en C, en un <code>.gfx</code> o en PNG (ver <a href="graphics.html#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy">Rótulos y logotipos</a>; necesita Pillow)</td>
 </tr>
 <tr>
 <td><code>tools/obj2c.py</code></td>
@@ -309,9 +313,10 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
   Los registros de vídeo se aplican en el siguiente VBLANK.</li>
 <li>Cada entrada dice <strong>desde</strong> qué versión de la especificación de la
   máquina existe y, si es una función de la API, su número. Un programa
-  que use algo de la especificación 0.2 o 0.3 debe comprobar la versión de
-  la ROM antes: ver <a href="#zxv_api_version"><code>zxv_api_version</code></a>. Una función que
-  la ROM no tiene no hace nada y devuelve −1; lo que llegó con la 0.3
+  que use algo de la especificación 0.2 o posterior debe comprobar la
+  versión de la ROM antes: ver <a href="#zxv_api_version"><code>zxv_api_version</code></a>. Una función que
+  la ROM no tiene no hace nada y devuelve <code>ZXV_E_NOSYS</code> (−1 con una ROM de
+  antes de la especificación 1.0); lo que llegó con la 0.3
   (<code>JOY2</code>, <code>JOY3</code>, el fuego 4, L y R) se lee a 0 con una ROM anterior.
   Lo que llegó en una ROM posterior a la primera versión publicada (la
   0.4.0) lo dice también: «ROM 0.6.0 o posterior».</li>
@@ -440,10 +445,12 @@ printf(&quot;PILA %u&quot;, (unsigned)zxv_stack_unused());
 <p>La versión de la especificación de la máquina que cumple la ROM en la que
 va el programa. Es la que dice qué funciones y qué variables del sistema
 hay.</p>
-<p><strong>Devuelve:</strong> <code>mayor &lt;&lt; 16 | menor</code>. La ROM actual da <strong>4</strong> (la versión
-0.4); las anteriores, 3 (la 0.3), 2 (la 0.2) o 1 (la 0.1). Es lo mismo que la variable del sistema
-<code>ZXV_SV_VERSION</code>. <code>ZXV_SPEC_VERSION</code> (4) es la versión de las cabeceras con
-las que compilas, no la de la máquina.</p>
+<p><strong>Devuelve:</strong> <code>mayor &lt;&lt; 16 | menor</code>. La ROM actual da <strong>0x10000</strong> (la
+versión 1.0, la congelada, desde ZX-V 1.0); las anteriores, 4 (la 0.4),
+3 (la 0.3), 2 (la 0.2) o 1 (la 0.1). Es lo mismo que la variable del sistema
+<code>ZXV_SV_VERSION</code>. <code>ZXV_SPEC_VERSION</code> (0x10000) es la versión de las
+cabeceras con las que compilas, no la de la máquina. Compara siempre con
+la que necesitas (<code>&gt;=</code>), nunca con una igual: una 1.x posterior da más.</p>
 <p><strong>Errores:</strong> ninguno.</p>
 <p><strong>Comprobar la versión.</strong> Un programa compilado con este SDK puede acabar
 en una máquina con una ROM más antigua. Antes de usar lo que llegó con la
@@ -454,11 +461,13 @@ especificación 0.2 (la trama de las figuras, <code>zxv_m7_draw_map</code>,
 lo que llegó con la 0.3 (<code>JOY2</code>, <code>JOY3</code>, el fuego 4, L y R): con una ROM
 anterior se lee a 0. Y con lo de la 0.4 (las pulsaciones,
 <code>ZXV_I_KEY_HITS</code> y <code>ZXV_I_JOY0_HITS</code> a <code>ZXV_I_JOY3_HITS</code>): con una ROM
-anterior no cambian (<code>zxv_input.h</code> lo mira solo). La especificación 0.4 es
-la de ZX-V 0.13.0 y posteriores; la 0.3, la de la 0.12.0; la 0.2, la de la
-0.11.0; la 0.1, la de las anteriores.</p>
-<p><strong>La versión de ZX-V no es esto.</strong> <code>ZXV_VERSION</code> (de <code>zxv_version.h</code>, por
-ejemplo <code>"0.13.0"</code>) es la versión de los programas de ZX-V (la ROM, el
+anterior no cambian (<code>zxv_input.h</code> lo mira solo). La especificación 1.0 es
+la de ZX-V 1.0 y posteriores (trae <code>ZXV_E_NOSYS</code> en las funciones que no
+hay y cabeceras de <code>.zxv</code> de más de 72 bytes); la 0.4, la de la 0.13.0; la
+0.3, la de la 0.12.0; la 0.2, la de la 0.11.0; la 0.1, la de las
+anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.</p>
+<p><strong>La versión de ZX-V no es esto.</strong> <code>ZXV_RELEASE</code> (de <code>zxv_version.h</code>, por
+ejemplo <code>"1.0.0"</code>) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -495,12 +504,12 @@ if (zxv_api_version() &gt;= 2)         /* especificación 0.2 o posterior */
 </tr>
 <tr>
 <td><code>ZXV_SPEC_VERSION</code></td>
-<td>4</td>
-<td>Versión de la especificación de estas cabeceras (0.4)</td>
+<td>0x10000</td>
+<td>Versión de la especificación de estas cabeceras (1.0)</td>
 </tr>
 <tr>
-<td><code>ZXV_VERSION</code></td>
-<td><code>"0.13.0"</code></td>
+<td><code>ZXV_RELEASE</code></td>
+<td><code>"1.0.0"</code></td>
 <td>Versión de ZX-V con la que salió el SDK, en <code>zxv_version.h</code> (con <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code>, <code>_PATCH</code>)</td>
 </tr>
 </tbody>
@@ -613,7 +622,7 @@ for (;;) {
 <p><strong>Ver también:</strong> <a href="#zxv_set_mode"><code>zxv_set_mode</code></a>,
 <code>zxv_gfx_draw_page</code> (<a href="#motor-gráfico">Motor gráfico</a>).</p>
 <h3 id="zxv_cls"><code>zxv_cls</code><a class="ancla" href="#zxv_cls" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">void zxv_cls(int colour);
+<pre><code class="language-c">void zxv_cls(int color);
 </code></pre>
 <p>Llena la página de dibujo de un color y lleva el cursor de texto arriba a
 la izquierda. No cambia los colores del texto.</p>
@@ -628,7 +637,7 @@ la izquierda. No cambia los colores del texto.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>colour</code></td>
+<td><code>color</code></td>
 <td>0–15</td>
 <td>El color (<a href="#la-paleta">la paleta</a>). Solo cuentan los 4 bits de abajo.</td>
 </tr>
@@ -645,7 +654,7 @@ virtual entera.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_set_mode"><code>zxv_set_mode</code></a>, <code>zxv_gfx_rect</code>
 (<a href="#motor-gráfico">Motor gráfico</a>).</p>
 <h3 id="zxv_plot"><code>zxv_plot</code><a class="ancla" href="#zxv_plot" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">void zxv_plot(int x, int y, int colour);
+<pre><code class="language-c">void zxv_plot(int x, int y, int color);
 </code></pre>
 <p>Pinta un píxel de la página de dibujo. Es sencilla y lenta: para dibujar
 mucho, el <a href="#motor-gráfico">motor gráfico</a>.</p>
@@ -665,7 +674,7 @@ mucho, el <a href="#motor-gráfico">motor gráfico</a>.</p>
 <td>El píxel, contando desde arriba a la izquierda. Un punto fuera de la página no se pinta (no es un error).</td>
 </tr>
 <tr>
-<td><code>colour</code></td>
+<td><code>color</code></td>
 <td>0–15</td>
 <td>El color. Solo cuentan los 4 bits de abajo.</td>
 </tr>
@@ -929,7 +938,7 @@ entrada</a> <code>ZXV_I_KEYMAP</code> o usa
 </tr>
 <tr>
 <td>0x0D, 0x08, 0x09, 0x1B</td>
-<td>Intro, Retroceso, Tab, Esc</td>
+<td>Enter, Retroceso, Tab, Esc</td>
 </tr>
 <tr>
 <td><code>ZXV_KEY_SPECIAL</code> (0xF000) | código HID</td>
@@ -998,7 +1007,7 @@ entrada</a> <code>ZXV_I_KEYMAP</code> o usa
 </tbody>
 </table>
 <p>Las teclas mantenidas se repiten (a los 500 ms, y luego 20 veces por
-segundo): las que escriben, Intro, Retroceso, Tab, Supr, Fin, Av Pág y los
+segundo): las que escriben, Enter, Retroceso, Tab, Supr, Fin, Av Pág y los
 cursores. Las letras con tilde no se pueden teclear: el acento y la letra
 dan la letra sola. Ctrl+Alt+Supr no llega nunca (reinicia la máquina), ni
 Ctrl+Alt+F12 (la página de diagnóstico de la placa).</p>
@@ -1111,17 +1120,17 @@ if (j &amp; ZXV_JOY_FIRE1)
 <p><strong>Desde:</strong> especificación 0.1 · función n.º 11.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_key_get"><code>zxv_key_get</code></a>,
 <a href="libraries.html#teclado-y-mandos-a-la-vez-zxv_inputh"><code>zxv_input.h</code></a>.</p>
-<h3 id="el-ratón-zxv_mouse_t-zxv_mouse_init-zxv_mouse_update">El ratón: <code>zxv_mouse_t</code>, <code>zxv_mouse_init</code>, <code>zxv_mouse_update</code><a class="ancla" href="#el-ratón-zxv_mouse_t-zxv_mouse_init-zxv_mouse_update" aria-hidden="true">#</a></h3>
+<h3 id="el-ratón-zxv_mouse-zxv_mouse_init-zxv_mouse_update">El ratón: <code>zxv_mouse</code>, <code>zxv_mouse_init</code>, <code>zxv_mouse_update</code><a class="ancla" href="#el-ratón-zxv_mouse-zxv_mouse_init-zxv_mouse_update" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">typedef struct {
     int x, y;                   /* el puntero, en píxeles */
     int wheel;                  /* la rueda, acumulada (positiva hacia arriba) */
     uint8_t buttons;            /* bits 0-2: izquierdo, derecho y central */
     uint16_t rx, ry;            /* interno: los contadores en la última llamada */
     uint8_t rw;
-} zxv_mouse_t;
+} zxv_mouse;
 
-void zxv_mouse_init(zxv_mouse_t *p, int x, int y);
-void zxv_mouse_update(zxv_mouse_t *p, int w, int h);
+void zxv_mouse_init(zxv_mouse *p, int x, int y);
+void zxv_mouse_update(zxv_mouse *p, int w, int h);
 </code></pre>
 <p>Un puntero en píxeles que sigue al ratón USB, como <code>MOUSE</code> en el BASIC.
 <code>zxv_mouse_init</code> pone el puntero en (x, y) y se queda con los contadores
@@ -1160,7 +1169,7 @@ Leen directamente los <a href="#registros-de-entrada">registros de entrada</a>
 <p><strong>Devuelve:</strong> nada; el puntero queda en <code>*p</code>.</p>
 <p><strong>Errores:</strong> ninguno.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_mouse_t m;
+<pre><code class="language-c">zxv_mouse m;
 zxv_mouse_init(&amp;m, ZXV_MODE0_W / 2, ZXV_MODE0_H / 2);
 for (;;) {
     zxv_mouse_update(&amp;m, ZXV_MODE0_W, ZXV_MODE0_H);
@@ -2028,7 +2037,7 @@ ROM. Las explicaciones y un ejemplo completo están en la
   en los canales de muestras desde el 0.</li>
 </ul>
 <h3 id="módulos">Módulos<a class="ancla" href="#módulos" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">int zxv_music_info(const void *data, uint32_t size, zxv_music_info_t *info);
+<pre><code class="language-c">int zxv_music_get_info(const void *data, uint32_t size, zxv_music_info *info);
 int zxv_music_play(const void *data, uint32_t size, int flags);
 void zxv_music_stop(void);
 void zxv_music_samples(uint32_t base, int slot);
@@ -2098,16 +2107,16 @@ if (zxv_music_play(cancion, cancion_len, ZXV_MUSIC_LOOP) == ZXV_MUSIC_NONE)
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0; el <code>.zxm</code> y el VGM, desde la 0.10.0.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_music_update"><code>zxv_music_update</code></a>,
-<a href="#zxv_music_stop"><code>zxv_music_stop</code></a>, <a href="#zxv_music_info"><code>zxv_music_info</code></a>.</p>
-<h4 id="zxv_music_info"><code>zxv_music_info</code><a class="ancla" href="#zxv_music_info" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">int zxv_music_info(const void *data, uint32_t size, zxv_music_info_t *info);
+<a href="#zxv_music_stop"><code>zxv_music_stop</code></a>, <a href="#zxv_music_get_info"><code>zxv_music_get_info</code></a>.</p>
+<h4 id="zxv_music_get_info"><code>zxv_music_get_info</code><a class="ancla" href="#zxv_music_get_info" aria-hidden="true">#</a></h4>
+<pre><code class="language-c">int zxv_music_get_info(const void *data, uint32_t size, zxv_music_info *info);
 
 typedef struct {
     int format;                 /* ZXV_MUSIC_... */
     int chips;                  /* los AY que usa (abajo) */
     char title[33];
     char author[33];
-} zxv_music_info_t;
+} zxv_music_info;
 </code></pre>
 <p>Dice qué es un módulo, sin tocarlo: su formato, los AY que usa, su título y
 su autor.</p>
@@ -2146,8 +2155,8 @@ ninguno conocido.</p>
 </ul>
 <p><strong>Errores:</strong> ninguno; ver <a href="#módulos">Módulos</a>.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_music_info_t mi;
-if (zxv_music_info(cancion, cancion_len, &amp;mi) != ZXV_MUSIC_NONE) {
+<pre><code class="language-c">zxv_music_info mi;
+if (zxv_music_get_info(cancion, cancion_len, &amp;mi) != ZXV_MUSIC_NONE) {
     zxv_print_str(mi.title);
     zxv_print_str(mi.chips == 3 ? &quot; (dos AY)\n&quot; : &quot;\n&quot;);
 }
@@ -2476,12 +2485,12 @@ zxv_ay_event(t, 10, 15);            /* ...y lo tuyo, en orden */
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_ay_event"><code>zxv_ay_event</code></a>.</p>
 <h3 id="efectos-ayfx">Efectos AYFX<a class="ancla" href="#efectos-ayfx" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">int zxv_sfx_bank(const void *data, uint32_t size);
-int zxv_sfx_play(int n, int channel);
-int zxv_sfx_play_data(const void *data, uint32_t size, int channel);
-void zxv_sfx_stop(int channel);
-void zxv_sfx_channels(int mask);
-int zxv_sfx_playing(int channel);
+<pre><code class="language-c">int zxv_music_sfx_bank(const void *data, uint32_t size);
+int zxv_music_sfx_play(int n, int channel);
+int zxv_music_sfx_play_data(const void *data, uint32_t size, int channel);
+void zxv_music_sfx_stop(int channel);
+void zxv_music_sfx_channels(int mask);
+int zxv_music_sfx_playing(int channel);
 </code></pre>
 <p>Los efectos de AYFX Editor (un banco <code>.afb</code> o un efecto suelto <code>.afx</code>),
 50 pasos por segundo. Los canales son del 0 al 2 (A, B y C del primer AY)
@@ -2490,10 +2499,10 @@ mientras suena. Suenan con <a href="#zxv_music_update"><code>zxv_music_update</c
 música o no.</p>
 <p>Como las de la música, no dan errores: una que no puede hacer lo que se le
 pide no hace nada, o lo dice en lo que devuelve.</p>
-<h4 id="zxv_sfx_bank"><code>zxv_sfx_bank</code><a class="ancla" href="#zxv_sfx_bank" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">int zxv_sfx_bank(const void *data, uint32_t size);
+<h4 id="zxv_music_sfx_bank"><code>zxv_music_sfx_bank</code><a class="ancla" href="#zxv_music_sfx_bank" aria-hidden="true">#</a></h4>
+<pre><code class="language-c">int zxv_music_sfx_bank(const void *data, uint32_t size);
 </code></pre>
-<p>Elige el banco de efectos (<code>.afb</code>) de <code>zxv_sfx_play</code>. Tiene que seguir en
+<p>Elige el banco de efectos (<code>.afb</code>) de <code>zxv_music_sfx_play</code>. Tiene que seguir en
 la memoria mientras se use.</p>
 <p><strong>Parámetros</strong></p>
 <table>
@@ -2520,12 +2529,12 @@ la memoria mientras se use.</p>
 <p><strong>Devuelve:</strong> cuántos efectos tiene (0 si no es un banco).</p>
 <p><strong>Errores:</strong> ninguno; ver <a href="#efectos-ayfx">Efectos AYFX</a>.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">int n = zxv_sfx_bank(efectos, efectos_len);
+<pre><code class="language-c">int n = zxv_music_sfx_bank(efectos, efectos_len);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
-<p><strong>Ver también:</strong> <a href="#zxv_sfx_play"><code>zxv_sfx_play</code></a>.</p>
-<h4 id="zxv_sfx_play"><code>zxv_sfx_play</code><a class="ancla" href="#zxv_sfx_play" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">int zxv_sfx_play(int n, int channel);
+<p><strong>Ver también:</strong> <a href="#zxv_music_sfx_play"><code>zxv_music_sfx_play</code></a>.</p>
+<h4 id="zxv_music_sfx_play"><code>zxv_music_sfx_play</code><a class="ancla" href="#zxv_music_sfx_play" aria-hidden="true">#</a></h4>
+<pre><code class="language-c">int zxv_music_sfx_play(int n, int channel);
 </code></pre>
 <p>Toca un efecto del banco en un canal, desde el principio. Si ese canal ya
 tenía un efecto, lo cambia por este.</p>
@@ -2546,25 +2555,25 @@ tenía un efecto, lo cambia por este.</p>
 </tr>
 <tr>
 <td><code>channel</code></td>
-<td>0–5, o <code>ZXV_SFX_AUTO</code></td>
-<td>El canal. <code>ZXV_SFX_AUTO</code> (o cualquier negativo): uno libre de los de <a href="#zxv_sfx_channels"><code>zxv_sfx_channels</code></a> o, si no hay, el que lleva más tiempo sonando.</td>
+<td>0–5, o <code>ZXV_MUSIC_SFX_AUTO</code></td>
+<td>El canal. <code>ZXV_MUSIC_SFX_AUTO</code> (o cualquier negativo): uno libre de los de <a href="#zxv_music_sfx_channels"><code>zxv_music_sfx_channels</code></a> o, si no hay, el que lleva más tiempo sonando.</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Devuelve:</strong> el canal, o −1 si el efecto no existe, si <code>channel</code> pasa de
-5 o si no hay ningún canal elegido para <code>ZXV_SFX_AUTO</code>.</p>
+5 o si no hay ningún canal elegido para <code>ZXV_MUSIC_SFX_AUTO</code>.</p>
 <p><strong>Errores:</strong> ninguno; ver <a href="#efectos-ayfx">Efectos AYFX</a>.</p>
 <p><strong>Ejemplo</strong></p>
 <pre><code class="language-c">if (disparo)
-    zxv_sfx_play(0, ZXV_SFX_AUTO);
+    zxv_music_sfx_play(0, ZXV_MUSIC_SFX_AUTO);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
-<p><strong>Ver también:</strong> <a href="#zxv_sfx_play_data"><code>zxv_sfx_play_data</code></a>,
-<a href="#zxv_sfx_stop"><code>zxv_sfx_stop</code></a>.</p>
-<h4 id="zxv_sfx_play_data"><code>zxv_sfx_play_data</code><a class="ancla" href="#zxv_sfx_play_data" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">int zxv_sfx_play_data(const void *data, uint32_t size, int channel);
+<p><strong>Ver también:</strong> <a href="#zxv_music_sfx_play_data"><code>zxv_music_sfx_play_data</code></a>,
+<a href="#zxv_music_sfx_stop"><code>zxv_music_sfx_stop</code></a>.</p>
+<h4 id="zxv_music_sfx_play_data"><code>zxv_music_sfx_play_data</code><a class="ancla" href="#zxv_music_sfx_play_data" aria-hidden="true">#</a></h4>
+<pre><code class="language-c">int zxv_music_sfx_play_data(const void *data, uint32_t size, int channel);
 </code></pre>
-<p>Como <code>zxv_sfx_play</code>, con un efecto suelto (<code>.afx</code>) en vez de uno del
+<p>Como <code>zxv_music_sfx_play</code>, con un efecto suelto (<code>.afx</code>) en vez de uno del
 banco. Tiene que seguir en la memoria mientras suena.</p>
 <p><strong>Parámetros</strong></p>
 <table>
@@ -2588,8 +2597,8 @@ banco. Tiene que seguir en la memoria mientras suena.</p>
 </tr>
 <tr>
 <td><code>channel</code></td>
-<td>0–5, o <code>ZXV_SFX_AUTO</code></td>
-<td>Como en <a href="#zxv_sfx_play"><code>zxv_sfx_play</code></a>.</td>
+<td>0–5, o <code>ZXV_MUSIC_SFX_AUTO</code></td>
+<td>Como en <a href="#zxv_music_sfx_play"><code>zxv_music_sfx_play</code></a>.</td>
 </tr>
 </tbody>
 </table>
@@ -2597,13 +2606,13 @@ banco. Tiene que seguir en la memoria mientras suena.</p>
 canales).</p>
 <p><strong>Errores:</strong> ninguno; ver <a href="#efectos-ayfx">Efectos AYFX</a>.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_sfx_play_data(explosion, explosion_len, 2);
+<pre><code class="language-c">zxv_music_sfx_play_data(explosion, explosion_len, 2);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
-<h4 id="zxv_sfx_stop"><code>zxv_sfx_stop</code><a class="ancla" href="#zxv_sfx_stop" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">void zxv_sfx_stop(int channel);
+<h4 id="zxv_music_sfx_stop"><code>zxv_music_sfx_stop</code><a class="ancla" href="#zxv_music_sfx_stop" aria-hidden="true">#</a></h4>
+<pre><code class="language-c">void zxv_music_sfx_stop(int channel);
 </code></pre>
-<p>Para el efecto de un canal (0–5), o todos con <code>ZXV_SFX_AUTO</code> (o cualquier
+<p>Para el efecto de un canal (0–5), o todos con <code>ZXV_MUSIC_SFX_AUTO</code> (o cualquier
 negativo).</p>
 <p><strong>Parámetros</strong></p>
 <table>
@@ -2617,24 +2626,24 @@ negativo).</p>
 <tbody>
 <tr>
 <td><code>channel</code></td>
-<td>0–5, o <code>ZXV_SFX_AUTO</code></td>
-<td>El canal; <code>ZXV_SFX_AUTO</code> (o cualquier negativo), todos. Uno que pasa de 5 no para nada.</td>
+<td>0–5, o <code>ZXV_MUSIC_SFX_AUTO</code></td>
+<td>El canal; <code>ZXV_MUSIC_SFX_AUTO</code> (o cualquier negativo), todos. Uno que pasa de 5 no para nada.</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Devuelve:</strong> nada.</p>
 <p><strong>Errores:</strong> ninguno; ver <a href="#efectos-ayfx">Efectos AYFX</a>.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_sfx_stop(ZXV_SFX_AUTO);         /* silencio de efectos */
+<pre><code class="language-c">zxv_music_sfx_stop(ZXV_MUSIC_SFX_AUTO);         /* silencio de efectos */
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
-<h4 id="zxv_sfx_channels"><code>zxv_sfx_channels</code><a class="ancla" href="#zxv_sfx_channels" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">void zxv_sfx_channels(int mask);
+<h4 id="zxv_music_sfx_channels"><code>zxv_music_sfx_channels</code><a class="ancla" href="#zxv_music_sfx_channels" aria-hidden="true">#</a></h4>
+<pre><code class="language-c">void zxv_music_sfx_channels(int mask);
 </code></pre>
-<p>Elige los canales de <code>ZXV_SFX_AUTO</code>: el bit <em>n</em>, el canal <em>n</em> (solo cuentan
+<p>Elige los canales de <code>ZXV_MUSIC_SFX_AUTO</code>: el bit <em>n</em>, el canal <em>n</em> (solo cuentan
 los bits 0–5). Por defecto son los del AY que no usa la música (los seis si
 no hay música o si usa los dos); después de llamarla ya no se vuelve a eso:
-<code>zxv_sfx_channels(0x3F)</code> da los seis.</p>
+<code>zxv_music_sfx_channels(0x3F)</code> da los seis.</p>
 <p><strong>Parámetros</strong></p>
 <table>
 <thead>
@@ -2655,11 +2664,11 @@ no hay música o si usa los dos); después de llamarla ya no se vuelve a eso:
 <p><strong>Devuelve:</strong> nada.</p>
 <p><strong>Errores:</strong> ninguno; ver <a href="#efectos-ayfx">Efectos AYFX</a>.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_sfx_channels(1 &lt;&lt; 2 | 1 &lt;&lt; 5); /* los efectos, en los canales C de los dos AY */
+<pre><code class="language-c">zxv_music_sfx_channels(1 &lt;&lt; 2 | 1 &lt;&lt; 5); /* los efectos, en los canales C de los dos AY */
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
-<h4 id="zxv_sfx_playing"><code>zxv_sfx_playing</code><a class="ancla" href="#zxv_sfx_playing" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">int zxv_sfx_playing(int channel);
+<h4 id="zxv_music_sfx_playing"><code>zxv_music_sfx_playing</code><a class="ancla" href="#zxv_music_sfx_playing" aria-hidden="true">#</a></h4>
+<pre><code class="language-c">int zxv_music_sfx_playing(int channel);
 </code></pre>
 <p><strong>Parámetros</strong></p>
 <table>
@@ -2673,16 +2682,16 @@ no hay música o si usa los dos); después de llamarla ya no se vuelve a eso:
 <tbody>
 <tr>
 <td><code>channel</code></td>
-<td>0–5, o <code>ZXV_SFX_AUTO</code></td>
-<td>El canal; <code>ZXV_SFX_AUTO</code> (o cualquier negativo), cualquiera. Uno que pasa de 5 da 0.</td>
+<td>0–5, o <code>ZXV_MUSIC_SFX_AUTO</code></td>
+<td>El canal; <code>ZXV_MUSIC_SFX_AUTO</code> (o cualquier negativo), cualquiera. Uno que pasa de 5 da 0.</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Devuelve:</strong> 1 si suena un efecto en el canal (0–5), o en alguno con
-<code>ZXV_SFX_AUTO</code> (o cualquier negativo); 0 si no.</p>
+<code>ZXV_MUSIC_SFX_AUTO</code> (o cualquier negativo); 0 si no.</p>
 <p><strong>Errores:</strong> ninguno; ver <a href="#efectos-ayfx">Efectos AYFX</a>.</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">while (zxv_sfx_playing(ZXV_SFX_AUTO)) {     /* que acabe la explosión */
+<pre><code class="language-c">while (zxv_music_sfx_playing(ZXV_MUSIC_SFX_AUTO)) {     /* que acabe la explosión */
     zxv_music_update();
     zxv_wait_vblank();
 }
@@ -2729,7 +2738,7 @@ no hay música o si usa los dos); después de llamarla ya no se vuelve a eso:
 <td>Lo que la música va por delante, en µs</td>
 </tr>
 <tr>
-<td><code>ZXV_SFX_AUTO</code></td>
+<td><code>ZXV_MUSIC_SFX_AUTO</code></td>
 <td>−1</td>
 <td>Un canal libre (o todos)</td>
 </tr>
@@ -2789,7 +2798,7 @@ que quiere, y enlaza solo sus ficheros:</p>
 </table>
 <p>Un módulo de otro formato da <code>ZXV_MUSIC_NONE</code> en
 <a href="#zxv_music_play"><code>zxv_music_play</code></a> y en
-<a href="#zxv_music_info"><code>zxv_music_info</code></a>, como uno desconocido.</p>
+<a href="#zxv_music_get_info"><code>zxv_music_get_info</code></a>, como uno desconocido.</p>
 <p><strong>Valores:</strong> de 0 a <code>0x1FE</code>; el bit 0 no cuenta.</p>
 <p><strong>Errores:</strong> si falta el fichero de un formato que se pide, el enlace falla
 (una función sin definir, como <code>pt3_init</code>).</p>
@@ -3265,13 +3274,13 @@ después: un programa compilado sin él hay que volver a compilarlo.)</p>
 <p><strong>Ver también:</strong> <a href="#zxv_bank_load"><code>zxv_bank_load</code></a> (datos dentro del
 propio <code>.zxv</code>).</p>
 <h3 id="zxv_file_stat"><code>zxv_file_stat</code><a class="ancla" href="#zxv_file_stat" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">int zxv_file_stat(const char *name, zxv_dirent_t *e);
+<pre><code class="language-c">int zxv_file_stat(const char *name, zxv_dirent *e);
 
 typedef struct {
     char name[64];              /* terminado en cero */
     uint32_t size;              /* en bytes (0 en una carpeta) */
     uint32_t attr;              /* ZXV_ATTR_DIR (bit 0): es una carpeta */
-} zxv_dirent_t;
+} zxv_dirent;
 </code></pre>
 <p>Dice si existe un fichero o una carpeta, y su nombre, su tamaño y si es una
 carpeta, sin abrirlo.</p>
@@ -3324,7 +3333,7 @@ carpeta, sin abrirlo.</p>
 <p>Los mismos 72 bytes, descritos para el ensamblador: <code>ZXV_DIRENT_SIZE</code> (72),
 <code>ZXV_DE_NAME</code> (0), <code>ZXV_DE_SIZE</code> (64), <code>ZXV_DE_ATTR</code> (68).</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_dirent_t e;
+<pre><code class="language-c">zxv_dirent e;
 if (zxv_file_stat(&quot;partida.sav&quot;, &amp;e) == 0 &amp;&amp; !(e.attr &amp; ZXV_ATTR_DIR))
     hay_partida = e.size &gt; 0;
 </code></pre>
@@ -3416,7 +3425,7 @@ zxv_file_rename(&quot;partida.sav&quot;, &quot;partida.bak&quot;);
 int zxv_dir_change(const char *name);           /* cambia la carpeta actual */
 int zxv_dir_current(char *buf, uint32_t len);   /* la carpeta actual */
 int zxv_dir_open(const char *name);             /* abre una carpeta para listarla */
-int zxv_dir_read(int d, zxv_dirent_t *e);       /* la siguiente entrada */
+int zxv_dir_read(int d, zxv_dirent *e);       /* la siguiente entrada */
 int zxv_dir_close(int d);                       /* la cierra */
 </code></pre>
 <h4 id="zxv_dir_make"><code>zxv_dir_make</code><a class="ancla" href="#zxv_dir_make" aria-hidden="true">#</a></h4>
@@ -3648,7 +3657,7 @@ if (zxv_dir_current(cwd, sizeof cwd) &gt;= 0)
 <p><strong>Ejemplo:</strong> ver <a href="#zxv_dir_read"><code>zxv_dir_read</code></a>.</p>
 <p><strong>Desde:</strong> especificación 0.1 · función n.º 28.</p>
 <h4 id="zxv_dir_read"><code>zxv_dir_read</code><a class="ancla" href="#zxv_dir_read" aria-hidden="true">#</a></h4>
-<pre><code class="language-c">int zxv_dir_read(int d, zxv_dirent_t *e);
+<pre><code class="language-c">int zxv_dir_read(int d, zxv_dirent *e);
 </code></pre>
 <p>Da la siguiente entrada de una carpeta abierta (un fichero o una carpeta),
 en orden alfabético sin distinguir mayúsculas. No da <code>.</code> ni <code>..</code>. En la
@@ -3697,7 +3706,7 @@ tarjeta, las entradas ocultas o con un nombre que no vale no salen
 </tbody>
 </table>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_dirent_t e;
+<pre><code class="language-c">zxv_dirent e;
 int d = zxv_dir_open(&quot;&quot;);
 if (d &gt;= 0) {
     while (zxv_dir_read(d, &amp;e) == 1) {
@@ -3796,7 +3805,7 @@ de <code>EXT:</code> sin servidor, se cierra igual y da 0.</p>
 <tr>
 <td><code>ZXV_DIRENT_SIZE</code>, <code>ZXV_DE_NAME</code>, <code>_SIZE</code>, <code>_ATTR</code></td>
 <td>72, 0, 64, 68</td>
-<td><code>zxv_dirent_t</code> para el ensamblador</td>
+<td><code>zxv_dirent</code> para el ensamblador</td>
 </tr>
 </tbody>
 </table>
@@ -4028,11 +4037,11 @@ valle_empezar();                    /* ya está: no se nota */
 compilar con <code>tools/zxvbanks.py</code>.</p>
 <p><strong>Ver también:</strong> <a href="#los-errores-de-los-bancos-de-código">Los errores de los bancos de
 código</a>.</p>
-<h3 id="zxv_resident"><code>ZXV_RESIDENT</code><a class="ancla" href="#zxv_resident" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">#define ZXV_RESIDENT    __attribute__((section(&quot;.data.zxv_resident&quot;)))
+<h3 id="zxv_bank_resident"><code>ZXV_BANK_RESIDENT</code><a class="ancla" href="#zxv_bank_resident" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">#define ZXV_BANK_RESIDENT    __attribute__((section(&quot;.data.zxv_resident&quot;)))
 </code></pre>
 <p>Las variables de un banco de código vuelven a su valor inicial cada vez que
-se carga el banco. Una marcada con <code>ZXV_RESIDENT</code> no: <code>tools/zxvbanks.py</code>
+se carga el banco. Una marcada con <code>ZXV_BANK_RESIDENT</code> no: <code>tools/zxvbanks.py</code>
 la pone en la parte residente, aunque se declare en el fichero del banco.
 Fuera de un banco no cambia nada.</p>
 <p><strong>Parámetros:</strong> ninguno: va delante de la declaración.</p>
@@ -4044,7 +4053,7 @@ variables <code>static</code> con valor inicial de un banco que no lo llevan.</p
 <pre><code class="language-c">#include &quot;zxv_bank.h&quot;
 
 /* valle.c, banco &quot;valle&quot;: cuántas veces has pasado por el valle. */
-ZXV_RESIDENT static int visitas;
+ZXV_BANK_RESIDENT static int visitas;
 
 void valle_empezar(void)
 {
@@ -4199,10 +4208,10 @@ formato <code>.zxv</code></a>.</p>
     uint16_t year;                      /* 2000-2099 */
     uint8_t month, day, hour, min, sec;
     uint8_t wday;                       /* 1 lunes ... 7 domingo (lo pone clock_get) */
-} zxv_clock_t;
+} zxv_clock;
 
-int zxv_clock_get(zxv_clock_t *c);
-int zxv_clock_set(const zxv_clock_t *c);
+int zxv_clock_get(zxv_clock *c);
+int zxv_clock_set(const zxv_clock *c);
 </code></pre>
 <p>Leen y ponen la fecha y la hora del reloj de la máquina: la local, sin zonas
 horarias. Con un módulo de reloj con pila, la hora se guarda apagada; sin
@@ -4275,7 +4284,7 @@ Los ficheros que se crean en la tarjeta llevan esta fecha.</p>
 <code>ZXV_CK_YEAR</code> (0), <code>ZXV_CK_MONTH</code> (2), <code>ZXV_CK_DAY</code> (3), <code>ZXV_CK_HOUR</code> (4),
 <code>ZXV_CK_MIN</code> (5), <code>ZXV_CK_SEC</code> (6), <code>ZXV_CK_WDAY</code> (7).</p>
 <p><strong>Ejemplo</strong></p>
-<pre><code class="language-c">zxv_clock_t c;
+<pre><code class="language-c">zxv_clock c;
 if (zxv_clock_get(&amp;c) == 0 &amp;&amp; c.month == 12 &amp;&amp; c.day == 25)
     poner_gorro_de_navidad();
 </code></pre>
@@ -4658,6 +4667,11 @@ de tile y sus atributos (las constantes <code>ZXV_CELL_*</code>, abajo).</p>
 <td><code>ZXV_M7_TRANSPARENT</code></td>
 <td>0x01</td>
 <td><code>zxv_m7tex.flags</code>: el color 8 de la textura (y <code>out</code> si es el 8) no se dibuja. Desde la especificación 0.2</td>
+</tr>
+<tr>
+<td><code>ZXV_SPR_SIZE(w, h)</code></td>
+<td>8 + h × ⌈w / 8⌉ × 8</td>
+<td>Los bytes de un sprite preparado de w × h (<a href="#zxv_spr_prepare"><code>zxv_spr_prepare</code></a>); en ninguna 1.x pasará de ahí. Desde la 1.0</td>
 </tr>
 </tbody>
 </table>
@@ -5279,7 +5293,7 @@ grandes (rectángulos, polígonos, texto), en las que lo fijo de la ROM se
 reparte entre muchos píxeles, el motor gráfico.</p>
 <pre><code class="language-c">typedef struct {
     uint8_t *pix;               /* el primer byte de la página */
-    int stride;                 /* bytes por línea: 128 en el modo 0, 256 en el 1 */
+    int stride;                 /* bytes por línea, el ancho / 2: 128 en 256 × 192, 256 en el modo 1 o 512 × 384, 512 en 1024 × 192 */
     int x0, y0, x1, y1;         /* el recorte: de x0 a x1 - 1 y de y0 a y1 - 1 */
 } zxv_page;
 </code></pre>
@@ -5586,7 +5600,7 @@ zxv_gfx_blit(&amp;strip, f * 16, 0, 16, 16, x, y, ZXV_FLIP_H | ZXV_BLIT_TRANSPAR
 <p><strong>Desde:</strong> especificación 0.1 · función n.º 35 de la API.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_gfx_target"><code>zxv_gfx_target</code></a>,
 <a href="#zxv_spr_prepare"><code>zxv_spr_prepare</code></a>,
-<a href="#zxv_gfxf_sprite"><code>zxv_gfxf_sprite</code></a>.</p>
+<a href="#zxv_gfxfile_sprite"><code>zxv_gfxfile_sprite</code></a>.</p>
 <h3 id="sprites">Sprites<a class="ancla" href="#sprites" aria-hidden="true">#</a></h3>
 <p>Un <strong>sprite preparado</strong> es un dibujo con su máscara ya calculada, para
 dibujarlo con el 8 transparente de 8 en 8 píxeles. Se hace una vez con
@@ -5632,7 +5646,9 @@ solo dice cuánto ocupa: así se pregunta el tamaño antes.</p>
 </tbody>
 </table>
 <p><strong>Devuelve:</strong> el tamaño del sprite en bytes, 8 + h × ⌈w / 8⌉ × 8 (264
-para uno de 16 × 16), lo haya escrito o no; 0 si no se puede preparar.</p>
+para uno de 16 × 16), lo haya escrito o no; 0 si no se puede preparar. Es
+<code>ZXV_SPR_SIZE(w, h)</code> (desde la 1.0), y en ninguna 1.x pasará de ahí: para
+reservar su sitio, alineado a 4, <code>static uint32_t spr[ZXV_SPR_SIZE(16, 16) / 4];</code>.</p>
 <p><strong>Errores:</strong> ninguno: lo que se sale de lo admitido se trata como en el
 <a href="#motor-gráfico">comportamiento común</a> y en la tabla de abajo.</p>
 <p><strong>Fuera de rango</strong></p>
@@ -5664,14 +5680,14 @@ if (n &amp;&amp; n &lt;= sizeof ship)
 </code></pre>
 <p><strong>Desde:</strong> especificación 0.1 · función n.º 36 de la API.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_spr_draw"><code>zxv_spr_draw</code></a>,
-<a href="#zxv_gfxf_sprite"><code>zxv_gfxf_sprite</code></a>,
+<a href="#zxv_gfxfile_sprite"><code>zxv_gfxfile_sprite</code></a>,
 <a href="graphics.html#sprites">Gráficos: sprites</a>.</p>
 <h3 id="zxv_spr_draw"><code>zxv_spr_draw</code><a class="ancla" href="#zxv_spr_draw" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">void zxv_spr_draw(const void *spr, int x, int y, int flags, const uint8_t *colours);
+<pre><code class="language-c">void zxv_spr_draw(const void *spr, int x, int y, int flags, const uint8_t *colors);
 </code></pre>
 <p>Dibuja un sprite preparado con la esquina de arriba a la izquierda en
-(x, y). Los píxeles transparentes dejan ver lo de debajo. Con <code>colours</code>, se
-<strong>recolorea</strong>: cada píxel de color <em>c</em> se dibuja con <code>colours[c]</code>, sin
+(x, y). Los píxeles transparentes dejan ver lo de debajo. Con <code>colors</code>, se
+<strong>recolorea</strong>: cada píxel de color <em>c</em> se dibuja con <code>colors[c]</code>, sin
 cambiar los transparentes (un 8 de la tabla se dibuja como el color 8, no
 como transparente). Sin espejo ni recoloreo y entero dentro en horizontal
 va por un camino más rápido.</p>
@@ -5701,7 +5717,7 @@ va por un camino más rápido.</p>
 <td>Espejos. Los demás bits no cuentan.</td>
 </tr>
 <tr>
-<td><code>colours</code></td>
+<td><code>colors</code></td>
 <td>una tabla de 16 bytes (0–15), o <code>NULL</code></td>
 <td>El recoloreo. <code>NULL</code>: tal cual. De cada byte se usan sus 4 bits bajos.</td>
 </tr>
@@ -5738,7 +5754,7 @@ zxv_spr_draw(ship, 150, 90, ZXV_FLIP_H, red);   /* al revés y del otro color */
 <p><strong>Ver también:</strong> <a href="#zxv_spr_draw_scaled"><code>zxv_spr_draw_scaled</code></a>,
 <a href="#zxv_spr_collide"><code>zxv_spr_collide</code></a>.</p>
 <h3 id="zxv_spr_draw_scaled"><code>zxv_spr_draw_scaled</code><a class="ancla" href="#zxv_spr_draw_scaled" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">void zxv_spr_draw_scaled(const void *spr, int x, int y, int w, int h, int flags, const uint8_t *colours);
+<pre><code class="language-c">void zxv_spr_draw_scaled(const void *spr, int x, int y, int w, int h, int flags, const uint8_t *colors);
 </code></pre>
 <p>Dibuja un sprite preparado estirado o encogido a <code>w</code> × <code>h</code> píxeles, con la
 esquina en (x, y), para lo que se acerca o se aleja. Cada píxel del destino
@@ -5779,7 +5795,7 @@ final.</p>
 <td>Espejos, como en <code>zxv_spr_draw</code>.</td>
 </tr>
 <tr>
-<td><code>colours</code></td>
+<td><code>colors</code></td>
 <td>una tabla de 16 bytes, o <code>NULL</code></td>
 <td>El recoloreo, como en <code>zxv_spr_draw</code>.</td>
 </tr>
@@ -5976,7 +5992,7 @@ zxv_map_draw(&amp;map, scroll_x, 0, 0, 0, 256, 192, ZXV_MAP_ALL);
 </code></pre>
 <p><strong>Desde:</strong> especificación 0.1 · función n.º 39 de la API.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_map_cell"><code>zxv_map_cell</code></a>,
-<a href="#zxv_gfxf_map"><code>zxv_gfxf_map</code></a>, <a href="#zxv_m7_draw_map"><code>zxv_m7_draw_map</code></a>,
+<a href="#zxv_gfxfile_map"><code>zxv_gfxfile_map</code></a>, <a href="#zxv_m7_draw_map"><code>zxv_m7_draw_map</code></a>,
 la biblioteca <a href="libraries.html#mover-por-un-mapa-de-tiles-zxv_mapmoveh"><code>zxv_mapmove.h</code></a>.</p>
 <h3 id="zxv_map_cell"><code>zxv_map_cell</code><a class="ancla" href="#zxv_map_cell" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">uint16_t zxv_map_cell(const zxv_tilemap *m, int px, int py);
@@ -6135,7 +6151,7 @@ zxv_m7_draw(&amp;tex, rows, 0, 192);
 (<code>ZXV_M7_TRANSPARENT</code>, desde la especificación 0.2).</p>
 <p><strong>Ver también:</strong> <a href="#zxv_m7_camera"><code>zxv_m7_camera</code></a>,
 <a href="#zxv_m7_affine"><code>zxv_m7_affine</code></a>, <a href="#zxv_m7_draw_map"><code>zxv_m7_draw_map</code></a>,
-<a href="#zxv_gfxf_texture"><code>zxv_gfxf_texture</code></a>, <a href="../basic/reference.html#floor"><code>FLOOR</code></a>
+<a href="#zxv_gfxfile_texture"><code>zxv_gfxfile_texture</code></a>, <a href="../basic/reference.html#floor"><code>FLOOR</code></a>
 en el BASIC.</p>
 <h3 id="zxv_m7_draw_map"><code>zxv_m7_draw_map</code><a class="ancla" href="#zxv_m7_draw_map" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">void zxv_m7_draw_map(const zxv_tilemap *m, const zxv_m7line *l, int y, int n, int out);
@@ -6386,10 +6402,10 @@ programa. Los objetos del fichero no van alineados, así que cada función
 copia el suyo en <code>buf</code>, que tiene que estar alineado a 4, y <strong>devuelve los
 bytes que necesita <code>buf</code></strong>, lo haya copiado o no. Si <code>buf</code> es <code>NULL</code> o
 <code>room</code> es menor, no copia nada: así se pregunta el tamaño. Si el objeto no
-está, o <code>zxv_gfxf_open</code> no aceptó el fichero, devuelve 0 (o <code>NULL</code>).
+está, o <code>zxv_gfxfile_open</code> no aceptó el fichero, devuelve 0 (o <code>NULL</code>).
 Ninguna llama a la ROM.</p>
-<h3 id="zxv_gfxf_open"><code>zxv_gfxf_open</code><a class="ancla" href="#zxv_gfxf_open" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">int zxv_gfxf_open(zxv_gfxfile *f, const void *data, uint32_t size);
+<h3 id="zxv_gfxfile_open"><code>zxv_gfxfile_open</code><a class="ancla" href="#zxv_gfxfile_open" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">int zxv_gfxfile_open(zxv_gfxfile *f, const void *data, uint32_t size);
 </code></pre>
 <p>Comprueba que <code>data</code> es un fichero <code>.gfx</code> entero y bien formado y deja <code>f</code>
 listo para las demás funciones. Mira la firma, la versión y todos los
@@ -6454,14 +6470,14 @@ gráficos <code>.gfx</code></a>.</p>
 <pre><code class="language-c">static uint8_t data[16 * 1024];                 /* el fichero .gfx entero */
 zxv_gfxfile f;
 int n = zxv_file_load(&quot;art.gfx&quot;, data, sizeof data);
-if (n &lt; 0 || !zxv_gfxf_open(&amp;f, data, (uint32_t)n))
+if (n &lt; 0 || !zxv_gfxfile_open(&amp;f, data, (uint32_t)n))
     zxv_report_error(n &lt; 0 ? n : 0, &quot;No puedo leer art.gfx&quot;);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_file_load"><code>zxv_file_load</code></a>,
 <a href="#el-formato-gfx">El formato <code>.gfx</code></a>.</p>
-<h3 id="zxv_gfxf_find"><code>zxv_gfxf_find</code><a class="ancla" href="#zxv_gfxf_find" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">const uint8_t *zxv_gfxf_find(const zxv_gfxfile *f, int kind, int num, uint32_t *len);
+<h3 id="zxv_gfxfile_find"><code>zxv_gfxfile_find</code><a class="ancla" href="#zxv_gfxfile_find" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">const uint8_t *zxv_gfxfile_find(const zxv_gfxfile *f, int kind, int num, uint32_t *len);
 </code></pre>
 <p>Los datos de un objeto tal como están en el fichero, sin alinear ni copiar,
 para leer sus medidas o un objeto de una clase que no tiene función.</p>
@@ -6482,7 +6498,7 @@ para leer sus medidas o un objeto de una clase que no tiene función.</p>
 </tr>
 <tr>
 <td><code>kind</code></td>
-<td><code>ZXV_GFXF_SPRITE</code> ... <code>ZXV_GFXF_SCREEN</code> (tabla de abajo)</td>
+<td><code>ZXV_GFXFILE_SPRITE</code> ... <code>ZXV_GFXFILE_SCREEN</code> (tabla de abajo)</td>
 <td>La clase de objeto.</td>
 </tr>
 <tr>
@@ -6503,13 +6519,13 @@ bytes), o <code>NULL</code> si no está.</p>
 gráficos <code>.gfx</code></a>.</p>
 <p><strong>Ejemplo</strong></p>
 <pre><code class="language-c">uint32_t len;
-const uint8_t *d = zxv_gfxf_find(&amp;f, ZXV_GFXF_SPRITE, 3, &amp;len);
+const uint8_t *d = zxv_gfxfile_find(&amp;f, ZXV_GFXFILE_SPRITE, 3, &amp;len);
 int w = d ? d[0] | d[1] &lt;&lt; 8 : 0;               /* el ancho del sprite 3 */
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
 <p><strong>Ver también:</strong> <a href="#el-formato-gfx">El formato <code>.gfx</code></a>.</p>
-<h3 id="zxv_gfxf_sprite"><code>zxv_gfxf_sprite</code><a class="ancla" href="#zxv_gfxf_sprite" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">uint32_t zxv_gfxf_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room);
+<h3 id="zxv_gfxfile_sprite"><code>zxv_gfxfile_sprite</code><a class="ancla" href="#zxv_gfxfile_sprite" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">uint32_t zxv_gfxfile_sprite(const zxv_gfxfile *f, int num, zxv_bitmap *b, void *buf, uint32_t room);
 </code></pre>
 <p>El sprite <code>num</code> como bitmap: <code>b</code> recibe sus medidas y apunta a <code>buf</code>, donde
 se copian sus píxeles con líneas de un múltiplo de 4 bytes (el relleno de
@@ -6561,7 +6577,7 @@ gráficos <code>.gfx</code></a>.</p>
 <pre><code class="language-c">static uint32_t pix[4096];                      /* hasta 16 KB de píxeles */
 static uint32_t face[1024];                     /* el sprite preparado */
 zxv_bitmap b;
-uint32_t need = zxv_gfxf_sprite(&amp;f, 0, &amp;b, pix, sizeof pix);
+uint32_t need = zxv_gfxfile_sprite(&amp;f, 0, &amp;b, pix, sizeof pix);
 if (!need || need &gt; sizeof pix || zxv_spr_prepare(&amp;b, 0, 0, b.w, b.h, NULL) &gt; sizeof face)
     zxv_report_error(0, &quot;El sprite 0 no cabe&quot;);
 zxv_spr_prepare(&amp;b, 0, 0, b.w, b.h, face);
@@ -6569,8 +6585,8 @@ zxv_spr_prepare(&amp;b, 0, 0, b.w, b.h, face);
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_spr_prepare"><code>zxv_spr_prepare</code></a>,
 <a href="#zxv_gfx_blit"><code>zxv_gfx_blit</code></a>.</p>
-<h3 id="zxv_gfxf_tiles"><code>zxv_gfxf_tiles</code><a class="ancla" href="#zxv_gfxf_tiles" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">uint32_t zxv_gfxf_tiles(const zxv_gfxfile *f, int size, void *buf, uint32_t room, int *count);
+<h3 id="zxv_gfxfile_tiles"><code>zxv_gfxfile_tiles</code><a class="ancla" href="#zxv_gfxfile_tiles" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">uint32_t zxv_gfxfile_tiles(const zxv_gfxfile *f, int size, void *buf, uint32_t room, int *count);
 </code></pre>
 <p>Los tiles de lado <code>size</code>, seguidos, como los quiere <code>zxv_tilemap.tiles</code>.</p>
 <p><strong>Parámetros</strong></p>
@@ -6618,19 +6634,19 @@ gráficos <code>.gfx</code></a>.</p>
 <p><strong>Ejemplo</strong></p>
 <pre><code class="language-c">static uint32_t tiles[64 * 32 / 4];             /* hasta 64 tiles de 8 x 8 */
 int count;
-uint32_t t = zxv_gfxf_tiles(&amp;f, 8, tiles, sizeof tiles, &amp;count);
+uint32_t t = zxv_gfxfile_tiles(&amp;f, 8, tiles, sizeof tiles, &amp;count);
 if (!t || t &gt; sizeof tiles)
     zxv_report_error(0, &quot;Los tiles no caben&quot;);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
-<p><strong>Ver también:</strong> <a href="#zxv_gfxf_map"><code>zxv_gfxf_map</code></a>.</p>
-<h3 id="zxv_gfxf_map"><code>zxv_gfxf_map</code><a class="ancla" href="#zxv_gfxf_map" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">uint32_t zxv_gfxf_map(const zxv_gfxfile *f, int num, zxv_tilemap *m, const void *tiles,
+<p><strong>Ver también:</strong> <a href="#zxv_gfxfile_map"><code>zxv_gfxfile_map</code></a>.</p>
+<h3 id="zxv_gfxfile_map"><code>zxv_gfxfile_map</code><a class="ancla" href="#zxv_gfxfile_map" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">uint32_t zxv_gfxfile_map(const zxv_gfxfile *f, int num, zxv_tilemap *m, const void *tiles,
                       void *buf, uint32_t room);
 </code></pre>
 <p>El mapa <code>num</code>: sus celdas se copian en <code>buf</code>, y <code>m</code> queda con ellas, con
 su tamaño, el lado de sus tiles, su repetición (<code>ZXV_MAP_WRAP</code>) y <code>tiles</code>,
-los gráficos de sus tiles (los de <code>zxv_gfxf_tiles</code> de su lado). <code>m</code> se
+los gráficos de sus tiles (los de <code>zxv_gfxfile_tiles</code> de su lado). <code>m</code> se
 rellena aunque no se copie nada.</p>
 <p><strong>Parámetros</strong></p>
 <table>
@@ -6681,16 +6697,16 @@ gráficos <code>.gfx</code></a>.</p>
 <p><strong>Ejemplo</strong></p>
 <pre><code class="language-c">static uint16_t cells[1024];
 zxv_tilemap level;
-uint32_t c = zxv_gfxf_map(&amp;f, 0, &amp;level, tiles, cells, sizeof cells);
+uint32_t c = zxv_gfxfile_map(&amp;f, 0, &amp;level, tiles, cells, sizeof cells);
 if (!c || c &gt; sizeof cells)
     zxv_report_error(0, &quot;El mapa no cabe&quot;);
 zxv_map_draw(&amp;level, 0, 0, 0, 0, 256, 192, ZXV_MAP_ALL);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
-<p><strong>Ver también:</strong> <a href="#zxv_gfxf_tiles"><code>zxv_gfxf_tiles</code></a>,
+<p><strong>Ver también:</strong> <a href="#zxv_gfxfile_tiles"><code>zxv_gfxfile_tiles</code></a>,
 <a href="#zxv_map_draw"><code>zxv_map_draw</code></a>.</p>
-<h3 id="zxv_gfxf_texture"><code>zxv_gfxf_texture</code><a class="ancla" href="#zxv_gfxf_texture" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">uint32_t zxv_gfxf_texture(const zxv_gfxfile *f, int num, zxv_m7tex *t, void *buf, uint32_t room);
+<h3 id="zxv_gfxfile_texture"><code>zxv_gfxfile_texture</code><a class="ancla" href="#zxv_gfxfile_texture" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">uint32_t zxv_gfxfile_texture(const zxv_gfxfile *f, int num, zxv_m7tex *t, void *buf, uint32_t room);
 </code></pre>
 <p>La textura <code>num</code> del modo 7: sus texels se copian en <code>buf</code>, y <code>t</code> queda
 con ellos, su <code>log2size</code>, <code>wrap</code>, <code>out</code> y <code>flags</code> (<code>ZXV_M7_TRANSPARENT</code>).
@@ -6739,14 +6755,14 @@ gráficos <code>.gfx</code></a>.</p>
 <p><strong>Ejemplo</strong></p>
 <pre><code class="language-c">static uint8_t texels[128 * 128];
 zxv_m7tex floor_tex;
-uint32_t n = zxv_gfxf_texture(&amp;f, 0, &amp;floor_tex, texels, sizeof texels);
+uint32_t n = zxv_gfxfile_texture(&amp;f, 0, &amp;floor_tex, texels, sizeof texels);
 if (!n || n &gt; sizeof texels)
     zxv_report_error(0, &quot;La textura no cabe&quot;);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.6.0.</p>
 <p><strong>Ver también:</strong> <a href="#zxv_m7_draw"><code>zxv_m7_draw</code></a>.</p>
-<h3 id="zxv_gfxf_screen"><code>zxv_gfxf_screen</code><a class="ancla" href="#zxv_gfxf_screen" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">uint32_t zxv_gfxf_screen(const zxv_gfxfile *f, int num, int *mode, int *border, void *buf, uint32_t room);
+<h3 id="zxv_gfxfile_screen"><code>zxv_gfxfile_screen</code><a class="ancla" href="#zxv_gfxfile_screen" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">uint32_t zxv_gfxfile_screen(const zxv_gfxfile *f, int num, int *mode, int *border, void *buf, uint32_t room);
 </code></pre>
 <p>La pantalla <code>num</code> (las de <code>SAVE "x" SCREEN$</code>, <code>png2gfx.py --screen</code> y las
 pantallas de carga): sus píxeles, como los de una página de la VRAM, se
@@ -6803,11 +6819,11 @@ gráficos <code>.gfx</code></a>.</p>
 <p><strong>Ejemplo</strong></p>
 <pre><code class="language-c">int mode, border;
 uint16_t pal[16];
-if (!zxv_gfxf_screen(&amp;f, 0, &amp;mode, &amp;border, NULL, 0))   /* primero, su modo */
+if (!zxv_gfxfile_screen(&amp;f, 0, &amp;mode, &amp;border, NULL, 0))   /* primero, su modo */
     zxv_report_error(0, &quot;No hay pantalla 0&quot;);
 zxv_set_mode(mode);
-zxv_gfxf_screen(&amp;f, 0, NULL, NULL, (void *)(uintptr_t)ZXV_VRAM1_BASE, ZXV_VRAM_PAGE_SIZE);
-zxv_gfxf_screen_palette(&amp;f, 0, pal);
+zxv_gfxfile_screen(&amp;f, 0, NULL, NULL, (void *)(uintptr_t)ZXV_VRAM1_BASE, ZXV_VRAM_PAGE_SIZE);
+zxv_gfxfile_screen_palette(&amp;f, 0, pal);
 zxv_wait_vblank();
 for (int i = 0; i &lt; 16; i++)
     ((volatile uint16_t *)(uintptr_t)ZXV_PALETTE(0))[i] = pal[i];
@@ -6815,10 +6831,10 @@ for (int i = 0; i &lt; 16; i++)
 zxv_set_page(1);
 </code></pre>
 <p><strong>Desde:</strong> SDK 0.7.0.</p>
-<p><strong>Ver también:</strong> <a href="#zxv_gfxf_screen_palette"><code>zxv_gfxf_screen_palette</code></a>,
+<p><strong>Ver también:</strong> <a href="#zxv_gfxfile_screen_palette"><code>zxv_gfxfile_screen_palette</code></a>,
 <a href="#la-pantalla-de-carga">la pantalla de carga</a>.</p>
-<h3 id="zxv_gfxf_screen_palette"><code>zxv_gfxf_screen_palette</code><a class="ancla" href="#zxv_gfxf_screen_palette" aria-hidden="true">#</a></h3>
-<pre><code class="language-c">int zxv_gfxf_screen_palette(const zxv_gfxfile *f, int num, uint16_t pal[16]);
+<h3 id="zxv_gfxfile_screen_palette"><code>zxv_gfxfile_screen_palette</code><a class="ancla" href="#zxv_gfxfile_screen_palette" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">int zxv_gfxfile_screen_palette(const zxv_gfxfile *f, int num, uint16_t pal[16]);
 </code></pre>
 <p>Los 16 colores RGB565 con los que se veía la pantalla <code>num</code>, para ponerlos
 en una paleta (<code>ZXV_PALETTE(t)</code>). Una pantalla lleva paleta si se hizo con
@@ -6855,7 +6871,7 @@ si no la lleva o no está, y entonces <code>pal</code> queda con los colores de
 siempre (<code>ZXV_STD_RGB565</code>).</p>
 <p><strong>Errores:</strong> ninguno: lo que no está da 0 (o <code>NULL</code>); ver <a href="#ficheros-de-gráficos-gfx">Ficheros de
 gráficos <code>.gfx</code></a>.</p>
-<p><strong>Ejemplo:</strong> el de <a href="#zxv_gfxf_screen"><code>zxv_gfxf_screen</code></a>.</p>
+<p><strong>Ejemplo:</strong> el de <a href="#zxv_gfxfile_screen"><code>zxv_gfxfile_screen</code></a>.</p>
 <p><strong>Desde:</strong> SDK 0.7.0.</p>
 <p><strong>Ver también:</strong> <a href="#la-paleta">La paleta</a>, <a href="#registros-de-vídeo">Registros de
 vídeo</a>.</p>
@@ -6870,27 +6886,27 @@ vídeo</a>.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>ZXV_GFXF_SPRITE</code></td>
+<td><code>ZXV_GFXFILE_SPRITE</code></td>
 <td>1</td>
 <td>Sprite</td>
 </tr>
 <tr>
-<td><code>ZXV_GFXF_TILES</code></td>
+<td><code>ZXV_GFXFILE_TILES</code></td>
 <td>2</td>
 <td>Tiles (su número es el lado: 8 o 16)</td>
 </tr>
 <tr>
-<td><code>ZXV_GFXF_MAP</code></td>
+<td><code>ZXV_GFXFILE_MAP</code></td>
 <td>3</td>
 <td>Mapa</td>
 </tr>
 <tr>
-<td><code>ZXV_GFXF_TEXTURE</code></td>
+<td><code>ZXV_GFXFILE_TEXTURE</code></td>
 <td>4</td>
 <td>Textura</td>
 </tr>
 <tr>
-<td><code>ZXV_GFXF_SCREEN</code></td>
+<td><code>ZXV_GFXFILE_SCREEN</code></td>
 <td>5</td>
 <td>Pantalla</td>
 </tr>
@@ -7249,7 +7265,7 @@ aceleración ni límites: no son una posición. Guarda la última lectura y
 mira cuánto han avanzado, con cuentas de 16 u 8 bits para que dé igual que
 den la vuelta. <code>zxv_mouse_update</code> lo hace por ti.</p>
 <p><strong>Códigos HID</strong> de las teclas más usadas: A–Z 0x04–0x1D; 1–9 0x1E–0x26, 0
-0x27; Intro 0x28, Esc 0x29, Retroceso 0x2A, Tab 0x2B, Espacio 0x2C; F1–F12
+0x27; Enter 0x28, Esc 0x29, Retroceso 0x2A, Tab 0x2B, Espacio 0x2C; F1–F12
 0x3A–0x45; Insert 0x49, Inicio 0x4A, RePág 0x4B, Supr 0x4C, Fin 0x4D, AvPág
 0x4E; derecha 0x4F, izquierda 0x50, abajo 0x51, arriba 0x52; Ctrl, Mayús y
 Alt izquierdas 0xE0–0xE2, las derechas 0xE4–0xE6. Identifican la posición
@@ -7470,7 +7486,7 @@ signos de puntuación pulsan SYMBOL SHIFT con la tecla que toca.</p>
 origen hasta que <code>ZXV_S_SMP_UPLOAD</code> vuelve a 0. Con <code>ZXV_S_SMP_LEN</code> a 0
 acaba en el acto. Queda en 0x80, sin copiar nada, si <code>ZXV_S_SMP_LEN</code> no es
 múltiplo de 4, si no cabe desde <code>ZXV_S_SMP_DST</code> en la memoria de sonido, si
-el origen no está en la RAM de la máquina (de <code>ZXV_SRAM_BASE</code> a
+el origen no está en la RAM de la máquina (de <code>0x2000_0000</code> a
 <code>ZXV_RESERVED_BASE</code>) o, en la placa, si la Pico ULA no contesta en un
 segundo (un firmware anterior).</p>
 <p><strong>La memoria de sonido</strong> es de la Pico ULA: los programas solo llegan a
@@ -7573,7 +7589,7 @@ las leen, salvo que se diga otra cosa.</p>
 <tr>
 <td><code>ZXV_SV_VERSION</code></td>
 <td>0x04</td>
-<td>Versión de la especificación (<code>mayor &lt;&lt; 16 \| menor</code>): 4, la 0.4, con esta ROM (<code>ZXV_SPEC_VERSION</code>)</td>
+<td>Versión de la especificación (<code>mayor &lt;&lt; 16 \| menor</code>): 0x10000, la 1.0, con esta ROM (<code>ZXV_SPEC_VERSION</code>); 4 con una de la 0.13.0</td>
 </tr>
 <tr>
 <td><code>ZXV_SV_FRAME_HOOK</code></td>
@@ -7645,7 +7661,7 @@ las leen, salvo que se diga otra cosa.</p>
 <tr>
 <td><code>ZXV_PREFS_MASK</code></td>
 <td>0x0F</td>
-<td>Los bits que hay; los demás están siempre a 0. Los bits 1–3 están reservados (a 0)</td>
+<td>Los bits que pueden tener sentido en una 1.x; los demás están siempre a 0. Los bits 1–3 están reservados (a 0)</td>
 </tr>
 </tbody>
 </table>
@@ -7738,7 +7754,7 @@ positivo (un tamaño, un número de fichero).</p>
 <tr>
 <td>−14</td>
 <td><code>ZXV_E_FORMAT</code></td>
-<td>No es un <code>.zxv</code> válido: firma, cabecera, pantalla de carga o CRC</td>
+<td>Un fichero no válido: un <code>.zxv</code> (firma, cabecera, pantalla de carga o CRC), sus bancos o una actualización</td>
 </tr>
 <tr>
 <td>−15</td>
@@ -7765,8 +7781,16 @@ positivo (un tamaño, un número de fichero).</p>
 <td><code>ZXV_E_CHANGED</code></td>
 <td>El fichero del programa ha cambiado mientras iba: sus <a href="#bancos">bancos</a> ya no son los del programa en marcha; o, en <code>zxv_exec</code>, mientras se cargaba</td>
 </tr>
+<tr>
+<td>−20</td>
+<td><code>ZXV_E_NOSYS</code></td>
+<td>La ROM no tiene esa función: un número de la API que está libre (desde la especificación 1.0; antes, −1)</td>
+</tr>
 </tbody>
 </table>
+<p>Del −1 al −63 son los de la ROM; del −64 al −127, los de las bibliotecas
+del SDK (<code>ZXV_SAVE_E_...</code>, <code>ZXV_INFLATE_E_...</code>). Ninguno cambia de número en
+las 1.x, y uno nuevo toma el siguiente libre de su tramo.</p>
 <p>Si se saca la tarjeta, o deja de responder, con ficheros o carpetas
 abiertos, estos conservan su número (un fichero que se abra después no se
 queda con ninguno de ellos) y todas las llamadas sobre ellos dan
@@ -7784,6 +7808,8 @@ ensamblador:</p>
     lw   t0, 4*ZXV_API_CLS(t0)
     jalr t0
 </code></pre>
+<p>que es lo que escribe la macro <code>ZXV_CALL(n)</code> de <code>zxv.h</code> en un fichero <code>.S</code>:
+<code>ZXV_CALL(ZXV_API_CLS)</code>.</p>
 <table>
 <thead>
 <tr>
@@ -8150,8 +8176,9 @@ ensamblador:</p>
 </tr>
 </tbody>
 </table>
-<p>Del 59 al 255 están libres y devuelven −1; una función nueva toma el
-siguiente número libre, sea de lo que sea. Las entradas sin usar no hacen
+<p>Del 59 al 255 están libres y devuelven <code>ZXV_E_NOSYS</code> (−20; −1 con una ROM
+de antes de la especificación 1.0); una función nueva toma el siguiente
+número libre, sea de lo que sea. Las entradas sin usar no hacen
 nada: un programa que llama a una función de la especificación 0.2 en una
 ROM de la 0.1 no se cuelga. Con una plataforma sin ficheros, las funciones de ficheros devuelven <code>ZXV_E_NOCARD</code>, y con una
 sin reloj, las del reloj, <code>ZXV_E_NOCLOCK</code>.</p>
@@ -8289,8 +8316,8 @@ interceptar una rutina.</p>
 </tr>
 <tr>
 <td><code>0x2000_1240</code></td>
-<td><code>ZXV_PLATFORM_IF</code></td>
-<td>Interfaz de la ROM con la plataforma (<a href="#definiciones-internas">interna</a>)</td>
+<td></td>
+<td>Interfaz de la ROM con la plataforma (<a href="#definiciones-internas">interna</a>, sin constante en el SDK)</td>
 </tr>
 <tr>
 <td><code>0x2000_1800</code></td>
@@ -8300,12 +8327,12 @@ interceptar una rutina.</p>
 <tr>
 <td><code>0x2000_2700</code></td>
 <td><code>ZXV_DBG_BOX</code></td>
-<td>Buzón del depurador del BASIC (<a href="#definiciones-internas">interno</a>: lo usan la ROM y el emulador)</td>
+<td>Buzón del depurador del BASIC (público, versión 2: <a href="https://github.com/cronomantic/ZX-V/blob/main/dev/spec.md">especificación §8.2</a>; los programas no lo usan)</td>
 </tr>
 <tr>
 <td><code>0x2000_2A00</code></td>
-<td><code>ZXV_ROM_WORKSPACE</code></td>
-<td>Espacio de trabajo de la ROM, hasta <code>ZXV_ROM_WORKSPACE_END</code> (<code>0x2000_4000</code>, <a href="#definiciones-internas">interno</a>)</td>
+<td></td>
+<td>Espacio de trabajo de la ROM, hasta <code>0x2000_4000</code> (<a href="#definiciones-internas">interno</a>, sin constante en el SDK)</td>
 </tr>
 </tbody>
 </table>
@@ -8338,7 +8365,11 @@ constantes, las variables con valor inicial y luego las variables a cero
 </tr>
 <tr>
 <td><code>__heap_start</code>, <code>__heap_end</code></td>
-<td>Memoria libre para el <code>malloc</code> de picolibc: del final del BSS a 32 KB por debajo del final de la RAM de usuario</td>
+<td>Memoria libre para el <code>malloc</code> de picolibc: del final del BSS a <code>__zxv_stack</code> bytes por debajo del final de la RAM de usuario</td>
+</tr>
+<tr>
+<td><code>__zxv_stack</code></td>
+<td>Lo que el montón deja para la pila al final de la RAM de usuario: 32 KB si no se dice otra cosa; otro, con <code>-Wl,--defsym=__zxv_stack=BYTES</code> al enlazar (no menos que <code>STACK_MIN</code>, o el enlace falla). Desde la 1.0</td>
 </tr>
 <tr>
 <td><code>__tls_base</code></td>
@@ -8359,7 +8390,9 @@ usa no puede empezar en el modo 1.</p>
 <p>La pila es la del sistema: empieza cerca de <code>ZXV_URAM_END</code> y crece hacia
 abajo.</p>
 <h2 id="el-formato-zxv">El formato <code>.zxv</code><a class="ancla" href="#el-formato-zxv" aria-hidden="true">#</a></h2>
-<p>Una cabecera de 72 bytes, seguida de la pantalla de carga, si la hay, y de
+<p>Una cabecera de 72 bytes o más (en múltiplos de 4, hasta <code>ZXV_HDR_SIZE_MAX</code>,
+4.096; lo que pasa de 72 se salta, desde la especificación 1.0), seguida de
+la pantalla de carga, si la hay, y de
 la imagen del programa, que se copia en la dirección de carga; detrás, si
 los hay, los bancos. Todos los números van con el byte bajo primero.</p>
 <table>
@@ -8382,7 +8415,7 @@ los hay, los bancos. Todos los números van con el byte bajo primero.</p>
 <td>0x04</td>
 <td><code>ZXV_H_HDR_SIZE</code></td>
 <td>16 bits</td>
-<td>Tamaño de la cabecera: 72 (<code>ZXV_HDR_SIZE</code>)</td>
+<td>Tamaño de la cabecera: 72 (<code>ZXV_HDR_SIZE</code>) o más, en múltiplos de 4, hasta <code>ZXV_HDR_SIZE_MAX</code>; la pantalla de carga va detrás</td>
 </tr>
 <tr>
 <td>0x06</td>
@@ -8474,7 +8507,7 @@ los hay, los bancos. Todos los números van con el byte bajo primero.</p>
 </thead>
 <tbody>
 <tr>
-<td>La firma, el tamaño de la cabecera (72) y el perfil (1)</td>
+<td>La firma, el tamaño de la cabecera (de 72 a <code>ZXV_HDR_SIZE_MAX</code>, múltiplo de 4) y el perfil (1)</td>
 <td><code>ZXV_E_FORMAT</code></td>
 </tr>
 <tr>
@@ -8700,15 +8733,16 @@ fichero, el cierre, de <code>ZXV_BANK_TAIL</code> (16) bytes:</p>
 fichero abierto mientras va el programa (<code>ZXV_SV_PROG_FILE</code>).</p>
 <h2 id="herramientas">Herramientas<a class="ancla" href="#herramientas" aria-hidden="true">#</a></h2>
 <p>Las de Python están en <code>sdk/tools</code> y solo necesitan Python 3 (sin otros
-paquetes). Las de C y C++ (<code>zxv-music</code>, <code>zxv-link</code>, <code>zxv-link-gui</code>,
+paquetes; <code>ttf2gfx.py</code>, además, Pillow). Las de C y C++ (<code>zxv-music</code>, <code>zxv-link</code>, <code>zxv-link-gui</code>,
 <code>zxv-gfx</code> y <code>zxv-tracker</code>) van compiladas en los paquetes del emulador.
-<code>elf2zxv.py</code>, <code>zxvbanks.py</code>, <code>png2gfx.py</code>, <code>mkweb.py</code>, <code>zxv-link</code> y los
+<code>elf2zxv.py</code>, <code>zxvbanks.py</code>, <code>png2gfx.py</code>, <code>ttf2gfx.py</code>, <code>mkweb.py</code>, <code>zxv-link</code> y los
 editores hablan español si el sistema está en español (por <code>LC_ALL</code>,
 <code>LC_MESSAGES</code> o <code>LANG</code> o, en Windows, el idioma del usuario), y si no,
 inglés; <code>obj2c.py</code>, <code>fontconv.py</code> y <code>zxv-music</code>, solo español.</p>
 <h3 id="elf2zxvpy"><code>elf2zxv.py</code><a class="ancla" href="#elf2zxvpy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/elf2zxv.py ENTRADA.elf SALIDA.zxv [--name NOMBRE] [--mode 0|1]
         [--stack DIRECCIÓN] [--screen PANTALLA] [--bank NOMBRE=FICHERO ...] [--pack]
+        [@FICHERO ...]
 </code></pre>
 <p>Convierte un ELF de RISC-V de 32 bits, enlazado con <code>sdk/zxv.ld</code>, en un
 programa <code>.zxv</code>: la cabecera, la pantalla de carga si la hay, la imagen y,
@@ -8745,6 +8779,10 @@ detrás, los bancos. El <code>Makefile</code> del SDK lo llama solo.</p>
 <td><code>--pack</code></td>
 <td>Comprime cada banco (deflate, nivel 9) si así ocupa menos</td>
 </tr>
+<tr>
+<td><code>@FICHERO</code></td>
+<td>Los argumentos que lleva <code>FICHERO</code>, como si estuvieran en la orden: separados por espacios, tabuladores o saltos de línea; entre comillas dobles los que llevan alguno (<code>--bank "fondo=mis cosas/fondo.bin"</code>); las <code>\</code> de las rutas, como están. Puede llevar otros <code>@FICHERO</code>. Para cuando la orden no cabe en una línea (en Windows, 32.767 caracteres: cientos de bancos). Un argumento que empieza por <code>@</code> es siempre un fichero. Desde la 1.0</td>
+</tr>
 </tbody>
 </table>
 <p>Escribe <code>SALIDA.zxv</code> y dice la dirección de carga, el punto de entrada y
@@ -8758,7 +8796,8 @@ usa la VRAM oculta y <code>--mode</code> es 1, o si hay más de 4096 bancos.</p>
 <h3 id="zxvbankspy"><code>zxvbanks.py</code><a class="ancla" href="#zxvbankspy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/zxvbanks.py -o SALIDA.zxv [--cc GCC] [--cflags &quot;...&quot;] [--sdk CARPETA]
         RESIDENTE.c ... --code NOMBRE[@ZONA]=A.c,B.c ... [--bank NOMBRE=FICHERO ...]
-        [--pack] [--name NOMBRE] [--mode 0|1] [--screen PANTALLA]
+        [--pack] [--name NOMBRE] [--mode 0|1] [--screen PANTALLA] [--stack-min BYTES]
+        [@FICHERO ...]
 </code></pre>
 <p>Compila un programa con <strong>bancos de código</strong>: funciones que no están en la
 memoria a la vez, sino que se cargan del propio <code>.zxv</code> cuando se las llama
@@ -8785,7 +8824,7 @@ carga el banco si hace falta y salta a ella.</p>
 </tr>
 <tr>
 <td><code>--code NOMBRE[@ZONA]=A.c,B.c</code></td>
-<td>Un banco de código y sus ficheros. El nombre, de 1 a 15 letras, cifras o <code>_</code>; la zona, de 0 a 7 (0 por defecto). Se puede repetir; hace falta al menos uno (sin bancos de código, <code>elf2zxv.py</code>)</td>
+<td>Un banco de código y sus ficheros. El nombre, de 1 a 15 letras, cifras o <code>_</code>; la zona, de 0 a 7 (0 por defecto). Se puede repetir; hace falta al menos uno (sin bancos de código, <code>elf2zxv.py</code>). Un fichero puede ir en más de un banco: cada uno tiene su copia, solo para él, sin puente (sus funciones se llaman <code>F.BANCO</code> en el ELF). Desde la 1.0</td>
 </tr>
 <tr>
 <td><code>--bank NOMBRE=FICHERO</code></td>
@@ -8796,8 +8835,16 @@ carga el banco si hace falta y salta a ella.</p>
 <td>Comprime los bancos, como en <code>elf2zxv.py</code></td>
 </tr>
 <tr>
+<td><code>--stack-min BYTES</code></td>
+<td>La pila mínima que necesita el programa (6 KB si no se dice): si no queda, no enlaza (<code>__zxv_stack_min</code>, como <code>STACK_MIN</code> en el Makefile)</td>
+</tr>
+<tr>
 <td><code>--name</code>, <code>--mode</code>, <code>--screen</code></td>
 <td>Como en <code>elf2zxv.py</code></td>
+</tr>
+<tr>
+<td><code>@FICHERO</code></td>
+<td>Los argumentos que lleva <code>FICHERO</code>, como en <code>elf2zxv.py</code>. Los bancos de datos le llegan a <code>elf2zxv.py</code> también en un fichero (<code>SALIDA.bancos/bancos.args</code>), así que no hay límite por la orden. Desde la 1.0</td>
 </tr>
 <tr>
 <td><code>--cc GCC</code></td>
@@ -8816,7 +8863,11 @@ carga el banco si hace falta y salta a ella.</p>
 <p>Escribe <code>SALIDA.zxv</code>, <code>SALIDA.elf</code> (para depurar) y, en <code>SALIDA.bancos/</code>,
 lo de en medio y los símbolos para GDB (<code>gdb/residente.elf</code> y
 <code>gdb/BANCO.elf</code>, para <a href="#zxvbanks-gdbpy"><code>zxvbanks-gdb.py</code></a>). Se para si dos
-bancos tienen el mismo nombre o la misma función, si un banco exporta una
+bancos tienen el mismo nombre o la misma función, si un fichero está dos
+veces en un banco, si la parte residente u otro banco llama a una función
+de un fichero que va en varios bancos (cada uno tiene su copia, solo para
+él), si un fichero así exporta una variable <code>ZXV_BANK_RESIDENT</code> (cada banco
+tendría la suya: hazla <code>static</code>), si un banco exporta una
 variable (hazla <code>static</code> o ponla en lo residente: se borraría al cargar
 otro banco de su zona), tiene variables de hilo o las tiene en la VRAM
 oculta (<code>ZXV_VRAM0_DATA</code>, <code>ZXV_VRAM1_DATA</code>: decláralas en lo residente,
@@ -8921,8 +8972,8 @@ python3 sdk/tools/obj2c.py MODELO.obj SALIDA.bas NOMBRE --bas [opciones]
 </code></pre>
 <p>Convierte un modelo Wavefront <code>.obj</code> (el de Blender y casi todos los
 programas de 3D) en C para <a href="libraries.html#3d-sencillo-zxv_3dh"><code>zxv_3d.h</code></a>:
-<code>const zxv_model NOMBRE</code>, con los vértices en enteros de 16 bits y las
-caras con sus colores. O, con <code>--bas</code>, en ZX Basic para <code>zxv3d.bas</code>. Lo
+<code>const zxv_3d_model NOMBRE</code>, un solo bloque con los vértices en enteros de 16
+bits y las caras con sus colores. O, con <code>--bas</code>, en ZX Basic para <code>zxv3d.bas</code>. Lo
 cuenta, con ejemplos,
 <a href="libraries.html#modelos-de-blender-obj2cpy">Modelos de Blender</a>.</p>
 <table>
@@ -8955,11 +9006,19 @@ cuenta, con ejemplos,
 </tr>
 <tr>
 <td><code>--bsp</code></td>
-<td>El árbol de las caras (<code>NOMBRE_bsp</code>, el campo <code>bsp</code> del modelo): <code>zxv_3d</code> dibuja el modelo en el orden correcto desde cualquier lado. No vale con <code>--bas</code>. Desde la 0.13.0</td>
+<td>El árbol de las caras, en el bloque (<code>ZXV_3D_HAS_BSP</code>): <code>zxv_3d</code> dibuja el modelo en el orden correcto desde cualquier lado. Desde la 0.13.0; con <code>--bas</code>, desde la 1.0</td>
+</tr>
+<tr>
+<td><code>--bsp-whole</code></td>
+<td>El árbol hecho de otra forma, sin juntas en T (para un modelo que con <code>--bsp</code> sale con rendijas): el casco primero, sin partir caras si se puede. Desde la 1.0</td>
+</tr>
+<tr>
+<td><code>--chunk N</code></td>
+<td>Los vértices de un trozo del modelo, de 32 a 256 (256 por defecto), no más que el <code>ZXV_3D_CHUNK</code> del programa. Desde la 1.0</td>
 </tr>
 <tr>
 <td><code>--bas</code></td>
-<td>Sale ZX Basic: las matrices <code>NOMBRE_v</code> y <code>NOMBRE_f</code> y el <code>SUB NOMBRE_model(n)</code>, que lo pone como el modelo <code>n</code> de <code>MODEL3D</code></td>
+<td>Sale ZX Basic: el bloque en la matriz <code>NOMBRE</code> y el <code>SUB NOMBRE_model(n)</code>, que lo pone como el modelo <code>n</code> de <code>MODEL3D</code> (desde la 1.0; antes, las matrices <code>NOMBRE_v</code> y <code>NOMBRE_f</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -8968,12 +9027,22 @@ cuenta, con ejemplos,
 (<code>Kd</code>) de su <code>.mtl</code>, el más parecido de los 16 y su pareja (con brillo y
 sin él); si no, <code>--default</code>. Las caras no convexas y las de más de 32
 lados se parten en trozos convexos de hasta 32 lados; las que no tienen
-área se quitan. Avisa si hay más de 512 vértices (lo que admite <code>zxv_3d</code>)
-o si una cara se cruza consigo misma. Se para, con un mensaje que dice qué
+área se quitan, y los vértices que no usa ninguna cara. Avisa si una cara
+se cruza consigo misma. Se para, con un mensaje que dice qué
 y dónde, si una cara usa un vértice que no existe, si un vértice no tiene
 sus tres números, si no hay vértices o caras, si unos colores no valen, si
 una opción no tiene valor o si <code>--size</code> no es un número mayor que 0 o es
 demasiado pequeño. Los comentarios (<code>#</code>) pueden ir al final de una línea.</p>
+<h3 id="ttf2gfxpy"><code>ttf2gfx.py</code><a class="ancla" href="#ttf2gfxpy" aria-hidden="true">#</a></h3>
+<pre><code class="language-sh">python3 sdk/tools/ttf2gfx.py TEXTO FUENTE [opciones] SALIDAS...
+</code></pre>
+<p>Dibuja un rótulo o un logotipo con una fuente TrueType u OpenType (<code>.ttf</code>,
+<code>.otf</code>) y lo guarda en C (un <code>zxv_bitmap</code> para <code>zxv_gfx_blit</code>, con <code>--c</code>),
+como sprite de un <code>.gfx</code> (<code>--gfx</code>) o en PNG (<code>--png</code>). Necesita Pillow, con
+FreeType. Las opciones (el tamaño, las bandas de color, el contorno, la
+sombra, <code>--own</code> para los colores propios) y ejemplos, en
+<a href="graphics.html#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy">Gráficos</a>.
+Desde la 1.0.</p>
 <h3 id="fontconvpy"><code>fontconv.py</code><a class="ancla" href="#fontconvpy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/fontconv.py ENTRADA SALIDA.c NOMBRE [opciones]
 python3 sdk/tools/fontconv.py ENTRADA SALIDA.txt [opciones]
@@ -9362,7 +9431,7 @@ defecto). Lo cuenta la <a href="index.html#el-tracker-para-el-pc-zxv-tracker">gu
 </tr>
 <tr>
 <td>Consola</td>
-<td><code>printf</code>, <code>puts</code>, <code>getchar</code>, <code>fgets(..., stdin)</code>: la pantalla y el teclado (con eco; Intro es <code>'\n'</code>)</td>
+<td><code>printf</code>, <code>puts</code>, <code>getchar</code>, <code>fgets(..., stdin)</code>: la pantalla y el teclado (con eco; Enter es <code>'\n'</code>)</td>
 </tr>
 <tr>
 <td>Memoria</td>
@@ -9446,7 +9515,7 @@ defecto). Lo cuenta la <a href="index.html#el-tracker-para-el-pc-zxv-tracker">gu
 <td><code>ERANGE</code></td>
 </tr>
 <tr>
-<td>Los demás (<code>ZXV_E_IO</code>, <code>ZXV_E_NOCLOCK</code>, <code>ZXV_E_OFFLINE</code>, <code>ZXV_E_CHANGED</code>)</td>
+<td>Los demás (<code>ZXV_E_IO</code>, <code>ZXV_E_NOCLOCK</code>, <code>ZXV_E_OFFLINE</code>, <code>ZXV_E_CHANGED</code>, <code>ZXV_E_NOSYS</code>)</td>
 <td><code>EIO</code></td>
 </tr>
 </tbody>
@@ -9466,12 +9535,16 @@ defecto). Lo cuenta la <a href="index.html#el-tracker-para-el-pc-zxv-tracker">gu
   enseña las tildes, y <code>fgets</code> da en UTF-8 lo que se teclea (la <code>ñ</code> son
   dos bytes). Las letras que no tiene la fuente de la ROM salen como <code>?</code>.</li>
 <li>El montón (<code>malloc</code>) va del final del programa a 32 KB por debajo del
-  final de la RAM de usuario, donde está la pila.</li>
+  final de la RAM de usuario, donde está la pila (otra cantidad, con
+  <code>__zxv_stack</code>: ver la tabla de símbolos de <code>zxv.ld</code>).</li>
 </ul>
 <h2 id="definiciones-internas">Definiciones internas<a class="ancla" href="#definiciones-internas" aria-hidden="true">#</a></h2>
-<p><code>zxv.h</code> es compartido con la ROM, el firmware y el emulador, así que define
-también cosas que los programas no deben usar. Están aquí solo para que las
-reconozcas; pueden cambiar sin aviso:</p>
+<p>Lo que comparten la ROM, el firmware y el emulador y los programas no usan
+(la interfaz de la ROM con la plataforma, la actualización del firmware, el
+Wi-Fi del menú EDIT, el espacio de trabajo de la ROM y las direcciones de la
+flash y de la SRAM) no está en el SDK desde la 1.0: antes iba en <code>zxv.h</code>.
+En <code>zxv.h</code> quedan unos pocos nombres que tampoco son para los programas y
+pueden cambiar sin aviso:</p>
 <table>
 <thead>
 <tr>
@@ -9485,39 +9558,15 @@ reconozcas; pueden cambiar sin aviso:</p>
 <td><code>ZXV_H</code>, <code>ZXV_GFX_H</code>, <code>ZXV_GFXFILE_H</code>...; <code>ZXV_GFX_NO_API</code></td>
 </tr>
 <tr>
-<td>La interfaz de la ROM con la plataforma (el firmware o el emulador)</td>
-<td><code>ZXV_PLATFORM_IF</code> y todas las <code>ZXV_PIF_...</code>, también las versiones (<code>ZXV_PIF_VERSION_FS</code>, <code>_CLOCK</code>, <code>_LANG</code>, <code>_PREFS</code>, <code>_UPDATE</code>, <code>_WIFI</code>)</td>
-</tr>
-<tr>
-<td>Actualizar el firmware desde la tarjeta (el menú EDIT)</td>
-<td><code>ZXV_UPDATE_FILE</code> (<code>"zxv-update.bin"</code>), <code>ZXV_UPDATE_INFO_SIZE</code> y <code>ZXV_UI_FILE</code>, <code>ZXV_UI_CPU</code>, <code>ZXV_UI_ULA</code></td>
-</tr>
-<tr>
-<td>El Wi-Fi de una Pico 2 W (el cuadro Wi-Fi del menú EDIT)</td>
-<td>Todas las <code>ZXV_WIFI_...</code> (las órdenes, <code>ZXV_WIFI_INFO_SIZE</code>, <code>ZXV_WIFI_LIST_MAX</code>, <code>_ENTRY</code>, <code>_SIZE</code>), <code>ZXV_WI_...</code> (los campos de la información), <code>ZXV_WS_...</code> (los estados) y <code>ZXV_WP_...</code> (el emparejamiento)</td>
-</tr>
-<tr>
-<td>El buzón del depurador del BASIC</td>
-<td><code>ZXV_DBG_BOX</code> y todas las <code>ZXV_DBG_...</code>, <code>ZXV_DBGC_...</code>, <code>ZXV_DBGS_...</code>, <code>ZXV_DBGR_...</code> y <code>ZXV_DBGO_...</code></td>
-</tr>
-<tr>
-<td>El espacio de trabajo de la ROM</td>
-<td><code>ZXV_ROM_WORKSPACE</code>, <code>ZXV_ROM_WORKSPACE_END</code></td>
-</tr>
-<tr>
-<td>Las direcciones de la flash</td>
-<td><code>ZXV_FLASH_BASE</code>, <code>ZXV_FLASH_SIZE</code>, <code>ZXV_PLATFORM_BASE</code>, <code>ZXV_ROM_SIZE</code></td>
-</tr>
-<tr>
-<td>Las de la SRAM</td>
-<td><code>ZXV_SRAM_BASE</code>, <code>ZXV_SRAM_SIZE</code>, <code>ZXV_RESERVED_END</code></td>
-</tr>
-<tr>
 <td>Las cuentas de dentro de <code>ZXV_RGB</code> y <code>ZXV_STD_RGB565</code></td>
 <td><code>ZXV_TO5</code>, <code>ZXV_TO6</code>, <code>ZXV_STD_CHAN5</code> (usa las macros de fuera)</td>
 </tr>
 </tbody>
 </table>
+<p>El buzón del depurador del BASIC (<code>ZXV_DBG_BOX</code> y las <code>ZXV_DBG_...</code>,
+<code>ZXV_DBGC_...</code>, <code>ZXV_DBGS_...</code>, <code>ZXV_DBGR_...</code> y <code>ZXV_DBGO_...</code>) sí es
+público, en su versión 2: lo describe la especificación (§8.2), para quien
+escriba un depurador. Los programas no lo usan.</p>
 <nav class="pasos"><a class="anterior" href="libraries.html"><small>Anterior</small>← Las bibliotecas del SDK</a><a class="siguiente" href="web.html"><small>Siguiente</small>Publicar tu juego en la web →</a></nav>
 <footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
 </main>

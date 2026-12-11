@@ -124,6 +124,7 @@ To get started with C on ZX-V, read the <a href="index.html">SDK guide</a> first
 <li><a href="#shapes-with-patterns">Shapes with patterns</a></li>
 <li><a href="#mode-7">Mode 7</a></li>
 <li><a href="#images-from-png-files-png2gfxpy">Images from PNG files: <code>png2gfx.py</code></a></li>
+<li><a href="#titles-and-logos-from-truetype-fonts-ttf2gfxpy">Titles and logos from TrueType fonts: <code>ttf2gfx.py</code></a></li>
 <li><a href="#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor for the PC: <code>zxv-gfx</code></a></li>
 <li><a href="#the-graphics-editor-on-the-machine-gfxedit">The graphics editor on the machine: <code>gfxedit</code></a></li>
 <li><a href="#how-fast-is-it">How fast is it?</a></li>
@@ -206,7 +207,7 @@ int main(void)
         ;                                       /* ...wait until it has been sent */
     for (int y = 0; y &lt; 192; y++)
         for (int x = 0; x &lt; 256; x++)
-            pset(x, y, (x ^ y) &amp; 15);           /* a pattern in all the colours */
+            pset(x, y, (x ^ y) &amp; 15);           /* a pattern in all the colors */
     while (zxv_key_get() &lt; 0)
         zxv_wait_vblank();
     return 0;
@@ -273,13 +274,14 @@ zxv_bitmap b = { (uint8_t *)pix, 16, 32, 16, 0 };
 a format that draws fast, with its transparency mask already computed. You
 prepare each sprite once and draw it as often as you like:</p>
 <ul>
-<li><strong>Size of the buffer:</strong> 8 + h × ⌈w / 8⌉ × 8 bytes. <code>zxv_spr_prepare</code>
-  with a <code>NULL</code> buffer returns that number. Up to 1024 × 1024 pixels.</li>
-<li><code>zxv_spr_draw(sprite, x, y, flags, colours)</code> draws it, mirrored with
-  <code>ZXV_FLIP_H</code> and <code>ZXV_FLIP_V</code>. <code>colours</code>, if not <code>NULL</code>, is a table of 16
-  bytes that <strong>recolours</strong> it: colour <em>c</em> is drawn as <code>colours[c]</code>.
+<li><strong>Size of the buffer:</strong> 8 + h × ⌈w / 8⌉ × 8 bytes, what
+  <code>ZXV_SPR_SIZE(w, h)</code> gives (since 1.0). <code>zxv_spr_prepare</code> with a <code>NULL</code>
+  buffer returns that number. Up to 1024 × 1024 pixels.</li>
+<li><code>zxv_spr_draw(sprite, x, y, flags, colors)</code> draws it, mirrored with
+  <code>ZXV_FLIP_H</code> and <code>ZXV_FLIP_V</code>. <code>colors</code>, if not <code>NULL</code>, is a table of 16
+  bytes that <strong>recolours</strong> it: colour <em>c</em> is drawn as <code>colors[c]</code>.
   Transparent pixels stay transparent.</li>
-<li><code>zxv_spr_draw_scaled(sprite, x, y, w, h, flags, colours)</code> draws it
+<li><code>zxv_spr_draw_scaled(sprite, x, y, w, h, flags, colors)</code> draws it
   stretched or shrunk to w × h pixels: for things that come closer or go
   away. It costs about three times as much as a normal sprite of the final
   size.</li>
@@ -290,8 +292,8 @@ prepare each sprite once and draw it as often as you like:</p>
 <pre><code class="language-c">#include &quot;zxv_gfx.h&quot;
 
 static uint32_t sheet_pix[32 * 16 / 8];         /* a 32x16 sheet: two 16x16 frames */
-static uint32_t face[(8 + 16 * 2 * 8) / 4];     /* 8 + h * ceil(w/8) * 8 bytes */
-static uint32_t ball[(8 + 16 * 2 * 8) / 4];
+static uint32_t face[ZXV_SPR_SIZE(16, 16) / 4]; /* 8 + h * ceil(w/8) * 8 bytes */
+static uint32_t ball[ZXV_SPR_SIZE(16, 16) / 4];
 
 static void make_sheet(void)
 {
@@ -316,7 +318,7 @@ int main(void)
     zxv_spr_draw(face, 64, 16, ZXV_FLIP_V, 0);                  /* upside down */
 
     static const uint8_t green[16] = { 0, 1, 2, 3, 4, 5, 12, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
-    zxv_spr_draw(face, 88, 16, 0, green);                       /* colour 6 drawn as 12 */
+    zxv_spr_draw(face, 88, 16, 0, green);                       /* color 6 drawn as 12 */
 
     zxv_spr_draw_scaled(face, 16, 48, 64, 64, 0, 0);            /* four times bigger */
     zxv_spr_draw_scaled(face, 96, 48, 8, 8, 0, 0);              /* half size */
@@ -642,11 +644,11 @@ int main(void)
     volatile uint8_t *lines = (volatile uint8_t *)(uintptr_t)ZXV_LINE_TABLE;
 
     zxv_gfx_rect(0, 0, 256, 192, 0);
-    for (int i = 0; i &lt; 6; i++)                 /* six bands in colours 1 to 6 */
+    for (int i = 0; i &lt; 6; i++)                 /* six bands in colors 1 to 6 */
         zxv_gfx_rect(0, 40 + i * 16, 256, 16, 1 + i);
 
     /* Line table: every line of the 240-line frame (24 of top border first)
-     * gets its own border colour; the rest of each entry means &quot;as usual&quot;. */
+     * gets its own border color; the rest of each entry means &quot;as usual&quot;. */
     for (int l = 0; l &lt; ZXV_FRAME_LINES(0); l++) {
         volatile uint8_t *e = lines + l * ZXV_LINE_ENTRY_SIZE;
         e[ZXV_LT_BORDER] = (uint8_t)(9 + (l / 8) % 7);     /* bright stripes */
@@ -660,7 +662,7 @@ int main(void)
     int frame = 0;
     while (zxv_key_get() &lt; 0) {
         wait_frame();
-        if (frame % 8 == 0)                     /* rotate colours 1..6: the bands move */
+        if (frame % 8 == 0)                     /* rotate colors 1..6: the bands move */
             for (int v = 1; v &lt;= 6; v++)
                 remap1[v] = (uint8_t)(1 + (v - 1 + frame / 8) % 6);
         frame++;
@@ -935,36 +937,36 @@ buffer, it only tells):</p>
 </thead>
 <tbody>
 <tr>
-<td><code>zxv_gfxf_open(&amp;f, data, size)</code></td>
+<td><code>zxv_gfxfile_open(&amp;f, data, size)</code></td>
 <td>1 if it is a well-formed <code>.gfx</code> (it checks every object); <code>f</code> is then ready</td>
 </tr>
 <tr>
-<td><code>zxv_gfxf_sprite(&amp;f, n, &amp;bitmap, buf, room)</code></td>
+<td><code>zxv_gfxfile_sprite(&amp;f, n, &amp;bitmap, buf, room)</code></td>
 <td>Sprite <code>n</code> as a bitmap, for <code>zxv_spr_prepare</code>, <code>zxv_gfx_blit</code> or <code>zxv_gfx_target</code></td>
 </tr>
 <tr>
-<td><code>zxv_gfxf_tiles(&amp;f, side, buf, room, &amp;count)</code></td>
+<td><code>zxv_gfxfile_tiles(&amp;f, side, buf, room, &amp;count)</code></td>
 <td>The 8 or 16 pixel tiles</td>
 </tr>
 <tr>
-<td><code>zxv_gfxf_map(&amp;f, n, &amp;map, tiles, buf, room)</code></td>
+<td><code>zxv_gfxfile_map(&amp;f, n, &amp;map, tiles, buf, room)</code></td>
 <td>Map <code>n</code>: its cells in <code>buf</code> and, in the <code>zxv_tilemap</code>, the tiles given</td>
 </tr>
 <tr>
-<td><code>zxv_gfxf_texture(&amp;f, n, &amp;texture, buf, room)</code></td>
+<td><code>zxv_gfxfile_texture(&amp;f, n, &amp;texture, buf, room)</code></td>
 <td>Mode 7 texture <code>n</code></td>
 </tr>
 <tr>
-<td><code>zxv_gfxf_screen(&amp;f, n, &amp;mode, &amp;border, buf, room)</code></td>
+<td><code>zxv_gfxfile_screen(&amp;f, n, &amp;mode, &amp;border, buf, room)</code></td>
 <td>Screen <code>n</code>: its pixels in <code>buf</code>, like a VRAM page (for example, the hidden one, to flip pages at VBLANK)</td>
 </tr>
 <tr>
-<td><code>zxv_gfxf_screen_palette(&amp;f, n, pal)</code></td>
+<td><code>zxv_gfxfile_screen_palette(&amp;f, n, pal)</code></td>
 <td>The 16 RGB565 colours screen <code>n</code> was shown with, to put in a palette (<code>ZXV_PALETTE(t)</code>): 1 if it carries them; otherwise 0 and the usual ones</td>
 </tr>
 <tr>
-<td><code>zxv_gfxf_find(&amp;f, kind, n, &amp;length)</code></td>
-<td>An object's data as it is in the file (<code>kind</code>: <code>ZXV_GFXF_SPRITE</code> 1, <code>ZXV_GFXF_TILES</code> 2, <code>ZXV_GFXF_MAP</code> 3, <code>ZXV_GFXF_TEXTURE</code> 4, <code>ZXV_GFXF_SCREEN</code> 5)</td>
+<td><code>zxv_gfxfile_find(&amp;f, kind, n, &amp;length)</code></td>
+<td>An object's data as it is in the file (<code>kind</code>: <code>ZXV_GFXFILE_SPRITE</code> 1, <code>ZXV_GFXFILE_TILES</code> 2, <code>ZXV_GFXFILE_MAP</code> 3, <code>ZXV_GFXFILE_TEXTURE</code> 4, <code>ZXV_GFXFILE_SCREEN</code> 5)</td>
 </tr>
 </tbody>
 </table>
@@ -982,7 +984,7 @@ static uint16_t cells[1024];
 static int load_sprite(const zxv_gfxfile *f, int num, void *out, uint32_t room)
 {
     zxv_bitmap b;
-    uint32_t n = zxv_gfxf_sprite(f, num, &amp;b, pix, sizeof(pix));
+    uint32_t n = zxv_gfxfile_sprite(f, num, &amp;b, pix, sizeof(pix));
     if (!n || n &gt; sizeof(pix) || zxv_spr_prepare(&amp;b, 0, 0, b.w, b.h, NULL) &gt; room)
         return 0;
     zxv_spr_prepare(&amp;b, 0, 0, b.w, b.h, out);
@@ -994,11 +996,11 @@ int main(void)
     zxv_gfxfile f;
     zxv_tilemap level;
     int n = zxv_file_load(&quot;art.gfx&quot;, file, sizeof(file));     /* if it fits in 'file' */
-    if (n &lt; 0 || !zxv_gfxf_open(&amp;f, file, (uint32_t)n) ||
+    if (n &lt; 0 || !zxv_gfxfile_open(&amp;f, file, (uint32_t)n) ||
         !load_sprite(&amp;f, 0, face, sizeof(face)) || !load_sprite(&amp;f, 1, ball, sizeof(ball)))
         zxv_report_error(0, &quot;Cannot load art.gfx&quot;);      /* back to BASIC with this report */
-    uint32_t t = zxv_gfxf_tiles(&amp;f, 8, tiles, sizeof(tiles), NULL);
-    uint32_t c = zxv_gfxf_map(&amp;f, 0, &amp;level, tiles, cells, sizeof(cells));
+    uint32_t t = zxv_gfxfile_tiles(&amp;f, 8, tiles, sizeof(tiles), NULL);
+    uint32_t c = zxv_gfxfile_map(&amp;f, 0, &amp;level, tiles, cells, sizeof(cells));
     if (!t || t &gt; sizeof(tiles) || !c || c &gt; sizeof(cells))
         zxv_report_error(0, &quot;The map of art.gfx does not fit&quot;);
     int visible = 0;
@@ -1024,10 +1026,151 @@ same folder of the SD card as the program. The
 <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/estela/draw.c">Estela</a> games of the examples read
 their graphics like this: they carry their <code>.gfx</code> inside the program and,
 if there is another one on the card, they use that one.</p>
+<h2 id="titles-and-logos-from-truetype-fonts-ttf2gfxpy">Titles and logos from TrueType fonts: <code>ttf2gfx.py</code><a class="ancla" href="#titles-and-logos-from-truetype-fonts-ttf2gfxpy" aria-hidden="true">#</a></h2>
+<p>A title written with the ROM font scaled up looks impersonal.
+<code>sdk/tools/ttf2gfx.py</code> (since 1.0) draws a text with a <strong>TrueType or
+OpenType font</strong> (<code>.ttf</code>, <code>.otf</code>) on the PC, with a gradient fill, outline,
+shadow and highlight, and saves it ready for ZX-V: <strong>in C</strong> (a <code>zxv_bitmap</code>
+for <a href="reference.html#zxv_gfx_blit"><code>zxv_gfx_blit</code></a>, with nothing to load), <strong>as
+a sprite in a <code>.gfx</code></strong> (for BASIC and for <code>zxv_gfxfile.h</code>) or <strong>as a PNG</strong>
+(to look at it or touch it up in <code>zxv-gfx</code>). It needs Python 3 with
+<strong>Pillow</strong> (<code>pip install pillow</code>, or <code>python3-pil</code>), which brings FreeType.</p>
+<pre><code class="language-sh">python3 sdk/tools/ttf2gfx.py &quot;THE KEEP&quot; CinzelDecorative-Black.ttf --height 32 --max-width 210 \
+        --bands 15,14,14,6,6,2 --shadow 2,2,2 --c logo.c title_logo
+</code></pre>
+<p>That writes <code>logo.c</code> and <code>logo.h</code> with the bitmap <code>title_logo</code> (and
+<code>TITLE_LOGO_W</code>, <code>TITLE_LOGO_H</code>), and says its size and the colours it uses.
+The game draws it like this:</p>
+<pre><code class="language-c">#include &quot;logo.h&quot;
+
+zxv_gfx_blit(&amp;title_logo, 0, 0, TITLE_LOGO_W, TITLE_LOGO_H,
+             (256 - TITLE_LOGO_W) / 2, 12, ZXV_BLIT_TRANSPARENT);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--c FILE.c NAME</code></td>
+<td>Writes <code>FILE.c</code> and <code>FILE.h</code>: the <code>zxv_bitmap</code> <code>NAME</code> (and, with <code>--own</code>, its palette <code>NAME_pal</code>). The header of both gives the command that made them</td>
+</tr>
+<tr>
+<td><code>--gfx FILE.gfx N</code></td>
+<td>A <code>.gfx</code> with the logo as sprite N (0 to 255)</td>
+</tr>
+<tr>
+<td><code>--png FILE.png</code></td>
+<td>The logo as a PNG, with its exact colours and the transparent part transparent</td>
+</tr>
+<tr>
+<td><code>--height N</code></td>
+<td>The capital height (that of H), in pixels (24)</td>
+</tr>
+<tr>
+<td><code>--max-width N</code>, <code>--max-height N</code></td>
+<td>If it does not fit, it gets smaller until it does</td>
+</tr>
+<tr>
+<td><code>--spacing N</code></td>
+<td>N more pixels between letters (may be negative)</td>
+</tr>
+<tr>
+<td><code>--weight N</code></td>
+<td>The weight of a variable font (100 to 900...)</td>
+</tr>
+</tbody>
+</table>
+<p>At least one output is needed. The colours go one of these two ways,
+depending on the palette of the screen the logo goes on:</p>
+<p><strong>With the 15 standard colours</strong> (without <code>--own</code>): colours are the BASIC
+numbers (8, the transparent one, is not allowed). Edges are sharp: a pixel
+is painted if the letter covers at least <code>--threshold</code> out of 255 (110).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--bands C,C,...</code></td>
+<td>The fill, in equal bands from top to bottom (<code>15</code>)</td>
+</tr>
+<tr>
+<td><code>--outline C[,W]</code></td>
+<td>An outline W pixels wide (1) in colour C</td>
+</tr>
+<tr>
+<td><code>--shadow C[,DX,DY]</code></td>
+<td>A shadow in colour C, moved DX, DY (1, 1)</td>
+</tr>
+<tr>
+<td><code>--highlight C</code></td>
+<td>A 1-pixel highlight in colour C on the top edge of every stroke</td>
+</tr>
+<tr>
+<td><code>--threshold N</code></td>
+<td>1 to 255: how much of a pixel the letter must cover to paint it. Lower, thin strokes are not lost</td>
+</tr>
+</tbody>
+</table>
+<p><strong>With an own palette</strong> (<code>--own N</code>): up to 15 colours out of 65,536, for a
+<a href="#the-line-table">colour table</a> used only by the logo's lines. The gradient
+is smooth and the edges blend into the background. The palette is the
+background (0), the outline, the shadow and, with what is left, the
+gradient in equal steps; 8 stays transparent. The C output also has
+<code>NAME_pal</code>, the 16 RGB565 colours for <code>ZXV_PALETTE(t)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--own N</code></td>
+<td>A palette of N colours (2 to 15)</td>
+</tr>
+<tr>
+<td><code>--gradient RRGGBB,RRGGBB,...</code></td>
+<td>The fill, from top to bottom (needed with <code>--own</code>)</td>
+</tr>
+<tr>
+<td><code>--outline RRGGBB[,W]</code>, <code>--shadow RRGGBB[,DX,DY]</code></td>
+<td>As above, with an RGB colour</td>
+</tr>
+<tr>
+<td><code>--background RRGGBB</code></td>
+<td>The colour the logo goes on, which the edges blend into (<code>000000</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>It gives a clear error with a colour or number that is not valid, with
+options that do not go together (<code>--bands</code> with <code>--own</code>, <code>--gradient</code>
+without it), with no output, with a C name that is not one or if the text
+does not fit even 4 pixels high.</p>
+<p><strong>The example games.</strong> Estela, The Keep, The Mine, Route 128, Street
+Justice and Umbra draw their title this way: each one's font, with its
+licence, is in <code>sdk/examples/NAME/logo/</code>, and the ready-made <code>logo.c</code> sits
+next to it. The commands are in the <code>logos</code> target of <code>sdk/Makefile</code>:
+building the examples does not need Pillow, and <code>make logos</code> remakes them.
+Umbra uses the own palette: its title strip uses table 3, while the 3D view
+keeps its own tables.</p>
+<p><strong>The font's licence.</strong> Those from <a href="https://fonts.google.com">Google Fonts</a>
+are almost all OFL or Apache 2.0: you can use them in a game, also one you
+sell. Keep the licence next to the font if you share it with your code.
+Being able to draw with a font does not mean you may share it: check each
+one's licence.</p>
 <h2 id="the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor for the PC: <code>zxv-gfx</code><a class="ancla" href="#the-graphics-editor-for-the-pc-zxv-gfx" aria-hidden="true">#</a></h2>
 <p>To draw on the PC, the emulator packages come with <strong><code>zxv-gfx</code></strong>, an editor
 for the same <code>.gfx</code> files for Windows and Linux (in the AppImage,
-<code>./ZX-V-x86_64.AppImage zxv-gfx</code>). It is free software under the MIT
+<code>./ZX-V-*.AppImage zxv-gfx</code>). It is free software under the MIT
 licence: its code is in <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/tools/gfx"><code>sdk/tools/gfx</code></a>, and it
 builds on its own with Qt 6 (<code>cmake -S sdk/tools/gfx -B build-gfx</code>). It
 speaks Spanish or English, the system's language (or the one you ask for:

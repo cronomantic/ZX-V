@@ -188,9 +188,9 @@ other programs of the package run through it too:
 <code>./ZX-V-*.AppImage zxv-cli --help</code>. If it complains about FUSE (in a container,
 for example), add <code>--appimage-extract-and-run</code>.</p>
 <p>Or unpack the archive (<code>tar xzf zxv-linux-x86_64.tar.gz</code>) and run
-<code>zxv-linux/zxv</code>. It needs Qt 6 and SDL 2, which most desktops already have; on
-Debian or Ubuntu:</p>
-<pre><code class="language-sh">sudo apt install libqt6widgets6 libsdl2-2.0-0
+<code>zxv-linux/zxv</code>. It needs Qt 6 and SDL 2, which most desktops already have,
+and libvpx and libopus to record video; on Ubuntu 24.04:</p>
+<pre><code class="language-sh">sudo apt install libqt6widgets6 libsdl2-2.0-0 libvpx9 libopus0
 </code></pre>
 <p><strong>Web version:</strong> unzip <code>zxv-web.zip</code> and double-click <code>index.html</code>. It works
 straight from your disk, without a web server.</p>
@@ -314,6 +314,14 @@ what is on it, type:</p>
 <td><em>Alicia a través del espejo</em>, a text adventure by José Luis Cebrián, in Spanish, in BASIC (with <code>alicia.gfx</code> and the pictures <code>alicia01.gfx</code> to <code>alicia19.gfx</code>)</td>
 </tr>
 <tr>
+<td><code>cuatro-en-raya.bas</code></td>
+<td><em>Cuatro en raya</em>, four in a row by Tranqui69, for two or against the machine, in Spanish, in BASIC</td>
+</tr>
+<tr>
+<td><code>duelo-de-tuercas.bas</code></td>
+<td><em>Duelo de Tuercas</em>, two robots throwing nuts over the city by Tranqui69, in Spanish, in BASIC</td>
+</tr>
+<tr>
 <td><code>mine.zxv</code></td>
 <td><em>The Mine</em>, dig and gather diamonds among falling boulders</td>
 </tr>
@@ -394,8 +402,9 @@ from <a href="zxbasic.html">ZX Basic</a>, like Petit Soccer). Load one with
 </code></pre>
 <p><img alt="The graphics example" src="../images/start-graphics.png" /></p>
 <p>Press any key to go back to BASIC. Try <code>LOAD "ROM:estela"</code> too: it is a
-complete game (arrow keys or O, P, Q, A to move, Space or M to fire, Esc to
-quit).</p>
+complete game (arrow keys, O, P, Q, A or the gamepad's d-pad to move; Space,
+M or button 1 to fire; Esc or Select go back to the title, and from it, to
+BASIC).</p>
 <p>BASIC games that load more files, like the platform game, find them on the
 <code>ROM:</code> drive by themselves: <code>LOAD "ROM:platformer"</code>. You can also go into the
 drive and load them from there:</p>

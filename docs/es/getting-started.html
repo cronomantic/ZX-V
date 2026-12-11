@@ -188,8 +188,8 @@ también van a través de ella: <code>./ZX-V-*.AppImage zxv-cli --help</code>. S
 de FUSE (en un contenedor, por ejemplo), añade <code>--appimage-extract-and-run</code>.</p>
 <p>O descomprime el paquete (<code>tar xzf zxv-linux-x86_64.tar.gz</code>) y ejecuta
 <code>zxv-linux/zxv</code>. Necesita Qt 6 y SDL 2, que casi todos los escritorios ya
-tienen; en Debian o Ubuntu:</p>
-<pre><code class="language-sh">sudo apt install libqt6widgets6 libsdl2-2.0-0
+tienen, y libvpx y libopus para grabar vídeo; en Ubuntu 24.04:</p>
+<pre><code class="language-sh">sudo apt install libqt6widgets6 libsdl2-2.0-0 libvpx9 libopus0
 </code></pre>
 <p><strong>Versión web:</strong> descomprime <code>zxv-web.zip</code> y haz doble clic en <code>index.html</code>.
 Funciona directamente desde el disco, sin servidor web.</p>
@@ -212,24 +212,24 @@ inglés: se elige en <strong>Opciones &gt; Idioma</strong>. En la versión web, 
 <strong>Ver &gt; Opciones...</strong>.</p>
 <h2 id="tu-primer-programa">Tu primer programa<a class="ancla" href="#tu-primer-programa" aria-hidden="true">#</a></h2>
 <p>Un programa es una lista de líneas numeradas. Escribe esta línea tal cual y
-pulsa <strong>Intro</strong>:</p>
+pulsa <strong>Enter</strong>:</p>
 <pre><code>10 BORDER 0: PAPER 0: INK 7: CLS
 </code></pre>
 <p>La línea sube al listado, y las palabras clave (<code>BORDER</code>, <code>PAPER</code>...) se
 muestran en mayúsculas. Puedes escribirlas en mayúsculas o en minúsculas, como
 prefieras: basta con escribir cada palabra letra a letra, como en cualquier
 ordenador.</p>
-<p>Ahora escribe las otras dos líneas, pulsando <strong>Intro</strong> después de cada una:</p>
+<p>Ahora escribe las otras dos líneas, pulsando <strong>Enter</strong> después de cada una:</p>
 <pre><code>20 PRINT &quot;Hola, soy ZX-V&quot;
 30 FOR i=1 TO 7: CIRCLE INK i;128,88,i*10: NEXT i
 </code></pre>
 <p>La pantalla quedará así:</p>
 <p><img alt="El programa escrito en el editor" src="../images/start-editor-es.png" /></p>
 <p>Si te equivocas, mueve el cursor con las flechas y corrígelo como en un editor
-de textos: <strong>Retroceso</strong> y <strong>Supr</strong> borran, e <strong>Intro</strong> vuelve a guardar la
+de textos: <strong>Retroceso</strong> y <strong>Supr</strong> borran, y <strong>Enter</strong> vuelve a guardar la
 línea. Si una línea tiene un error, la máquina suelta un zumbido y deja el
 cursor donde está el problema.</p>
-<p>Ahora escribe <code>RUN</code> y pulsa <strong>Intro</strong>. El programa se ejecuta:</p>
+<p>Ahora escribe <code>RUN</code> y pulsa <strong>Enter</strong>. El programa se ejecuta:</p>
 <p><img alt="El programa en marcha" src="../images/start-run-es.png" /></p>
 <p>La línea 10 pinta de negro el borde y el fondo y elige el blanco para el texto,
 la 20 escribe un mensaje y la 30 dibuja siete círculos, uno de cada color. El
@@ -247,7 +247,7 @@ una letra, bórrala sin más.)</p>
 </thead>
 <tbody>
 <tr>
-<td><strong>Intro</strong></td>
+<td><strong>Enter</strong></td>
 <td>Guarda la línea, o ejecuta una orden escrita sin número de línea</td>
 </tr>
 <tr>
@@ -264,7 +264,7 @@ una letra, bórrala sin más.)</p>
 </tr>
 </tbody>
 </table>
-<p>Para probar otra cosa, escribe <code>NEW</code> y pulsa <strong>Intro</strong>: borra el programa para
+<p>Para probar otra cosa, escribe <code>NEW</code> y pulsa <strong>Enter</strong>: borra el programa para
 empezar de nuevo.</p>
 <p>El <a href="basic/index.html">curso de BASIC</a> empieza aquí y te enseña el lenguaje paso
 a paso.</p>
@@ -313,6 +313,14 @@ lo que tiene, escribe:</p>
 <tr>
 <td><code>alicia.bas</code></td>
 <td><em>Alicia a través del espejo</em>, una aventura de texto de José Luis Cebrián, en BASIC (con <code>alicia.gfx</code> y los dibujos <code>alicia01.gfx</code> a <code>alicia19.gfx</code>)</td>
+</tr>
+<tr>
+<td><code>cuatro-en-raya.bas</code></td>
+<td><em>Cuatro en raya</em>, de Tranqui69, a dos o contra la máquina, en BASIC</td>
+</tr>
+<tr>
+<td><code>duelo-de-tuercas.bas</code></td>
+<td><em>Duelo de Tuercas</em>, de Tranqui69, dos robots se lanzan tuercas por encima de la ciudad, en BASIC</td>
 </tr>
 <tr>
 <td><code>mine.zxv</code></td>
@@ -395,8 +403,9 @@ cargan con <code>LOAD</code>:</p>
 </code></pre>
 <p><img alt="El ejemplo graphics" src="../images/start-graphics.png" /></p>
 <p>Pulsa una tecla para volver al BASIC. Prueba también <code>LOAD "ROM:estela"</code>: es un
-juego completo (flechas o O, P, Q, A para moverte, espacio o M para disparar y
-Esc para salir).</p>
+juego completo (flechas, O, P, Q, A o la cruceta del mando para moverte;
+espacio, M o el botón 1 para disparar; Esc o Select vuelven al título, y desde
+él, al BASIC).</p>
 <p>Los juegos en BASIC que cargan más ficheros, como el de plataformas, los
 encuentran en la unidad <code>ROM:</code> solos: <code>LOAD "ROM:platformer"</code>. También puedes
 entrar en la unidad y cargarlos desde ahí:</p>

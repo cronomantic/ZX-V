@@ -225,6 +225,10 @@ time.</p>
 <td>Record everything the machine plays to a <code>.wav</code> file, until you choose the item again to stop</td>
 </tr>
 <tr>
+<td>Record video... (Alt+W)</td>
+<td>Record the screen with its border and the sound to a <code>.webm</code> video, until you choose the item again to stop (<a href="#screenshots-sound-and-video">see below</a>)</td>
+</tr>
+<tr>
 <td>Quit (Alt+Q)</td>
 <td>Close the emulator</td>
 </tr>
@@ -394,6 +398,10 @@ Alt on its own does not open the menu bar.</p>
 <tr>
 <td>Alt+S</td>
 <td>Save a screenshot</td>
+</tr>
+<tr>
+<td>Alt+W</td>
+<td>Record video, or stop</td>
 </tr>
 <tr>
 <td>Alt+Enter</td>
@@ -599,15 +607,24 @@ warning and the program finds it closed; if you rebuilt the program in between,
 its banks give <code>ZXV_E_CHANGED</code> (it has to be loaded again). The emulator's
 settings are not saved in it either, nor is the key click: it stays as you have
 it now.</p>
-<h3 id="screenshots-and-sound">Screenshots and sound<a class="ancla" href="#screenshots-and-sound" aria-hidden="true">#</a></h3>
+<h3 id="screenshots-sound-and-video">Screenshots, sound and video<a class="ancla" href="#screenshots-sound-and-video" aria-hidden="true">#</a></h3>
 <ul>
 <li><strong>Alt+S</strong> (File &gt; Save screenshot) saves the screen as you see it, with the
   border from <strong>View &gt; Border</strong>, as <code>zxv-DATE-TIME.png</code> in <em>Pictures/ZX-V</em>.</li>
-<li><strong>File &gt; Record sound...</strong> records everything the machine plays to a WAV file
-  (48 kHz, stereo, 16 bits) until you stop it.</li>
+<li>
+<p><strong>File &gt; Record sound...</strong> records everything the machine plays to a WAV file
+  (48 kHz, stereo, 16 bits) until you stop it.</p>
+</li>
+<li>
+<p><strong>Alt+W</strong> (File &gt; Record video...) records the screen with its border
+  (640 × 480, at 60 frames per second) and the sound to a WebM video (VP9 and
+  Opus) until you stop it: for a game's videos, on a website, on itch.io or
+  on YouTube. The picture comes out sharp, without the window's filter or
+  size. A minute of play takes about 5 MB. Since 1.0; <code>zxv-sdl</code> does it with
+  Alt+W and <code>zxv-cli</code> with <code>--video</code> (below), the best for a video made with
+  a script: it always comes out the same.</p>
+</li>
 </ul>
-<p>There is no video recording; to capture video, use a screen recorder on your
-PC.</p>
 <h3 id="speed">Speed<a class="ancla" href="#speed" aria-hidden="true">#</a></h3>
 <p>The emulator runs the machine at its real speed: 60 frames per second, with a
 144 MHz processor. <strong>Options &gt; Unlimited CPU speed</strong> lets the processor run as
@@ -653,6 +670,10 @@ mouse as in <code>zxv</code>, and you control the emulator with these keys:</p>
 <td>Save a screenshot (<code>zxv-NNNN.bmp</code>, in the current folder)</td>
 </tr>
 <tr>
+<td>Alt+W</td>
+<td>Start recording video (<code>zxv-NNNN.webm</code>, in the current folder) or stop it</td>
+</tr>
+<tr>
 <td>Alt+R</td>
 <td>Full reset</td>
 </tr>
@@ -687,8 +708,9 @@ mouse as in <code>zxv</code>, and you control the emulator with these keys:</p>
 card. You can drop files on the window, as in <code>zxv</code>. By default its machine and
 messages use your system's language.</p>
 <h2 id="command-line-options">Command-line options<a class="ancla" href="#command-line-options" aria-hidden="true">#</a></h2>
-<p><code>zxv</code>, <code>zxv-sdl</code> and <code>zxv-cli</code> accept the same options (and <code>zxv-cli --help</code>
-lists them all). These are the ones you are most likely to use:</p>
+<p><code>zxv</code>, <code>zxv-sdl</code> and <code>zxv-cli</code> accept the same options (<code>--help</code> lists them
+all; the window ones, such as <code>--scale</code>, <code>--border</code> and <code>--no-sound</code>, only
+<code>zxv</code> and <code>zxv-sdl</code>). These are the ones you are most likely to use:</p>
 <table>
 <thead>
 <tr>
@@ -782,12 +804,16 @@ lists them all). These are the ones you are most likely to use:</p>
 <td>Record the sound to a WAV file</td>
 </tr>
 <tr>
+<td><code>--video F.webm</code></td>
+<td>Record the screen with its border and the sound to a WebM video, from the start (in <code>zxv-cli</code>, until <code>--frames</code>). Since 1.0</td>
+</tr>
+<tr>
 <td><code>--strict</code></td>
 <td>Strict mode: warn about anything the real machine would not allow</td>
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Print the ZX-V version (<code>ZX-V 0.13.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
+<td>Print the ZX-V version (<code>ZX-V 1.0.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
 </tr>
 </tbody>
 </table>
@@ -824,7 +850,9 @@ game.bas:30:1: warning: repeated line number: LOAD keeps the last one
 <p>Each problem gives the file line and the column (in characters), like
 compilers do, so editors understand it. <code>--lang en</code> or <code>--lang es</code> picks
 the language of the reports (otherwise, the system's), and <code>--json</code> gives
-it as JSON. It exits with 0 if there are no errors and with 1 if there are.</p>
+it as JSON. It exits with 0 if there are no errors, with 1 if there are,
+and with 2 if it could not read the file or the options are wrong.
+<code>--version</code> prints the version and exits.</p>
 <p>It only looks at the syntax of each line: the errors that come up when the
 program runs (a variable that does not exist, a <code>NEXT</code> without <code>FOR</code>...)
 come from <code>RUN</code>.</p>
