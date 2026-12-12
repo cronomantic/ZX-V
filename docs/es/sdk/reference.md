@@ -53,7 +53,7 @@ Todo está en la carpeta `sdk` del repositorio.
 | `include/zxv_music.h`, `music/` | [Música y efectos](#música-y-efectos): el formato propio `.zxm`, módulos PT3, TurboSound, PT2, STC, ASC, PSG y VGM, y efectos AYFX |
 | `include/zxv_bank.h`, `zxvbank.c` | Los [bancos](#bancos) de datos: `zxv_bank_load` y `zxv_bank_size` |
 | `zxvbankcode.c` | Los bancos de código: lo que hacen los puentes y `zxv_bank_preload`. Lo enlaza `tools/zxvbanks.py`, no hace falta ponerlo a mano |
-| `include/zxv_version.h` | La versión de ZX-V con la que se publicó este SDK (`ZXV_RELEASE`, por ejemplo `"1.0.0"`, y `ZXV_VERSION_MAJOR`, `_MINOR` y `_PATCH`); ver [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | La versión de ZX-V con la que se publicó este SDK (`ZXV_RELEASE`, por ejemplo `"1.0.1"`, y `ZXV_VERSION_MAJOR`, `_MINOR` y `_PATCH`); ver [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` y `DIR` para el `<dirent.h>` de picolibc |
 | `lib/` y sus cabeceras | Las [bibliotecas opcionales](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` y `lib/font_rom.c`) y `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | El sonido de la máquina, el mismo código que suena en la Pico ULA, en el emulador y en `zxv-tracker`: los dos AY (`aysynth`), los doce canales de muestras (`smpsynth`, con el codificador de ADPCM `smp_adpcm_encode`) y la mezcla (`sndsynth`, con los registros de `sndregs.h`) |
@@ -300,7 +300,7 @@ hay y cabeceras de `.zxv` de más de 72 bytes); la 0.4, la de la 0.13.0; la
 anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.
 
 **La versión de ZX-V no es esto.** `ZXV_RELEASE` (de `zxv_version.h`, por
-ejemplo `"1.0.0"`) es la versión de los programas de ZX-V (la ROM, el
+ejemplo `"1.0.1"`) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -328,7 +328,7 @@ if (zxv_api_version() >= 2)         /* especificación 0.2 o posterior */
 | `ZXV_FRAME_HZ` | 60 | Imágenes por segundo (los VBLANK) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Velocidad de referencia del procesador (Hz); la de verdad, en la variable del sistema `ZXV_SV_CPU_HZ` |
 | `ZXV_SPEC_VERSION` | 0x10000 | Versión de la especificación de estas cabeceras (1.0) |
-| `ZXV_RELEASE` | `"1.0.0"` | Versión de ZX-V con la que salió el SDK, en `zxv_version.h` (con `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_RELEASE` | `"1.0.1"` | Versión de ZX-V con la que salió el SDK, en `zxv_version.h` (con `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Pantalla y texto
 

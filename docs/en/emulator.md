@@ -389,7 +389,7 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--wav F.wav` | Record the sound to a WAV file |
 | `--video F.webm` | Record the screen with its border and the sound to a WebM video, from the start (in `zxv-cli`, until `--frames`). Since 1.0 |
 | `--strict` | Strict mode: warn about anything the real machine would not allow |
-| `--version` | Print the ZX-V version (`ZX-V 1.0.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
+| `--version` | Print the ZX-V version (`ZX-V 1.0.1`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
 
 The rest (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) are for programmers:

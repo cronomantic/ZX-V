@@ -89,6 +89,10 @@ of the listing. The editor puts it in its place, ordered by number. After
 Enter, the cursor goes to the line that follows the one you typed; press
 **Ctrl+End** to go back to the empty line.
 
+If you are in the middle of the listing, you do not need to go down: press
+**Enter** on a line without changing it and an empty line opens below it.
+There you can type a new line or a command such as `RUN`.
+
 To **delete** a line, type just its number and press Enter.
 
 To erase the whole program and start again, type `NEW`.

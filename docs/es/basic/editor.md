@@ -56,7 +56,8 @@ caracteres](reference.md#juego-de-caracteres)). Una línea puede tener hasta
 
 > **Si conoces el Spectrum:** el editor funciona como el del +2/128K: el
 > listado se edita en su sitio, no hay modos K, L y E, y la tecla EDIT abre el
-> menú de opciones. Las teclas son las de un teclado de PC, sin CAPS SHIFT ni
+> menú de opciones. La diferencia: Enter en una línea sin cambios abre una
+> [línea nueva](#intercalar-líneas) debajo, en vez de pasar a la siguiente. Las teclas son las de un teclado de PC, sin CAPS SHIFT ni
 > SYMBOL SHIFT.
 
 ## Líneas de programa y órdenes directas
@@ -95,8 +96,8 @@ cámbiala y pulsa Enter.
 | Ctrl+← , Ctrl+→ | A la palabra anterior o a la siguiente |
 | Retroceso | Borra el carácter de la izquierda del cursor |
 | Supr | Borra el carácter que hay bajo el cursor; con el cursor en un [bloque](#bloques-de-líneas), borra el bloque |
-| Enter | Guarda la línea (o ejecuta la orden) |
-| Esc | Deshace los cambios de esta línea (si no los hay, quita la marca del bloque); mientras se ejecuta un programa, es BREAK |
+| Enter | Guarda la línea (o ejecuta la orden); en una línea sin cambios, abre una [línea nueva](#intercalar-líneas) debajo |
+| Esc | Deshace los cambios de esta línea (si no los hay, quita la marca del bloque o cierra la línea nueva vacía); mientras se ejecuta un programa, es BREAK |
 | Tab | EDIT: abre el menú de opciones |
 | Mayúsculas+↑ ↓ | Marcan un [bloque de líneas](#bloques-de-líneas) |
 | F3 | [Busca](#buscar-y-sustituir-find-y-replace) otra vez lo último que buscaste |
@@ -117,7 +118,6 @@ Algunas cosas útiles:
 - **Para ejecutar una línea como orden**, bórrale el número y pulsa Enter:
   el texto se ejecuta como una orden directa, y la línea del programa se queda
   como estaba.
-- Pulsar Enter en una línea que no has cambiado solo pasa a la siguiente.
 
 La línea vacía del final conserva lo que tecleas aunque subas a mirar el
 listado y vuelvas.
@@ -128,6 +128,25 @@ sale dos espacios más a la derecha por cada nivel, y `ELSE` y `CASE`, uno
 menos. Los espacios no se guardan (no ocupan memoria), así que no hace falta
 teclearlos: al guardar la línea, el editor la sangra. `LIST` y los `.bas` que
 graba `SAVE` salen igual.
+
+### Intercalar líneas
+
+No hace falta bajar a la línea vacía del final para añadir una línea o
+teclear una orden. Pulsa **Enter en una línea que no has cambiado** y se abre
+una línea vacía justo debajo, con el cursor en ella:
+
+- Si tecleas una línea con su número (`15 PRINT "hola"`, entre la 10 y la
+  20) y pulsas Enter, se guarda en su sitio y se abre otra línea vacía debajo
+  de ella, para seguir añadiendo.
+- Si tecleas una orden, como `RUN`, se ejecuta. Al volver, la línea nueva
+  sigue ahí, vacía.
+- **Enter** en la línea nueva vacía la cierra y lleva el cursor al principio
+  de la línea siguiente; **Esc** la cierra y lo devuelve al final de la de
+  encima.
+- Al salir de ella con los cursores, desaparece: si tenía una línea con
+  número, se guarda; una orden que no has ejecutado se pierde.
+
+Para recorrer el listado línea a línea, usa ↑ y ↓.
 
 ## Ejecutar un programa
 
@@ -307,7 +326,7 @@ La línea que hay justo encima de la barra enseña:
 
 | Mensaje | Cuándo |
 |---|---|
-| `© 2026 Cronomantic  ZX-V` y la versión de la ROM (por ejemplo, `ZX-V 1.0.0`) | Al arrancar ZX-V, y después de `NEW` |
+| `© 2026 Cronomantic  ZX-V` y la versión de la ROM (por ejemplo, `ZX-V 1.0.1`) | Al arrancar ZX-V, y después de `NEW` |
 | `El reloj no tiene hora: EDIT > Fecha y hora` | En lugar del copyright al arrancar ZX-V, si el reloj no está en hora: ver [La fecha y la hora](#la-fecha-y-la-hora) |
 | Un error en rojo, como `C Sintaxis incorrecta` | Cuando una línea que querías guardar o ejecutar tiene un error |
 | `Programa renumerado`, `No se puede renumerar` | Tras la opción Renumerar |

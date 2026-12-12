@@ -272,6 +272,14 @@ El editor imita al del **Spectrum +2/128K**:
 - **Enter** guarda la línea y lleva el cursor al principio de la línea
   siguiente del listado (como en el +2: si se añade una línea en medio, el cursor
   queda en la que la sigue). Una línea sin número se ejecuta como orden directa.
+- **Enter en una línea sin cambios abre una línea nueva debajo** (D233; en el
+  +2 solo pasaba a la siguiente): vacía y sin número, para intercalar líneas o
+  teclear una orden sin bajar al final. Una línea con número guardada desde
+  ella abre otra debajo de la guardada; una orden se ejecuta y la línea nueva
+  sigue ahí, vacía. Enter en la nueva vacía pasa a la siguiente; Esc vuelve al
+  final de la de encima. Solo existe con el cursor en ella: al salir con los
+  cursores, se guarda si lleva número y, si no, se descarta; el menú EDIT, F3
+  y marcar un bloque la cierran antes.
 - **Al salir con el cursor de una línea cambiada, se guarda.** Si tiene un error
   de sintaxis, suena el *rasp* del 128K, el cursor se queda en el sitio del error
   y la línea de estado (encima de la barra) muestra el informe.

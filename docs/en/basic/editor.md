@@ -51,8 +51,10 @@ characters long; long lines continue on the next rows of the screen.
 
 > **If you know the Spectrum:** the editor works like the one of the
 > +2/128K: you edit the listing in place, there are no K, L and E modes, and
-> the EDIT key opens the options menu. The keys are those of a PC keyboard,
-> without CAPS SHIFT and SYMBOL SHIFT.
+> the EDIT key opens the options menu. The one difference: Enter on a line
+> you have not changed opens a [new line](#inserting-lines) below it, instead
+> of moving to the next one. The keys are those of a PC keyboard, without
+> CAPS SHIFT and SYMBOL SHIFT.
 
 ## Program lines and direct commands
 
@@ -89,8 +91,8 @@ it, and press Enter.
 | Ctrl+← , Ctrl+→ | Go to the previous or next word |
 | Backspace | Delete the character to the left of the cursor |
 | Delete | Delete the character under the cursor; with the cursor in a [block](#blocks-of-lines), delete the block |
-| Enter | Store the line (or run the command) |
-| Esc | Undo the changes made to this line (if there are none, unmark the block); while a program runs, it is BREAK |
+| Enter | Store the line (or run the command); on a line you have not changed, open a [new line](#inserting-lines) below it |
+| Esc | Undo the changes made to this line (if there are none, unmark the block or close the empty new line); while a program runs, it is BREAK |
 | Tab | EDIT: open the options menu |
 | Shift+↑ ↓ | Mark a [block of lines](#blocks-of-lines) |
 | F3 | [Find](#find-and-replace-find-and-replace) the last thing you searched for again |
@@ -110,7 +112,6 @@ Some useful things:
   number and the old one stays where it was.
 - **To run a line as a command**, delete its number and press Enter: the text
   runs as a direct command, and the program line stays as it was.
-- Pressing Enter on a line you have not changed just moves to the next line.
 
 The empty line at the end keeps what you type even if you move up to look at
 the listing and come back.
@@ -121,6 +122,25 @@ shows two spaces further right for each level, and `ELSE` and `CASE` one level
 less. The spaces are not stored (they take no memory), so there is no need to
 type them: when the line is stored, the editor indents it. `LIST` and the
 `.bas` files written by `SAVE` look the same.
+
+### Inserting lines
+
+You do not need to go down to the empty line at the end to add a line or
+type a command. Press **Enter on a line you have not changed** and an empty
+line opens just below it, with the cursor on it:
+
+- If you type a line with its number (`15 PRINT "hello"`, between 10 and 20)
+  and press Enter, it is stored in its place and another empty line opens
+  below it, so you can keep adding.
+- If you type a command, such as `RUN`, it runs. When you come back, the new
+  line is still there, empty.
+- **Enter** on the empty new line closes it and takes the cursor to the start
+  of the next line; **Esc** closes it and takes the cursor back to the end of
+  the line above.
+- Leaving it with the cursor keys makes it disappear: a numbered line on it
+  is stored; a command you have not run is lost.
+
+To go through the listing line by line, use ↑ and ↓.
 
 ## Running a program
 
@@ -297,7 +317,7 @@ The line just above the bar shows:
 
 | Message | When |
 |---|---|
-| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 1.0.0`) | When ZX-V starts, and after `NEW` |
+| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 1.0.1`) | When ZX-V starts, and after `NEW` |
 | `The clock is not set: EDIT > Date and time` | Instead of the copyright when ZX-V starts, if the clock has no time: see [The date and time](#the-date-and-time) |
 | An error in red, such as `C Nonsense in BASIC` | When a line you tried to store or run has a mistake |
 | `Program renumbered`, `Cannot renumber` | After the Renumber option |

@@ -90,6 +90,10 @@ del listado. El editor la coloca en su sitio, por orden de número. Después
 de Enter, el cursor va a la línea que sigue a la que has tecleado; pulsa
 **Ctrl+Fin** para volver a la línea vacía.
 
+Si estás en mitad del listado, no hace falta bajar: pulsa **Enter** en una
+línea sin cambiarla y se abre una línea vacía debajo. Ahí puedes teclear una
+línea nueva o una orden como `RUN`.
+
 Para **borrar** una línea, teclea solo su número y pulsa Enter.
 
 Para borrar el programa entero y empezar de nuevo, teclea `NEW`.

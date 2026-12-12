@@ -157,7 +157,7 @@ CAT "ROM:"
 | File | What it is |
 |---|---|
 | `platformer.zvb` and `platformer.gfx` | A platform game written in BASIC, and its graphics |
-| `rps.bas` | Rock, Paper, Scissors in BASIC, as text: `LOAD "rps"` loads it and `LIST` shows it |
+| `rps.bas` | Rock, Paper, Scissors in BASIC, as text: `LOAD "rps"` loads it into the editor, to read and change it |
 | `sentry.bas` | *Sentry*, defend the cities from the missiles with the mouse, the keyboard or a joystick, in BASIC |
 | `estela.zxv` | *Estela*, a three-level space shooter |
 | `route128.zxv` | *Route 128*, a race against the clock along a road with bends and blind crests |
