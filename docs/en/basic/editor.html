@@ -144,8 +144,10 @@ characters long; long lines continue on the next rows of the screen.</p>
 <blockquote>
 <p><strong>If you know the Spectrum:</strong> the editor works like the one of the
 +2/128K: you edit the listing in place, there are no K, L and E modes, and
-the EDIT key opens the options menu. The keys are those of a PC keyboard,
-without CAPS SHIFT and SYMBOL SHIFT.</p>
+the EDIT key opens the options menu. The one difference: Enter on a line
+you have not changed opens a <a href="#inserting-lines">new line</a> below it, instead
+of moving to the next one. The keys are those of a PC keyboard, without
+CAPS SHIFT and SYMBOL SHIFT.</p>
 </blockquote>
 <h2 id="program-lines-and-direct-commands">Program lines and direct commands<a class="ancla" href="#program-lines-and-direct-commands" aria-hidden="true">#</a></h2>
 <p>What happens when you press <strong>Enter</strong> depends on how the line starts:</p>
@@ -212,11 +214,11 @@ it, and press Enter.</p>
 </tr>
 <tr>
 <td>Enter</td>
-<td>Store the line (or run the command)</td>
+<td>Store the line (or run the command); on a line you have not changed, open a <a href="#inserting-lines">new line</a> below it</td>
 </tr>
 <tr>
 <td>Esc</td>
-<td>Undo the changes made to this line (if there are none, unmark the block); while a program runs, it is BREAK</td>
+<td>Undo the changes made to this line (if there are none, unmark the block or close the empty new line); while a program runs, it is BREAK</td>
 </tr>
 <tr>
 <td>Tab</td>
@@ -247,7 +249,6 @@ it, and press Enter.</p>
   number and the old one stays where it was.</li>
 <li><strong>To run a line as a command</strong>, delete its number and press Enter: the text
   runs as a direct command, and the program line stays as it was.</li>
-<li>Pressing Enter on a line you have not changed just moves to the next line.</li>
 </ul>
 <p>The empty line at the end keeps what you type even if you move up to look at
 the listing and come back.</p>
@@ -257,6 +258,23 @@ shows two spaces further right for each level, and <code>ELSE</code> and <code>C
 less. The spaces are not stored (they take no memory), so there is no need to
 type them: when the line is stored, the editor indents it. <code>LIST</code> and the
 <code>.bas</code> files written by <code>SAVE</code> look the same.</p>
+<h3 id="inserting-lines">Inserting lines<a class="ancla" href="#inserting-lines" aria-hidden="true">#</a></h3>
+<p>You do not need to go down to the empty line at the end to add a line or
+type a command. Press <strong>Enter on a line you have not changed</strong> and an empty
+line opens just below it, with the cursor on it:</p>
+<ul>
+<li>If you type a line with its number (<code>15 PRINT "hello"</code>, between 10 and 20)
+  and press Enter, it is stored in its place and another empty line opens
+  below it, so you can keep adding.</li>
+<li>If you type a command, such as <code>RUN</code>, it runs. When you come back, the new
+  line is still there, empty.</li>
+<li><strong>Enter</strong> on the empty new line closes it and takes the cursor to the start
+  of the next line; <strong>Esc</strong> closes it and takes the cursor back to the end of
+  the line above.</li>
+<li>Leaving it with the cursor keys makes it disappear: a numbered line on it
+  is stored; a command you have not run is lost.</li>
+</ul>
+<p>To go through the listing line by line, use ↑ and ↓.</p>
 <h2 id="running-a-program">Running a program<a class="ancla" href="#running-a-program" aria-hidden="true">#</a></h2>
 <ul>
 <li><code>RUN</code> runs the program from the start (it first deletes the variables);
@@ -470,7 +488,7 @@ editor goes back to mode 1.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>© 2026 Cronomantic  ZX-V</code> and the ROM version (for example, <code>ZX-V 1.0.0</code>)</td>
+<td><code>© 2026 Cronomantic  ZX-V</code> and the ROM version (for example, <code>ZX-V 1.0.1</code>)</td>
 <td>When ZX-V starts, and after <code>NEW</code></td>
 </tr>
 <tr>

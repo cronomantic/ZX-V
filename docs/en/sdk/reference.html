@@ -182,7 +182,7 @@ reference: <a href="libraries.html">The SDK libraries</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_version.h</code></td>
-<td>The ZX-V version this SDK was released with (<code>ZXV_RELEASE</code>, for example <code>"1.0.0"</code>, and <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> and <code>_PATCH</code>); see <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
+<td>The ZX-V version this SDK was released with (<code>ZXV_RELEASE</code>, for example <code>"1.0.1"</code>, and <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> and <code>_PATCH</code>); see <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
 </tr>
 <tr>
 <td><code>include/sys/dirent.h</code></td>
@@ -464,7 +464,7 @@ headers longer than 72 bytes); 0.4, that of 0.13.0; 0.3, that of 0.12.0;
 0.2, that of 0.11.0; 0.1, that of the earlier ones. What 1.0 has, every
 1.x has.</p>
 <p><strong>The ZX-V version is not this.</strong> <code>ZXV_RELEASE</code> (from <code>zxv_version.h</code>, for
-example <code>"1.0.0"</code>) is the version of the ZX-V programs (the ROM, the
+example <code>"1.0.1"</code>) is the version of the ZX-V programs (the ROM, the
 emulator and the firmware, which are released together) this SDK came out
 with. It is a fixed string compiled into your program: it does not say
 which ROM the machine has, and many ZX-V versions meet the same
@@ -505,7 +505,7 @@ if (zxv_api_version() &gt;= 2)         /* specification 0.2 or later */
 </tr>
 <tr>
 <td><code>ZXV_RELEASE</code></td>
-<td><code>"1.0.0"</code></td>
+<td><code>"1.0.1"</code></td>
 <td>ZX-V version the SDK came out with, in <code>zxv_version.h</code> (with <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code>, <code>_PATCH</code>)</td>
 </tr>
 </tbody>

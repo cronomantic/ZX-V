@@ -149,7 +149,8 @@ caracteres</a>). Una línea puede tener hasta
 <blockquote>
 <p><strong>Si conoces el Spectrum:</strong> el editor funciona como el del +2/128K: el
 listado se edita en su sitio, no hay modos K, L y E, y la tecla EDIT abre el
-menú de opciones. Las teclas son las de un teclado de PC, sin CAPS SHIFT ni
+menú de opciones. La diferencia: Enter en una línea sin cambios abre una
+<a href="#intercalar-líneas">línea nueva</a> debajo, en vez de pasar a la siguiente. Las teclas son las de un teclado de PC, sin CAPS SHIFT ni
 SYMBOL SHIFT.</p>
 </blockquote>
 <h2 id="líneas-de-programa-y-órdenes-directas">Líneas de programa y órdenes directas<a class="ancla" href="#líneas-de-programa-y-órdenes-directas" aria-hidden="true">#</a></h2>
@@ -218,11 +219,11 @@ cámbiala y pulsa Enter.</p>
 </tr>
 <tr>
 <td>Enter</td>
-<td>Guarda la línea (o ejecuta la orden)</td>
+<td>Guarda la línea (o ejecuta la orden); en una línea sin cambios, abre una <a href="#intercalar-líneas">línea nueva</a> debajo</td>
 </tr>
 <tr>
 <td>Esc</td>
-<td>Deshace los cambios de esta línea (si no los hay, quita la marca del bloque); mientras se ejecuta un programa, es BREAK</td>
+<td>Deshace los cambios de esta línea (si no los hay, quita la marca del bloque o cierra la línea nueva vacía); mientras se ejecuta un programa, es BREAK</td>
 </tr>
 <tr>
 <td>Tab</td>
@@ -254,7 +255,6 @@ cámbiala y pulsa Enter.</p>
 <li><strong>Para ejecutar una línea como orden</strong>, bórrale el número y pulsa Enter:
   el texto se ejecuta como una orden directa, y la línea del programa se queda
   como estaba.</li>
-<li>Pulsar Enter en una línea que no has cambiado solo pasa a la siguiente.</li>
 </ul>
 <p>La línea vacía del final conserva lo que tecleas aunque subas a mirar el
 listado y vuelvas.</p>
@@ -264,6 +264,23 @@ sale dos espacios más a la derecha por cada nivel, y <code>ELSE</code> y <code>
 menos. Los espacios no se guardan (no ocupan memoria), así que no hace falta
 teclearlos: al guardar la línea, el editor la sangra. <code>LIST</code> y los <code>.bas</code> que
 graba <code>SAVE</code> salen igual.</p>
+<h3 id="intercalar-líneas">Intercalar líneas<a class="ancla" href="#intercalar-líneas" aria-hidden="true">#</a></h3>
+<p>No hace falta bajar a la línea vacía del final para añadir una línea o
+teclear una orden. Pulsa <strong>Enter en una línea que no has cambiado</strong> y se abre
+una línea vacía justo debajo, con el cursor en ella:</p>
+<ul>
+<li>Si tecleas una línea con su número (<code>15 PRINT "hola"</code>, entre la 10 y la
+  20) y pulsas Enter, se guarda en su sitio y se abre otra línea vacía debajo
+  de ella, para seguir añadiendo.</li>
+<li>Si tecleas una orden, como <code>RUN</code>, se ejecuta. Al volver, la línea nueva
+  sigue ahí, vacía.</li>
+<li><strong>Enter</strong> en la línea nueva vacía la cierra y lleva el cursor al principio
+  de la línea siguiente; <strong>Esc</strong> la cierra y lo devuelve al final de la de
+  encima.</li>
+<li>Al salir de ella con los cursores, desaparece: si tenía una línea con
+  número, se guarda; una orden que no has ejecutado se pierde.</li>
+</ul>
+<p>Para recorrer el listado línea a línea, usa ↑ y ↓.</p>
 <h2 id="ejecutar-un-programa">Ejecutar un programa<a class="ancla" href="#ejecutar-un-programa" aria-hidden="true">#</a></h2>
 <ul>
 <li><code>RUN</code> ejecuta el programa desde el principio (antes borra las variables);
@@ -480,7 +497,7 @@ editor vuelve al modo 1.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>© 2026 Cronomantic  ZX-V</code> y la versión de la ROM (por ejemplo, <code>ZX-V 1.0.0</code>)</td>
+<td><code>© 2026 Cronomantic  ZX-V</code> y la versión de la ROM (por ejemplo, <code>ZX-V 1.0.1</code>)</td>
 <td>Al arrancar ZX-V, y después de <code>NEW</code></td>
 </tr>
 <tr>
