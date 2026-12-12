@@ -7,6 +7,17 @@
   <description>Las versiones nuevas de ZX-V, un ordenador de 32 bits para aficionados inspirado en el ZX Spectrum, y sus noticias.</description>
   <language>es</language>
   <item>
+    <title>ZX-V 1.0.1: ZX-V 1.0.1 corrige dos defectos del editor del BASIC que encontraron sus primeros usuarios: no se podía añadir una línea ni teclear una orden desde la mitad del listado, y Ctrl+Fin dejaba la máquina parada con un programa largo</title>
+    <link>https://zx-v.org/es/news/#v1.0.1</link>
+    <guid isPermaLink="true">https://zx-v.org/es/news/#v1.0.1</guid>
+    <pubDate>Sat, 12 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Añadir líneas en mitad del listado&lt;/strong&gt;: Enter en una línea sin cambios solo pasaba a la siguiente, así que las líneas nuevas y las órdenes como &lt;code&gt;RUN&lt;/code&gt; solo se podían teclear en la línea vacía del final. Ahora, Enter en una línea que no has cambiado abre una línea vacía justo debajo, donde se teclea una línea nueva (que se guarda en su sitio) o una orden. Enter en la línea nueva vacía pasa a la siguiente; Esc vuelve a la de encima. Para recorrer el listado línea a línea, las teclas de arriba y abajo.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ctrl+Fin con un listado largo&lt;/strong&gt;: con unos cientos de líneas, Ctrl+Fin desde arriba dejaba el editor sin responder medio minuto o más, en el emulador y en la placa.&lt;/li&gt;
+&lt;li&gt;La guía de primeros pasos decía que &lt;code&gt;LIST&lt;/code&gt; enseña un programa cargado; ya está en el editor, y &lt;code&gt;LIST&lt;/code&gt; lleva el cursor a su primera línea.&lt;/li&gt;
+&lt;/ul&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 1.0.0: ZX-V 1.0: la especificación queda congelada, y un programa hecho para la 1.0 funcionará en todas las 1.x. El emulador graba vídeo, y todos los juegos de serie se juegan con mando</title>
     <link>https://zx-v.org/es/news/#v1.0.0</link>
     <guid isPermaLink="true">https://zx-v.org/es/news/#v1.0.0</guid>

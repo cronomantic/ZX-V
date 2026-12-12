@@ -7,6 +7,17 @@
   <description>New versions of ZX-V, a 32-bit hobby computer inspired by the ZX Spectrum, and news about it.</description>
   <language>en</language>
   <item>
+    <title>ZX-V 1.0.1: ZX-V 1.0.1 fixes two defects in the BASIC editor found by its first users: you could not add a line or type a command from the middle of the listing, and Ctrl+End froze the machine with a long program</title>
+    <link>https://zx-v.org/news/#v1.0.1</link>
+    <guid isPermaLink="true">https://zx-v.org/news/#v1.0.1</guid>
+    <pubDate>Sat, 12 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Adding lines in the middle of the listing&lt;/strong&gt;: Enter on a line you had not changed only moved to the next one, so new lines and commands such as &lt;code&gt;RUN&lt;/code&gt; could only be typed on the empty line at the end. Now Enter on a line you have not changed opens an empty line just below it, where you can type a new line (it is stored in its place) or a command. Enter on the empty new line moves on to the next one; Esc goes back to the line above. To go through the listing line by line, use the up and down keys.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ctrl+End with a long listing&lt;/strong&gt;: with a few hundred lines, Ctrl+End from the top left the editor unresponsive for half a minute or more, in the emulator and on the board.&lt;/li&gt;
+&lt;li&gt;The getting started guide said that &lt;code&gt;LIST&lt;/code&gt; shows a loaded program; it is already in the editor, and &lt;code&gt;LIST&lt;/code&gt; takes the cursor to its first line.&lt;/li&gt;
+&lt;/ul&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 1.0.0: ZX-V 1.0: the specification is frozen, and a program made for 1.0 will work on every 1.x. The emulator records video, and every built-in game can be played with a gamepad</title>
     <link>https://zx-v.org/news/#v1.0.0</link>
     <guid isPermaLink="true">https://zx-v.org/news/#v1.0.0</guid>

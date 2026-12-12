@@ -61,9 +61,24 @@
       <h1>What's new in ZX-V.</h1>
       <p>New versions and news about the project, newest first. <a class="rss" href="feed.xml">Follow it by RSS</a></p>
     </div>
-<article class="release" id="v1.0.0" style="--c: var(--red)">
+<article class="release" id="v1.0.1" style="--c: var(--red)">
   <div class="when">
-    <a class="ver" href="#v1.0.0">v1.0.0</a><span class="latest">Latest</span>
+    <a class="ver" href="#v1.0.1">v1.0.1</a><span class="latest">Latest</span>
+    <time datetime="2026-12-12">12 December 2026</time>
+  </div>
+  <div class="what">
+    <h2>ZX-V 1.0.1 fixes two defects in the BASIC editor found by its first users: you could not add a line or type a command from the middle of the listing, and Ctrl+End froze the machine with a long program</h2>
+<ul>
+<li><strong>Adding lines in the middle of the listing</strong>: Enter on a line you had not changed only moved to the next one, so new lines and commands such as <code>RUN</code> could only be typed on the empty line at the end. Now Enter on a line you have not changed opens an empty line just below it, where you can type a new line (it is stored in its place) or a command. Enter on the empty new line moves on to the next one; Esc goes back to the line above. To go through the listing line by line, use the up and down keys.</li>
+<li><strong>Ctrl+End with a long listing</strong>: with a few hundred lines, Ctrl+End from the top left the editor unresponsive for half a minute or more, in the emulator and on the board.</li>
+<li>The getting started guide said that <code>LIST</code> shows a loaded program; it is already in the editor, and <code>LIST</code> takes the cursor to its first line.</li>
+</ul>
+    <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.1">Downloads for v1.0.1 →</a></p>
+  </div>
+</article>
+<article class="release" id="v1.0.0" style="--c: var(--yellow)">
+  <div class="when">
+    <a class="ver" href="#v1.0.0">v1.0.0</a>
     <time datetime="2026-12-11">11 December 2026</time>
   </div>
   <div class="what">
@@ -81,7 +96,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.0">Downloads for v1.0.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.13.0" style="--c: var(--yellow)">
+<article class="release" id="v0.13.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.13.0">v0.13.0</a>
     <time datetime="2026-12-05">5 December 2026</time>
@@ -104,7 +119,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.13.0">Downloads for v0.13.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.12.0" style="--c: var(--green)">
+<article class="release" id="v0.12.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.12.0">v0.12.0</a>
     <time datetime="2026-11-26">26 November 2026</time>
@@ -129,7 +144,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.12.0">Downloads for v0.12.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.11.0" style="--c: var(--cyan)">
+<article class="release" id="v0.11.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.11.0">v0.11.0</a>
     <time datetime="2026-11-24">24 November 2026</time>
@@ -153,7 +168,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.11.0">Downloads for v0.11.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.10.0" style="--c: var(--red)">
+<article class="release" id="v0.10.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.10.0">v0.10.0</a>
     <time datetime="2026-11-22">22 November 2026</time>
@@ -176,7 +191,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.10.0">Downloads for v0.10.0 →</a></p>
   </div>
 </article>
-<article class="release" id="2026-11-19-las-placas" style="--c: var(--yellow)">
+<article class="release" id="2026-11-19-las-placas" style="--c: var(--green)">
   <div class="when">
     <a class="kind" href="#2026-11-19-las-placas">News</a>
     <time datetime="2026-11-19">19 November 2026</time>
@@ -190,7 +205,7 @@
 <p>If you want to build one, <a href="https://zx-v.org/docs/en/hardware/board.html">the board guide</a> has the files for JLCPCB, the parts list and how to fit the Picos.</p>
   </div>
 </article>
-<article class="release" id="v0.9.0" style="--c: var(--green)">
+<article class="release" id="v0.9.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.9.0">v0.9.0</a>
     <time datetime="2026-11-04">4 November 2026</time>
@@ -204,7 +219,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.9.0">Downloads for v0.9.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.8.0" style="--c: var(--cyan)">
+<article class="release" id="v0.8.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.8.0">v0.8.0</a>
     <time datetime="2026-11-04">4 November 2026</time>
@@ -220,7 +235,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.8.0">Downloads for v0.8.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.2" style="--c: var(--red)">
+<article class="release" id="v0.7.2" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.7.2">v0.7.2</a>
     <time datetime="2026-11-02">2 November 2026</time>
@@ -234,7 +249,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.2">Downloads for v0.7.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.1" style="--c: var(--yellow)">
+<article class="release" id="v0.7.1" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.7.1">v0.7.1</a>
     <time datetime="2026-11-01">1 November 2026</time>
@@ -248,7 +263,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.1">Downloads for v0.7.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.0" style="--c: var(--green)">
+<article class="release" id="v0.7.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.7.0">v0.7.0</a>
     <time datetime="2026-10-31">31 October 2026</time>
@@ -267,7 +282,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.0">Downloads for v0.7.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.2" style="--c: var(--cyan)">
+<article class="release" id="v0.6.2" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.6.2">v0.6.2</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -283,7 +298,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.2">Downloads for v0.6.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.1" style="--c: var(--red)">
+<article class="release" id="v0.6.1" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.6.1">v0.6.1</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -300,7 +315,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.1">Downloads for v0.6.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.0" style="--c: var(--yellow)">
+<article class="release" id="v0.6.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.6.0">v0.6.0</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -318,7 +333,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.0">Downloads for v0.6.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.5.0" style="--c: var(--green)">
+<article class="release" id="v0.5.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.5.0">v0.5.0</a>
     <time datetime="2026-10-29">29 October 2026</time>
@@ -338,7 +353,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.5.0">Downloads for v0.5.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.1" style="--c: var(--cyan)">
+<article class="release" id="v0.4.1" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.4.1">v0.4.1</a>
     <time datetime="2026-10-28">28 October 2026</time>
@@ -351,7 +366,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.4.1">Downloads for v0.4.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.0" style="--c: var(--red)">
+<article class="release" id="v0.4.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.4.0">v0.4.0</a>
     <time datetime="2026-10-28">28 October 2026</time>
