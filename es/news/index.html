@@ -77,15 +77,15 @@
 <li><strong>Un kit de herramientas para Windows</strong>: un zip con el compilador de RISC-V y su biblioteca de C, <code>make</code> y Python. Se descomprime, se pone su carpeta <code>bin</code> en el <code>PATH</code> y se compilan todos los ejemplos del SDK, sin instalar MSYS2. Tiene <a href="https://github.com/cronomantic/ZX-V/releases/tag/toolchain-1">su propia página de descarga</a>.</li>
 <li><strong>Alicia a través del espejo</strong>: la aventura de texto de José Luis Cebrián, ahora también en inglés (<code>alice.bas</code>), con su permiso. La web arranca la del idioma de la página. Las dos estrenan pantalla de carga.</li>
 <li><strong>Una caja para la revisión 1 de la placa</strong>: para imprimir en 3D, con una tapa para las Pico soldadas y otra más alta para las Pico en zócalos, en STEP y STL. La hemos comprobado con el modelo de la placa, pero nadie ha impreso una todavía.</li>
-<li><strong>Las coordenadas del ratón en el emulador</strong>: mientras pruebas un programa, la aplicación y la versión web enseñan a qué punto señalas, con los números que hay que teclear: <code>AT 10,5 · x,y 43,85 · PLOT 43,90</code>. Son la fila y la columna en caracteres, el píxel desde arriba y el mismo píxel desde abajo, como lo cuenta <code>PLOT</code>. Fue idea de un usuario.</li>
-<li><strong>Ctrl+Alt+Fin</strong> también reinicia la máquina en el emulador, porque Windows se queda Ctrl+Alt+Supr.</li>
+<li><strong>Las coordenadas del ratón en el emulador</strong>: mientras pruebas un programa, la aplicación y la versión web enseñan a qué punto señalas, con los números que hay que teclear: <code>AT 10,5 · x,y 43,85 · PLOT 43,90</code>. Son la fila y la columna en caracteres, el píxel desde arriba y el mismo píxel desde abajo, como lo cuenta <code>PLOT</code>. Fue idea de ximoKom.</li>
+<li><strong>Ctrl+Alt+Fin</strong> también reinicia la máquina en el emulador, porque Windows se queda Ctrl+Alt+Supr. Lo avisó Juanan HomoSpectrum.</li>
 <li><strong>Juegos para la web en dos idiomas</strong>: <code>mkweb.py</code> tiene <code>--start-en</code> y <code>--title-en</code>, para arrancar otro programa cuando la página está en inglés.</li>
 </ul>
 <p>Defectos corregidos:</p>
 <ul>
 <li><strong>El puntero del ratón en el emulador</strong>: al salir de la imagen y volver a entrar, el puntero del programa podía quedar desplazado respecto al del PC.</li>
 <li><strong>La rueda del ratón en el emulador</strong>: con una rueda de alta resolución o un panel táctil, no hacía nada en la aplicación de Windows y Linux, y giraba de más en la versión web.</li>
-<li><strong>Ver &gt; Tamaño en el emulador</strong>: los tamaños que no caben en la pantalla parecían no hacer nada. Ahora salen en gris y dicen por qué, y la ventana se achica si la llevas a una pantalla más pequeña.</li>
+<li><strong>Ver &gt; Tamaño en el emulador</strong>: los tamaños que no caben en la pantalla parecían no hacer nada. Ahora salen en gris y dicen por qué, y la ventana se achica si la llevas a una pantalla más pequeña. Lo avisó Juanan HomoSpectrum.</li>
 <li><strong>Alicia en español</strong>: la caída por el aire no sonaba, y el resto de la partida seguía a la velocidad del Spectrum.</li>
 <li><strong>El USB con un hub y el Wi-Fi</strong>: con una Pico 2 W como CPU y un hub USB (como en la revisión 2 de la placa), guardar la red o un PC emparejado reiniciaba el USB una segunda vez, y el informe decía que se había caído un hub.</li>
 <li><strong>Volver a grabar la Pico ULA</strong> (revisión 2 de la placa): en una actualización por J5 se paraba a medias, y una cortada podía dejar la ULA sin ninguna copia que funcionara. Ahora escribe las dos copias, una detrás de otra, y si algo falla la ULA vuelve a arrancar con la otra.</li>

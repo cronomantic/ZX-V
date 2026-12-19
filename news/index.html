@@ -77,15 +77,15 @@
 <li><strong>A tools kit for Windows</strong>: a zip with the RISC-V compiler and its C library, <code>make</code> and Python. Unzip it, put its <code>bin</code> folder in the <code>PATH</code> and build all the SDK examples, without installing MSYS2. It has <a href="https://github.com/cronomantic/ZX-V/releases/tag/toolchain-1">its own download page</a>.</li>
 <li><strong>Alice Through the Looking-Glass</strong>: the text adventure by José Luis Cebrián, now also in English (<code>alice.bas</code>), with his permission. The web starts the one in the language of the page. Both have a new loading screen.</li>
 <li><strong>A case for revision 1 of the board</strong>: to print in 3D, with one lid for soldered Picos and a taller one for Picos in sockets, in STEP and STL. We have checked it against the model of the board, but nobody has printed one yet.</li>
-<li><strong>The mouse coordinates in the emulator</strong>: while you try a program, the app and the web version show where the pointer is, with the numbers to type: <code>AT 10,5 · x,y 43,85 · PLOT 43,90</code>. That is the row and the column in characters, the pixel from the top and the same pixel from the bottom, as <code>PLOT</code> counts it. It was the idea of a user.</li>
-<li><strong>Ctrl+Alt+End</strong> also resets the machine in the emulator, because Windows keeps Ctrl+Alt+Del for itself.</li>
+<li><strong>The mouse coordinates in the emulator</strong>: while you try a program, the app and the web version show where the pointer is, with the numbers to type: <code>AT 10,5 · x,y 43,85 · PLOT 43,90</code>. That is the row and the column in characters, the pixel from the top and the same pixel from the bottom, as <code>PLOT</code> counts it. It was the idea of ximoKom.</li>
+<li><strong>Ctrl+Alt+End</strong> also resets the machine in the emulator, because Windows keeps Ctrl+Alt+Del for itself. Reported by Juanan HomoSpectrum.</li>
 <li><strong>Games for the web in two languages</strong>: <code>mkweb.py</code> has <code>--start-en</code> and <code>--title-en</code>, to start another program when the page is in English.</li>
 </ul>
 <p>Defects fixed:</p>
 <ul>
 <li><strong>The mouse pointer in the emulator</strong>: after leaving the picture and coming back, the pointer of the program could end up away from the one of the PC.</li>
 <li><strong>The mouse wheel in the emulator</strong>: with a high-resolution wheel or a touchpad it did nothing in the Windows and Linux app, and it turned too much in the web version.</li>
-<li><strong>View &gt; Size in the emulator</strong>: sizes that do not fit on the screen seemed to do nothing. Now they are greyed out and say why, and the window shrinks if you take it to a smaller screen.</li>
+<li><strong>View &gt; Size in the emulator</strong>: sizes that do not fit on the screen seemed to do nothing. Now they are greyed out and say why, and the window shrinks if you take it to a smaller screen. Reported by Juanan HomoSpectrum.</li>
 <li><strong>Alice in Spanish</strong>: the fall through the air had no sound, and the rest of the game went on at the speed of the Spectrum.</li>
 <li><strong>USB with a hub and Wi-Fi</strong>: with a Pico 2 W as the CPU and a USB hub (as on revision 2 of the board), saving the network or a paired PC restarted the USB a second time, and the report said a hub had fallen.</li>
 <li><strong>Flashing the ULA Pico again</strong> (revision 2 of the board): during an update through J5 it stopped halfway, and an interrupted one could leave the ULA with no working copy. Now it writes both copies, one after the other, and if something fails the ULA starts again from the other one.</li>
