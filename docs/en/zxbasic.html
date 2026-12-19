@@ -93,6 +93,8 @@
 </li>
 <li><a href="hardware/board.html">The board</a>
 </li>
+<li><a href="hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
 <li><a href="hardware/firmware.html">The firmware</a>
 </li>
 <li><a href="hardware/protoboard.html">On a protoboard</a>
@@ -189,13 +191,14 @@ it shows in a few things (explained in <a href="https://github.com/cronomantic/z
   other memory without an error. The list, in <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md#compiler-options">Compiler options</a>.</li>
 </ul>
 <h2 id="the-versions">The versions<a class="ancla" href="#the-versions" aria-hidden="true">#</a></h2>
-<p>This page is the one for <strong>v1.19.0-zxv.10</strong>, which comes out together with
-ZX-V 1.0: <code>zxv.bas</code> with the modes, the pages, sprites, shapes, tile maps
+<p>This page is the one for <strong>v1.19.0-zxv.11</strong>, which comes out together with
+ZX-V 1.1.0: <code>zxv.bas</code> with the modes, the pages, sprites, shapes, tile maps
 (<code>TILE</code>, <code>MAPDIM</code>, <code>MAP</code>, <code>CELL</code>...), mode 7 (<code>TEXTURE</code>, <code>FLOOR</code>,
 <code>FLOORMAP</code>, <code>ROTATE</code>, <code>ROTATEMAP</code>), patterns (<code>PATTERN</code>, <code>PATTERNBITS</code>), the
 keyboard, the four joysticks, the AY chips, music (<code>.zxm</code>, PT3, TurboSound,
 VGM...), effects and recorded sounds; <code>SAVE</code>, <code>LOAD</code> and <code>VERIFY</code>; the SDK
-libraries (<code>zxvinput.bas</code>... <code>zxv3d.bas</code>, with <code>POINT3D</code>); and the <code>--loading-screen</code>,
+libraries (<code>zxvinput.bas</code>... <code>zxv3d.bas</code>, with <code>POINT3D</code>, and, since zxv.11,
+<code>zxvtexts.bas</code>, the compressed texts); and the <code>--loading-screen</code>,
 <code>--embed</code>, <code>--code-bank</code> and <code>--stack</code> options. Its programs need ZX-V 0.7.0 or later,
 and recorded sounds (<code>SAMPLE</code>), ZX-V 0.10.0 or later. Each entry of the
 <a href="https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md">fork's documentation</a> says which version it exists since; an earlier
@@ -212,8 +215,8 @@ earlier ROM they read 0. With <strong>specification 0.4</strong>, that of ZX-V 0
 later, <code>CTRLPRESSED</code> also counts a quick tap that came and went during a long
 frame.</p>
 <h2 id="installing-it">Installing it<a class="ancla" href="#installing-it" aria-hidden="true">#</a></h2>
-<p><strong>On Windows:</strong> download <code>zxbasic-1.19.0-zxv.10-win64.zip</code> from the
-<a href="https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.10">release page</a>
+<p><strong>On Windows:</strong> download <code>zxbasic-1.19.0-zxv.11-win64.zip</code> from the
+<a href="https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.11">release page</a>
 and unzip it anywhere. It has <code>zxbc.exe</code>, which does not need Python.</p>
 <p><strong>On Linux and macOS:</strong> download the source code from that same page, or
 clone the fork's <code>zxv</code> branch (<code>git clone -b zxv https://github.com/cronomantic/zxbasic</code>). You need

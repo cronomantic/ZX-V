@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The editor · ZX-V</title>
-<meta name="description" content="When you switch on ZX-V you are in the editor, where you type and change BASIC programs and give commands. This page explains how it works and what every…">
+<meta name="description" content="When you switch on ZX-V you are in the editor (or, if you chose it, in the start-up menu), where you type and change BASIC programs and give commands. This…">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ZX-V">
 <meta property="og:title" content="The editor · ZX-V">
-<meta property="og:description" content="When you switch on ZX-V you are in the editor, where you type and change BASIC programs and give commands. This page explains how it works and what every…">
+<meta property="og:description" content="When you switch on ZX-V you are in the editor (or, if you chose it, in the start-up menu), where you type and change BASIC programs and give commands. This…">
 <meta property="og:url" content="https://zx-v.org/docs/en/basic/editor.html">
 <meta property="og:image" content="https://zx-v.org/img/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -93,6 +93,8 @@
 </li>
 <li><a href="../hardware/board.html">The board</a>
 </li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
 <li><a href="../hardware/firmware.html">The firmware</a>
 </li>
 <li><a href="../hardware/protoboard.html">On a protoboard</a>
@@ -103,8 +105,9 @@
 </aside>
 <main>
 <h1 id="the-editor">The editor</h1>
-<p>When you switch on ZX-V you are in the <strong>editor</strong>, where you type and change
-BASIC programs and give commands. This page explains how it works and what
+<p>When you switch on ZX-V you are in the <strong>editor</strong> (or, if you chose it, in
+the <a href="#the-start-up-menu">start-up menu</a>), where you type and change BASIC
+programs and give commands. This page explains how it works and what
 every key does. For the BASIC language itself, see the
 <a href="index.html">BASIC course</a> and the <a href="reference.html">reference</a>.</p>
 <p><img alt="The editor with a short program and a typing mistake" src="../../images/editor-error-en.png" /></p>
@@ -436,6 +439,14 @@ anything.</p>
 <td>With a Pico 2 W as the CPU, joins the machine to a Wi-Fi network and pairs the PCs that send it programs: see <a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">Loading programs over Wi-Fi</a>. Without a radio (with a Pico 2) or in the emulator, the box says why not</td>
 </tr>
 <tr>
+<td>Go to start-up menu</td>
+<td>Opens the <a href="#the-start-up-menu">start-up menu</a>. The program stays in memory</td>
+</tr>
+<tr>
+<td>Start with the menu / Start in the editor</td>
+<td>Chooses what you get when you switch the machine on: the start-up menu or the editor. The machine remembers it when switched off</td>
+</tr>
+<tr>
 <td>Copy here, Move here, Delete lines</td>
 <td>Only with a block marked: see <a href="#blocks-of-lines">Blocks of lines</a></td>
 </tr>
@@ -444,6 +455,150 @@ anything.</p>
 <p>Renumber and Print work with the stored program: if the line you are on has
 been changed, it is stored first (and if it has a mistake, the menu closes so
 that you can fix it).</p>
+<h2 id="the-start-up-menu">The start-up menu<a class="ancla" href="#the-start-up-menu" aria-hidden="true">#</a></h2>
+<p>Like the one on the Spectrum 128: a box in the middle of the screen, to use
+the machine without typing commands, even with just a gamepad.</p>
+<p><img alt="The start-up menu" src="../../images/editor-bootmenu-en.png" /></p>
+<p>It comes up when you switch the machine on (or after RESET or
+Ctrl+Alt+Del) if you choose <strong>Start with the menu</strong> in the EDIT menu; the
+machine remembers it when switched off, like the key click. You can also
+open it at any time with <strong>Go to start-up menu</strong>, in the same EDIT menu; your
+program stays in memory.</p>
+<table>
+<thead>
+<tr>
+<th>Gamepad</th>
+<th>Keyboard</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-pad up and down</td>
+<td>↑ and ↓</td>
+<td>Chooses; held down, it repeats</td>
+</tr>
+<tr>
+<td>Button 1</td>
+<td>Enter</td>
+<td>Does what the chosen line says</td>
+</tr>
+<tr>
+<td>Button 2</td>
+<td>Esc</td>
+<td>Goes back</td>
+</tr>
+<tr>
+<td></td>
+<td>A letter, a digit or a sign</td>
+<td>Closes the menu and starts that line in the editor</td>
+</tr>
+</tbody>
+</table>
+<p>Any connected gamepad will do. This way, what a PC sends (<code>zxv-link</code>, the VS
+Code extension) reaches the editor as always.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loader</td>
+<td>A browser for the programs on the SD card, the ROM disk and the <code>EXT:</code> drive, which runs them (below)</td>
+</tr>
+<tr>
+<td>ZX-V BASIC</td>
+<td>Closes the menu and leaves you in the editor. If there is a program in memory (the last one the Loader ran, or the one you had when you opened the menu from EDIT), it is still there</td>
+</tr>
+<tr>
+<td>Options</td>
+<td>The machine's settings, in another box (below)</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>The board test: runs <code>boardtest.zxv</code> from the ROM disk, which checks the keyboard, gamepads, sound, SD card and clock. Leave it with Esc (or RESET, without a keyboard) and you are back in the menu</td>
+</tr>
+<tr>
+<td>About</td>
+<td>A box with the ROM version, the firmware version (on the real machine), the free memory and the copyright. Any key closes it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-loader">The Loader<a class="ancla" href="#the-loader" aria-hidden="true">#</a></h3>
+<p><img alt="The Loader" src="../../images/editor-loader-en.png" /></p>
+<p>It shows the folders and the programs that can be loaded: <code>.zxv</code>, <code>.zvb</code>,
+<code>.bas</code>, <code>.tap</code> and <code>.tzx</code> files, with their extension. Folders come first,
+with <code>/</code> at the end, then the programs, in alphabetical order (ignoring
+case). Other files, and those whose name starts with a dot, are not shown.
+The top bar shows the folder, and the bottom line which part of the list is
+in view (<code>▼ 1 TO 28 OF 31</code>).</p>
+<ul>
+<li><strong>The first time you open it</strong> after switching the machine on, it starts
+  at the root of the SD card, or of the ROM disk (<code>ROM:</code>) if there is no
+  card. After that, it remembers the folder and the file where you left it.</li>
+<li><strong>Enter (button 1)</strong> goes into the highlighted folder or runs the program.</li>
+<li><strong>Esc (button 2)</strong>, or Enter on the first line, <code>../</code>, goes up a folder.
+  From the root of a drive you get the list of drives: <code>SD:</code> (if there is a
+  card), <code>ROM:</code> and <code>EXT:</code> (if a PC is serving it). From there, Esc goes
+  back to the menu.</li>
+<li><strong>Running a program</strong> is like typing <code>CD</code> to its folder, <code>LOAD</code> and <code>RUN</code>:
+  it always starts. A <code>.zxv</code>, a <code>.zvb</code> saved with <code>LINE</code> or a tape (<code>.tap</code>,
+  <code>.tzx</code>) whose program starts by itself start with <code>LOAD</code>; the rest, with
+  <code>RUN</code>. From a tape, the first program is loaded.</li>
+<li><strong>When the program ends</strong> (it finishes, stops with an error or Esc, or
+  returns to BASIC), you are back in the Loader, on the same file, with the
+  report on the bottom line (<code>0 OK, 10:1</code>, or the error in red). So you can
+  go from one game to the next without a keyboard. <strong>ZX-V BASIC</strong> shows you
+  the program that has just ended, which is still in memory.</li>
+<li><strong>If something fails</strong> (a file that does not load, the card taken out),
+  the error appears on the bottom line. If the folder cannot be read, you go
+  back to the list of drives.</li>
+<li><strong>A very large folder</strong> (thousands of files) is read in stretches: the
+  list is always complete and in order, but there is a pause when you move
+  from one stretch to the next while the folder is read again. If there is
+  not enough memory even for the lines in view (a huge program in memory),
+  it says <code>4 Out of memory</code>.</li>
+</ul>
+<p>Only the programs the Loader runs come back to it. If you choose ZX-V BASIC
+and load a program with <code>LOAD</code>, it returns to BASIC when it ends, as always.</p>
+<h3 id="the-options">The Options<a class="ancla" href="#the-options" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Date and time</td>
+<td>Sets the clock: see <a href="#the-date-and-time">The date and time</a>. With a gamepad, ← and → are the d-pad sideways</td>
+</tr>
+<tr>
+<td>Language: English</td>
+<td>Switches the machine to Spanish, like <a href="reference.html#language"><code>LANGUAGE</code></a> (in Spanish, the other way round)</td>
+</tr>
+<tr>
+<td>Key click off / Key click on</td>
+<td>As in the EDIT menu</td>
+</tr>
+<tr>
+<td>Start in the editor / Start with the menu</td>
+<td>As in the EDIT menu: it applies the next time the machine is switched on</td>
+</tr>
+<tr>
+<td>Update firmware</td>
+<td>As in the EDIT menu: see <a href="../hardware/firmware.html#updating">The firmware</a></td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>As in the EDIT menu. The network password is typed</td>
+</tr>
+</tbody>
+</table>
 <h2 id="the-date-and-time">The date and time<a class="ancla" href="#the-date-and-time" aria-hidden="true">#</a></h2>
 <p>The machine has a clock, with a battery on the board, that stamps the files
 saved on the card and that programs read with <code>CLOCK</code>. If it is not set when
@@ -488,7 +643,7 @@ editor goes back to mode 1.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>© 2026 Cronomantic  ZX-V</code> and the ROM version (for example, <code>ZX-V 1.0.1</code>)</td>
+<td><code>© 2026 Cronomantic  ZX-V</code> and the ROM version (for example, <code>ZX-V 1.1.0</code>)</td>
 <td>When ZX-V starts, and after <code>NEW</code></td>
 </tr>
 <tr>

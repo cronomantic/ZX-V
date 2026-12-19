@@ -93,6 +93,8 @@
 </li>
 <li><a href="hardware/board.html">The board</a>
 </li>
+<li><a href="hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
 <li><a href="hardware/firmware.html">The firmware</a>
 </li>
 <li><a href="hardware/protoboard.html">On a protoboard</a>
@@ -252,7 +254,7 @@ time.</p>
 <td>A full reset, like switching it off and on: the program in memory is lost</td>
 </tr>
 <tr>
-<td>Ctrl+Alt+Del (restarts the machine)</td>
+<td>Ctrl+Alt+Del (restarts the machine) (Ctrl+Alt+End)</td>
 <td>The emergency reset: stops whatever is running and restarts the machine, like Ctrl+Alt+Del on the board; the BASIC program in memory is lost</td>
 </tr>
 <tr>
@@ -265,7 +267,16 @@ time.</p>
 (Alt+Enter, without menus) and the status bar. The border is what surrounds
 the 512 × 384 drawing area: <strong>Full</strong> shows what the real machine sends to
 the screen (640 × 480), <strong>Small</strong> (576 × 432) crops it, and <strong>No border</strong>
-leaves just the drawing area. It is remembered for next time. <strong>Scaling</strong>
+leaves just the drawing area. It is remembered for next time. The sizes at
+which the window does not fit on the screen are greyed out, marked «does not
+fit on this screen»: with the full border, x2 needs a screen of about
+1920 × 1080 (taller if the status bar is shown), and x3 and x4 a bigger one.
+If the saved size does not fit (on another screen, or with another border),
+the window takes the largest size that fits and the status bar says so.
+With two screens, the one the window is on counts: if you move it to one
+where it does not fit, it shrinks the same way; if you move it to a bigger
+one, it does not grow by itself, so choose the size in the menu. To see it
+bigger, use full screen. <strong>Scaling</strong>
 says how the picture fills the window when you make it bigger: <strong>Keep the
 aspect ratio</strong> (the usual: as big as fits without distortion), <strong>Integer
 scale</strong> (only x1, x2, x3..., with every pixel the same size) or <strong>Fill the
@@ -353,13 +364,16 @@ key is what you get. BASIC and its editor use the PC keys directly:</p>
 <td>Delete to the left or under the cursor</td>
 </tr>
 <tr>
-<td>Ctrl+Alt+Del</td>
+<td>Ctrl+Alt+Del, Ctrl+Alt+End</td>
 <td>Emergency reset: restarts the machine; the program in memory is lost</td>
 </tr>
 </tbody>
 </table>
-<p>Windows keeps Ctrl+Alt+Del for itself, and some Linux desktops do too: if
-that happens, use <strong>Machine &gt; Ctrl+Alt+Del (restarts the machine)</strong>.</p>
+<p>Windows keeps Ctrl+Alt+Del for itself, and some Linux desktops do too: that
+is why the emulator also restarts with <strong>Ctrl+Alt+End</strong> (like Windows Remote
+Desktop), and there is <strong>Machine &gt; Ctrl+Alt+Del (restarts the machine)</strong>.
+Ctrl+Alt+End only restarts in the emulator: on the board, which does not
+have that problem, it reaches the program like any other key.</p>
 <p>The editor is explained in <a href="basic/editor.html">The editor</a>.</p>
 <p>Because Ctrl belongs to the machine, all the emulator's shortcuts use <strong>Alt</strong>.
 Alt on its own does not open the menu bar.</p>
@@ -439,6 +453,96 @@ picture, the machine's pointer goes to the same place, and the buttons and the
 wheel are the machine's. When it leaves the picture, it is your PC's pointer
 again. If a program draws its own pointer, <strong>Options &gt; Hide the PC pointer over
 the picture</strong> removes the duplicate.</p>
+<p><strong>The mouse coordinates</strong>: with the pointer over the drawing area, the status
+bar says which point you are pointing at, with the numbers to type in your
+program. It helps you decide where a text or a graphic goes while you try a
+game:</p>
+<pre><code>AT 10,5 · x,y 43,85 · PLOT 43,90
+</code></pre>
+<p>It is <strong>a single point, given in three ways</strong>: the first one in characters, and
+the other two in pixels:</p>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Unit</th>
+<th>Order</th>
+<th>Counted from</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AT 10,5</code></td>
+<td><strong>Characters</strong> of 8 × 8 pixels</td>
+<td>Row, column</td>
+<td>Top left</td>
+<td><code>PRINT AT</code>, <code>SCREEN$</code>, <code>ATTR</code></td>
+</tr>
+<tr>
+<td><code>x,y 43,85</code></td>
+<td><strong>Pixels</strong></td>
+<td>x, y</td>
+<td>Top left</td>
+<td><code>SPRITE</code>, <code>TILE</code>, <code>BOX</code>..., and C programs</td>
+</tr>
+<tr>
+<td><code>PLOT 43,90</code></td>
+<td><strong>Pixels</strong></td>
+<td>x, y</td>
+<td><strong>Bottom</strong> left</td>
+<td><code>PLOT</code>, <code>CIRCLE</code>, <code>POINT</code></td>
+</tr>
+</tbody>
+</table>
+<p>So, with those numbers:</p>
+<pre><code>10 PRINT AT 10,5; &quot;A&quot;
+20 BOX 2, 43,85, 20,10
+30 PLOT 43,90
+</code></pre>
+<p>writes the letter in the character you are pointing at (pixel 43,85 is in
+column 5, which goes from x 40 to 47, and in row 10, from y 80 to 87), puts the
+corner of a rectangle there and draws that same pixel.</p>
+<ul>
+<li><strong>Mind the order:</strong> <code>AT</code> gives the <strong>row</strong> first (vertical) and then the
+  column, as in <code>PRINT AT</code>; pixels give the <strong>x</strong> first (horizontal).</li>
+<li><strong>Mind the <code>y</code>:</strong> the one of <code>x,y</code> grows downwards, and the one of <code>PLOT</code>,
+  upwards, as on the Spectrum. You cannot use one for the other. <code>PLOT</code> does
+  not reach the bottom 16 lines of pixels: there, only the other two are shown.</li>
+<li><strong>The pixels are those of ZX-V</strong>, not those of your monitor: they do not
+  change with the size of the window. They depend on the mode on the screen:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Characters (rows, columns)</th>
+<th>Pixels (x, y)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0 to 23, 0 to 31</td>
+<td>0 to 255, 0 to 191</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0 to 47, 0 to 63</td>
+<td>0 to 511, 0 to 383</td>
+</tr>
+</tbody>
+</table>
+<p>The BASIC editor is in mode 1: read the numbers with your program running,
+  not in the editor.
+- <strong>With <code>SCROLL</code>, <code>RASTER SCROLL</code> or a page bigger than the screen</strong>, they are
+  those of the point <strong>of the page</strong> seen there, which is where all those
+  commands draw, and they can be higher than the ones in the table. <code>MOUSE 0</code>
+  and <code>MOUSE 1</code>, on the other hand, are pixels counted from the corner of the
+  screen.
+- Over the border there are none. If a message of the bar does not fit next to
+  them, they go away while the message is shown.</p>
+<p>Since 1.1.0.</p>
 <p><strong>Gamepads</strong> work as soon as you connect them, up to four; the first is player
 1, the second, player 2, and so on. The d-pad or the left stick are the directions, and the
 buttons are:</p>
@@ -698,6 +802,10 @@ mouse as in <code>zxv</code>, and you control the emulator with these keys:</p>
 <td>Emergency reset: restarts the whole machine, as in <code>zxv</code> and the web version</td>
 </tr>
 <tr>
+<td>Ctrl+Alt+End</td>
+<td>The same, for when the system keeps Ctrl+Alt+Del (as in <code>zxv</code>)</td>
+</tr>
+<tr>
 <td>Alt+Q</td>
 <td>Quit</td>
 </tr>
@@ -748,6 +856,10 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 <td>No click on the editor's keys (it can also be turned off in its EDIT menu)</td>
 </tr>
 <tr>
+<td><code>--boot-menu</code></td>
+<td>Starts in the <a href="basic/editor.html#the-start-up-menu">start-up menu</a> (it can also be turned on in its EDIT menu)</td>
+</tr>
+<tr>
 <td><code>--scale N</code></td>
 <td>Window size, 1 to 4 (<code>zxv</code>, <code>zxv-sdl</code>)</td>
 </tr>
@@ -773,7 +885,7 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 </tr>
 <tr>
 <td><code>--type TEXT</code></td>
-<td>Type TEXT at start-up. <code>\n</code> or <code>{ENTER}</code> is Enter; also <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>; <code>{WAIT n}</code> waits n frames, <code>{RESET}</code> presses Ctrl+Alt+Del, <code>{MOUSE dx,dy,buttons}</code> moves the mouse dx and dy pixels and leaves its buttons like that (those of <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 left, 2 right, 4 middle; without them, released) and <code>{JOY bits}</code> holds gamepad 1 with those buttons (those of <a href="basic/reference.html#joy"><code>JOY</code></a>) until the next <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> pushes it right for one second; <code>{JOYn bits}</code> does the same with the gamepad of <code>JOY n</code> (0 to 3): <code>{JOY2 16}</code></td>
+<td>Type TEXT at start-up. <code>\n</code> or <code>{ENTER}</code> is Enter; also <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>; <code>{WAIT n}</code> waits n frames, <code>{RESET}</code> presses Ctrl+Alt+Del, <code>{MOUSE dx,dy,buttons,wheel}</code> moves the mouse dx and dy pixels, leaves its buttons like that (those of <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 left, 2 right, 4 middle; without them, released) and turns the wheel that many steps (up is positive; without them, none) and <code>{JOY bits}</code> holds gamepad 1 with those buttons (those of <a href="basic/reference.html#joy"><code>JOY</code></a>) until the next <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> pushes it right for one second; <code>{JOYn bits}</code> does the same with the gamepad of <code>JOY n</code> (0 to 3): <code>{JOY2 16}</code></td>
 </tr>
 <tr>
 <td><code>--paste FILE</code></td>
@@ -813,7 +925,7 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Print the ZX-V version (<code>ZX-V 1.0.1</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
+<td>Print the ZX-V version (<code>ZX-V 1.1.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1047,6 +1159,10 @@ PC...</strong> chooses it, and <strong>EXT: drive: no server</strong> lets it go
 <li>Without a folder, <code>EXT:</code> has no server, like the board with nothing
   connected.</li>
 </ul>
+<p><strong>The mouse coordinates</strong> are at the bottom, next to the frame number: <code>AT</code>, the
+row and the column in characters; <code>x,y</code>, the pixels from the top, and <code>PLOT</code>,
+the pixels from the bottom. They are the same as in <code>zxv</code>: see <a href="#mouse-and-gamepads">Mouse and
+gamepads</a>.</p>
 <p><strong>Snapshots</strong>: Alt+I keeps a snapshot inside the page and Alt+U goes back to
 it; <strong>File &gt; Download the snapshot</strong> saves it as a <code>.zxvs</code> file, which you can
 open later in the web version or in <code>zxv</code>.</p>

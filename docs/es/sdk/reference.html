@@ -93,6 +93,8 @@
 </li>
 <li><a href="../hardware/board.html">La placa</a>
 </li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
 <li><a href="../hardware/firmware.html">El firmware</a>
 </li>
 <li><a href="../hardware/protoboard.html">En una protoboard</a>
@@ -182,7 +184,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_version.h</code></td>
-<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.0.1"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
+<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.1.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
 </tr>
 <tr>
 <td><code>include/sys/dirent.h</code></td>
@@ -190,7 +192,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>lib/</code> y sus cabeceras</td>
-<td>Las <a href="libraries.html">bibliotecas opcionales</a>: <code>zxv_math.h</code> (<code>lib/math.c</code>), <code>zxv_m7.h</code> (<code>lib/m7.c</code>), <code>zxv_mapmove.h</code> (<code>lib/mapmove.c</code>), <code>zxv_fade.h</code> (<code>lib/fade.c</code>), <code>zxv_input.h</code> (<code>lib/input.c</code>), <code>zxv_save.h</code> (<code>lib/save.c</code>), <code>zxv_inflate.h</code> (<code>lib/inflate.c</code>), <code>zxv_font.h</code> (<code>lib/font.c</code> y <code>lib/font_rom.c</code>) y <code>zxv_3d.h</code> (<code>lib/3d.c</code>)</td>
+<td>Las <a href="libraries.html">bibliotecas opcionales</a>: <code>zxv_math.h</code> (<code>lib/math.c</code>), <code>zxv_m7.h</code> (<code>lib/m7.c</code>), <code>zxv_mapmove.h</code> (<code>lib/mapmove.c</code>), <code>zxv_fade.h</code> (<code>lib/fade.c</code>), <code>zxv_input.h</code> (<code>lib/input.c</code>), <code>zxv_save.h</code> (<code>lib/save.c</code>), <code>zxv_inflate.h</code> (<code>lib/inflate.c</code>), <code>zxv_font.h</code> (<code>lib/font.c</code> y <code>lib/font_rom.c</code>), <code>zxv_texts.h</code> (<code>lib/texts.c</code>, <code>lib/texts_bank.c</code> y <code>lib/texts_font.c</code>) y <code>zxv_3d.h</code> (<code>lib/3d.c</code>)</td>
 </tr>
 <tr>
 <td><code>sound/</code></td>
@@ -250,6 +252,10 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 <tr>
 <td><code>tools/fontconv.py</code></td>
 <td>Convierte fuentes de mapa de bits (<code>.ch8</code> del Spectrum, <code>.psf</code>, <code>.bdf</code>, <code>.hex</code>, volcados...) en C para <code>zxv_font.h</code></td>
+</tr>
+<tr>
+<td><code>tools/textpack.py</code></td>
+<td>Comprime los textos de un juego, un fichero por idioma, para <code>zxv_texts.h</code></td>
 </tr>
 <tr>
 <td><code>tools/mkweb.py</code></td>
@@ -467,7 +473,7 @@ hay y cabeceras de <code>.zxv</code> de más de 72 bytes); la 0.4, la de la 0.13
 0.3, la de la 0.12.0; la 0.2, la de la 0.11.0; la 0.1, la de las
 anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.</p>
 <p><strong>La versión de ZX-V no es esto.</strong> <code>ZXV_RELEASE</code> (de <code>zxv_version.h</code>, por
-ejemplo <code>"1.0.1"</code>) es la versión de los programas de ZX-V (la ROM, el
+ejemplo <code>"1.1.0"</code>) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -509,7 +515,7 @@ if (zxv_api_version() &gt;= 2)         /* especificación 0.2 o posterior */
 </tr>
 <tr>
 <td><code>ZXV_RELEASE</code></td>
-<td><code>"1.0.1"</code></td>
+<td><code>"1.1.0"</code></td>
 <td>Versión de ZX-V con la que salió el SDK, en <code>zxv_version.h</code> (con <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code>, <code>_PATCH</code>)</td>
 </tr>
 </tbody>
@@ -8735,7 +8741,7 @@ fichero abierto mientras va el programa (<code>ZXV_SV_PROG_FILE</code>).</p>
 <p>Las de Python están en <code>sdk/tools</code> y solo necesitan Python 3 (sin otros
 paquetes; <code>ttf2gfx.py</code>, además, Pillow). Las de C y C++ (<code>zxv-music</code>, <code>zxv-link</code>, <code>zxv-link-gui</code>,
 <code>zxv-gfx</code> y <code>zxv-tracker</code>) van compiladas en los paquetes del emulador.
-<code>elf2zxv.py</code>, <code>zxvbanks.py</code>, <code>png2gfx.py</code>, <code>ttf2gfx.py</code>, <code>mkweb.py</code>, <code>zxv-link</code> y los
+<code>elf2zxv.py</code>, <code>zxvbanks.py</code>, <code>png2gfx.py</code>, <code>ttf2gfx.py</code>, <code>textpack.py</code>, <code>mkweb.py</code>, <code>zxv-link</code> y los
 editores hablan español si el sistema está en español (por <code>LC_ALL</code>,
 <code>LC_MESSAGES</code> o <code>LANG</code> o, en Windows, el idioma del usuario), y si no,
 inglés; <code>obj2c.py</code>, <code>fontconv.py</code> y <code>zxv-music</code>, solo español.</p>
@@ -9127,6 +9133,15 @@ ninguno, o si un volcado pasa del código 255 (más de 256 caracteres desde
 <code>--first</code>: suele ser un <code>--height</code> que no es el de la fuente). La licencia de una fuente sigue
 siendo la suya: que se pueda convertir no quiere decir que se pueda
 repartir.</p>
+<h3 id="textpackpy"><code>textpack.py</code><a class="ancla" href="#textpackpy" aria-hidden="true">#</a></h3>
+<pre><code class="language-sh">python3 sdk/tools/textpack.py -o SALIDA TEXTOS.es.txt TEXTOS.en.txt [--prefix P] [--bas] [--chars]
+</code></pre>
+<p>Comprime los textos de un juego, un fichero por idioma, para
+<a href="libraries.html#textos-comprimidos-y-por-idiomas-zxv_textsh"><code>zxv_texts.h</code></a>:
+escribe <code>SALIDA.h</code>, con sus nombres, y un <code>SALIDA-IDIOMA.bin</code> por idioma,
+que se ponen en el <code>.zxv</code> como bancos. Cómo se escriben los textos y lo que
+hace cada opción, en <a href="libraries.html#escribir-los-textos-textpackpy">Escribir los
+textos</a>. Desde la 1.1.</p>
 <h3 id="mkwebpy"><code>mkweb.py</code><a class="ancla" href="#mkwebpy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/mkweb.py SALIDA JUEGO [FICHERO...] --kit KIT [opciones]
 python3 sdk/tools/mkweb.py SALIDA --config game.json [--kit KIT] [opciones]

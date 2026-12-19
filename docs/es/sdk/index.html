@@ -93,6 +93,8 @@
 </li>
 <li><a href="../hardware/board.html">La placa</a>
 </li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
 <li><a href="../hardware/firmware.html">El firmware</a>
 </li>
 <li><a href="../hardware/protoboard.html">En una protoboard</a>
@@ -188,16 +190,36 @@ sudo apt install gdb-multiarch
 <p>Son los paquetes que usan las compilaciones automáticas del proyecto en
 Ubuntu 24.04.</p>
 <h3 id="windows">Windows<a class="ancla" href="#windows" aria-hidden="true">#</a></h3>
-<p>Instala <a href="https://www.msys2.org/">MSYS2</a> y, en su terminal <strong>UCRT64</strong>:</p>
+<p>Lo más sencillo es el <strong>kit de herramientas para Windows</strong>, un zip con todo
+lo necesario. No hay que instalar nada más:
+- el compilador de RISC-V, con picolibc;
+- <code>make</code> y un shell;
+- Python con Pillow, para las herramientas del SDK.</p>
+<ol>
+<li>Descarga <code>zxv-toolchain-windows-x64.zip</code> de su
+   <a href="https://github.com/cronomantic/ZX-V/releases/tag/toolchain-1">página de descarga</a>
+   y descomprímelo donde quieras, por ejemplo en <code>C:\zxv-toolchain</code>.</li>
+<li>Pon su carpeta <code>bin</code> en el <code>PATH</code>. Puedes hacerlo para siempre, en
+   <em>Configuración del sistema &gt; Variables de entorno</em>, o solo para la
+   terminal abierta:</li>
+</ol>
+<p><code>powershell
+   $env:PATH = "C:\zxv-toolchain\bin;$env:PATH"</code></p>
+<p>Las órdenes de esta guía funcionan igual en PowerShell, en <code>cmd</code> o en la
+terminal de VS Code. Con el kit se compilan todos los ejemplos, <code>files</code>
+también. El kit cambia poco y va aparte de las versiones de ZX-V: la misma
+página dice qué versión de cada herramienta trae.</p>
+<p><strong>Con MSYS2.</strong> Si ya usas <a href="https://www.msys2.org/">MSYS2</a>, en su terminal
+<strong>UCRT64</strong>:</p>
 <pre><code class="language-sh">pacman -S mingw-w64-ucrt-x86_64-riscv64-unknown-elf-toolchain \
           mingw-w64-ucrt-x86_64-python make
-# opcional, para depurar:
+# opcional, para depurar (el kit no trae GDB):
 pacman -S mingw-w64-ucrt-x86_64-gdb-multiarch
 </code></pre>
 <p>Ejecuta las órdenes de esta guía en esa misma terminal. MSYS2 no tiene
-paquete de picolibc, así que en Windows puedes compilar todos los ejemplos
-menos <code>files</code> y escribir programas sin la biblioteca estándar de C (lo
-normal: todos los demás ejemplos, incluido el juego Estela, son así).</p>
+paquete de picolibc. Por eso con él puedes compilar todos los ejemplos menos
+<code>files</code>, y tus programas tendrán que ir sin la biblioteca estándar de C. Es
+lo normal: todos los demás ejemplos van así, también el juego Estela.</p>
 <h3 id="macos">macOS<a class="ancla" href="#macos" aria-hidden="true">#</a></h3>
 <p>Todavía no hay una receta probada para macOS. El paquete <code>riscv64-elf-gcc</code>
 de Homebrew debería servir si trae las bibliotecas de 32 bits <code>ilp32</code>; sus
@@ -213,8 +235,9 @@ python3 --version
 </code></pre>
 <p>Compila todos los ejemplos de <code>sdk/examples/</code> y deja los programas en
 <code>sdk/build/</code>: <code>hello.zxv</code>, <code>graphics.zxv</code>, <code>estela.zxv</code>, etc. (y junto a cada
-uno, el <code>.elf</code> con la información para depurar). Sin picolibc (MSYS2, en
-Windows, no la tiene), <code>make</code> lo dice y compila los demás, sin <code>files</code>.</p>
+uno, el <code>.elf</code> con la información para depurar). Sin picolibc (MSYS2 no la
+tiene; el kit para Windows sí), <code>make</code> lo dice y compila los demás, sin
+<code>files</code>.</p>
 <table>
 <thead>
 <tr>
@@ -577,8 +600,8 @@ estructuras). Tienes las cabeceras que vienen con el compilador
 <td>La música y los efectos de los trackers (con <code>sdk/music</code>; ver <a href="#música-y-efectos-de-los-trackers">Sonido</a>)</td>
 </tr>
 <tr>
-<td><code>zxv_math.h</code>, <code>zxv_input.h</code>, <code>zxv_save.h</code>, <code>zxv_font.h</code>, <code>zxv_3d.h</code>...</td>
-<td>Las bibliotecas opcionales de <code>sdk/lib</code>: cuentas en coma fija, teclado y mando, guardar, fuentes, 3D y más (ver <a href="libraries.html">Las bibliotecas del SDK</a>)</td>
+<td><code>zxv_math.h</code>, <code>zxv_input.h</code>, <code>zxv_save.h</code>, <code>zxv_font.h</code>, <code>zxv_texts.h</code>, <code>zxv_3d.h</code>...</td>
+<td>Las bibliotecas opcionales de <code>sdk/lib</code>: cuentas en coma fija, teclado y mando, guardar, fuentes, los textos de una aventura, 3D y más (ver <a href="libraries.html">Las bibliotecas del SDK</a>)</td>
 </tr>
 <tr>
 <td><code>zxv.h</code></td>

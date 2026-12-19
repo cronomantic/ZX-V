@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El editor · ZX-V</title>
-<meta name="description" content="Al encender ZX-V estás en el editor, donde se teclean y se cambian los programas en BASIC y se dan las órdenes. Esta página explica cómo funciona y qué hace…">
+<meta name="description" content="Al encender ZX-V estás en el editor (o, si lo has elegido, en el menú de arranque), donde se teclean y se cambian los programas en BASIC y se dan las…">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ZX-V">
 <meta property="og:title" content="El editor · ZX-V">
-<meta property="og:description" content="Al encender ZX-V estás en el editor, donde se teclean y se cambian los programas en BASIC y se dan las órdenes. Esta página explica cómo funciona y qué hace…">
+<meta property="og:description" content="Al encender ZX-V estás en el editor (o, si lo has elegido, en el menú de arranque), donde se teclean y se cambian los programas en BASIC y se dan las…">
 <meta property="og:url" content="https://zx-v.org/docs/es/basic/editor.html">
 <meta property="og:image" content="https://zx-v.org/img/og-es.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -93,6 +93,8 @@
 </li>
 <li><a href="../hardware/board.html">La placa</a>
 </li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
 <li><a href="../hardware/firmware.html">El firmware</a>
 </li>
 <li><a href="../hardware/protoboard.html">En una protoboard</a>
@@ -103,7 +105,8 @@
 </aside>
 <main>
 <h1 id="el-editor">El editor</h1>
-<p>Al encender ZX-V estás en el <strong>editor</strong>, donde se teclean y se cambian los
+<p>Al encender ZX-V estás en el <strong>editor</strong> (o, si lo has elegido, en el <a href="#el-menú-de-arranque">menú
+de arranque</a>), donde se teclean y se cambian los
 programas en BASIC y se dan las órdenes. Esta página explica cómo funciona y
 qué hace cada tecla. Para el lenguaje BASIC en sí, mira el <a href="index.html">curso de
 BASIC</a> y la <a href="reference.html">referencia</a>.</p>
@@ -444,6 +447,14 @@ la pantalla:</p>
 <td>Con una Pico 2 W como CPU, une la máquina a una red Wi-Fi y empareja los PC que le mandan programas: ver <a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">Cargar programas por Wi-Fi</a>. Sin radio (con una Pico 2) o en el emulador, el cuadro dice por qué no</td>
 </tr>
 <tr>
+<td>Ir al menú de arranque</td>
+<td>Abre el <a href="#el-menú-de-arranque">menú de arranque</a>. El programa se queda en la memoria</td>
+</tr>
+<tr>
+<td>Arrancar con el menú / Arrancar en el editor</td>
+<td>Elige qué sale al encender la máquina: el menú de arranque o el editor. La máquina lo recuerda al apagarla</td>
+</tr>
+<tr>
 <td>Copiar aquí, Mover aquí, Borrar líneas</td>
 <td>Solo con un bloque marcado: ver <a href="#bloques-de-líneas">Bloques de líneas</a></td>
 </tr>
@@ -452,6 +463,150 @@ la pantalla:</p>
 <p>Renumerar e Imprimir trabajan con el programa guardado: si la línea en la que
 estás ha cambiado, primero se guarda (y si tiene un error, el menú se cierra
 para que lo arregles).</p>
+<h2 id="el-menú-de-arranque">El menú de arranque<a class="ancla" href="#el-menú-de-arranque" aria-hidden="true">#</a></h2>
+<p>Como el del Spectrum 128: un cuadro en el centro de la pantalla, para usar la
+máquina sin teclear órdenes, también solo con un mando.</p>
+<p><img alt="El menú de arranque" src="../../images/editor-bootmenu-es.png" /></p>
+<p>Sale al encender la máquina (o tras RESET o Ctrl+Alt+Supr) si lo eliges en
+el menú EDIT, con <strong>Arrancar con el menú</strong>; la máquina lo recuerda al
+apagarla, como el clic. También se abre en cualquier momento con <strong>Ir al menú
+de arranque</strong>, en el mismo menú EDIT; el programa que tengas se queda en la
+memoria.</p>
+<table>
+<thead>
+<tr>
+<th>Mando</th>
+<th>Teclado</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cruceta arriba y abajo</td>
+<td>↑ y ↓</td>
+<td>Elige; dejándola pulsada, se repite</td>
+</tr>
+<tr>
+<td>Botón 1</td>
+<td>Enter</td>
+<td>Hace lo de la línea elegida</td>
+</tr>
+<tr>
+<td>Botón 2</td>
+<td>Esc</td>
+<td>Vuelve atrás</td>
+</tr>
+<tr>
+<td></td>
+<td>Una letra, una cifra o un signo</td>
+<td>Cierra el menú y empieza esa línea en el editor</td>
+</tr>
+</tbody>
+</table>
+<p>Cualquier mando conectado vale. Así, lo que manda un PC (<code>zxv-link</code>, la
+extensión de VS Code) llega al editor como siempre.</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cargador</td>
+<td>Un navegador de los programas de la tarjeta, del disco ROM y de la unidad <code>EXT:</code>, que los lanza (abajo)</td>
+</tr>
+<tr>
+<td>ZX-V BASIC</td>
+<td>Cierra el menú y deja el editor. Si hay un programa en la memoria (el último que lanzó el Cargador, o el que tenías al abrir el menú desde EDIT), sigue ahí</td>
+</tr>
+<tr>
+<td>Opciones</td>
+<td>Los ajustes de la máquina, en otro cuadro (abajo)</td>
+</tr>
+<tr>
+<td>Diagnóstico</td>
+<td>La prueba de la placa: lanza <code>boardtest.zxv</code> del disco ROM, que prueba el teclado, los mandos, el sonido, la tarjeta y el reloj. Se sale con Esc (o con RESET, sin teclado) y se vuelve al menú</td>
+</tr>
+<tr>
+<td>Acerca de</td>
+<td>Un cuadro con la versión de la ROM, la del firmware (en la máquina real), la memoria libre y el copyright. Cualquier tecla lo cierra</td>
+</tr>
+</tbody>
+</table>
+<h3 id="el-cargador">El Cargador<a class="ancla" href="#el-cargador" aria-hidden="true">#</a></h3>
+<p><img alt="El Cargador" src="../../images/editor-loader-es.png" /></p>
+<p>Enseña las carpetas y los programas que se pueden cargar: los ficheros
+<code>.zxv</code>, <code>.zvb</code>, <code>.bas</code>, <code>.tap</code> y <code>.tzx</code>, con su extensión. Primero las
+carpetas, con <code>/</code> al final, y luego los programas, por orden alfabético (sin
+distinguir mayúsculas). Los demás ficheros y los que empiezan por un punto no
+salen. La barra de arriba dice la carpeta, y la línea de abajo, qué parte de
+la lista se ve (<code>▼ 1 A 28 DE 31</code>).</p>
+<ul>
+<li><strong>Al abrirlo</strong> por primera vez desde que se enciende la máquina, empieza en
+  la raíz de la tarjeta, o en la del disco ROM (<code>ROM:</code>) si no hay tarjeta.
+  Después, recuerda la carpeta y el fichero en los que lo dejaste.</li>
+<li><strong>Enter (botón 1)</strong> entra en la carpeta marcada o lanza el programa.</li>
+<li><strong>Esc (botón 2)</strong>, o Enter en la primera línea, <code>../</code>, sube una carpeta.
+  Desde la raíz de una unidad se va a la lista de unidades: <code>SD:</code> (si hay
+  tarjeta), <code>ROM:</code> y <code>EXT:</code> (si hay un PC sirviéndola). Desde ahí, Esc
+  vuelve al menú.</li>
+<li><strong>Lanzar un programa</strong> es como teclear <code>CD</code> a su carpeta, <code>LOAD</code> y <code>RUN</code>:
+  arranca siempre. Un <code>.zxv</code>, un <code>.zvb</code> grabado con <code>LINE</code> o una cinta
+  (<code>.tap</code>, <code>.tzx</code>) con un programa que arranca solo, arrancan con <code>LOAD</code>; los
+  demás, con <code>RUN</code>. De una cinta se carga el primer programa.</li>
+<li><strong>Al acabar el programa</strong> (termina, da un error, se para con Esc o vuelve
+  al BASIC), se vuelve al Cargador, en el mismo fichero, con el informe en la
+  línea de abajo (<code>0 OK, 10:1</code>, o el error en rojo). Así se pasa de un juego
+  a otro sin teclado. Con <strong>ZX-V BASIC</strong> se ve el programa que acaba de
+  terminar, que sigue en la memoria.</li>
+<li><strong>Si algo falla</strong> (un fichero que no carga, la tarjeta que se ha sacado), el
+  error sale en la línea de abajo. Si no se puede leer la carpeta, se vuelve a
+  la lista de unidades.</li>
+<li><strong>Una carpeta muy grande</strong> (miles de ficheros) se lee por tramos: la lista
+  está siempre completa y en orden, pero al pasar de un tramo al siguiente se
+  nota una pausa mientras se vuelve a leer la carpeta. Si no queda memoria ni
+  para las líneas que se ven (un programa enorme en la memoria), lo dice con
+  <code>4 Sin memoria</code>.</li>
+</ul>
+<p>Solo vuelven al Cargador los programas que lanza él. Si eliges ZX-V BASIC y
+cargas un programa con <code>LOAD</code>, al acabar vuelve al BASIC, como siempre.</p>
+<h3 id="las-opciones">Las Opciones<a class="ancla" href="#las-opciones" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fecha y hora</td>
+<td>Pone en hora el reloj: ver <a href="#la-fecha-y-la-hora">La fecha y la hora</a>. Con el mando, ← y → son la cruceta a los lados</td>
+</tr>
+<tr>
+<td>Idioma: castellano</td>
+<td>Pasa la máquina al inglés, como <a href="reference.html#language"><code>LANGUAGE</code></a> (en inglés, al revés)</td>
+</tr>
+<tr>
+<td>Quitar el clic / Poner el clic</td>
+<td>Como en el menú EDIT</td>
+</tr>
+<tr>
+<td>Arrancar en el editor / Arrancar con el menú</td>
+<td>Como en el menú EDIT: vale para la próxima vez que se encienda la máquina</td>
+</tr>
+<tr>
+<td>Actualizar firmware</td>
+<td>Como en el menú EDIT: ver <a href="../hardware/firmware.html#cómo-se-actualiza">El firmware</a></td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>Como en el menú EDIT. La contraseña de la red se teclea</td>
+</tr>
+</tbody>
+</table>
 <h2 id="la-fecha-y-la-hora">La fecha y la hora<a class="ancla" href="#la-fecha-y-la-hora" aria-hidden="true">#</a></h2>
 <p>La máquina tiene un reloj, con una pila en la placa, que pone la fecha a los
 ficheros que se graban en la tarjeta y que los programas leen con <code>CLOCK</code>. Si
@@ -497,7 +652,7 @@ editor vuelve al modo 1.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>© 2026 Cronomantic  ZX-V</code> y la versión de la ROM (por ejemplo, <code>ZX-V 1.0.1</code>)</td>
+<td><code>© 2026 Cronomantic  ZX-V</code> y la versión de la ROM (por ejemplo, <code>ZX-V 1.1.0</code>)</td>
 <td>Al arrancar ZX-V, y después de <code>NEW</code></td>
 </tr>
 <tr>

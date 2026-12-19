@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building the hardware · ZX-V</title>
-<meta name="description" content="ZX-V is not only an emulator: you can build the real machine and plug it into a TV. It is made from two Raspberry Pi Pico 2 boards, a handful of connectors…">
+<meta name="description" content="ZX-V is not only an emulator: you can build the real machine and plug it into a TV. It is made from two Raspberry Pi Pico 2 boards (on the PCB, the CPU one…">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ZX-V">
 <meta property="og:title" content="Building the hardware · ZX-V">
-<meta property="og:description" content="ZX-V is not only an emulator: you can build the real machine and plug it into a TV. It is made from two Raspberry Pi Pico 2 boards, a handful of connectors…">
+<meta property="og:description" content="ZX-V is not only an emulator: you can build the real machine and plug it into a TV. It is made from two Raspberry Pi Pico 2 boards (on the PCB, the CPU one…">
 <meta property="og:url" content="https://zx-v.org/docs/en/hardware/">
 <meta property="og:image" content="https://zx-v.org/img/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -93,6 +93,8 @@
 </li>
 <li><a href="board.html">The board</a>
 </li>
+<li><a href="board-rev1.html">Revision 1 of the board</a>
+</li>
 <li><a href="firmware.html">The firmware</a>
 </li>
 <li><a href="protoboard.html">On a protoboard</a>
@@ -104,46 +106,50 @@
 <main>
 <h1 id="building-the-hardware">Building the hardware</h1>
 <p>ZX-V is not only an emulator: you can build the real machine and plug it into
-a TV. It is made from two <strong>Raspberry Pi Pico 2</strong> boards, a handful of
-connectors and a few dozen small parts. You do not need to write any code: the
+a TV. It is made from two <strong>Raspberry Pi Pico 2</strong> boards (on the PCB, the
+CPU one is a Pico 2 W, with Wi-Fi), a handful of connectors and a few dozen small parts. You do not need to write any code: the
 software for both Picos comes ready to copy onto them.</p>
 <blockquote>
-<p><strong>Status.</strong> <strong>The first board works</strong>, with the two Picos together: it
-starts into BASIC on an HDMI screen, and the <code>boardtest</code> program passes the
-picture and palettes, the sound, the USB keyboard, the gamepads, the mouse,
-the MODO button and the clock (with its coin cell, it keeps the time while
-off), and the microSD card reads, saves and updates the firmware. Through
-the J5 header, loading programs from the PC, the <code>EXT:</code> drive and updating
-the firmware with no card work too. Nobody has built the machine on a
-protoboard yet.
+<p><strong>Status.</strong> <strong>The boards work</strong>, with the two Picos together: they start
+into BASIC on an HDMI screen, and the <code>boardtest</code> program passes the picture
+and palettes, the sound, the USB keyboard, the gamepads, the mouse, the mode
+button and the clock (with its coin cell, it keeps the time while off), and
+the microSD card reads, saves and updates the firmware. Through the J5
+header, loading programs from the PC, the <code>EXT:</code> drive and updating the
+firmware with no card work too. Revision 2 of the board, the recommended
+one, adds Wi-Fi and a hub with four USB-A ports, also tested. Nobody has
+built the machine on a protoboard yet.
 If you build one now, you will be among the first: read
 <a href="board.html">The board</a> carefully.</p>
 </blockquote>
 <h2 id="what-you-need">What you need<a class="ancla" href="#what-you-need" aria-hidden="true">#</a></h2>
 <ul>
 <li><strong>Two Raspberry Pi Pico 2</strong> boards. They must be the Pico <strong>2</strong> (with the
-  RP2350 chip): the original Raspberry Pi Pico does not run the firmware.</li>
+  RP2350 chip): the original Raspberry Pi Pico does not run the firmware. For
+  the PCB, a <strong>Pico 2 W</strong> (the CPU, with Wi-Fi) and a <strong>Pico 2</strong> (the ULA).</li>
 <li><strong>The board</strong>, ordered assembled from JLCPCB, and the few parts you solder
   yourself (<a href="board.html">The board</a>). Or, instead, a protoboard or breadboard and
   the parts in <a href="protoboard.html">On a protoboard</a>.</li>
 <li><strong>The firmware</strong>: two <code>.uf2</code> files, one for each Pico
   (<a href="firmware.html">The firmware</a>).</li>
 <li><strong>A screen with an HDMI input</strong> (a TV or a monitor) and an HDMI cable.</li>
-<li><strong>A USB keyboard.</strong> Optionally a USB mouse, up to four USB gamepads and a
-  USB hub to plug them all in.</li>
+<li><strong>A USB keyboard.</strong> Optionally a USB mouse and up to four USB gamepads: the
+  PCB has four USB-A ports (for more devices, a hub).</li>
 <li><strong>A microSD card</strong>, to save your programs and load others.</li>
-<li><strong>A USB-C phone charger</strong> of 5 V that can give 2 A, with its cable.</li>
+<li><strong>A USB-C phone charger</strong> of 5 V that can give 3 A (2 A at least), with
+  its cable.</li>
 <li>Optionally, <strong>powered speakers</strong> for the audio output, and a <strong>CR2032 coin
   cell</strong> so the clock keeps the date and time.</li>
 <li>Optionally, <strong>a 3.3 V USB-serial adapter</strong> for the board's J5 header: with
   it you send programs from the PC and run them without taking the card out,
   debug BASIC on the board and serve a folder on the PC as the <code>EXT:</code> drive
   (<a href="firmware.html#loading-programs-from-the-pc-j5">Loading programs from the PC</a>).</li>
-<li>Optionally, <strong>a Pico 2 W</strong> instead of the CPU's Pico 2: with it all of that
-  also works over Wi-Fi, with no cables, with the same firmware (<a href="firmware.html#loading-programs-over-wi-fi-pico-2-w">Loading
-  programs over Wi-Fi</a>).</li>
+<li>With the CPU's Pico 2 W, all of that also works over <strong>Wi-Fi</strong>, with no
+  cables, with the same firmware (<a href="firmware.html#loading-programs-over-wi-fi-pico-2-w">Loading programs over
+  Wi-Fi</a>).</li>
 <li>A soldering iron, solder, and a computer with a micro-USB cable to put the
   firmware on the Picos.</li>
+<li>Optionally, <strong>the case</strong>, 3D-printed (<a href="board.html#the-case">The case</a>).</li>
 </ul>
 <h2 id="two-ways-to-build-it">Two ways to build it<a class="ancla" href="#two-ways-to-build-it" aria-hidden="true">#</a></h2>
 <table>
@@ -157,22 +163,22 @@ If you build one now, you will be among the first: read
 <tbody>
 <tr>
 <td>What it is</td>
-<td>A 100 × 100 mm board with everything on it</td>
+<td>A 120 × 100 mm board with everything on it, made for a 3D-printed case</td>
 <td>The two Picos and modules wired by hand</td>
 </tr>
 <tr>
 <td>Soldering</td>
-<td>Only the two Picos, two buttons, a switch, two LEDs and, optionally, the J5 header for remote loading: all through-hole (the coin cell clips into its holder)</td>
+<td>Only the two Picos, three LEDs and the J5 header for remote loading (the coin cell clips into its holder)</td>
 <td>Many wires; HDMI and the link between the Picos need short, tidy wiring</td>
 </tr>
 <tr>
 <td>Connectors</td>
-<td>HDMI, USB-A, microSD, audio jack, USB-C for power, real-time clock</td>
+<td>HDMI, four USB-A ports with a hub, microSD, audio jack, USB-C for power, real-time clock and Wi-Fi</td>
 <td>Breakout boards and modules</td>
 </tr>
 <tr>
 <td>Status</td>
-<td><strong>Works</strong>: the first board passes <code>boardtest</code>, uses the microSD card, keeps the time with the coin cell and loads and updates through J5</td>
+<td><strong>Works</strong>: it passes <code>boardtest</code>, uses the microSD card, keeps the time with the coin cell, loads and updates through J5 and over Wi-Fi, and the hub works with several devices at once</td>
 <td>Each Pico tested on its own; the wiring of the two together on a protoboard, <strong>not yet</strong> (together they work on the board)</td>
 </tr>
 <tr>
@@ -186,7 +192,7 @@ If you build one now, you will be among the first: read
 <h2 id="what-each-pico-does">What each Pico does<a class="ancla" href="#what-each-pico-does" aria-hidden="true">#</a></h2>
 <p>The two Picos split the work like the chips in the original Spectrum. The
 <strong>CPU Pico</strong> is the computer itself: it runs the BASIC and your programs, and
-looks after the keyboard, mouse and gamepads (through the USB-A port), the SD
+looks after the keyboard, mouse and gamepads (through the USB-A ports), the SD
 card and the clock. The <strong>ULA Pico</strong> makes the picture and the sound: it
 receives each finished image from the CPU Pico, sends it to the screen over
 HDMI, and plays the sound both on the HDMI and on the audio jack. It also
@@ -223,7 +229,8 @@ Pico has two output modes:</p>
 </tbody>
 </table>
 <ul>
-<li><strong>A short press of the MODE button</strong> switches to the other mode. The ULA
+<li><strong>A short press of the mode button</strong> (<code>MODE</code>; <code>MODO</code> on revision 1)
+  switches to the other mode. The ULA
   Pico restarts with it (the BASIC carries on) and remembers it when you
   switch off.</li>
 <li><strong>Holding it for a second</strong> shows or hides the diagnostic page (see
@@ -239,8 +246,9 @@ Pico has two output modes:</p>
 connect powered speakers, an amplifier or your TV's audio input. Headphones
 need an amplifier.</p>
 <h3 id="keyboard-mouse-and-gamepads">Keyboard, mouse and gamepads<a class="ancla" href="#keyboard-mouse-and-gamepads" aria-hidden="true">#</a></h3>
-<p>Plug them into the <strong>USB-A</strong> port at the front. For more than one device, use
-a USB hub (a powered hub is best). ZX-V understands ordinary USB keyboards,
+<p>Plug them into any of the board's four <strong>USB-A</strong> ports (two at the front and
+one on each side; revision 1 has one, at the front). For more devices, use a
+USB hub (a powered hub is best). ZX-V understands ordinary USB keyboards,
 mice and most gamepads.</p>
 <ul>
 <li><strong>Ctrl+Alt+F1</strong>, <strong>F2</strong> and <strong>F3</strong> choose the keyboard layout: Spanish,
@@ -271,8 +279,9 @@ comes inside the CPU Pico's firmware.</p>
 <h3 id="power">Power<a class="ancla" href="#power" aria-hidden="true">#</a></h3>
 <p>Plug a USB-C charger into the <strong>5 V</strong> connector at the back, and slide the
 power switch (at the front, on the left) to the right, to <code>ON</code>; to the left is
-<code>OFF</code>. A 2 A charger is plenty: the whole machine uses
-under 1 A, including the USB devices. The USB-C port only takes power; it does
+<code>OFF</code>. A 3 A charger is plenty and a 2 A one is enough: the whole machine
+uses under 1 A with a few USB devices, and Wi-Fi has peaks while
+transmitting. The USB-C port only takes power; it does
 not carry data.</p>
 <h3 id="the-clock-and-the-language">The clock and the language<a class="ancla" href="#the-clock-and-the-language" aria-hidden="true">#</a></h3>
 <p>The board has a real-time clock with a CR2032 coin cell. It keeps the date and
@@ -285,10 +294,12 @@ for example <code>CLOCK 2026,10,20,18,30</code> (year, month, day, hour and minu
 with the coin cell in place it is remembered.</p>
 <h2 id="in-this-section">In this section<a class="ancla" href="#in-this-section" aria-hidden="true">#</a></h2>
 <ul>
-<li><strong><a href="board.html">The board</a></strong>: ordering the PCB assembled from JLCPCB, the parts
-  you solder, a checklist, the first power-on, and what every connector and
-  control is; and revision 1.1, with generic parts for any maker (designed,
-  not built yet).</li>
+<li><strong><a href="board.html">The board</a></strong>: revision 2, ordering it assembled from JLCPCB,
+  the parts you solder, a checklist, the first power-on, the case and what
+  every connector and control is; and revision 1.1, with generic parts for
+  any maker (designed, not built yet).</li>
+<li><strong><a href="board-rev1.html">Revision 1 of the board</a></strong>: the first one made, with a
+  single USB-A port and no Wi-Fi.</li>
 <li><strong><a href="firmware.html">The firmware</a></strong>: getting the <code>.uf2</code> files, putting them on
   each Pico, updating, building them yourself, and what to check if there is
   no picture or no sound.</li>

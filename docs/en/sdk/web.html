@@ -93,6 +93,8 @@
 </li>
 <li><a href="../hardware/board.html">The board</a>
 </li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
 <li><a href="../hardware/firmware.html">The firmware</a>
 </li>
 <li><a href="../hardware/protoboard.html">On a protoboard</a>
@@ -188,6 +190,14 @@ score, a saved game) goes to the card, <code>SD:</code>, which is kept in the br
 <tr>
 <td><code>--lang auto\|es\|en</code></td>
 <td>The machine's and the page's language; <code>auto</code> (the default), the browser's. A link can choose it with <code>?lang=es</code> or <code>?lang=en</code> at the end of the address</td>
+</tr>
+<tr>
+<td><code>--start-en FILE</code></td>
+<td>For a game with a version in each language: the program that starts when the page is in English (one of the game's files, by its name). In Spanish the first one starts. Both versions go on the same <code>ROM:</code> drive and share the card</td>
+</tr>
+<tr>
+<td><code>--title-en TEXT</code></td>
+<td>Its name when the page is in English (on the cover and in the tab)</td>
 </tr>
 <tr>
 <td><code>--border 0\|1\|2</code></td>
@@ -326,9 +336,10 @@ With <code>--touch</code> you choose how:</p>
 </code></pre>
 <pre><code class="language-sh">python3 sdk/tools/mkweb.py web --config game.json --zip minigame.zip
 </code></pre>
-<p>The fields are those of the options: <code>start</code> (the program), <code>files</code> (what
-it needs), <code>kit</code>, <code>kit_url</code>, <code>title</code>, <code>id</code>, <code>lang</code>, <code>border</code>, <code>fit</code> and
-<code>touch</code>. Paths (<code>start</code>, <code>files</code>, <code>kit</code> and a <code>touch</code> in a file) are
+<p>The fields are those of the options: <code>start</code> (the program), <code>start_en</code>,
+<code>files</code> (what it needs), <code>kit</code>, <code>kit_url</code>, <code>title</code>, <code>title_en</code>, <code>id</code>,
+<code>lang</code>, <code>border</code>, <code>fit</code> and <code>touch</code>. Paths (<code>start</code>, <code>start_en</code>, <code>files</code>,
+<code>kit</code> and a <code>touch</code> in a file) are
 relative to the <code>game.json</code> itself; <code>kit_url</code> is not, as it is an address
 seen from the page. What you give on the command line wins over the file.</p>
 <h2 id="uploading-it-to-itchio">Uploading it to itch.io<a class="ancla" href="#uploading-it-to-itchio" aria-hidden="true">#</a></h2>

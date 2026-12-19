@@ -93,6 +93,8 @@
 </li>
 <li><a href="hardware/board.html">La placa</a>
 </li>
+<li><a href="hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
 <li><a href="hardware/firmware.html">El firmware</a>
 </li>
 <li><a href="hardware/protoboard.html">En una protoboard</a>
@@ -252,7 +254,7 @@ para la próxima vez.</p>
 <td>Un reinicio completo, como apagar y encender: el programa que haya en memoria se pierde</td>
 </tr>
 <tr>
-<td>Ctrl+Alt+Supr (reinicia la máquina)</td>
+<td>Ctrl+Alt+Supr (reinicia la máquina) (Ctrl+Alt+Fin)</td>
 <td>El reset de emergencia: para lo que esté en marcha y reinicia la máquina, como el Ctrl+Alt+Supr de la placa; el programa BASIC que haya en memoria se pierde</td>
 </tr>
 <tr>
@@ -265,7 +267,16 @@ para la próxima vez.</p>
 escalado, la pantalla completa (Alt+Enter, sin menús) y la barra de estado. El borde es
 lo que rodea el área de 512 × 384 en la que se dibuja: <strong>Completo</strong> enseña lo
 que la máquina de verdad manda a la pantalla (640 × 480), <strong>Pequeño</strong>
-(576 × 432) lo recorta y <strong>Sin borde</strong> deja solo el área de dibujo. Se recuerda para la próxima vez. <strong>Escalado</strong> dice cómo llena la
+(576 × 432) lo recorta y <strong>Sin borde</strong> deja solo el área de dibujo. Se recuerda para la próxima vez. Los
+tamaños con los que la ventana no cabe en la pantalla salen en gris, con el
+aviso «no cabe en esta pantalla»: con el borde completo, x2 necesita una
+pantalla de unos 1920 × 1080 (más alta si se ve la barra de estado), y x3 y x4,
+una más grande. Si el tamaño guardado no cabe (en otra pantalla, o con otro
+borde), la ventana se queda en el mayor que cabe y la barra de estado lo dice.
+Con dos pantallas, cuenta aquella en la que está la ventana: si la llevas a
+una en la que no cabe, se achica igual; si la llevas a una más grande, no
+crece sola, elige el tamaño en el menú. Para verla más grande, la pantalla
+completa. <strong>Escalado</strong> dice cómo llena la
 imagen la ventana cuando la agrandas: <strong>Mantener la proporción</strong> (lo normal:
 tan grande como quepa sin deformarse), <strong>Escala entera</strong> (solo a x1, x2,
 x3..., con todos los píxeles iguales) o <strong>Llenar la ventana</strong>, aunque la
@@ -353,13 +364,16 @@ teclas del PC:</p>
 <td>Borran a la izquierda o bajo el cursor</td>
 </tr>
 <tr>
-<td>Ctrl+Alt+Supr</td>
+<td>Ctrl+Alt+Supr, Ctrl+Alt+Fin</td>
 <td>Reset de emergencia: reinicia la máquina; el programa en memoria se pierde</td>
 </tr>
 </tbody>
 </table>
 <p>Windows se queda Ctrl+Alt+Supr para sí, y algunos escritorios de Linux
-también: si te pasa, usa <strong>Máquina &gt; Ctrl+Alt+Supr (reinicia la máquina)</strong>.</p>
+también: por eso el emulador también reinicia con <strong>Ctrl+Alt+Fin</strong> (como el
+Escritorio remoto de Windows), y está <strong>Máquina &gt; Ctrl+Alt+Supr (reinicia la
+máquina)</strong>. Ctrl+Alt+Fin solo reinicia en el emulador: en la placa, que no
+tiene ese problema, llega al programa como cualquier otra tecla.</p>
 <p>El editor se explica en <a href="basic/editor.html">El editor</a>.</p>
 <p>Como Ctrl es de la máquina, todos los atajos del emulador van con <strong>Alt</strong>. La
 tecla Alt sola no abre la barra de menús.</p>
@@ -439,6 +453,96 @@ imagen, el de la máquina va al mismo sitio, y los botones y la rueda son de la
 máquina. Al salir de la imagen vuelve a ser el puntero de tu PC. Si un programa
 dibuja su propio puntero, <strong>Opciones &gt; Ocultar el puntero del PC sobre la
 imagen</strong> quita el que sobra.</p>
+<p><strong>Las coordenadas del ratón</strong>: con el puntero sobre el área de dibujo, la
+barra de estado dice a qué punto señalas, con los números que hay que teclear
+en el programa. Sirve para decidir dónde va un texto o un gráfico mientras
+pruebas un juego:</p>
+<pre><code>AT 10,5 · x,y 43,85 · PLOT 43,90
+</code></pre>
+<p>Es <strong>un solo punto, dicho de tres maneras</strong>: la primera, en caracteres, y las
+otras dos, en píxeles:</p>
+<table>
+<thead>
+<tr>
+<th>Lo que sale</th>
+<th>Unidad</th>
+<th>Orden</th>
+<th>Se cuenta desde</th>
+<th>Para</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AT 10,5</code></td>
+<td><strong>Caracteres</strong> de 8 × 8 píxeles</td>
+<td>Fila, columna</td>
+<td>Arriba a la izquierda</td>
+<td><code>PRINT AT</code>, <code>SCREEN$</code>, <code>ATTR</code></td>
+</tr>
+<tr>
+<td><code>x,y 43,85</code></td>
+<td><strong>Píxeles</strong></td>
+<td>x, y</td>
+<td>Arriba a la izquierda</td>
+<td><code>SPRITE</code>, <code>TILE</code>, <code>BOX</code>..., y los programas en C</td>
+</tr>
+<tr>
+<td><code>PLOT 43,90</code></td>
+<td><strong>Píxeles</strong></td>
+<td>x, y</td>
+<td><strong>Abajo</strong> a la izquierda</td>
+<td><code>PLOT</code>, <code>CIRCLE</code>, <code>POINT</code></td>
+</tr>
+</tbody>
+</table>
+<p>Así, con esos números:</p>
+<pre><code>10 PRINT AT 10,5; &quot;A&quot;
+20 BOX 2, 43,85, 20,10
+30 PLOT 43,90
+</code></pre>
+<p>escribe la letra en el carácter que señalas (el píxel 43,85 está en la
+columna 5, que va de la x 40 a la 47, y en la fila 10, de la y 80 a la 87),
+pone ahí la esquina de un rectángulo y pinta ese mismo píxel.</p>
+<ul>
+<li><strong>Cuidado con el orden:</strong> en <code>AT</code> va primero la <strong>fila</strong> (lo vertical) y
+  luego la columna, como en <code>PRINT AT</code>; en los píxeles, primero la <strong>x</strong> (lo
+  horizontal).</li>
+<li><strong>Cuidado con la <code>y</code>:</strong> la de <code>x,y</code> crece hacia abajo, y la de <code>PLOT</code>, hacia
+  arriba, como en el Spectrum. No se pueden cambiar una por otra. <code>PLOT</code> no
+  llega a las 16 líneas de píxeles de abajo: ahí solo salen las otras dos.</li>
+<li><strong>Los píxeles son los de ZX-V</strong>, no los de tu monitor: no cambian con el
+  tamaño de la ventana. Dependen del modo que se ve:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Caracteres (filas, columnas)</th>
+<th>Píxeles (x, y)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0 a 23, 0 a 31</td>
+<td>0 a 255, 0 a 191</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0 a 47, 0 a 63</td>
+<td>0 a 511, 0 a 383</td>
+</tr>
+</tbody>
+</table>
+<p>El editor del BASIC va en el modo 1: mira los números con tu programa en
+  marcha, no en el editor.
+- <strong>Con <code>SCROLL</code>, <code>RASTER SCROLL</code> o una página más grande que la pantalla</strong>, son
+  los del punto <strong>de la página</strong> que se ve ahí, que es donde dibujan todas esas
+  órdenes, y pueden pasar de los de la tabla. <code>MOUSE 0</code> y <code>MOUSE 1</code>, en cambio,
+  son píxeles contados desde la esquina de la pantalla.
+- En el borde no sale nada. Si un mensaje de la barra no cabe con ellas, se
+  quitan mientras se ve el mensaje.</p>
+<p>Desde la 1.1.0.</p>
 <p><strong>Los mandos</strong> funcionan en cuanto los conectas, hasta cuatro; el primero es el
 jugador 1, el segundo, el jugador 2, y así. La cruceta o el stick izquierdo son las direcciones,
 y los botones son:</p>
@@ -703,6 +807,10 @@ ratón como en <code>zxv</code>, y el emulador se maneja con estas teclas:</p>
 <td>Reset de emergencia: reinicia la máquina entera, como en <code>zxv</code> y en la versión web</td>
 </tr>
 <tr>
+<td>Ctrl+Alt+Fin</td>
+<td>Lo mismo, para cuando el sistema se queda Ctrl+Alt+Supr (como en <code>zxv</code>)</td>
+</tr>
+<tr>
 <td>Alt+Q</td>
 <td>Salir</td>
 </tr>
@@ -753,6 +861,10 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 <td>Las teclas del editor, sin clic (también se quita en su menú EDIT)</td>
 </tr>
 <tr>
+<td><code>--boot-menu</code></td>
+<td>Arranca en el <a href="basic/editor.html#el-menú-de-arranque">menú de arranque</a> (también se pone en su menú EDIT)</td>
+</tr>
+<tr>
 <td><code>--scale N</code></td>
 <td>Tamaño de la ventana, de 1 a 4 (<code>zxv</code>, <code>zxv-sdl</code>)</td>
 </tr>
@@ -778,7 +890,7 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 </tr>
 <tr>
 <td><code>--type TEXTO</code></td>
-<td>Teclea TEXTO al arrancar. <code>\n</code> o <code>{ENTER}</code> es Enter; también <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>; <code>{WAIT n}</code> espera n imágenes, <code>{RESET}</code> pulsa Ctrl+Alt+Supr, <code>{MOUSE dx,dy,botones}</code> mueve el ratón dx y dy píxeles y deja sus botones así (los de <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y <code>{JOY bits}</code> deja el mando 1 con esos botones (los de <a href="basic/reference.html#joy"><code>JOY</code></a>) hasta el siguiente <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> lo lleva a la derecha un segundo; <code>{JOYn bits}</code> hace lo mismo con el mando de <code>JOY n</code> (de 0 a 3): <code>{JOY2 16}</code></td>
+<td>Teclea TEXTO al arrancar. <code>\n</code> o <code>{ENTER}</code> es Enter; también <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>; <code>{WAIT n}</code> espera n imágenes, <code>{RESET}</code> pulsa Ctrl+Alt+Supr, <code>{MOUSE dx,dy,botones,rueda}</code> mueve el ratón dx y dy píxeles, deja sus botones así (los de <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y gira la rueda esos pasos (hacia arriba positivo; sin ellos, ninguno) y <code>{JOY bits}</code> deja el mando 1 con esos botones (los de <a href="basic/reference.html#joy"><code>JOY</code></a>) hasta el siguiente <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> lo lleva a la derecha un segundo; <code>{JOYn bits}</code> hace lo mismo con el mando de <code>JOY n</code> (de 0 a 3): <code>{JOY2 16}</code></td>
 </tr>
 <tr>
 <td><code>--paste FICHERO</code></td>
@@ -818,7 +930,7 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Escribe la versión de ZX-V (<code>ZX-V 1.0.1</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
+<td>Escribe la versión de ZX-V (<code>ZX-V 1.1.0</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1055,6 +1167,10 @@ PC...</strong> la elige, y <strong>Unidad EXT: sin servidor</strong> la suelta:<
   preguntar.</li>
 <li>Sin carpeta, <code>EXT:</code> no tiene servidor, como la placa sin nada conectado.</li>
 </ul>
+<p><strong>Las coordenadas del ratón</strong> salen abajo, junto al número de frame: <code>AT</code>, la
+fila y la columna en caracteres; <code>x,y</code>, los píxeles desde arriba, y <code>PLOT</code>, los
+píxeles desde abajo. Son las mismas que en <code>zxv</code>: están explicadas en <a href="#el-ratón-y-los-mandos">El ratón
+y los mandos</a>.</p>
 <p><strong>Instantáneas</strong>: Alt+I guarda una instantánea dentro de la página y Alt+U
 vuelve a ella; <strong>Archivo &gt; Descargar la instantánea</strong> la guarda en un fichero
 <code>.zxvs</code>, que luego puedes abrir en la versión web o en <code>zxv</code>.</p>

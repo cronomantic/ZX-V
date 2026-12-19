@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The board · ZX-V</title>
-<meta name="description" content="The ZX-V board holds the two Picos and everything they need: HDMI, USB-A for the keyboard, microSD, audio jack, USB-C power, a real-time clock with its coin…">
+<meta name="description" content="The ZX-V board holds the two Picos and everything they need: HDMI, four USB-A ports for the keyboard, mouse and gamepads (through a hub on the board)…">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ZX-V">
 <meta property="og:title" content="The board · ZX-V">
-<meta property="og:description" content="The ZX-V board holds the two Picos and everything they need: HDMI, USB-A for the keyboard, microSD, audio jack, USB-C power, a real-time clock with its coin…">
+<meta property="og:description" content="The ZX-V board holds the two Picos and everything they need: HDMI, four USB-A ports for the keyboard, mouse and gamepads (through a hub on the board)…">
 <meta property="og:url" content="https://zx-v.org/docs/en/hardware/board.html">
 <meta property="og:image" content="https://zx-v.org/img/og-en.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -93,6 +93,8 @@
 <ul>
 </ul>
 </li>
+<li><a href="board-rev1.html">Revision 1 of the board</a>
+</li>
 <li><a href="firmware.html">The firmware</a>
 </li>
 <li><a href="protoboard.html">On a protoboard</a>
@@ -103,30 +105,35 @@
 </aside>
 <main>
 <h1 id="the-board">The board</h1>
-<p>The ZX-V board holds the two Picos and everything they need: HDMI, USB-A for
-the keyboard, microSD, audio jack, USB-C power, a real-time clock with its coin
-cell, and the front controls. It is 100 × 100 mm with two layers, and it is
-designed so that JLCPCB can make it <strong>with all the small surface-mount (SMD)
-parts already soldered</strong>. When it arrives you only solder the two Picos and a
-few large through-hole parts.</p>
+<p>The ZX-V board holds the two Picos and everything they need: HDMI, four USB-A
+ports for the keyboard, mouse and gamepads (through a hub on the board),
+microSD, audio jack, USB-C power, a real-time clock with its coin cell, Wi-Fi
+and the controls. This is <strong>revision 2</strong> (v0.2): it is 120 × 100 mm with two
+layers, designed so that JLCPCB can make it <strong>with nearly everything
+assembled</strong>, and made to fit a 3D-printed case. When it arrives you only
+solder the two Picos, three LEDs and one pin header.</p>
 <blockquote>
-<p><strong>The first boards have been made and one has been tested:</strong> with the two
-Picos together it passes <code>boardtest</code>, uses the microSD card, keeps the time
-with the clock's coin cell and loads and updates through J5. If you order
-it, check everything this page asks you to check.
-The design files are in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb"><code>pcb/</code></a> (KiCad), as open hardware:
-CERN-OHL-W v2 licence. There is also a <a href="#revision-11-a-reference-design-not-built">revision 1.1</a>
-with generic parts, for any maker: designed, but not built yet.</p>
+<p><strong>Made and tested (December 2026):</strong> it passes <code>boardtest</code>; the hub works
+with a keyboard, a mouse and a gamepad at once and hot-plugged; Wi-Fi pairs
+and loads programs from the PC; the card, the clock, loading and updating
+through J5 and from the card, and the CPU Pico flashing the ULA Pico again
+all work. The case is designed, but nobody has printed one yet. The design
+files are in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb"><code>pcb/</code></a> (KiCad), as open hardware: CERN-OHL-W
+v2 licence. The earlier revisions are at the end: <a href="#revision-1">revision 1</a>,
+the first one made, and
+<a href="#revision-11-a-reference-design-not-built">revision 1.1</a>, a design with
+generic parts, not built.</p>
 </blockquote>
-<p><img alt="The top of the board, without the Picos. The front edge, with the controls,
-is at the bottom." src="../../images/hardware-board-top.png" /></p>
-<p><em>A KiCad render of the bare board, without the Picos. The front edge is at the
-bottom; some connectors are only drawn as their pads. The printed labels are
-in Spanish (see <a href="#connectors-and-controls">Connectors and controls</a>).</em></p>
+<p><img alt="The top of the board, without the Picos or the LEDs. The front edge, with
+the controls, is at the bottom." src="../../images/hardware-board-v2-top.png" /></p>
+<p><em>A KiCad render of the board without the Picos or the LEDs. The front edge is
+at the bottom; some connectors are only drawn as their pads. The printed
+labels are in English (see <a href="#connectors-and-controls">Connectors and controls</a>).</em></p>
 <h2 id="ordering-it-from-jlcpcb">Ordering it from JLCPCB<a class="ancla" href="#ordering-it-from-jlcpcb" aria-hidden="true">#</a></h2>
-<p>Everything you upload is in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication"><code>pcb/fabrication/</code></a>.
-The files are generated and checked by <code>pcb/tools/fabricate.py</code>; you do not need
-KiCad to order the board.</p>
+<p>Everything you upload is in
+<a href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v2"><code>pcb/fabrication_v2/</code></a>. The files are
+generated and checked by <code>pcb/tools/rev2/fabricate.py</code>; you do not need KiCad
+to order it.</p>
 <table>
 <thead>
 <tr>
@@ -138,12 +145,12 @@ KiCad to order the board.</p>
 <tbody>
 <tr>
 <td><code>zxv-gerber.zip</code></td>
-<td>The Gerber files: copper, solder mask, silkscreen and paste for both sides, the outline and the drill files</td>
-<td>The board ("Add gerber file")</td>
+<td>The Gerbers: copper, mask, silkscreen and paste on both sides, the outline and the drill files</td>
+<td>The PCB ("Add gerber file")</td>
 </tr>
 <tr>
 <td><code>zxv-bom.csv</code></td>
-<td>The bill of materials for assembly: 76 parts, 28 different LCSC part numbers</td>
+<td>The assembly bill of materials: 104 parts, 36 different LCSC numbers</td>
 <td>Assembly, "BOM file"</td>
 </tr>
 <tr>
@@ -158,19 +165,19 @@ KiCad to order the board.</p>
 </tr>
 </tbody>
 </table>
-<p>The names of the buttons and options below are the ones JLCPCB's website uses
-at the time of writing; they may change slightly.</p>
-<h3 id="1-the-board">1. The board<a class="ancla" href="#1-the-board" aria-hidden="true">#</a></h3>
+<p>The button and option names below are the ones on JLCPCB's website at the time
+of writing; they may change a little.</p>
+<h3 id="1-the-pcb">1. The PCB<a class="ancla" href="#1-the-pcb" aria-hidden="true">#</a></h3>
 <ol>
-<li>On jlcpcb.com, start a PCB order and upload <code>zxv-gerber.zip</code>. The website
-   reads the size from the files: it should say <strong>2 layers, 100 × 100 mm</strong>.</li>
-<li>Choose these options (leave anything else at its default):</li>
+<li>On jlcpcb.com, start a PCB order and upload <code>zxv-gerber.zip</code>. The site
+   reads the size from the files: it must say <strong>2 layers, 120 × 100 mm</strong>.</li>
+<li>Choose these options (leave the rest as they are):</li>
 </ol>
 <table>
 <thead>
 <tr>
 <th>Option</th>
-<th>Choose</th>
+<th>What to choose</th>
 </tr>
 </thead>
 <tbody>
@@ -188,11 +195,11 @@ at the time of writing; they may change slightly.</p>
 </tr>
 <tr>
 <td>Surface finish</td>
-<td>HASL, lead-free</td>
+<td><strong>LeadFree HASL</strong></td>
 </tr>
 <tr>
-<td>PCB colour</td>
-<td>Any you like</td>
+<td>PCB color</td>
+<td>Any</td>
 </tr>
 <tr>
 <td><strong>Remove order number</strong></td>
@@ -200,62 +207,55 @@ at the time of writing; they may change slightly.</p>
 </tr>
 </tbody>
 </table>
-<ol>
-<li><strong>The order number.</strong> JLCPCB prints its own order number on the
-   silkscreen. The board has a place marked for it <strong>under the CPU Pico</strong>: the
-   text <code>JLCJLCJLCJLC</code>. With <em>Specify a location</em> they print the number there,
-   where the Pico will hide it; if you leave the default, they put it wherever
-   they want, perhaps right on the front. (There is also a <code>WayWayWay</code> mark
-   under the ULA Pico, for ordering from PCBWay.)</li>
-</ol>
+<p>JLCPCB now suggests OSP as the finish: change it. The Picos and the LEDs
+   are soldered by hand later, sometimes much later, and OSP copes badly with
+   time and with a second heating. If LeadFree HASL is not offered, ENIG.
+3. <strong>The order number.</strong> JLCPCB prints its order number on the silkscreen. The
+   board marks a place for it <strong>under the CPU Pico</strong>: the text
+   <code>JLCJLCJLCJLC</code>. With <em>Specify a location</em> they print it there, where the
+   Pico will cover it. (Under the ULA Pico there is another mark, <code>WayWayWay</code>,
+   for ordering from PCBWay.)</p>
 <h3 id="2-assembly">2. Assembly<a class="ancla" href="#2-assembly" aria-hidden="true">#</a></h3>
 <ol>
 <li>Turn on <strong>PCB Assembly</strong> in the same order.</li>
-<li>Choose the <strong>Economic</strong> assembly, on the <strong>top side</strong>. Everything to be
-   assembled is SMD on the top, so the cheap option is enough. Choose how many
-   of the boards you want assembled.</li>
-<li>Upload <code>zxv-bom.csv</code> as the BOM and <code>zxv-cpl.csv</code> as the CPL (pick-and-place)
-   file.</li>
-<li>In the list of parts, check that <strong>all 28 lines are matched</strong> to a part and
-   that every part is <strong>in stock</strong>. The Picos, buttons, switch, LEDs and pin
-   headers do not appear: you solder those yourself, so they are not in the
-   files.</li>
+<li>Choose <strong>Economic</strong> assembly, on the <strong>Top side</strong>, and how many boards you
+   want assembled.</li>
+<li>Upload <code>zxv-bom.csv</code> as the BOM and <code>zxv-cpl.csv</code> as the CPL (the
+   placement file).</li>
+<li>In the parts list, check that <strong>all 36 lines have a part</strong> and that they
+   are all <strong>in stock</strong>. It has every SMD part and, soldered by hand by
+   JLCPCB, the two push buttons and the switch. The Picos, the LEDs and the
+   pin headers are not in it: you solder them yourself.</li>
 </ol>
-<p>If a part is out of stock, look for an equivalent with the same value and
-package in JLCPCB's catalogue. For example, if the eight 240 Ω resistors of
-the HDMI (C17572) were out of stock, any other 240 Ω resistor in the same
-0805 package would do.</p>
+<p>If a part is out of stock, find an equivalent in JLCPCB's catalogue, with the
+same value and package.</p>
 <h3 id="3-the-placement-preview">3. The placement preview<a class="ancla" href="#3-the-placement-preview" aria-hidden="true">#</a></h3>
 <p>JLCPCB places each part using its own footprint, which is not always rotated
-like KiCad's or centred in the same place. The CPL file already corrects the
-known differences, but <strong>look at the placement preview</strong> before you pay. Zoom
-in and check that:</p>
+like KiCad's or centred in the same place. The CPL already corrects the known
+differences, but <strong>look at the placement preview</strong> before you pay. Zoom in and
+check that:</p>
 <ul>
-<li>the pin 1 dot of <strong>U3</strong> (the clock chip, 8 pins), <strong>Q1</strong> and <strong>D4</strong> (3 pins
-  each) sits on the pin 1 mark of the board;</li>
-<li>the stripe of the diodes <strong>D1, D2 and D3</strong> is on the side of the stripe
-  printed on the board;</li>
-<li>the <strong>USB-C</strong> (J1), the <strong>microSD</strong> socket (J3) and the <strong>audio jack</strong> (J8)
-  sit squarely on their pads, as do the HDMI (J7), the USB-A (J4) and the coin
-  cell holder (BT1).</li>
+<li>the pin 1 dot of <strong>U3</strong> (the clock, 8 pins), <strong>U4</strong> (the USB hub, 28 pins),
+  <strong>Q1</strong> and <strong>D4</strong> (3 pins) and <strong>D5 to D8</strong> (the USB-A protection, 6 pins)
+  sits on the board's pin 1 mark;</li>
+<li>the stripe of diodes <strong>D1, D2 and D3</strong> is on the side of the stripe drawn on
+  the board;</li>
+<li>the <strong>USB-C</strong> (J1), the <strong>microSD</strong> socket (J3), the <strong>jack</strong> (J8) and the
+  four <strong>USB-A</strong> ports (J4, J9, J10 and J11) sit on their pads, and so do the
+  HDMI (J7) and the battery holder (BT1);</li>
+<li>the button of push buttons <strong>SW1</strong> and <strong>SW2</strong> and the lever of switch
+  <strong>SW3</strong> face their edge: SW1 and SW3 the front, SW2 the back.</li>
 </ul>
-<p>If a part looks rotated, you can usually rotate it in the preview, or ask
-JLCPCB in the order notes.</p>
+<p>If a part comes out rotated, you can usually rotate it in the preview itself,
+or ask JLCPCB in the order notes.</p>
 <h3 id="what-it-costs">What it costs<a class="ancla" href="#what-it-costs" aria-hidden="true">#</a></h3>
-<p>The parts come to roughly 5 US dollars per board (without the Picos). On top
-of that, JLCPCB charges a one-off fee <strong>per order</strong> (not per board) for each
-<em>Extended</em> part that is not a <em>preferred</em> one: here that is eight parts (the
-coin cell holder, the two fuses, the USB-C, the microSD socket, the USB-A, the
-HDMI and the audio jack), around 3 dollars each. Spread over an order of 5 boards
-that is about 5 dollars per board. These figures are estimates: the quote on
-the website has the real ones.</p>
-<h3 id="without-jlcpcbs-assembly">Without JLCPCB's assembly<a class="ancla" href="#without-jlcpcbs-assembly" aria-hidden="true">#</a></h3>
-<p>Every SMD part can also be soldered by hand: the resistors and capacitors are
-0805 (a comfortable size) with long pads, the chips have visible legs, and only
-the clock crystal is small (3.2 × 1.5 mm, two pads; easy with flux). You can
-also order a stencil with the boards and use a hot plate or an oven: all the
-SMD parts are on the top side. The same LCSC part numbers in <code>zxv-bom.csv</code> work
-from LCSC or any other shop.</p>
+<p>Besides the parts, JLCPCB charges once <strong>per order</strong> (not per board) for each
+<em>Extended</em> part that is not <em>preferred</em>: here there are fifteen (the battery
+holder, the fuses, the USB-C, the microSD, the USB-A, the HDMI, the jack, the
+hub, the crystals, the USB protection, the 220 µF capacitor, the push buttons
+and the switch), at about 3 dollars each, plus a fee for soldering the push
+buttons and the switch by hand. The real figures are in the quote on the
+website.</p>
 <h2 id="the-parts-you-solder-yourself">The parts you solder yourself<a class="ancla" href="#the-parts-you-solder-yourself" aria-hidden="true">#</a></h2>
 <table>
 <thead>
@@ -269,67 +269,53 @@ from LCSC or any other shop.</p>
 </thead>
 <tbody>
 <tr>
-<td>U1, U2</td>
-<td>Raspberry Pi Pico 2</td>
-<td>2</td>
-<td>—</td>
-<td>U1 is the CPU Pico, U2 the ULA Pico</td>
-</tr>
-<tr>
-<td>(U1, U2)</td>
-<td>Male pin header, 1 × 20, 2.54 mm</td>
-<td>4</td>
-<td>C50981</td>
-<td>Not needed if you solder the Picos by their edges, or if your Picos come with headers</td>
-</tr>
-<tr>
-<td>(U1, U2)</td>
-<td>Female pin header, 1 × 20, 2.54 mm (optional)</td>
-<td>4</td>
-<td>—</td>
-<td>Sockets, so the Picos can be removed; with the male headers on the Picos</td>
-</tr>
-<tr>
-<td>SW1, SW2</td>
-<td>Push button, 6 × 6 mm, right-angle (Omron B3F-3152)</td>
-<td>2</td>
-<td>C231320</td>
-<td>RESET and MODO (mode)</td>
-</tr>
-<tr>
-<td>SW3</td>
-<td>Slide switch, right-angle (Shou Han SK12D07VG4)</td>
+<td>U1</td>
+<td>Raspberry Pi Pico 2 <strong>W</strong></td>
 <td>1</td>
-<td>C393937</td>
-<td>Power (<code>OFF</code> / <code>ON</code>)</td>
+<td>—</td>
+<td>The CPU Pico (the one with Wi-Fi), on the right. Its footprint says <code>Pico 2 W</code></td>
+</tr>
+<tr>
+<td>U2</td>
+<td>Raspberry Pi Pico 2 (not W)</td>
+<td>1</td>
+<td>—</td>
+<td>The ULA Pico, on the left. Its footprint says <code>Pico 2 (no W)</code></td>
 </tr>
 <tr>
 <td>LED1</td>
-<td>LED, 3 mm, diffused green (Lite-On LTL-4231N)</td>
+<td>3 mm LED, green</td>
 <td>1</td>
 <td>C125082</td>
-<td>SD</td>
+<td><code>SD</code> (the card)</td>
 </tr>
 <tr>
 <td>LED2</td>
-<td>LED, 3 mm, diffused red (Lite-On LTL-4221N)</td>
+<td>3 mm LED, blue</td>
+<td>1</td>
+<td>C779435</td>
+<td><code>LINK</code> (the link between the Picos)</td>
+</tr>
+<tr>
+<td>LED3</td>
+<td>3 mm LED, red</td>
 <td>1</td>
 <td>C125081</td>
-<td>ENLACE (link)</td>
+<td><code>POWER</code></td>
 </tr>
 <tr>
 <td>J5</td>
-<td>Male pin header, 1 × 3, 2.54 mm (optional)</td>
+<td><strong>Right-angle</strong> 1 × 3 male pin header, 2.54 mm (2.5 mm body, 6 mm pins)</td>
 <td>1</td>
-<td>—</td>
-<td>UART</td>
+<td>C32713262</td>
+<td><code>UART</code>: remote loading from the PC</td>
 </tr>
 <tr>
 <td>J6</td>
-<td>Male pin header, 1 × 4, 2.54 mm (optional)</td>
+<td>1 × 4 male pin header, 2.54 mm (optional)</td>
 <td>1</td>
 <td>—</td>
-<td>I2C</td>
+<td><code>I2C</code>: the clock's bus</td>
 </tr>
 <tr>
 <td>—</td>
@@ -341,152 +327,197 @@ from LCSC or any other shop.</p>
 </tbody>
 </table>
 <h2 id="soldering">Soldering<a class="ancla" href="#soldering" aria-hidden="true">#</a></h2>
-<p>Solder the low parts at the front first, then the optional headers, and the
-Picos last.</p>
-<h3 id="the-front-controls-and-leds">The front controls and LEDs<a class="ancla" href="#the-front-controls-and-leds" aria-hidden="true">#</a></h3>
-<p>All five sit at the front edge and stick out of it, so that they can come
-through holes in the front of a case. They are right-angle parts that lie flat
-on the board.</p>
+<p>In this order: the LEDs and the headers; the checks without the Picos; the
+firmware on each Pico; the Picos, and the coin cell.</p>
+<h3 id="the-leds">The LEDs<a class="ancla" href="#the-leds" aria-hidden="true">#</a></h3>
+<p>The three lie flat on the front edge and show through the holes in the front
+of the case: <code>POWER</code> (LED3, red) on the left, next to the switch; <code>SD</code> (LED1,
+green) and <code>LINK</code> (LED2, blue) on the right, next to <code>RESET</code>.</p>
 <ul>
-<li><strong>The push buttons (SW1, SW2)</strong>: push each one fully onto the board, with its
-  body up to the edge; the button sticks out about 4 mm. The pins only fit one
-  way.</li>
-<li><strong>The slide switch (SW3)</strong>: push it fully onto the board and solder its three
-  pins and its two mounting tabs. The lever sticks out about 3.4 mm. Seen from
-  the front, the lever to the <strong>right</strong> is on and to the <strong>left</strong> is off: the
-  board says <code>OFF</code> above the left half and <code>ON</code> above the right half.</li>
-<li><strong>The LEDs (LED1 green, LED2 red)</strong>: they lie flat, pointing out of the front
-  edge. Bend both legs at a right angle so that the LED lies parallel to the
-  board, about 2 mm above it, with its tip about 1 mm past the edge. <strong>Polarity
-  matters:</strong> the cathode (the shorter leg, on the flat side of the LED's rim)
-  goes to the <strong>square pad</strong>. Do not mix them up: the green one is LED1
-  (<code>SD</code>), the red one is LED2 (<code>ENLACE</code>).</li>
+<li>Bend both legs at 90° so that the LED lies parallel to the board, <strong>2 mm
+  above it</strong>, pointing out of the edge. A 2 mm spacer under the body while you
+  solder keeps them all the same; that height makes the tip come out through
+  its hole in the case.</li>
+<li><strong>Mind the polarity:</strong> the cathode (the shorter leg, on the flat side of the
+  LED's rim) goes to the <strong>square pad</strong>.</li>
+<li>Each colour in its place: the resistors are chosen for each one.</li>
 </ul>
-<h3 id="the-optional-headers">The optional headers<a class="ancla" href="#the-optional-headers" aria-hidden="true">#</a></h3>
-<p><strong>J5</strong> (3 pins, <code>UART</code>) and <strong>J6</strong> (4 pins, <code>I2C</code>) are at the back right. You
-only need them for remote loading (J5: sending programs from the PC,
-debugging BASIC on the board and serving the <code>EXT:</code> drive; see
+<h3 id="the-headers">The headers<a class="ancla" href="#the-headers" aria-hidden="true">#</a></h3>
+<p><strong>J5</strong> (3 pins, <code>UART</code>: <code>GND</code>, <code>TX</code>, <code>RX</code>) is a right-angle male header on the
+back edge, between <code>MODE</code> and the HDMI. Solder it with the plastic body flat on
+the board and the pins pointing out, square to the edge: with the case on they
+sit inside a slot where the adapter cable's connector goes. It is for remote
+loading (sending programs from the PC, debugging BASIC on the board and
+serving the <code>EXT:</code> drive; see
 <a href="firmware.html#loading-programs-from-the-pc-j5">Loading programs from the PC</a>)
-or to watch the clock's bus with an analyser, or to connect a DS3231 clock
-module, which is used instead of the on-board one (J6; programs do not use
-I2C). Straight 2.54 mm male headers.</p>
+and for updating the firmware without a card.</p>
+<p><strong>J6</strong> (4 pins, <code>I2C</code>: <code>3V3</code>, <code>GND</code>, <code>SDA</code>, <code>SCL</code>), at the back on the left,
+is optional and stays inside the case: a straight 2.54 mm male header, with
+pin 1 on the square pad. It brings out the clock's bus, to watch it with a
+logic analyser or to connect a DS3231 clock module, which is then used
+instead of the one on the board (programs do not use the I2C bus).</p>
+<h3 id="before-the-picos">Before the Picos<a class="ancla" href="#before-the-picos" aria-hidden="true">#</a></h3>
+<p>With a multimeter, with nothing plugged in and without the Picos:</p>
+<ol>
+<li><strong>No short circuit.</strong> Measure the resistance between the outer contacts of
+   a USB-A port (1, 5 V, and 4, ground): it must not be close to 0 Ω. The four
+   USB-A ports share those 5 V.</li>
+<li><strong>The power switch.</strong> Plug a USB-C charger (3 A; 2 A at least) into <code>5 V</code>,
+   at the back on the right. With the lever of SW3 to the <strong>right</strong> (<code>ON</code>) the
+   red <code>POWER</code> LED lights up and there are about 5 V between contacts 1 and 4
+   of the USB-A ports; to the left (<code>OFF</code>), the LED goes out and there are
+   0 V.</li>
+<li><strong>What reaches each Pico.</strong> Switched on, on each Pico's footprint, between
+   pin 39 (VSYS) and pin 38 (GND), the second and third from the micro-USB end
+   on the pin 40 side: a little under 5 V (a protection diode takes a few
+   tenths of a volt).</li>
+<li>Switch off and unplug the charger.</li>
+</ol>
+<h3 id="the-firmware-before-soldering">The firmware, before soldering<a class="ancla" href="#the-firmware-before-soldering" aria-hidden="true">#</a></h3>
+<p>Each Pico has its own: <code>zxv_cpu.uf2</code> on the Pico 2 W (the CPU) and
+<code>zxv_ula_link.uf2</code> on the Pico 2 (the ULA), the same files as for revision 1
+(<a href="firmware.html#putting-the-firmware-on-a-pico">Putting the firmware on a Pico</a>).
+<strong>Put it on before soldering them, and label them:</strong> soldered flush, their
+micro-USB sits against the board and the cable does not fit. After that the
+firmware is updated from the card or through J5
+(<a href="firmware.html#updating">Updating</a>). If the ULA Pico does not answer
+during an update, the CPU Pico flashes it again through its debug (SWD)
+points, which the board wires together.</p>
 <h3 id="the-picos">The Picos<a class="ancla" href="#the-picos" aria-hidden="true">#</a></h3>
-<p>The footprint accepts the Picos three ways:</p>
+<p><strong>Orientation:</strong> the Pico's components facing up and its <strong>micro-USB towards
+the front</strong>. The <strong>ULA Pico (Pico 2) on the left</strong> and the <strong>CPU Pico (Pico 2
+W) on the right</strong>, seen from the front: the board says <code>ULA</code> and <code>CPU</code> in
+front of each, and each footprint says <code>Pico 2 (no W)</code> or <code>Pico 2 W</code>. Do not
+swap them: the Pico 2 W's antenna goes over the cut-out at the back right, and
+over copper the Wi-Fi would not work well.</p>
+<p><strong>They are soldered flush, by their castellated edges, and only from the
+top:</strong></p>
+<ol>
+<li>Put a little flux on the board's pads.</li>
+<li>Rest the Pico with each half-hole on its pad and solder two opposite
+   corners.</li>
+<li>Check that it is flat and centred. If not, reheat a corner and move it.</li>
+<li>Solder the rest: the solder runs down the half-hole and wets the pad,
+   which sticks out beyond the Pico.</li>
+<li>Check with a magnifier that there are no bridges between neighbouring
+   pins.</li>
+</ol>
+<p><strong>The debug (SWD) points</strong>, so that the CPU Pico can flash the ULA again.
+Without them everything works except that.</p>
 <ul>
-<li><strong>In sockets</strong> (recommended on a board you are still testing): solder two
-  1 × 20 female headers into the holes of the board, and two male headers to
-  the Pico (or buy it with them fitted). The Pico plugs in and comes out
-  without desoldering anything: you can swap it for another one, swap the two,
-  or measure the board without them. It sits higher, about 8.5 mm above the
-  board: check it if the board is going into a case.</li>
-<li><strong>With pin headers</strong>: the Pico's male headers soldered straight into the
-  holes of the board. The Pico sits a little above the board.</li>
-<li><strong>By their castellated edges</strong>: lay the Pico flat on the board, with each
-  half-hole on its pad, and solder along both edges. Half the joints, and the
-  lowest; the hardest to undo.</li>
+<li><strong>ULA Pico (Pico 2):</strong> its three points are at the back end, with a
+  half-hole on the edge, like the pins: solder them the same way.</li>
+<li><strong>CPU Pico (Pico 2 W):</strong> its three points are in the middle of the Pico
+  (the antenna takes the end): they are plated holes, and on the board there
+  is another hole under each one. Feed solder from the top into the Pico's
+  hole until it runs down the board's and shows underneath. The middle one is
+  ground and needs more heat. <strong>Do not solder anything from underneath.</strong></li>
 </ul>
-<p><strong>To keep them straight</strong>, use the board as a jig: put the headers in their
-holes (for sockets, the female ones with the male ones plugged in), rest the
-Pico on top and solder the four corners on the Pico first. Check that the Pico
-sits flat, solder the rest, and then, with the Pico still in place so nothing
-tilts, the headers under the board, also corners first. Do it with nothing
-plugged in, and look for bridges between neighbouring pins with a magnifier.</p>
-<p><strong>Orientation:</strong> the Pico's components face up and its <strong>micro-USB connector
-points to the front edge</strong> (towards the USB-A and the buttons). The <strong>ULA Pico
-goes on the left</strong> and the <strong>CPU Pico on the right</strong>, as seen from the front;
-the board says <code>ULA</code> and <code>CPU</code> in front of each one.</p>
-<p>Both Picos are identical until they have firmware. <strong>If you solder them
-directly</strong> (with pin headers or by their edges), <strong>put the firmware on them
-first</strong> and label them, CPU or ULA (<a href="firmware.html#putting-the-firmware-on-a-pico">Putting the firmware on a Pico</a>):
-that way you know each one starts and takes its firmware before it becomes
-hard to remove, and you don't have to flash it later with the board powered.
-In sockets it doesn't matter: you take them out and flash them whenever you
-like. Once soldered you can still do it: the micro-USB and the BOOTSEL button
-stay accessible.</p>
+<p><strong>In sockets or with pin headers</strong> it also works, except the SWD rescue (the
+points under the Picos do not reach the board), and the case needs the tall
+lid (<a href="#the-case">The case</a>).</p>
 <h3 id="the-coin-cell">The coin cell<a class="ancla" href="#the-coin-cell" aria-hidden="true">#</a></h3>
-<p>Slide a CR2032 into the holder (<code>CR2032</code>, on the right-hand side) with its
-<strong><code>+</code> side (the flat side with the writing) facing up</strong>, as marked by the <code>+</code>
-on the board. Without it the machine works, but forgets the time, the language
-and the keyboard layout when switched off.</p>
-<h3 id="a-capacitor-on-the-usb-a-port-recommended">A capacitor on the USB-A port (recommended)<a class="ancla" href="#a-capacitor-on-the-usb-a-port-recommended" aria-hidden="true">#</a></h3>
-<p>With a hub that has no power of its own, plugging or unplugging something that
-draws a lot of current (an Xbox controller, or the whole hub with what is on
-it) can make the board's voltage dip for an instant and restart the whole
-machine. An electrolytic capacitor on the USB-A port prevents it; it has been
-tested on the board with a 220 µF one:</p>
-<ul>
-<li><strong>Which:</strong> an electrolytic of 100 to 220 µF, rated 10 V or more.</li>
-<li><strong>Where:</strong> on the top side, behind <code>J4</code> (the USB-A), soldered to the tails
-  of its pins 1 (VBUS) and 4 (GND), which are 7 mm apart. Looking at the port
-  from the front, pin 1 is the left one: the <strong>+</strong> leg goes there; pin 4, on
-  the right, takes the <strong>−</strong> leg. The data pins (2 and 3) sit close between
-  them: keep the solder off them.</li>
-<li><strong>Carefully:</strong> right behind the pads are the protection diodes <code>D5</code> and
-  <code>D6</code>: cover them with insulating tape and rest the capacitor on top. Nothing
-  on the underside of the board (it has to sit flat) and nothing on the Picos.</li>
-</ul>
-<p><a href="#revision-11-a-reference-design-not-built">Revision 1.1</a> already has it on
-the board.</p>
+<p>Put a CR2032 in the holder (BT1, on the left) with the <strong><code>+</code> side (the flat
+one, with the lettering) facing up</strong>, as the board's <code>+</code> shows. The machine
+works without it, but when switched off it forgets the time, the language and
+the keyboard layout.</p>
 <h2 id="assembly-checklist">Assembly checklist<a class="ancla" href="#assembly-checklist" aria-hidden="true">#</a></h2>
 <ul>
-<li>[ ] The assembled board has no visible solder bridges, especially on the
-      HDMI and USB-C connectors.</li>
-<li>[ ] SW1 (<code>RESET</code>) and SW2 (<code>MODO</code>) pushed fully down and soldered.</li>
-<li>[ ] SW3 (<code>OFF</code> / <code>ON</code>) soldered, with its mounting tabs.</li>
-<li>[ ] LED1 green at <code>SD</code>, LED2 red at <code>ENLACE</code>, cathode on the square pad.</li>
-<li>[ ] Optional: J5 and J6.</li>
-<li>[ ] Each Pico flashed with its firmware: <code>zxv_cpu.uf2</code> on the CPU Pico,
-      <code>zxv_ula_link.uf2</code> on the ULA Pico.</li>
-<li>[ ] ULA Pico on the left, CPU Pico on the right, micro-USB to the front.</li>
-<li>[ ] All 80 pins of the Picos soldered (40 each), or the Picos in sockets
-      with all 80 socket pins soldered.</li>
-<li>[ ] CR2032 in place, <code>+</code> up.</li>
+<li>[ ] No visible solder bridges on the assembled board, above all on the HDMI,
+      the USB-C and the hub (U4).</li>
+<li>[ ] LED3 red on <code>POWER</code>, LED1 green on <code>SD</code> and LED2 blue on <code>LINK</code>, 2 mm
+      above the board, with the cathode on the square pad.</li>
+<li>[ ] J5, right-angle, with the pins towards the back edge; J6 if you want
+      it.</li>
+<li>[ ] Without the Picos: no short on the USB-A ports, and the <code>POWER</code> LED and
+      the 5 V with <code>ON</code>.</li>
+<li>[ ] Each Pico with its firmware: <code>zxv_cpu.uf2</code> on the Pico 2 W and
+      <code>zxv_ula_link.uf2</code> on the Pico 2.</li>
+<li>[ ] The Pico 2 (ULA) on the left and the Pico 2 W (CPU) on the right, with
+      the micro-USB towards the front, flat.</li>
+<li>[ ] The 80 Pico pins soldered, with no bridges, and nothing underneath.</li>
+<li>[ ] The six SWD points: the three on the ULA's edge and the three holes of
+      the CPU, with solder showing underneath.</li>
+<li>[ ] The CR2032 in, with <code>+</code> facing up.</li>
 </ul>
 <h2 id="the-first-power-on">The first power-on<a class="ancla" href="#the-first-power-on" aria-hidden="true">#</a></h2>
-<p>Do the first checks <strong>before soldering the Picos</strong>, with a multimeter.</p>
 <ol>
-<li><strong>No short circuit.</strong> With nothing plugged in, measure the resistance
-   between the two outer contacts of the USB-A port (5 V and ground). It must
-   not be close to 0 Ω.</li>
-<li><strong>The power switch.</strong> Plug in the USB-C charger and measure the voltage
-   between those same two contacts of the USB-A port: about 5 V with the lever
-   to the right (<code>ON</code>), 0 V with it to the left (<code>OFF</code>). You can also measure,
-   on each Pico footprint, between pin 39 (VSYS) and pin 38 (GND), the second
-   and third pins from the micro-USB end on the pin 40 side: a little less than
-   5 V when on (a protection diode drops a few tenths of a volt). Unplug the
-   charger.</li>
-<li><strong>Solder the Picos</strong>, insert a microSD card, and connect the HDMI screen and
-   a USB keyboard.</li>
-<li><strong>Switch on.</strong> The red <code>ENLACE</code> LED blinks once (mode 0), and then stays
-   lit while the ULA Pico receives images from the CPU Pico. The screen shows
-   the BASIC.</li>
-<li><strong>Try it:</strong> <code>PRINT 6*7</code>, then <code>CAT</code> (the green <code>SD</code> LED flashes while it
-   reads the card), then <code>BEEP 1,0</code> for sound.</li>
-<li><strong>The board test:</strong> <code>LOAD "ROM:boardtest"</code> checks, one by one, what a program
-   can see: the screen (by its HPD), the clock, the SD card, the keyboard, the
-   gamepads, the mouse and the sound (keys 1, 2 and 3: beeper, AY left and
-   right). Press MODE to see the video line change, and Esc to go back. Press
-   <strong>P</strong> for the palettes: the ROM's usual colours and the same ones set by
-   hand, line by line, with no stripes showing; a grey ramp; a fire ramp that
-   cycles; and the border, which changes every second (black, black, orange
-   and purple) while nothing else does. Space stops the ramp, and the
-   "Palettes CRC" must read <code>95AF97D6</code>, the same as in the emulator and as on
-   the diagnostic page (Ctrl+Alt+F12), in the ULA's line: the palettes reach
-   the ULA intact. P again goes back to the test.</li>
-<li><strong>The settings, in the clock:</strong> the test's "Key click" line says whether
-   the editor's keys click. Go back to BASIC with Esc, change it in the EDIT
-   menu (Tab, "Key click off"), press RESET and load the test again: the
-   line must have changed. RESET restarts the firmware, which reads it back
-   from the clock (Ctrl+Alt+Del works too, as it restarts it as well). If it
-   goes back to "on", the clock does not keep it (or there is no clock).</li>
+<li>Insert a microSD card and connect the HDMI display and a USB keyboard.</li>
+<li><strong>Switch on.</strong> The red <code>POWER</code> LED lights up. The blue <code>LINK</code> LED blinks
+   once (mode 0) and then stays on while the ULA Pico receives frames from the
+   CPU Pico. BASIC appears on the screen.</li>
+<li><strong>Try it:</strong> <code>PRINT 6*7</code>, then <code>CAT</code> (the green <code>SD</code> LED lights while it
+   reads the card) and <code>BEEP 1,0</code> for the sound.</li>
+<li><strong>The board test:</strong> <code>LOAD "ROM:boardtest"</code> checks, one by one, what a
+   program sees: the display, the clock, the card, the keyboard, the gamepads,
+   the mouse and the sound (keys 1, 2 and 3). Press <code>MODE</code> to see the video
+   line change and Esc to go back. With <strong>P</strong>, the palettes
+   (<a href="board-rev1.html#the-first-power-on">revision 1's page</a> says what to look
+   for).</li>
+<li><strong>The hub:</strong> plug a device into each of the four USB-A ports, and then all
+   of them at once. Plugging and unplugging a gamepad with the machine running
+   does not reset it.</li>
+<li><strong>Wi-Fi:</strong> in <strong>EDIT &gt; Wi-Fi</strong>, choose your network and pair the PC
+   (<a href="firmware.html#loading-programs-over-wi-fi-pico-2-w">Loading programs over Wi-Fi</a>).</li>
 </ol>
-<p>The Picos can still be connected to a computer by their micro-USB while the
-board is powered: the protection diodes keep the two supplies apart. <strong>Not
-while it is switched off</strong>: a single Pico would feed the other one through the
-link pins. If something does not work, see
-<a href="firmware.html#if-there-is-no-picture-or-no-sound">What to check</a>.</p>
+<p>If something does not work, see <a href="firmware.html#if-there-is-no-picture-or-no-sound">What to check</a>.</p>
+<h2 id="the-case">The case<a class="ancla" href="#the-case" aria-hidden="true">#</a></h2>
+<p>A 3D-printed case, 125 × 105 mm, in two parts: the base, which the board rests
+on, and the lid, which meet at the level of the board's top face. The lid
+rises in a wedge towards the back. There are two lids for the same base; pick
+the one for your Picos:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>For</th>
+<th>Case height</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zxv-caja-base</code></td>
+<td>All</td>
+<td>The base, 6.6 mm</td>
+</tr>
+<tr>
+<td><code>zxv-caja-tapa</code></td>
+<td>Picos soldered flush</td>
+<td>From 16.9 mm at the front to 21.9 at the back</td>
+</tr>
+<tr>
+<td><code>zxv-caja-tapa-zocalo</code></td>
+<td>Picos in sockets or on pin headers</td>
+<td>From 20.8 mm at the front to 25.8 at the back</td>
+</tr>
+</tbody>
+</table>
+<p>They are in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v2/caja"><code>pcb/fabrication_v2/caja/</code></a>,
+in STEP and STL, with some PNG views of how it looks.</p>
+<ul>
+<li><strong>Printing:</strong> with JLC3DP's design rules for a part that size (2 mm walls
+  and 0.5 mm clearance around the board), which suit any printing service and
+  resin, nylon or filament.</li>
+<li><strong>Closing it:</strong> four M3 × 10 screws from underneath, through the base and
+  the board's corner holes, threading into the lid (into a 2.5 mm pilot hole:
+  a plastic or self-tapping screw).</li>
+<li><strong>The connectors reach the case's outer face:</strong> the board was designed for
+  it. The USB-C does not: its hole is the size of the plug's body, 13 × 7 mm.
+  If your cable's plug is thicker, change <code>TAPON_USBC</code> at the top of
+  <a href="https://github.com/cronomantic/ZX-V/blob/main/pcb/tools/rev2/caja.py"><code>pcb/tools/rev2/caja.py</code></a> and generate the
+  case again (the recipe is in the script).</li>
+<li><strong>The <code>UART</code> header (J5)</strong> sits inside a slot in the back face: the adapter
+  cable plugs in without opening the case.</li>
+<li><strong>The microSD</strong> sits a little inside the right side, with a rounded recess
+  to reach it with a finger. The push buttons and the switch stick out; the
+  LEDs show through their holes.</li>
+</ul>
+<blockquote>
+<p><strong>Not printed yet.</strong> The sizes come from the board model, the datasheets
+and an assembled board, and the model checks that the case touches no part,
+but a printed one has not been tried.</p>
+</blockquote>
 <h2 id="connectors-and-controls">Connectors and controls<a class="ancla" href="#connectors-and-controls" aria-hidden="true">#</a></h2>
-<p>The labels printed on the board are in Spanish.</p>
 <table>
 <thead>
 <tr>
@@ -499,98 +530,110 @@ link pins. If something does not work, see
 <tbody>
 <tr>
 <td><code>5 V</code></td>
-<td>Back, left</td>
+<td>Back, right</td>
 <td>J1, USB-C</td>
-<td>Power: any 5 V USB-C charger of 2 A. Power only, no data</td>
-</tr>
-<tr>
-<td><code>HDMI</code></td>
-<td>Back, behind the ULA</td>
-<td>J7</td>
-<td>The screen: picture, and sound in the HDMI mode</td>
+<td>Power: a 5 V, 3 A USB-C charger (2 A at least). Power only, no data</td>
 </tr>
 <tr>
 <td><code>AUDIO</code></td>
 <td>Back, behind the CPU</td>
 <td>J8, 3.5 mm jack</td>
-<td>Stereo line-level sound, always on</td>
+<td>Stereo sound, at line level, always</td>
+</tr>
+<tr>
+<td><code>HDMI</code></td>
+<td>Back, behind the ULA</td>
+<td>J7</td>
+<td>The display: the picture, and the sound in HDMI mode</td>
+</tr>
+<tr>
+<td><code>UART</code> <code>GND</code> <code>TX</code> <code>RX</code></td>
+<td>Back, between the HDMI and <code>MODE</code></td>
+<td>J5</td>
+<td>Remote loading: programs from the PC with <code>zxv-link</code> and a 3.3 V USB-serial adapter (<a href="firmware.html#loading-programs-from-the-pc-j5">how</a>). <code>TX</code> is the Pico's output</td>
+</tr>
+<tr>
+<td><code>MODE</code></td>
+<td>Back, left</td>
+<td>SW2</td>
+<td>A short press changes the video mode; held for a second, it shows or hides the diagnostics page; held at power-on, safe mode</td>
+</tr>
+<tr>
+<td><code>I2C</code> <code>3V3</code> <code>GND</code> <code>SDA</code> <code>SCL</code></td>
+<td>Back, left, inside the case</td>
+<td>J6 (optional)</td>
+<td>The clock's I2C bus, at 3.3 V: to watch it with a logic analyser or for a DS3231 clock module. Programs do not use I2C</td>
 </tr>
 <tr>
 <td><code>OFF</code> <code>ON</code></td>
-<td>Front, far left</td>
+<td>Front, left corner</td>
 <td>SW3</td>
-<td>Power switch: lever to the right is on, to the left is off</td>
+<td>Power: lever to the right, on; to the left, off</td>
 </tr>
 <tr>
-<td><code>MODO</code></td>
+<td><code>POWER</code></td>
 <td>Front, left</td>
-<td>SW2</td>
-<td><strong>Mode</strong>: a short press switches video mode; held for a second, it shows or hides the diagnostic page; held at power-on, the safe mode</td>
+<td>LED3, red</td>
+<td>On while the board has power</td>
 </tr>
 <tr>
 <td><code>USB</code></td>
-<td>Front, centre</td>
-<td>J4, USB-A</td>
-<td>Keyboard, mouse, gamepads (several through a hub). Protected by a 500 mA fuse</td>
-</tr>
-<tr>
-<td><code>RESET</code></td>
-<td>Front, right</td>
-<td>SW1</td>
-<td>Restarts both Picos, like switching off and on</td>
+<td>Front, centre (two), and one on each side</td>
+<td>J4, J9, J10, J11, USB-A</td>
+<td>Keyboard, mouse and gamepads, through the board's hub (and more with another hub). With a shared 2 A fuse</td>
 </tr>
 <tr>
 <td><code>SD</code></td>
 <td>Front, right</td>
 <td>LED1, green</td>
-<td>Lit while the machine uses the SD card or the clock</td>
+<td>On while the machine uses the card or the clock</td>
 </tr>
 <tr>
-<td><code>ENLACE</code></td>
-<td>Front, far right</td>
-<td>LED2, red</td>
-<td><strong>Link</strong>: at start-up it blinks the mode number plus one; then it is lit while images arrive from the CPU Pico, blinks if some arrive with errors, and is off if none arrive</td>
+<td><code>LINK</code></td>
+<td>Front, right</td>
+<td>LED2, blue</td>
+<td>At start-up it blinks the mode number plus one; then on while frames arrive from the CPU Pico, blinking if some arrive with errors, and off if none arrive</td>
+</tr>
+<tr>
+<td><code>RESET</code></td>
+<td>Front, right corner</td>
+<td>SW1</td>
+<td>Resets both Picos, like switching off and on</td>
 </tr>
 <tr>
 <td><code>microSD</code></td>
 <td>Right side</td>
 <td>J3</td>
-<td>The SD card (push to insert, push again to release)</td>
+<td>The SD card (push to insert and push again to eject)</td>
 </tr>
 <tr>
-<td><code>CR2032</code> <code>+</code></td>
-<td>Right side</td>
+<td><code>+</code></td>
+<td>Left side, inside</td>
 <td>BT1</td>
-<td>The clock's coin cell, <code>+</code> up</td>
+<td>The clock's coin cell, <code>+</code> facing up</td>
 </tr>
 <tr>
-<td><code>UART</code> <code>GND</code> <code>TX</code> <code>RX</code></td>
-<td>Back, right</td>
-<td>J5 (not fitted)</td>
-<td>Remote loading: programs from the PC with <code>zxv-link</code> and a 3.3 V USB-serial adapter (<a href="firmware.html#loading-programs-from-the-pc-j5">how</a>). <code>TX</code> is the Pico's output</td>
-</tr>
-<tr>
-<td><code>I2C</code> <code>3V3</code> <code>GND</code> <code>SDA</code> <code>SCL</code></td>
-<td>Back, right</td>
-<td>J6 (not fitted)</td>
-<td>The clock's I2C bus, 3.3 V: to watch it with an analyser, or for a DS3231 clock module, which is used instead of the on-board one. Programs do not use I2C</td>
-</tr>
-<tr>
-<td><code>ULA</code> <em>vídeo y sonido</em></td>
-<td>Centre left</td>
+<td><code>ULA</code> <em>video &amp; sound</em></td>
+<td>Centre, left</td>
 <td>U2</td>
-<td>The ULA Pico ("video and sound")</td>
+<td>The ULA Pico (Pico 2)</td>
 </tr>
 <tr>
-<td><code>CPU</code> <em>BASIC y programas</em></td>
-<td>Centre right</td>
+<td><code>CPU</code> <em>BASIC &amp; programs</em></td>
+<td>Centre, right</td>
 <td>U1</td>
-<td>The CPU Pico ("BASIC and programs")</td>
+<td>The CPU Pico (Pico 2 W)</td>
 </tr>
 </tbody>
 </table>
-<p>To start in the safe video mode on this board, hold <code>MODO</code> down while you
-switch on, or while you press and release <code>RESET</code>.</p>
+<p>To start in safe video mode, hold <code>MODE</code> while you switch on, or while you
+press and release <code>RESET</code>.</p>
+<h2 id="revision-1">Revision 1<a class="ancla" href="#revision-1" aria-hidden="true">#</a></h2>
+<p>The first board that was made (v0.1), tested in November 2026: 100 × 100 mm,
+two Pico 2 boards, a single USB-A port, no Wi-Fi, no power LED and no SWD
+rescue; the controls and the LEDs at the front, and the Picos can be soldered
+or go in sockets. It has its own 3D-printed case. How to order, assemble and
+switch it on is on its own page: <a href="board-rev1.html">Revision 1 of the board</a>.</p>
 <h2 id="revision-11-a-reference-design-not-built">Revision 1.1: a reference design, not built<a class="ancla" href="#revision-11-a-reference-design-not-built" aria-hidden="true">#</a></h2>
 <blockquote>
 <p><strong>Nobody has made or tested this board yet.</strong> Revision 1.1 is a design
@@ -599,8 +642,9 @@ assembled or switched on. If you build it, you are the first: check
 everything before you order.</p>
 </blockquote>
 <p>Revision 1.1 is the basic model, for anyone who wants to make ZX-V <strong>with
-generic parts and any PCB maker</strong>. It is the board on this page (100 × 100 mm,
-two layers, the same circuits and the same firmware) with these changes:</p>
+generic parts and any PCB maker</strong>. It is <a href="board-rev1.html">revision 1</a> (100 ×
+100 mm, two layers, the same circuits and the same firmware), without revision
+2's hub, with these changes:</p>
 <ul>
 <li><strong>Better USB power:</strong> a 2 A resettable fuse and a USBLC6-2SC6 ESD protection
   chip on the USB-A port, and more capacitance on its 5 V (220 µF + 22 µF).</li>
@@ -648,7 +692,7 @@ two layers, the same circuits and the same firmware) with these changes:</p>
 </tr>
 </tbody>
 </table>
-<nav class="pasos"><a class="anterior" href="index.html"><small>Previous</small>← Build the hardware</a><a class="siguiente" href="firmware.html"><small>Next</small>The firmware →</a></nav>
+<nav class="pasos"><a class="anterior" href="index.html"><small>Previous</small>← Build the hardware</a><a class="siguiente" href="board-rev1.html"><small>Next</small>Revision 1 of the board →</a></nav>
 <footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
 </main>
 </div>

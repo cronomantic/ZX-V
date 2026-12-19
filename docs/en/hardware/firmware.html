@@ -91,6 +91,8 @@
 </li>
 <li><a href="board.html">The board</a>
 </li>
+<li><a href="board-rev1.html">Revision 1 of the board</a>
+</li>
 <li><a href="firmware.html" class="aqui">The firmware</a>
 <ul>
 </ul>
@@ -160,8 +162,11 @@ card), and on the CPU Pico the <code>ROM:</code> drive.</p>
   look identical.
   Remember: the <strong>ULA Pico goes on the left</strong> and the <strong>CPU Pico on the right</strong>,
   seen from the front.</li>
-<li><strong>Once on the board.</strong> The micro-USB connector and the BOOTSEL button are
-  still reachable. Plug the Pico into the computer <strong>with the board switched
+<li><strong>Once on the board.</strong> On <a href="board.html">revision 2</a>, soldered flush, the
+  micro-USB sits against the board and the cable does not fit: put the
+  firmware on before and, after that, update from the card or through J5. On
+  <a href="board-rev1.html">revision 1</a>, or with the Picos in sockets, the micro-USB
+  connector and the BOOTSEL button are still reachable. Plug the Pico into the computer <strong>with the board switched
   on</strong>: the board's diodes keep the two supplies apart. With the board off, a
   single Pico on USB would feed the other one through the link pins, and the
   RESET they share could hold it in reset.</li>
@@ -458,7 +463,8 @@ from the card. What travels is signed, not encrypted: on your network,
 what you send can be read.</p>
 <h2 id="if-there-is-no-picture-or-no-sound">If there is no picture or no sound<a class="ancla" href="#if-there-is-no-picture-or-no-sound" aria-hidden="true">#</a></h2>
 <h3 id="no-picture">No picture<a class="ancla" href="#no-picture" aria-hidden="true">#</a></h3>
-<p>Look at the <strong>link LED</strong> (<code>ENLACE</code> on the board, red; <code>LINK</code> on 1.1, blue)
+<p>Look at the <strong>link LED</strong> (<code>LINK</code> on revisions 2 and 1.1, blue; <code>ENLACE</code> on
+revision 1, red)
 when you switch on.</p>
 <ul>
 <li><strong>It never blinks.</strong> The ULA Pico is not running its firmware: check that it
@@ -478,7 +484,7 @@ when you switch on.</p>
 </ul>
 <p>The number of blinks at start-up is the video mode plus one (once for mode 0,
 twice for mode 1).</p>
-<p><strong>The safe mode.</strong> Hold <strong>MODE</strong> down (<code>MODO</code> on the board) while switching on:
+<p><strong>The safe mode.</strong> Hold <strong>MODE</strong> down (<code>MODO</code> on revision 1) while switching on:
 the ULA starts in DVI, which every screen should accept. This lasts only until
 the next restart. To keep a mode, press MODE briefly with the machine running:
 each short press switches between HDMI and DVI, saves it and restarts the ULA.
@@ -578,7 +584,7 @@ micro-USB follow it too, once the link is working.</p>
 </table>
 <p>The rest (<code>zxv_linktx</code>, <code>zxv_bench</code>, <code>zxv_bench_ram</code>, <code>zxv_isatest</code>) are for
 the firmware's developers. Remember to put the right firmware back afterwards.</p>
-<nav class="pasos"><a class="anterior" href="board.html"><small>Previous</small>← The board</a><a class="siguiente" href="protoboard.html"><small>Next</small>On a protoboard →</a></nav>
+<nav class="pasos"><a class="anterior" href="board-rev1.html"><small>Previous</small>← Revision 1 of the board</a><a class="siguiente" href="protoboard.html"><small>Next</small>On a protoboard →</a></nav>
 <footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
 </main>
 </div>

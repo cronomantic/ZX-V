@@ -93,6 +93,8 @@
 </li>
 <li><a href="../hardware/board.html">La placa</a>
 </li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
 <li><a href="../hardware/firmware.html">El firmware</a>
 </li>
 <li><a href="../hardware/protoboard.html">En una protoboard</a>
@@ -189,6 +191,14 @@ una partida) va a la tarjeta, <code>SD:</code>, que se guarda en el navegador.</
 <tr>
 <td><code>--lang auto\|es\|en</code></td>
 <td>El idioma de la máquina y de la página; <code>auto</code> (por defecto), el del navegador. Un enlace puede elegirlo con <code>?lang=es</code> o <code>?lang=en</code> al final de la dirección</td>
+</tr>
+<tr>
+<td><code>--start-en FICHERO</code></td>
+<td>Para un juego con una versión en cada lengua: el programa que arranca cuando la página está en inglés (uno de los ficheros del juego, por su nombre). En español arranca el primero. Las dos versiones van en el mismo disco <code>ROM:</code> y comparten la tarjeta</td>
+</tr>
+<tr>
+<td><code>--title-en TEXTO</code></td>
+<td>Su nombre cuando la página está en inglés (en la portada y en la pestaña)</td>
 </tr>
 <tr>
 <td><code>--border 0\|1\|2</code></td>
@@ -327,9 +337,10 @@ navegador (<code>KeyboardEvent.code</code>: <code>KeyA</code>…<code>KeyZ</code
 </code></pre>
 <pre><code class="language-sh">python3 sdk/tools/mkweb.py web --config game.json --zip minijuego.zip
 </code></pre>
-<p>Los campos son los de las opciones: <code>start</code> (el programa), <code>files</code> (lo que
-necesita), <code>kit</code>, <code>kit_url</code>, <code>title</code>, <code>id</code>, <code>lang</code>, <code>border</code>, <code>fit</code> y
-<code>touch</code>. Las rutas (<code>start</code>, <code>files</code>, <code>kit</code> y un <code>touch</code> en un fichero) son
+<p>Los campos son los de las opciones: <code>start</code> (el programa), <code>start_en</code>,
+<code>files</code> (lo que necesita), <code>kit</code>, <code>kit_url</code>, <code>title</code>, <code>title_en</code>, <code>id</code>,
+<code>lang</code>, <code>border</code>, <code>fit</code> y <code>touch</code>. Las rutas (<code>start</code>, <code>start_en</code>, <code>files</code>,
+<code>kit</code> y un <code>touch</code> en un fichero) son
 relativas al propio <code>game.json</code>; <code>kit_url</code> no, que es una dirección vista
 desde la página. Lo que se diga en la línea de órdenes manda sobre lo del
 fichero.</p>

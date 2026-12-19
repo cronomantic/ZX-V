@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Construir el hardware · ZX-V</title>
-<meta name="description" content="ZX-V no es solo un emulador: puedes construir la máquina de verdad y enchufarla a la tele. Está hecha con dos placas Raspberry Pi Pico 2, unos cuantos…">
+<meta name="description" content="ZX-V no es solo un emulador: puedes construir la máquina de verdad y enchufarla a la tele. Está hecha con dos placas Raspberry Pi Pico 2 (en la placa, la de…">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ZX-V">
 <meta property="og:title" content="Construir el hardware · ZX-V">
-<meta property="og:description" content="ZX-V no es solo un emulador: puedes construir la máquina de verdad y enchufarla a la tele. Está hecha con dos placas Raspberry Pi Pico 2, unos cuantos…">
+<meta property="og:description" content="ZX-V no es solo un emulador: puedes construir la máquina de verdad y enchufarla a la tele. Está hecha con dos placas Raspberry Pi Pico 2 (en la placa, la de…">
 <meta property="og:url" content="https://zx-v.org/docs/es/hardware/">
 <meta property="og:image" content="https://zx-v.org/img/og-es.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -93,6 +93,8 @@
 </li>
 <li><a href="board.html">La placa</a>
 </li>
+<li><a href="board-rev1.html">La revisión 1 de la placa</a>
+</li>
 <li><a href="firmware.html">El firmware</a>
 </li>
 <li><a href="protoboard.html">En una protoboard</a>
@@ -104,45 +106,49 @@
 <main>
 <h1 id="construir-el-hardware">Construir el hardware</h1>
 <p>ZX-V no es solo un emulador: puedes construir la máquina de verdad y
-enchufarla a la tele. Está hecha con dos placas <strong>Raspberry Pi Pico 2</strong>, unos
-cuantos conectores y unas decenas de piezas pequeñas. No hace falta programar
+enchufarla a la tele. Está hecha con dos placas <strong>Raspberry Pi Pico 2</strong> (en la
+placa, la de la CPU es una Pico 2 W, con Wi-Fi), unos cuantos conectores y unas decenas de piezas pequeñas. No hace falta programar
 nada: el software de las dos Pico viene listo para copiarlo en ellas.</p>
 <blockquote>
-<p><strong>Estado.</strong> <strong>La primera placa funciona</strong>, con las dos Pico juntas:
-arranca en el BASIC en una pantalla HDMI, y el programa <code>boardtest</code> pasa la
-imagen y las paletas, el sonido, el teclado USB, los mandos, el ratón, el
-botón MODO y el reloj (con su pila, guarda la hora apagada), y la tarjeta
-microSD lee, guarda y actualiza el firmware. Por la tira J5 también
-funcionan la carga de programas desde el PC, la unidad <code>EXT:</code> y la
-actualización del firmware sin tarjeta. En una protoboard nadie ha
-montado todavía la máquina. Si la montas ahora, serás de los primeros: lee
-con calma <a href="board.html">La placa</a>.</p>
+<p><strong>Estado.</strong> <strong>Las placas funcionan</strong>, con las dos Pico juntas: arrancan en
+el BASIC en una pantalla HDMI, y el programa <code>boardtest</code> pasa la imagen y
+las paletas, el sonido, el teclado USB, los mandos, el ratón, el botón del
+modo y el reloj (con su pila, guarda la hora apagada), y la tarjeta microSD
+lee, guarda y actualiza el firmware. Por la tira J5 también funcionan la
+carga de programas desde el PC, la unidad <code>EXT:</code> y la actualización del
+firmware sin tarjeta. La revisión 2 de la placa, la recomendada, añade el
+Wi-Fi y un hub con cuatro USB-A, también probados. En una protoboard nadie
+ha montado todavía la máquina. Si la montas ahora, serás de los primeros:
+lee con calma <a href="board.html">La placa</a>.</p>
 </blockquote>
 <h2 id="qué-necesitas">Qué necesitas<a class="ancla" href="#qué-necesitas" aria-hidden="true">#</a></h2>
 <ul>
 <li><strong>Dos Raspberry Pi Pico 2.</strong> Tienen que ser Pico <strong>2</strong> (con el chip
-  RP2350): la Raspberry Pi Pico original no puede con el firmware.</li>
+  RP2350): la Raspberry Pi Pico original no puede con el firmware. Para la
+  placa, una <strong>Pico 2 W</strong> (la CPU, con Wi-Fi) y una <strong>Pico 2</strong> (la ULA).</li>
 <li><strong>La placa</strong>, pedida a JLCPCB ya montada, y las pocas piezas que sueldas tú
   (<a href="board.html">La placa</a>). O, en su lugar, una protoboard y las piezas de
   <a href="protoboard.html">En una protoboard</a>.</li>
 <li><strong>El firmware</strong>: dos ficheros <code>.uf2</code>, uno para cada Pico
   (<a href="firmware.html">El firmware</a>).</li>
 <li><strong>Una pantalla con entrada HDMI</strong> (una tele o un monitor) y un cable HDMI.</li>
-<li><strong>Un teclado USB.</strong> Si quieres, también un ratón USB, hasta cuatro mandos USB
-  y un hub USB para enchufarlo todo.</li>
+<li><strong>Un teclado USB.</strong> Si quieres, también un ratón USB y hasta cuatro mandos
+  USB: la placa tiene cuatro puertos USB-A (con más aparatos, un hub).</li>
 <li><strong>Una tarjeta microSD</strong>, para guardar tus programas y cargar otros.</li>
-<li><strong>Un cargador de móvil USB-C</strong> de 5 V que dé 2 A, con su cable.</li>
+<li><strong>Un cargador de móvil USB-C</strong> de 5 V que dé 3 A (2 A como mínimo), con su
+  cable.</li>
 <li>Si quieres, <strong>unos altavoces con amplificador</strong> para la salida de audio, y
   <strong>una pila de botón CR2032</strong> para que el reloj no pierda la fecha y la hora.</li>
 <li>Si quieres, <strong>un adaptador USB-serie de 3,3 V</strong> para la tira J5 de la
   placa: con él mandas programas desde el PC y los ejecutas sin sacar la
   tarjeta, depuras el BASIC en la placa y sirves una carpeta del PC como la
   unidad <code>EXT:</code> (<a href="firmware.html#cargar-programas-desde-el-pc-j5">Cargar programas desde el PC</a>).</li>
-<li>Si quieres, <strong>una Pico 2 W</strong> en lugar de la Pico 2 de la CPU: con ella todo
-  eso va también por Wi-Fi, sin cables, con el mismo firmware (<a href="firmware.html#cargar-programas-por-wi-fi-pico-2-w">Cargar
-  programas por Wi-Fi</a>).</li>
+<li>Con la Pico 2 W de la CPU, todo eso va también por <strong>Wi-Fi</strong>, sin cables,
+  con el mismo firmware (<a href="firmware.html#cargar-programas-por-wi-fi-pico-2-w">Cargar programas por
+  Wi-Fi</a>).</li>
 <li>Soldador, estaño, y un ordenador con un cable micro-USB para cargar el
   firmware en las Pico.</li>
+<li>Si quieres, <strong>la caja</strong>, impresa en 3D (<a href="board.html#la-caja">La caja</a>).</li>
 </ul>
 <h2 id="dos-maneras-de-montarla">Dos maneras de montarla<a class="ancla" href="#dos-maneras-de-montarla" aria-hidden="true">#</a></h2>
 <table>
@@ -156,22 +162,22 @@ con calma <a href="board.html">La placa</a>.</p>
 <tbody>
 <tr>
 <td>Qué es</td>
-<td>Una placa de 100 × 100 mm con todo</td>
+<td>Una placa de 120 × 100 mm con todo, pensada para una caja impresa en 3D</td>
 <td>Las dos Pico y unos módulos, cableados a mano</td>
 </tr>
 <tr>
 <td>Qué se suelda</td>
-<td>Solo las dos Pico, dos pulsadores, un interruptor, dos LED y, si quieres, la tira J5 para la carga remota: todo de agujero pasante (la pila va a presión en su portapilas)</td>
+<td>Solo las dos Pico, tres LED y la tira J5 para la carga remota (la pila va a presión en su portapilas)</td>
 <td>Muchos cables; el HDMI y el enlace entre las Pico piden cables cortos y ordenados</td>
 </tr>
 <tr>
 <td>Conectores</td>
-<td>HDMI, USB-A, microSD, jack de audio, USB-C para la corriente y reloj</td>
+<td>HDMI, cuatro USB-A con un hub, microSD, jack de audio, USB-C para la corriente, reloj y Wi-Fi</td>
 <td>Placas de conexión (<em>breakouts</em>) y módulos</td>
 </tr>
 <tr>
 <td>Estado</td>
-<td><strong>Funciona</strong>: la primera placa pasa <code>boardtest</code>, usa la tarjeta microSD, guarda la hora con la pila y carga y se actualiza por J5</td>
+<td><strong>Funciona</strong>: pasa <code>boardtest</code>, usa la tarjeta microSD, guarda la hora con la pila, carga y se actualiza por J5 y por Wi-Fi, y el hub va con varios aparatos a la vez</td>
 <td>Cada Pico probada por separado; el cableado de las dos juntas en una protoboard, <strong>todavía no</strong> (juntas funcionan en la placa)</td>
 </tr>
 <tr>
@@ -185,7 +191,7 @@ con calma <a href="board.html">La placa</a>.</p>
 <h2 id="qué-hace-cada-pico">Qué hace cada Pico<a class="ancla" href="#qué-hace-cada-pico" aria-hidden="true">#</a></h2>
 <p>Las dos Pico se reparten el trabajo como los chips del Spectrum original. La
 <strong>Pico CPU</strong> es el ordenador en sí: ejecuta el BASIC y tus programas, y se
-ocupa del teclado, el ratón y los mandos (por el puerto USB-A), de la tarjeta
+ocupa del teclado, el ratón y los mandos (por los puertos USB-A), de la tarjeta
 SD y del reloj. La <strong>Pico ULA</strong> hace la imagen y el sonido: recibe de la Pico
 CPU cada imagen terminada, la manda a la pantalla por HDMI, y saca el sonido
 por el HDMI y por el jack de audio. Además lleva el pulsador del modo de vídeo
@@ -221,7 +227,8 @@ aceptar, y la Pico ULA tiene dos modos de salida:</p>
 </tbody>
 </table>
 <ul>
-<li><strong>Una pulsación corta del pulsador MODO</strong> pasa al otro modo. La Pico ULA se
+<li><strong>Una pulsación corta del pulsador del modo</strong> (<code>MODE</code>; <code>MODO</code> en la
+  revisión 1) pasa al otro modo. La Pico ULA se
   reinicia con él (el BASIC sigue a lo suyo) y lo recuerda al apagar.</li>
 <li><strong>Apretado un segundo</strong>, enseña o quita la página de diagnóstico (ver
   <a href="firmware.html#la-página-de-diagnóstico">El firmware</a>).</li>
@@ -236,8 +243,9 @@ estéreo de 3,5 mm</strong> (rotulado <code>AUDIO</code>). El jack da nivel de l
 altavoces con amplificador, un amplificador o la entrada de audio de la tele.
 Unos auriculares necesitan un amplificador.</p>
 <h3 id="teclado-ratón-y-mandos">Teclado, ratón y mandos<a class="ancla" href="#teclado-ratón-y-mandos" aria-hidden="true">#</a></h3>
-<p>Van al puerto <strong>USB-A</strong> de delante. Para más de uno, usa un hub USB (mejor si
-tiene alimentación propia). ZX-V entiende los teclados y ratones USB normales
+<p>Van a cualquiera de los cuatro puertos <strong>USB-A</strong> de la placa (dos delante y
+uno en cada lado; la revisión 1 tiene uno, delante). Para más aparatos, un hub
+USB (mejor si tiene alimentación propia). ZX-V entiende los teclados y ratones USB normales
 y la mayoría de los mandos.</p>
 <ul>
 <li><strong>Ctrl+Alt+F1</strong>, <strong>F2</strong> y <strong>F3</strong> eligen la distribución del teclado:
@@ -268,8 +276,8 @@ va dentro del firmware de la Pico CPU.</p>
 <h3 id="la-corriente">La corriente<a class="ancla" href="#la-corriente" aria-hidden="true">#</a></h3>
 <p>Enchufa un cargador USB-C al conector <strong>5 V</strong> de detrás, y pasa el interruptor
 (delante, a la izquierda) a la derecha, a <code>ON</code>; a la izquierda es <code>OFF</code>. Con un
-cargador de 2 A sobra: la máquina entera gasta menos de 1 A, con los aparatos
-USB. El USB-C solo lleva corriente, no datos.</p>
+cargador de 3 A sobra, y con uno de 2 A basta: la máquina entera gasta menos
+de 1 A con unos pocos aparatos USB, y el Wi-Fi tiene picos al transmitir. El USB-C solo lleva corriente, no datos.</p>
 <h3 id="el-reloj-y-el-idioma">El reloj y el idioma<a class="ancla" href="#el-reloj-y-el-idioma" aria-hidden="true">#</a></h3>
 <p>La placa tiene un reloj con una pila CR2032. Con la máquina apagada conserva la
 fecha y la hora (con ellas se fechan los ficheros que guardas), el idioma de la
@@ -281,10 +289,12 @@ por ejemplo <code>CLOCK 2026,10,20,18,30</code> (año, mes, día, hora y minutos
 la pila puesta, se recuerda.</p>
 <h2 id="en-esta-sección">En esta sección<a class="ancla" href="#en-esta-sección" aria-hidden="true">#</a></h2>
 <ul>
-<li><strong><a href="board.html">La placa</a></strong>: cómo pedirla montada a JLCPCB, las piezas que
-  sueldas tú, una lista de comprobación, el primer encendido y qué es cada
-  conector y cada mando; y la revisión 1.1, con piezas genéricas para
-  cualquier fabricante (diseñada, sin fabricar todavía).</li>
+<li><strong><a href="board.html">La placa</a></strong>: la revisión 2, cómo pedirla montada a JLCPCB,
+  las piezas que sueldas tú, una lista de comprobación, el primer encendido,
+  la caja y qué es cada conector y cada mando; y la revisión 1.1, con piezas
+  genéricas para cualquier fabricante (diseñada, sin fabricar todavía).</li>
+<li><strong><a href="board-rev1.html">La revisión 1 de la placa</a></strong>: la primera que se fabricó,
+  con un solo USB-A y sin Wi-Fi.</li>
 <li><strong><a href="firmware.html">El firmware</a></strong>: dónde están los <code>.uf2</code>, cómo se cargan en
   cada Pico, cómo se actualizan, cómo compilarlos y qué mirar si no hay imagen
   o no hay sonido.</li>
