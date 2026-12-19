@@ -162,7 +162,10 @@ footer {
     font-size: 12px;
     min-height: 22px;
 }
-#aviso { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* En una línea siempre: si el pie creciera, la imagen cambiaría de tamaño
+ * justo al pasar el ratón por ella (las coordenadas). */
+#estado, #aviso { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#estado { font-variant-numeric: tabular-nums; }
 
 dialog {
     background: var(--barra);

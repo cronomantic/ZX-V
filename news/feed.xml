@@ -7,6 +7,35 @@
   <description>New versions of ZX-V, a 32-bit hobby computer inspired by the ZX Spectrum, and news about it.</description>
   <language>en</language>
   <item>
+    <title>ZX-V 1.1.0: ZX-V 1.1.0 brings revision 2 of the board, with Wi-Fi and four USB ports, and can start up in a menu like the one of the Spectrum 128, with a loader to pick and run programs with just a gamepad. It also brings a library of compressed texts for adventures, a tools kit to program in C on Windows, Alice in English and 3D-printable cases for the boards</title>
+    <link>https://zx-v.org/news/#v1.1.0</link>
+    <guid isPermaLink="true">https://zx-v.org/news/#v1.1.0</guid>
+    <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Revision 2 of the board&lt;/strong&gt;: the CPU is a Pico 2 W, so Wi-Fi comes as standard, and a USB hub on the board gives four USB-A ports, two at the front and one on each side. It has a power LED, and the CPU Pico can flash the ULA Pico again if an update leaves it without working firmware. JLCPCB assembles everything but the two Picos, three LEDs and a pin header, and it is made for a 3D-printed case, with one lid for soldered Picos and a taller one for Picos in sockets. We have made and tested it; the case has not been printed yet. Everything is in &lt;a href="https://zx-v.org/docs/en/hardware/board.html"&gt;the board guide&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The start-up menu&lt;/strong&gt;: Loader, ZX-V BASIC, Options, Diagnostics and About, handled with a gamepad or with the arrow keys, Enter and Esc. It is off by default: turn it on in the EDIT menu with &lt;strong&gt;Start with the menu&lt;/strong&gt;, and the machine remembers it. Typing any letter closes it and starts that line in the editor.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The Loader&lt;/strong&gt;: browses the card, the ROM disk and &lt;code&gt;EXT:&lt;/code&gt;, and runs &lt;code&gt;.zxv&lt;/code&gt;, &lt;code&gt;.zvb&lt;/code&gt;, &lt;code&gt;.bas&lt;/code&gt;, &lt;code&gt;.tap&lt;/code&gt; and &lt;code&gt;.tzx&lt;/code&gt; programs. When a program ends you are back in the Loader, on the same file, so you can go from one game to another without a keyboard.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Compressed texts for C programs&lt;/strong&gt; (&lt;code&gt;zxv_texts.h&lt;/code&gt; and &lt;code&gt;textpack.py&lt;/code&gt;): for text and graphic adventures and role-playing games. One file per language, gaps for names and numbers, coloured styles, and lines and pages cut for the ROM font or one of your own. The texts can be loaded whole or read from the program's file as they are needed. 63 KB of Spanish text takes 27 KB. Gone Silent already uses it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A tools kit for Windows&lt;/strong&gt;: a zip with the RISC-V compiler and its C library, &lt;code&gt;make&lt;/code&gt; and Python. Unzip it, put its &lt;code&gt;bin&lt;/code&gt; folder in the &lt;code&gt;PATH&lt;/code&gt; and build all the SDK examples, without installing MSYS2. It has &lt;a href="https://github.com/cronomantic/ZX-V/releases/tag/toolchain-1"&gt;its own download page&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Alice Through the Looking-Glass&lt;/strong&gt;: the text adventure by José Luis Cebrián, now also in English (&lt;code&gt;alice.bas&lt;/code&gt;), with his permission. The web starts the one in the language of the page. Both have a new loading screen.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A case for revision 1 of the board&lt;/strong&gt;: to print in 3D, with one lid for soldered Picos and a taller one for Picos in sockets, in STEP and STL. We have checked it against the model of the board, but nobody has printed one yet.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The mouse coordinates in the emulator&lt;/strong&gt;: while you try a program, the app and the web version show where the pointer is, with the numbers to type: &lt;code&gt;AT 10,5 · x,y 43,85 · PLOT 43,90&lt;/code&gt;. That is the row and the column in characters, the pixel from the top and the same pixel from the bottom, as &lt;code&gt;PLOT&lt;/code&gt; counts it. It was the idea of a user.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ctrl+Alt+End&lt;/strong&gt; also resets the machine in the emulator, because Windows keeps Ctrl+Alt+Del for itself.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Games for the web in two languages&lt;/strong&gt;: &lt;code&gt;mkweb.py&lt;/code&gt; has &lt;code&gt;--start-en&lt;/code&gt; and &lt;code&gt;--title-en&lt;/code&gt;, to start another program when the page is in English.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Defects fixed:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The mouse pointer in the emulator&lt;/strong&gt;: after leaving the picture and coming back, the pointer of the program could end up away from the one of the PC.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The mouse wheel in the emulator&lt;/strong&gt;: with a high-resolution wheel or a touchpad it did nothing in the Windows and Linux app, and it turned too much in the web version.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;View &amp;gt; Size in the emulator&lt;/strong&gt;: sizes that do not fit on the screen seemed to do nothing. Now they are greyed out and say why, and the window shrinks if you take it to a smaller screen.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Alice in Spanish&lt;/strong&gt;: the fall through the air had no sound, and the rest of the game went on at the speed of the Spectrum.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;USB with a hub and Wi-Fi&lt;/strong&gt;: with a Pico 2 W as the CPU and a USB hub (as on revision 2 of the board), saving the network or a paired PC restarted the USB a second time, and the report said a hub had fallen.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Flashing the ULA Pico again&lt;/strong&gt; (revision 2 of the board): during an update through J5 it stopped halfway, and an interrupted one could leave the ULA with no working copy. Now it writes both copies, one after the other, and if something fails the ULA starts again from the other one.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Together with it, &lt;strong&gt;ZX Basic v1.19.0-zxv.11&lt;/strong&gt; comes out, with &lt;code&gt;zxvtexts.bas&lt;/code&gt;: the same compressed texts, from BASIC.&lt;/p&gt;
+&lt;p&gt;Programs for 1.0 work as they are. On the board, the start-up menu needs the firmware of this version.&lt;/p&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 1.0.1: ZX-V 1.0.1 fixes two defects in the BASIC editor found by its first users: you could not add a line or type a command from the middle of the listing, and Ctrl+End froze the machine with a long program</title>
     <link>https://zx-v.org/news/#v1.0.1</link>
     <guid isPermaLink="true">https://zx-v.org/news/#v1.0.1</guid>

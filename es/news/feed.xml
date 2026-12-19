@@ -7,6 +7,35 @@
   <description>Las versiones nuevas de ZX-V, un ordenador de 32 bits para aficionados inspirado en el ZX Spectrum, y sus noticias.</description>
   <language>es</language>
   <item>
+    <title>ZX-V 1.1.0: ZX-V 1.1.0 trae la revisión 2 de la placa, con Wi-Fi y cuatro puertos USB, y puede arrancar en un menú como el del Spectrum 128, con un cargador para elegir y lanzar programas solo con el mando. Trae también una biblioteca de textos comprimidos para aventuras, un kit de herramientas para programar en C en Windows, Alicia en inglés y cajas para imprimir en 3D para las placas</title>
+    <link>https://zx-v.org/es/news/#v1.1.0</link>
+    <guid isPermaLink="true">https://zx-v.org/es/news/#v1.1.0</guid>
+    <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;La revisión 2 de la placa&lt;/strong&gt;: la CPU es una Pico 2 W, así que el Wi-Fi viene de serie, y un hub USB en la placa da cuatro puertos USB-A, dos delante y uno en cada lado. Tiene un LED de encendido, y la Pico CPU puede volver a grabar a la Pico ULA si una actualización la deja sin un firmware que funcione. JLCPCB la monta entera salvo las dos Pico, tres LED y una tira de pines, y está pensada para una caja impresa en 3D, con una tapa para las Pico soldadas y otra más alta para las Pico en zócalos. La hemos fabricado y probado; la caja todavía no se ha impreso. Todo está en &lt;a href="https://zx-v.org/docs/es/hardware/board.html"&gt;la guía de la placa&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;El menú de arranque&lt;/strong&gt;: Cargador, ZX-V BASIC, Opciones, Diagnóstico y Acerca de, con un mando o con los cursores, Enter y Esc. De serie no sale: se enciende en el menú EDIT, con &lt;strong&gt;Arrancar con el menú&lt;/strong&gt;, y la máquina lo recuerda. Al teclear una letra se cierra y empieza esa línea en el editor.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;El Cargador&lt;/strong&gt;: recorre la tarjeta, el disco ROM y &lt;code&gt;EXT:&lt;/code&gt;, y lanza programas &lt;code&gt;.zxv&lt;/code&gt;, &lt;code&gt;.zvb&lt;/code&gt;, &lt;code&gt;.bas&lt;/code&gt;, &lt;code&gt;.tap&lt;/code&gt; y &lt;code&gt;.tzx&lt;/code&gt;. Al acabar un programa se vuelve al Cargador, en el mismo fichero, así que se pasa de un juego a otro sin teclado.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Textos comprimidos para programas en C&lt;/strong&gt; (&lt;code&gt;zxv_texts.h&lt;/code&gt; y &lt;code&gt;textpack.py&lt;/code&gt;): para aventuras de texto y gráficas y juegos de rol. Un fichero por idioma, huecos para nombres y números, estilos con color, y líneas y páginas partidas para la fuente de la ROM o una tuya. Los textos se cargan enteros o se leen del fichero del programa según hacen falta. 63 KB de texto en español ocupan 27 KB. Gone Silent ya la usa.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Un kit de herramientas para Windows&lt;/strong&gt;: un zip con el compilador de RISC-V y su biblioteca de C, &lt;code&gt;make&lt;/code&gt; y Python. Se descomprime, se pone su carpeta &lt;code&gt;bin&lt;/code&gt; en el &lt;code&gt;PATH&lt;/code&gt; y se compilan todos los ejemplos del SDK, sin instalar MSYS2. Tiene &lt;a href="https://github.com/cronomantic/ZX-V/releases/tag/toolchain-1"&gt;su propia página de descarga&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Alicia a través del espejo&lt;/strong&gt;: la aventura de texto de José Luis Cebrián, ahora también en inglés (&lt;code&gt;alice.bas&lt;/code&gt;), con su permiso. La web arranca la del idioma de la página. Las dos estrenan pantalla de carga.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Una caja para la revisión 1 de la placa&lt;/strong&gt;: para imprimir en 3D, con una tapa para las Pico soldadas y otra más alta para las Pico en zócalos, en STEP y STL. La hemos comprobado con el modelo de la placa, pero nadie ha impreso una todavía.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Las coordenadas del ratón en el emulador&lt;/strong&gt;: mientras pruebas un programa, la aplicación y la versión web enseñan a qué punto señalas, con los números que hay que teclear: &lt;code&gt;AT 10,5 · x,y 43,85 · PLOT 43,90&lt;/code&gt;. Son la fila y la columna en caracteres, el píxel desde arriba y el mismo píxel desde abajo, como lo cuenta &lt;code&gt;PLOT&lt;/code&gt;. Fue idea de un usuario.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ctrl+Alt+Fin&lt;/strong&gt; también reinicia la máquina en el emulador, porque Windows se queda Ctrl+Alt+Supr.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Juegos para la web en dos idiomas&lt;/strong&gt;: &lt;code&gt;mkweb.py&lt;/code&gt; tiene &lt;code&gt;--start-en&lt;/code&gt; y &lt;code&gt;--title-en&lt;/code&gt;, para arrancar otro programa cuando la página está en inglés.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Defectos corregidos:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;El puntero del ratón en el emulador&lt;/strong&gt;: al salir de la imagen y volver a entrar, el puntero del programa podía quedar desplazado respecto al del PC.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;La rueda del ratón en el emulador&lt;/strong&gt;: con una rueda de alta resolución o un panel táctil, no hacía nada en la aplicación de Windows y Linux, y giraba de más en la versión web.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ver &amp;gt; Tamaño en el emulador&lt;/strong&gt;: los tamaños que no caben en la pantalla parecían no hacer nada. Ahora salen en gris y dicen por qué, y la ventana se achica si la llevas a una pantalla más pequeña.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Alicia en español&lt;/strong&gt;: la caída por el aire no sonaba, y el resto de la partida seguía a la velocidad del Spectrum.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;El USB con un hub y el Wi-Fi&lt;/strong&gt;: con una Pico 2 W como CPU y un hub USB (como en la revisión 2 de la placa), guardar la red o un PC emparejado reiniciaba el USB una segunda vez, y el informe decía que se había caído un hub.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Volver a grabar la Pico ULA&lt;/strong&gt; (revisión 2 de la placa): en una actualización por J5 se paraba a medias, y una cortada podía dejar la ULA sin ninguna copia que funcionara. Ahora escribe las dos copias, una detrás de otra, y si algo falla la ULA vuelve a arrancar con la otra.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Con ella sale &lt;strong&gt;ZX Basic v1.19.0-zxv.11&lt;/strong&gt;, con &lt;code&gt;zxvtexts.bas&lt;/code&gt;: los mismos textos comprimidos, desde BASIC.&lt;/p&gt;
+&lt;p&gt;Los programas de la 1.0 funcionan tal cual. En la placa, el menú de arranque necesita el firmware de esta versión.&lt;/p&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 1.0.1: ZX-V 1.0.1 corrige dos defectos del editor del BASIC que encontraron sus primeros usuarios: no se podía añadir una línea ni teclear una orden desde la mitad del listado, y Ctrl+Fin dejaba la máquina parada con un programa largo</title>
     <link>https://zx-v.org/es/news/#v1.0.1</link>
     <guid isPermaLink="true">https://zx-v.org/es/news/#v1.0.1</guid>

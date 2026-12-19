@@ -57,6 +57,7 @@
       <a href="docs/en/">Docs</a>
     </nav>
     <div class="lang" role="group" aria-label="Language"><b>EN</b><span>·</span><a href="es/" hreflang="es" lang="es">ES</a></div>
+    <a class="btn small" href="https://t.me/zxvcomputer">Telegram</a>
     <a class="btn small" href="https://github.com/cronomantic/ZX-V">GitHub</a>
   </div>
 </header>
@@ -150,7 +151,7 @@
       <figure class="game "><a href="play/umbra/?lang=en" target="_blank" rel="noopener"><img src="img/game-umbra.png" width="640" height="480" data-clip="img/clip-umbra.webp" alt="A stone corridor in 3D, with the map and the oil of the lamp at the bottom" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Umbra</b><span class="desc">A 3D maze in the dark</span></span></a></figure>
       <figure class="game "><a href="play/street/?lang=en" target="_blank" rel="noopener"><img src="img/game-street.png" width="640" height="480" data-clip="img/clip-street.webp" alt="A fighter on a city street, in front of a row of shops" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Street Justice</b><span class="desc">Brawling through the neighbourhood</span></span></a></figure>
       <figure class="game "><a href="play/mine/?lang=en" target="_blank" rel="noopener"><img src="img/game-mine.png" width="640" height="480" data-clip="img/clip-mine.webp" alt="A cave of red earth with boulders and diamonds" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>The Mine</b><span class="desc">Dig for diamonds under falling boulders</span></span></a></figure>
-      <figure class="game big"><a href="play/alicia/?lang=en" target="_blank" rel="noopener"><img src="img/game-alicia.png" width="640" height="480" data-clip="img/clip-alicia.webp" alt="A garden of smiling flowers drawn above the text of an adventure: where you are, the exits and what you see" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang basic">BASIC</span><b>Alicia a través del espejo</b><span class="desc">By José Luis Cebrián: a text adventure through the looking-glass, in Spanish</span></span></a></figure>
+      <figure class="game big"><a href="play/alicia/?lang=en" target="_blank" rel="noopener"><img src="img/game-alicia.png" width="640" height="480" data-clip="img/clip-alicia.webp" alt="A garden of smiling flowers drawn above the text of an adventure: where you are, the exits and what you see" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang basic">BASIC</span><b>Alice Through the Looking-Glass</b><span class="desc">By José Luis Cebrián: a text adventure through the looking-glass</span></span></a></figure>
       <figure class="game big"><a href="play/petitsoccer/?lang=en" target="_blank" rel="noopener"><img src="img/game-petitsoccer.png" width="640" height="480" data-clip="img/clip-petitsoccer.webp" alt="A goal on a green pitch: GOAL! over the players, and the net behind them" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang zxb">ZX BASIC</span><b>Petit Soccer</b><span class="desc">Seven-a-side football, against the machine or a friend</span></span></a></figure>
       <figure class="game "><a href="play/estela/?lang=en" target="_blank" rel="noopener"><img src="img/game-estela.png" width="640" height="480" data-clip="img/clip-estela.webp" alt="A small spaceship facing a big round boss in space" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>Estela</b><span class="desc">A three-level space shooter</span></span></a></figure>
       <figure class="game "><a href="play/keep/?lang=en" target="_blank" rel="noopener"><img src="img/game-keep.png" width="640" height="480" data-clip="img/clip-keep.webp" alt="A dungeon room of blue bricks seen from above, with the hero and some enemies" loading="lazy"><span class="play"><span aria-hidden="true">▶</span> Play</span><span class="cap"><span class="lang c">C</span><b>The Keep</b><span class="desc">A four-floor dungeon adventure</span></span></a></figure>
@@ -223,9 +224,9 @@
   <div class="hw">
     <div>
       <div class="board">
-        <span class="badge">REVISION 1.1</span>
-        <img src="img/board-v11.jpg" width="1200" height="984" loading="lazy"
-             alt="Revision 1.1 of the ZX-V board, rendered in 3D: the two Pico 2 in the middle, USB-C, HDMI and audio at the back, the USB-A, the power switch and the LEDs at the front">
+        <span class="badge">REVISION 2</span>
+        <img src="img/board-v2.jpg" width="1200" height="960" loading="lazy"
+             alt="Revision 2 of the ZX-V board, rendered in 3D: a Pico 2 and a Pico 2 W in the middle, USB-C, audio, HDMI and the UART header at the back, two USB-A ports, the power switch and the LEDs at the front, and one USB-A port on each side">
       </div>
       <div class="gallery">
         <div class="board">
@@ -240,8 +241,8 @@
         </div>
         <div class="board">
           <span class="badge">THE CASE</span>
-          <img src="img/case-v11.jpg" width="800" height="800" loading="lazy"
-               alt="The 3D-printed case for revision 1.1, opened: the lid with the ZX-V logo lifted above the base, with the board inside">
+          <img src="img/case-v2.jpg" width="800" height="800" loading="lazy"
+               alt="The 3D-printed case for revision 2, opened: the lid with the ZX-V logo lifted above the base, with the board inside">
         </div>
       </div>
     </div>
@@ -251,21 +252,21 @@
         <h2>Two Picos: a CPU and a “ULA”.</h2>
         <p>One Raspberry Pi Pico 2 runs the RISC-V CPU and BASIC; the other draws the
           picture and makes the sound, like the Spectrum's ULA.</p>
-        <p style="margin-top:12px">The board is open hardware (CERN-OHL-W v2) and you can make it yourself: revision 1.1 uses
-          generic parts you can solder by hand and works with any board maker. <a href="docs/en/hardware/board.html#revision-11-a-reference-design-not-built">The board guide</a>.</p>
+        <p style="margin-top:12px">The board is open hardware (CERN-OHL-W v2) and you can make it yourself: revision 2 has
+          Wi-Fi and four USB ports, and comes from JLCPCB with nearly every part on. <a href="docs/en/hardware/board.html">The board guide</a>.</p>
       </div>
-      <p class="warn"><b>Revision 1.1 hasn't been made yet.</b> It is a design that passes every check, but nobody has
-        built one so far. The one that works today, the one in the photos, is revision 1: its files are in the
-        repository too.</p>
+      <p class="warn"><b>The case hasn't been printed yet.</b> It is checked against the board model and an assembled
+        board, but nobody has printed one so far. The photos show revision 1, the first board; its files are in the
+        repository too, and so is revision 1.1, a design with generic parts for any maker.</p>
       <table class="specs">
         <tr><th>CPU</th><td>Hazard3 RISC-V (RV32IMAC) at 144 MHz</td></tr>
         <tr><th>Memory</th><td>240 KB for your programs, plus video RAM</td></tr>
         <tr><th>Video</th><td>HDMI / DVI, 640×480 at 60 Hz · 256×192 with border, or 512×384</td></tr>
         <tr><th>Sound</th><td>2 × AY-3-8912, 12 sample channels (96 KB, 8-bit or ADPCM) + beeper, stereo over HDMI</td></tr>
         <tr><th>Storage</th><td>microSD (FAT, FAT32 or exFAT) · ROM drive with examples · a folder on the PC as the <code>EXT:</code> drive</td></tr>
-        <tr><th>Input</th><td>USB keyboard and mouse, up to four gamepads (generic, PlayStation and wired Xbox); up to six devices through a hub</td></tr>
+        <tr><th>Input</th><td>USB keyboard and mouse, up to four gamepads (generic, PlayStation and wired Xbox); four USB-A ports through the board's hub, up to six devices</td></tr>
         <tr><th>Clock</th><td>Real-time clock, kept by a coin cell</td></tr>
-        <tr><th>Link</th><td>A UART, or Wi-Fi with a Pico 2 W as the CPU, to send programs from the PC and serve the <code>EXT:</code> drive</td></tr>
+        <tr><th>Link</th><td>A UART and Wi-Fi (the CPU is a Pico 2 W), to send programs from the PC and serve the <code>EXT:</code> drive</td></tr>
       </table>
     </div>
   </div>
@@ -273,13 +274,13 @@
     <h3>Make your own</h3>
     <p>Everything is in <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb">the repository</a>: the KiCad project, the files to make it and the case.</p>
     <ol class="steps">
-      <li style="--c: var(--green)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d700" d="M1 2h9v1H1zM1 8h9v1H1zM1 3h1v5H1zM9 3h1v5H9zM3 4h2v1H3zM6 4h2v1H6zM3 6h1v1H3zM5 6h3v1H5z"/></svg><span class="n">1</span><h4>Order the board</h4><p>Send the Gerber files to any maker: 100 × 100 mm and two layers, the cheapest size almost everywhere.</p></li>
-      <li style="--c: var(--yellow)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#d7d700" d="M8 1h2v1H8zM7 2h2v1H7zM6 3h2v1H6zM5 4h2v1H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2zM1 9h2v1H1z"/></svg><span class="n">2</span><h4>Solder the parts</h4><p>Every part can be soldered by hand (0805, SOT-23, SOIC) and has two sources. Or order it with the parts on: the lists work with any assembler.</p></li>
-      <li style="--c: var(--cyan)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d7d7" d="M5 1h1v3H5zM3 4h5v1H3zM4 5h3v1H4zM5 6h1v1H5zM2 8h7v1H2zM3 9h1v1H3zM5 9h1v1H5zM7 9h1v1H7z"/></svg><span class="n">3</span><h4>Load the firmware</h4><p>One <code>.uf2</code> file on each Pico, from the PC. Later updates go from the microSD card or from the PC through J5.</p></li>
+      <li style="--c: var(--green)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d700" d="M1 2h9v1H1zM1 8h9v1H1zM1 3h1v5H1zM9 3h1v5H9zM3 4h2v1H3zM6 4h2v1H6zM3 6h1v1H3zM5 6h3v1H5z"/></svg><span class="n">1</span><h4>Order the board</h4><p>Upload the files to JLCPCB: 120 × 100 mm and two layers, with the parts already on.</p></li>
+      <li style="--c: var(--yellow)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#d7d700" d="M8 1h2v1H8zM7 2h2v1H7zM6 3h2v1H6zM5 4h2v1H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2zM1 9h2v1H1z"/></svg><span class="n">2</span><h4>Solder the rest</h4><p>Only the two Picos, three LEDs and a pin header. Then, if you like, print the case: four M3 screws close it.</p></li>
+      <li style="--c: var(--cyan)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d7d7" d="M5 1h1v3H5zM3 4h5v1H3zM4 5h3v1H4zM5 6h1v1H5zM2 8h7v1H2zM3 9h1v1H3zM5 9h1v1H5zM7 9h1v1H7z"/></svg><span class="n">3</span><h4>Load the firmware</h4><p>One <code>.uf2</code> file on each Pico, from the PC, before soldering them. Later updates go from the microSD card or from the PC through J5.</p></li>
     </ol>
     <div class="chips">
-        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v1.1">The files to make it</a>
-        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v1.1/caja">The 3D-printed case (four M3 screws)</a>
+        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v2">The files to make it</a>
+        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v2/caja">The 3D-printed case (four M3 screws)</a>
         <a class="chip" href="docs/en/hardware/board.html">The board guide</a>
     </div>
   </div>
@@ -290,7 +291,7 @@
 <section id="download">
   <div class="wrap">
     <div class="sec-head">
-      <div class="eyebrow">Download · <span data-version>v1.0.1</span></div>
+      <div class="eyebrow">Download · <span data-version>v1.1.0</span></div>
       <h2>Get the emulator.</h2>
       <p>Free, with the ROM, the examples and the documentation included.</p>
     </div>
@@ -334,8 +335,8 @@
       <div class="thank" style="--c: var(--magenta)">
         <div class="tag">Alicia</div>
         <h3>José Luis Cebrián</h3>
-        <p>Wrote and drew Alicia a través del espejo, a text adventure in Sinclair BASIC for the Spectrum 128K, and let us bring it to ZX-V's BASIC. It is on the ROM disk, in Spanish like the original.</p>
-        <div class="links"><a href="play/alicia/?lang=en">Play Alicia</a><a href="https://www.ancientbytes.com/alicia/">Alicia on his website</a><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/alicia">The port and the original</a></div>
+        <p>Wrote and drew Alicia a través del espejo, a text adventure in Sinclair BASIC for the Spectrum 128K, and let us bring it to ZX-V's BASIC. It is on the ROM disk, in Spanish and in English, with his own translation.</p>
+        <div class="links"><a href="play/alicia/?lang=en">Play Alice</a><a href="https://www.ancientbytes.com/alicia/">Alicia on his website</a><a href="https://github.com/cronomantic/ZX-V/tree/main/examples/basic/alicia">The port and the original</a></div>
       </div>
       <!-- /juegos.py -->
     </div>
@@ -359,7 +360,7 @@
     </div>
     <div><h4>Use it</h4><ul><li><a href="emulator/?lang=en">Try it online</a></li><li><a href="#download">Download</a></li><li><a href="docs/en/getting-started.html">Getting started</a></li></ul></div>
     <div><h4>Learn</h4><ul><li><a href="docs/en/basic/reference.html">BASIC reference</a></li><li><a href="docs/en/sdk/index.html">SDK</a></li><li><a href="docs/en/machine.html">The machine</a></li><li><a href="docs/en/hardware/board.html">The board</a></li></ul></div>
-    <div><h4>Project</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="news/">News</a></li><li><a href="#thanks">Thanks</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Releases</a></li><li><a href="https://github.com/cronomantic/ZX-V#what-is-here">Licences</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Telegram group</a></li><li><a href="news/">News</a></li><li><a href="#thanks">Thanks</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Releases</a></li><li><a href="https://github.com/cronomantic/ZX-V#what-is-here">Licences</a></li></ul></div>
     <div class="legal">SDK and examples MIT · Documentation CC BY 4.0 · Hardware CERN-OHL-W v2 · © 2026 Cronomantic</div>
   </div>
 </footer>

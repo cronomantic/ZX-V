@@ -88,6 +88,7 @@ header.nav {
 .btn:hover { transform: translateY(-2px); border-color: #3a3a4a; }
 .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 .btn.small { padding: 8px 14px; font-size: 14px; }
+.nav .btn.small + .btn.small { margin-left: -18px; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: hidden; padding: 72px 0 96px; }
@@ -344,6 +345,7 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-
 .nav nav a[aria-current] { color: var(--text); }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1100px) { .nav .wrap { gap: 16px; } .nav nav { gap: 12px; } .nav .btn.small + .btn.small { margin-left: -6px; } }
 @media (max-width: 960px) {
   .hero .wrap, .hw { grid-template-columns: 1fr; }
   .features, .dl { grid-template-columns: repeat(2, 1fr); }

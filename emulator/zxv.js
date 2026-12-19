@@ -236,6 +236,9 @@ function setBorder(b) {
 let statusText = '';
 function status() {
     const parts = [t('frame %1', Math.floor(E.core.frames()))];
+    const at = E.pointerText();
+    if (at)
+        parts.push(at);
     if (E.paused)
         parts.push(t('parada'));
     const w = E.core.warnings();

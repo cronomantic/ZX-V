@@ -92,6 +92,7 @@ const E = {
     manual: false,              // las pruebas hacen los frames a mano
     hold: false,                // la página de un juego, quieta hasta que se pulsa jugar
     still: false,               // se enseña una imagen fija (showStill), no la máquina
+    pointer: null,              // el ratón del PC, en píxeles del cuadro, o null fuera del canvas
     record: null,               // grabando el sonido: los frames (Int16Array, estéreo)
 };
 
@@ -542,19 +543,57 @@ function sendText(s) {
         E.core.text(ch.codePointAt(0));
 }
 
-/* El ratón, en píxeles del cuadro de 640 x 480. */
+/* El ratón, en píxeles del cuadro de 640 x 480. Fuera de la imagen, el de la
+ * máquina se queda en su borde; E.pointer (para las coordenadas) no. */
 function mouseXY(e) {
     const r = canvas.getBoundingClientRect();
     const px = (e.clientX - r.left) * canvas.width / r.width, py = (e.clientY - r.top) * canvas.height / r.height;
     const s = E.shown;
     const x = s.sx + Math.floor((px - s.dx) * s.sw / s.dw);
     const y = s.sy + Math.floor((py - s.dy) * s.sh / s.dh);
+    E.pointer = [x, y];
     return [Math.min(W - 1, Math.max(0, x)), Math.min(H - 1, Math.max(0, y))];
 }
 
+/* A qué punto de la página señala el ratón, como se teclea en un programa
+ * («AT 10,5 · x,y 43,85 · PLOT 43,90»), o '' fuera del área de dibujo. */
+function pointerText() {
+    return E.pointer && E.core.mousePos ? E.core.mousePos(E.pointer[0], E.pointer[1]) : '';
+}
+
+let buttonsDown = 0;                    // los que ve la máquina
+
 function mouseButtons(e) {
     /* Bits 0-2: izquierdo, derecho y central (spec §6.1). */
-    E.core.mouseButtons((e.buttons & 1) | (e.buttons & 2) | (e.buttons & 4));
+    buttonsDown = e.buttons & 7;
+    E.core.mouseButtons(buttonsDown);
+}
+
+function mouseMove(e) {
+    const [x, y] = mouseXY(e);
+    E.core.mouseMove(x, y);
+}
+
+/* Al volver a la imagen: donde entra el puntero, y sin los botones que se
+ * han soltado fuera (aquí no llega su mouseup). */
+function mouseEnter(e) {
+    E.core.mouseEnter();
+    if (buttonsDown & ~e.buttons) {
+        buttonsDown &= e.buttons;
+        E.core.mouseButtons(buttonsDown);
+    }
+    mouseMove(e);
+}
+
+/* La rueda, en 120 por paso y hacia arriba positivo (mousefollow.h): lo que
+ * dan todos los navegadores en wheelDeltaY; deltaY cambia con cada uno, con
+ * el zoom y con deltaMode. Con deltaY a 0 (la rueda inclinada, un panel
+ * táctil de lado) no gira. */
+function mouseWheel(e) {
+    const d = e.wheelDeltaY !== undefined ? e.wheelDeltaY : -e.deltaY * [1.2, 40, 120][e.deltaMode];
+    if (e.deltaY && d)
+        E.core.mouseWheel(Math.trunc(d) || Math.sign(d));
+    e.preventDefault();
 }
 
 /* Los mandos (la disposición estándar de la Gamepad API), más lo que ponga la
@@ -622,10 +661,10 @@ function bindInput() {
     canvas.addEventListener('mousedown', e => { startAudio(); focusKeys(); mouseButtons(e); e.preventDefault(); });
     canvas.addEventListener('mouseup', mouseButtons);
     canvas.addEventListener('contextmenu', e => e.preventDefault());
-    canvas.addEventListener('mouseenter', () => E.core.mouseEnter());
-    canvas.addEventListener('mousemove', e => { const [x, y] = mouseXY(e); E.core.mouseMove(x, y); });
-    canvas.addEventListener('wheel', e => { E.core.mouseWheel(e.deltaY < 0 ? 1 : -1); e.preventDefault(); },
-                            { passive: false });
+    canvas.addEventListener('mouseenter', mouseEnter);
+    canvas.addEventListener('mousemove', mouseMove);
+    canvas.addEventListener('mouseleave', () => { E.pointer = null; });
+    canvas.addEventListener('wheel', mouseWheel, { passive: false });
     /* El tamaño del sitio cambia: con la ventana, la pantalla completa... */
     new ResizeObserver(() => present()).observe(canvas);
 }
@@ -678,6 +717,8 @@ function init(opts) {
                 mouseMove: c('mouse_move', null, ['number', 'number']),
                 mouseButtons: c('mouse_buttons', null, ['number']),
                 mouseWheel: c('mouse_wheel', null, ['number']),
+                // Las coordenadas del ratón: desde la 1.1.
+                mousePos: Module._web_mouse_pos ? c('mouse_pos', 'string', ['number', 'number']) : null,
                 joy: c('joy', null, ['number', 'number']),
                 paste: c('paste', null, ['number', 'number']),
                 type: c('type', null, ['number', 'number']),
@@ -724,7 +765,7 @@ function init(opts) {
 }
 
 Object.assign(E, {
-    init, langCode, withStr, draw, present, shownRect, frame, frameCanvasNow, pixel, canvasPixel,
+    init, langCode, withStr, draw, present, shownRect, pointerText, frame, frameCanvasNow, pixel, canvasPixel,
     showStill, clearStill, startAudio, audioPaced, audioStats, syncCard, isDir, exists, focusKeys, extraJoy,
 });
 return E;

@@ -49,6 +49,7 @@
       <a href="../../docs/es/">Documentación</a>
     </nav>
     <div class="lang" role="group" aria-label="Idioma"><a href="../../news/" hreflang="en" lang="en">EN</a><span>·</span><b>ES</b></div>
+    <a class="btn small" href="https://t.me/zxvcomputer">Telegram</a>
     <a class="btn small" href="https://github.com/cronomantic/ZX-V">GitHub</a>
   </div>
 </header>
@@ -61,9 +62,42 @@
       <h1>Lo nuevo de ZX-V.</h1>
       <p>Las versiones nuevas y las noticias del proyecto, de lo más nuevo a lo más antiguo. <a class="rss" href="feed.xml">Síguelas por RSS</a></p>
     </div>
-<article class="release" id="v1.0.1" style="--c: var(--red)">
+<article class="release" id="v1.1.0" style="--c: var(--red)">
   <div class="when">
-    <a class="ver" href="#v1.0.1">v1.0.1</a><span class="latest">La última</span>
+    <a class="ver" href="#v1.1.0">v1.1.0</a><span class="latest">La última</span>
+    <time datetime="2026-12-19">19 de diciembre de 2026</time>
+  </div>
+  <div class="what">
+    <h2>ZX-V 1.1.0 trae la revisión 2 de la placa, con Wi-Fi y cuatro puertos USB, y puede arrancar en un menú como el del Spectrum 128, con un cargador para elegir y lanzar programas solo con el mando. Trae también una biblioteca de textos comprimidos para aventuras, un kit de herramientas para programar en C en Windows, Alicia en inglés y cajas para imprimir en 3D para las placas</h2>
+<ul>
+<li><strong>La revisión 2 de la placa</strong>: la CPU es una Pico 2 W, así que el Wi-Fi viene de serie, y un hub USB en la placa da cuatro puertos USB-A, dos delante y uno en cada lado. Tiene un LED de encendido, y la Pico CPU puede volver a grabar a la Pico ULA si una actualización la deja sin un firmware que funcione. JLCPCB la monta entera salvo las dos Pico, tres LED y una tira de pines, y está pensada para una caja impresa en 3D, con una tapa para las Pico soldadas y otra más alta para las Pico en zócalos. La hemos fabricado y probado; la caja todavía no se ha impreso. Todo está en <a href="https://zx-v.org/docs/es/hardware/board.html">la guía de la placa</a>.</li>
+<li><strong>El menú de arranque</strong>: Cargador, ZX-V BASIC, Opciones, Diagnóstico y Acerca de, con un mando o con los cursores, Enter y Esc. De serie no sale: se enciende en el menú EDIT, con <strong>Arrancar con el menú</strong>, y la máquina lo recuerda. Al teclear una letra se cierra y empieza esa línea en el editor.</li>
+<li><strong>El Cargador</strong>: recorre la tarjeta, el disco ROM y <code>EXT:</code>, y lanza programas <code>.zxv</code>, <code>.zvb</code>, <code>.bas</code>, <code>.tap</code> y <code>.tzx</code>. Al acabar un programa se vuelve al Cargador, en el mismo fichero, así que se pasa de un juego a otro sin teclado.</li>
+<li><strong>Textos comprimidos para programas en C</strong> (<code>zxv_texts.h</code> y <code>textpack.py</code>): para aventuras de texto y gráficas y juegos de rol. Un fichero por idioma, huecos para nombres y números, estilos con color, y líneas y páginas partidas para la fuente de la ROM o una tuya. Los textos se cargan enteros o se leen del fichero del programa según hacen falta. 63 KB de texto en español ocupan 27 KB. Gone Silent ya la usa.</li>
+<li><strong>Un kit de herramientas para Windows</strong>: un zip con el compilador de RISC-V y su biblioteca de C, <code>make</code> y Python. Se descomprime, se pone su carpeta <code>bin</code> en el <code>PATH</code> y se compilan todos los ejemplos del SDK, sin instalar MSYS2. Tiene <a href="https://github.com/cronomantic/ZX-V/releases/tag/toolchain-1">su propia página de descarga</a>.</li>
+<li><strong>Alicia a través del espejo</strong>: la aventura de texto de José Luis Cebrián, ahora también en inglés (<code>alice.bas</code>), con su permiso. La web arranca la del idioma de la página. Las dos estrenan pantalla de carga.</li>
+<li><strong>Una caja para la revisión 1 de la placa</strong>: para imprimir en 3D, con una tapa para las Pico soldadas y otra más alta para las Pico en zócalos, en STEP y STL. La hemos comprobado con el modelo de la placa, pero nadie ha impreso una todavía.</li>
+<li><strong>Las coordenadas del ratón en el emulador</strong>: mientras pruebas un programa, la aplicación y la versión web enseñan a qué punto señalas, con los números que hay que teclear: <code>AT 10,5 · x,y 43,85 · PLOT 43,90</code>. Son la fila y la columna en caracteres, el píxel desde arriba y el mismo píxel desde abajo, como lo cuenta <code>PLOT</code>. Fue idea de un usuario.</li>
+<li><strong>Ctrl+Alt+Fin</strong> también reinicia la máquina en el emulador, porque Windows se queda Ctrl+Alt+Supr.</li>
+<li><strong>Juegos para la web en dos idiomas</strong>: <code>mkweb.py</code> tiene <code>--start-en</code> y <code>--title-en</code>, para arrancar otro programa cuando la página está en inglés.</li>
+</ul>
+<p>Defectos corregidos:</p>
+<ul>
+<li><strong>El puntero del ratón en el emulador</strong>: al salir de la imagen y volver a entrar, el puntero del programa podía quedar desplazado respecto al del PC.</li>
+<li><strong>La rueda del ratón en el emulador</strong>: con una rueda de alta resolución o un panel táctil, no hacía nada en la aplicación de Windows y Linux, y giraba de más en la versión web.</li>
+<li><strong>Ver &gt; Tamaño en el emulador</strong>: los tamaños que no caben en la pantalla parecían no hacer nada. Ahora salen en gris y dicen por qué, y la ventana se achica si la llevas a una pantalla más pequeña.</li>
+<li><strong>Alicia en español</strong>: la caída por el aire no sonaba, y el resto de la partida seguía a la velocidad del Spectrum.</li>
+<li><strong>El USB con un hub y el Wi-Fi</strong>: con una Pico 2 W como CPU y un hub USB (como en la revisión 2 de la placa), guardar la red o un PC emparejado reiniciaba el USB una segunda vez, y el informe decía que se había caído un hub.</li>
+<li><strong>Volver a grabar la Pico ULA</strong> (revisión 2 de la placa): en una actualización por J5 se paraba a medias, y una cortada podía dejar la ULA sin ninguna copia que funcionara. Ahora escribe las dos copias, una detrás de otra, y si algo falla la ULA vuelve a arrancar con la otra.</li>
+</ul>
+<p>Con ella sale <strong>ZX Basic v1.19.0-zxv.11</strong>, con <code>zxvtexts.bas</code>: los mismos textos comprimidos, desde BASIC.</p>
+<p>Los programas de la 1.0 funcionan tal cual. En la placa, el menú de arranque necesita el firmware de esta versión.</p>
+    <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.1.0">Descargas de la v1.1.0 →</a></p>
+  </div>
+</article>
+<article class="release" id="v1.0.1" style="--c: var(--yellow)">
+  <div class="when">
+    <a class="ver" href="#v1.0.1">v1.0.1</a>
     <time datetime="2026-12-12">12 de diciembre de 2026</time>
   </div>
   <div class="what">
@@ -76,7 +110,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.1">Descargas de la v1.0.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.0.0" style="--c: var(--yellow)">
+<article class="release" id="v1.0.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v1.0.0">v1.0.0</a>
     <time datetime="2026-12-11">11 de diciembre de 2026</time>
@@ -96,7 +130,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.0">Descargas de la v1.0.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.13.0" style="--c: var(--green)">
+<article class="release" id="v0.13.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.13.0">v0.13.0</a>
     <time datetime="2026-12-05">5 de diciembre de 2026</time>
@@ -119,7 +153,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.13.0">Descargas de la v0.13.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.12.0" style="--c: var(--cyan)">
+<article class="release" id="v0.12.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.12.0">v0.12.0</a>
     <time datetime="2026-11-26">26 de noviembre de 2026</time>
@@ -144,7 +178,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.12.0">Descargas de la v0.12.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.11.0" style="--c: var(--red)">
+<article class="release" id="v0.11.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.11.0">v0.11.0</a>
     <time datetime="2026-11-24">24 de noviembre de 2026</time>
@@ -168,7 +202,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.11.0">Descargas de la v0.11.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.10.0" style="--c: var(--yellow)">
+<article class="release" id="v0.10.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.10.0">v0.10.0</a>
     <time datetime="2026-11-22">22 de noviembre de 2026</time>
@@ -191,7 +225,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.10.0">Descargas de la v0.10.0 →</a></p>
   </div>
 </article>
-<article class="release" id="2026-11-19-las-placas" style="--c: var(--green)">
+<article class="release" id="2026-11-19-las-placas" style="--c: var(--cyan)">
   <div class="when">
     <a class="kind" href="#2026-11-19-las-placas">Noticia</a>
     <time datetime="2026-11-19">19 de noviembre de 2026</time>
@@ -205,7 +239,7 @@
 <p>Si quieres montar una, <a href="https://zx-v.org/docs/es/hardware/board.html">la guía de la placa</a> tiene los ficheros para JLCPCB, la lista de piezas y cómo poner las Pico.</p>
   </div>
 </article>
-<article class="release" id="v0.9.0" style="--c: var(--cyan)">
+<article class="release" id="v0.9.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.9.0">v0.9.0</a>
     <time datetime="2026-11-04">4 de noviembre de 2026</time>
@@ -219,7 +253,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.9.0">Descargas de la v0.9.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.8.0" style="--c: var(--red)">
+<article class="release" id="v0.8.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.8.0">v0.8.0</a>
     <time datetime="2026-11-04">4 de noviembre de 2026</time>
@@ -235,7 +269,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.8.0">Descargas de la v0.8.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.2" style="--c: var(--yellow)">
+<article class="release" id="v0.7.2" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.7.2">v0.7.2</a>
     <time datetime="2026-11-02">2 de noviembre de 2026</time>
@@ -249,7 +283,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.2">Descargas de la v0.7.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.1" style="--c: var(--green)">
+<article class="release" id="v0.7.1" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.7.1">v0.7.1</a>
     <time datetime="2026-11-01">1 de noviembre de 2026</time>
@@ -263,7 +297,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.1">Descargas de la v0.7.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.0" style="--c: var(--cyan)">
+<article class="release" id="v0.7.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.7.0">v0.7.0</a>
     <time datetime="2026-10-31">31 de octubre de 2026</time>
@@ -282,7 +316,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.0">Descargas de la v0.7.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.2" style="--c: var(--red)">
+<article class="release" id="v0.6.2" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.6.2">v0.6.2</a>
     <time datetime="2026-10-30">30 de octubre de 2026</time>
@@ -298,7 +332,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.2">Descargas de la v0.6.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.1" style="--c: var(--yellow)">
+<article class="release" id="v0.6.1" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.6.1">v0.6.1</a>
     <time datetime="2026-10-30">30 de octubre de 2026</time>
@@ -315,7 +349,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.1">Descargas de la v0.6.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.0" style="--c: var(--green)">
+<article class="release" id="v0.6.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.6.0">v0.6.0</a>
     <time datetime="2026-10-30">30 de octubre de 2026</time>
@@ -333,7 +367,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.0">Descargas de la v0.6.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.5.0" style="--c: var(--cyan)">
+<article class="release" id="v0.5.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.5.0">v0.5.0</a>
     <time datetime="2026-10-29">29 de octubre de 2026</time>
@@ -353,7 +387,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.5.0">Descargas de la v0.5.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.1" style="--c: var(--red)">
+<article class="release" id="v0.4.1" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.4.1">v0.4.1</a>
     <time datetime="2026-10-28">28 de octubre de 2026</time>
@@ -367,7 +401,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.4.1">Descargas de la v0.4.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.0" style="--c: var(--yellow)">
+<article class="release" id="v0.4.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.4.0">v0.4.0</a>
     <time datetime="2026-10-28">28 de octubre de 2026</time>
@@ -420,7 +454,7 @@
     </div>
     <div><h4>Úsalo</h4><ul><li><a href="../../emulator/?lang=es">Pruébalo en línea</a></li><li><a href="../#download">Descargar</a></li><li><a href="../../docs/es/getting-started.html">Primeros pasos</a></li></ul></div>
     <div><h4>Aprende</h4><ul><li><a href="../../docs/es/basic/reference.html">Referencia del BASIC</a></li><li><a href="../../docs/es/sdk/index.html">SDK</a></li><li><a href="../../docs/es/machine.html">La máquina</a></li><li><a href="../../docs/es/hardware/board.html">La placa</a></li></ul></div>
-    <div><h4>Proyecto</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="../news/">Novedades</a></li><li><a href="../#thanks">Gracias</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Versiones</a></li><li><a href="https://github.com/cronomantic/ZX-V/blob/main/README.es.md#qué-hay-aquí">Licencias</a></li></ul></div>
+    <div><h4>Proyecto</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Grupo de Telegram</a></li><li><a href="../news/">Novedades</a></li><li><a href="../#thanks">Gracias</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Versiones</a></li><li><a href="https://github.com/cronomantic/ZX-V/blob/main/README.es.md#qué-hay-aquí">Licencias</a></li></ul></div>
     <div class="legal">SDK y ejemplos MIT · Documentación CC BY 4.0 · Hardware CERN-OHL-W v2 · © 2026 Cronomantic</div>
   </div>
 </footer>

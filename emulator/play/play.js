@@ -68,8 +68,10 @@ if (!G) {
     return;
 }
 
-document.title = G.title || 'ZX-V';
-$('titulo').textContent = G.title || 'ZX-V';
+/* El título: en inglés, title_en si el juego lo lleva (una versión en cada lengua). */
+const title = (lang === 'en' && G.title_en) || G.title || 'ZX-V';
+document.title = title;
+$('titulo').textContent = title;
 
 /* --- El estado -------------------------------------------------------------------- */
 
@@ -164,9 +166,10 @@ function setState(s) {
     ran = false;
 }
 
-/* El fichero que arranca, en ROM: (LOAD con la extensión: sin dudas). */
+/* El fichero que arranca, en ROM: (LOAD con la extensión: sin dudas); en
+ * inglés, el de start_en si el juego lo lleva (una versión en cada lengua). */
 function loadCommand() {
-    const start = G.start.replace(/"/g, '');
+    const start = (lang === 'en' && G.start_en ? G.start_en : G.start).replace(/"/g, '');
     return `LOAD "ROM:${start}"` + (/\.(bas|txt)$/i.test(start) ? ': RUN' : '') + '\n';
 }
 
