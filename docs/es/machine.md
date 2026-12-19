@@ -236,12 +236,14 @@ alimentación propia, es que enchufar o quitar algo que tira mucha corriente
 la placa y la máquina se reinicie entera (se pierde lo que no hayas guardado).
 Si te pasa, conecta eso con la máquina apagada: encendiéndola con todo ya
 puesto, va bien. En la placa, un condensador en el USB-A lo evita (ver
-[La placa](hardware/board.md#un-condensador-en-el-usb-a-recomendado)).
+[La placa](hardware/board-rev1.md#un-condensador-en-el-usb-a-recomendado)).
 
 **Ctrl+Alt+Supr** es el reset de emergencia: esté en marcha lo que esté,
 incluso un programa colgado, la máquina se reinicia entera, como al
 encenderla, y vuelve al BASIC. La memoria se borra, así que el programa BASIC
 que no hayas guardado se pierde; el idioma y el clic de las teclas se quedan.
+En el emulador, también con Ctrl+Alt+Fin, porque Windows se queda
+Ctrl+Alt+Supr.
 
 ## La memoria
 

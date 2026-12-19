@@ -26,10 +26,11 @@ original — switch it on and you are in BASIC, ready to type a program.
 - **Real hardware** built with two Raspberry Pi Pico 2 boards: one is the CPU,
   the other the "ULA" (video and sound).
 
-> **Status:** the emulator and the ROM with BASIC work, and so does the first
-> printed circuit board, with the two Picos together: the picture, the sound,
-> the USB ports, the microSD card, the clock with its coin cell and loading
-> from the PC through J5.
+> **Status:** the emulator and the ROM with BASIC work, and so do the printed
+> circuit boards, with the two Picos together: the picture, the sound, the USB
+> ports, the microSD card, the clock with its coin cell and loading from the PC
+> through J5. Revision 2 of the board adds Wi-Fi and a hub with four USB-A
+> ports.
 
 ## Try it
 
@@ -74,6 +75,11 @@ the [getting started guide](docs/en/getting-started.md).
 All of it is also in Spanish: [docs/es](docs/es/README.md). And on the
 web, with an index to move around: [zx-v.org/docs](https://zx-v.org/docs/en/).
 
+## Community
+
+Questions, programs and news in the Telegram group:
+[t.me/zxvcomputer](https://t.me/zxvcomputer).
+
 ## How it is made
 
 ```
@@ -96,7 +102,7 @@ program.
 | [`sdk/`](sdk) | The SDK for native programs in C, with its examples and eight complete games in C. MIT licence ([`sdk/LICENSE`](sdk/LICENSE)): your programs can have any licence |
 | [`examples/`](examples) | Games in BASIC (`basic/`) and four examples in compiled BASIC with ZX Basic (`zxbasic/stardust`, `zxbasic/petitsoccer`, `zxbasic/fases` and `zxbasic/nave3d`). MIT licence ([`examples/LICENSE`](examples/LICENSE)) |
 | [`docs/`](docs) | The documentation, in English and Spanish. CC BY 4.0 licence ([`docs/LICENSE`](docs/LICENSE)), the same as `dev/`; its code examples are public domain |
-| [`pcb/`](pcb) | The printed circuit board, revision 1: the KiCad project, the files to order it from JLCPCB and the scripts that made it. Open hardware, CERN-OHL-W v2 licence ([`pcb/LICENSE`](pcb/LICENSE), with the exceptions in [`pcb/NOTICE`](pcb/NOTICE)); the scripts, MIT |
+| [`pcb/`](pcb) | The printed circuit board, revisions 1, 2 and 1.1: the KiCad projects, the files to order them and the 3D-printed cases, and the scripts that made them. Open hardware, CERN-OHL-W v2 licence ([`pcb/LICENSE`](pcb/LICENSE), with the exceptions in [`pcb/NOTICE`](pcb/NOTICE)); the scripts, MIT |
 | [`dev/`](dev) | The technical specification of the machine ([`spec.md`](dev/spec.md)) and of its BASIC ([`basic.md`](dev/basic.md)), in Spanish: memory map, registers, the ROM API, file formats |
 | [Releases](https://github.com/cronomantic/ZX-V/releases) | The emulator, the ROM and the firmware, as binaries. Free, and you can pass them on unchanged and free of charge: the terms are in [`TERMS.txt`](TERMS.txt) |
 

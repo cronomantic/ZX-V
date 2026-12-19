@@ -302,7 +302,9 @@ def banks(specs, pack, at, prog_crc, image_size, code=()):
             except OSError as e:
                 raise SystemExit(tr("bank {!r}: {}", "banco {!r}: {}").format(name, e.strerror or e))
         stored, method = raw, BANK_STORED
-        if pack:
+        # Los textos de textpack.py ya van comprimidos, y zxv_texts_open_file
+        # los lee sueltos del fichero: se quedan como están.
+        if pack and raw[:4] != b"ZXVT":
             c = zlib.compressobj(9, zlib.DEFLATED, -15)
             z = c.compress(raw) + c.flush()
             if len(z) < len(raw):

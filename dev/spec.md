@@ -797,7 +797,9 @@ interrupciones desactivadas.
   de Ctrl+Alt+Supr, que reiniciaba solo la CPU para conservar el programa. En el
   RP2350, reiniciar la CPU se lleva también el núcleo de servicios.
 - **En el emulador** se hace lo mismo, con las teclas de verdad o con `{RESET}` en
-  `--type`.
+  `--type`. Como Windows (y algunos escritorios de Linux) se quedan
+  Ctrl+Alt+Supr, `zxv` y `zxv-sdl` reinician también con **Ctrl+Alt+Fin**, que
+  tampoco llega al programa. En la placa, Ctrl+Alt+Fin es una combinación más.
 
 ### 7.7 Ficheros (tarjeta SD, disco ROM y unidad EXT:)
 
@@ -1218,7 +1220,8 @@ siguen al apagarla, como el idioma. Están en la variable `PREFS` (§8.1).
 | Bit | Nombre (SDK) | Qué es |
 |---|---|---|
 | 0 | `ZXV_PREF_NO_CLICK` | Las teclas del editor del BASIC no hacen clic |
-| 1–3 | | Reservados, a 0 |
+| 1 | `ZXV_PREF_BOOT_MENU` | El arranque en frío empieza en el menú de arranque, no en el editor (D237) |
+| 2–3 | | Reservados, a 0 |
 
 - **El clic de las teclas**, como el del 128K: cada tecla del editor del
   BASIC (y de `INPUT`, del menú EDIT y de las esperas de una tecla) hace un
@@ -1227,6 +1230,14 @@ siguen al apagarla, como el idioma. Están en la variable `PREFS` (§8.1).
   pegado o tecleado por el anfitrión), no suena: así no zumba. Los programas
   que leen el teclado (`INKEY$`, la API) no lo hacen. Se quita y se pone en
   el menú EDIT del editor.
+- **El menú de arranque**, como el del 128 (D237): con el bit 1, al
+  encender (o tras RESET o Ctrl+Alt+Supr) la ROM enseña un cuadro con el
+  Cargador (un navegador de los programas de `SD:`, `ROM:` y `EXT:`, que los
+  lanza y al que se vuelve cuando acaban), el BASIC, las Opciones de la
+  máquina, Diagnóstico (la prueba de la placa, `ROM:/boardtest.zxv`) y Acerca de, que se
+  maneja con el teclado o con el mando; tras una excepción o un programa, no
+  (salvo que el programa lo lanzara el Cargador o el menú). Se pone y se
+  quita en el menú EDIT del editor y en las Opciones del propio menú.
 - **Dónde están.** La ROM las lee de la plataforma al arrancar en frío
   (`prefs_get`, desde la versión 5 de la interfaz) y las deja en `PREFS`; tras
   una excepción se quedan las que había. Al cambiarlas, se las pasa
@@ -1324,7 +1335,7 @@ actualización solo escucha a J5.
 | `+0x18` | `CPU_HZ` | u32 | Frecuencia de la CPU |
 | `+0x1C` | `SYSFLAGS` | u32 | Bit 0 `LINK_BUSY` (ver 4.8). Bit 1 `BREAK` (tecla de interrupción pulsada) |
 | `+0x20` | `LANG` | u32 | El idioma de la máquina (§7.10). Solo lectura: se cambia con `lang_set` |
-| `+0x24` | `EDITOR` | u32 | 1 mientras el BASIC espera una orden (en el editor o con un informe en la pantalla); 0 mientras ejecuta algo, también un programa nativo. La escribe la ROM; la página de los juegos para la web (D85) la mira para empezarlos y volver a empezarlos |
+| `+0x24` | `EDITOR` | u32 | 1 mientras el BASIC espera una orden (en el editor, con un informe en la pantalla o en el menú de arranque, §7.11, donde lo que se teclea lleva al editor); 0 mientras ejecuta algo, también un programa nativo. La escribe la ROM; la página de los juegos para la web (D85) la mira para empezarlos y volver a empezarlos |
 | `+0x28` | `PREFS` | u32 | Las preferencias de la máquina (§7.11). Solo lectura: las cambia la ROM |
 | `+0x2C` | `PROG_FILE` | u32 | El fichero del programa `.ZXV` en marcha, abierto si lleva bancos (§9.2): su número + 1; 0 si no |
 | `+0x30` | `PROG_CRC` | u32 | El CRC de la imagen del programa en marcha; 0 sin programa |

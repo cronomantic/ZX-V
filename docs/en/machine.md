@@ -231,12 +231,13 @@ board's voltage dip for an instant and the whole machine restarts (whatever you
 have not saved is lost). If that happens to you, connect it with the machine
 off: switching on with everything already plugged in works fine. On the board,
 a capacitor on the USB-A port prevents it (see
-[The board](hardware/board.md#a-capacitor-on-the-usb-a-port-recommended)).
+[The board](hardware/board-rev1.md#a-capacitor-on-the-usb-a-port-recommended)).
 
 **Ctrl+Alt+Del** is the emergency reset: whatever is running, even a program
 that has hung, the whole machine restarts, as if switched off and on, and
 goes back to BASIC. Memory is cleared, so a BASIC program you have not saved
 is lost; the language and the key click are kept.
+In the emulator, also with Ctrl+Alt+End, because Windows keeps Ctrl+Alt+Del.
 
 ## Memory
 

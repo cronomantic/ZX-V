@@ -53,9 +53,9 @@ Everything is in the `sdk` folder of the repository.
 | `include/zxv_music.h`, `music/` | [Music and effects](#music-and-effects): the own `.zxm` format, PT3, TurboSound, PT2, STC, ASC, PSG and VGM modules, and AYFX effects |
 | `include/zxv_bank.h`, `zxvbank.c` | Data [banks](#banks): `zxv_bank_load` and `zxv_bank_size` |
 | `zxvbankcode.c` | Code banks: what the bridges and `zxv_bank_preload` do. `tools/zxvbanks.py` links it; there is no need to add it by hand |
-| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.0.1"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.1.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` and `DIR` for picolibc's `<dirent.h>` |
-| `lib/` and its headers | The [optional libraries](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` and `lib/font_rom.c`) and `zxv_3d.h` (`lib/3d.c`) |
+| `lib/` and its headers | The [optional libraries](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` and `lib/font_rom.c`), `zxv_texts.h` (`lib/texts.c`, `lib/texts_bank.c` and `lib/texts_font.c`) and `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | The machine's sound, the same code that plays in the Pico ULA, in the emulator and in `zxv-tracker`: the two AY chips (`aysynth`), the twelve sample channels (`smpsynth`, with the ADPCM encoder `smp_adpcm_encode`) and the mix (`sndsynth`, with the registers of `sndregs.h`) |
 | `crt0.S` | Start-up code: clears the variables in the hidden VRAM (`ZXV_VRAM0_DATA`, `ZXV_VRAM1_DATA`), sets the `tp` register (thread variables, used by picolibc's `errno`), marks the free stack for [`zxv_stack_unused`](#zxv_stack_unused) and jumps to `main` |
 | `zxv.ld` | Linker script: everything contiguous at the start of the user RAM, the hidden VRAM sections, the heap for picolibc and the check that the least stack is left (6 KB, or `STACK_MIN`: see the [Makefile](README.md#a-makefile-for-your-project)) |
@@ -73,6 +73,7 @@ Everything is in the `sdk` folder of the repository.
 | `tools/ttf2gfx.py` | Draws a title or a logo with a TrueType or OpenType font and saves it in C, in a `.gfx` or as a PNG (see [Titles and logos](graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy); needs Pillow) |
 | `tools/obj2c.py` | Converts an `.obj` model (Blender and almost every 3D program) into C for `zxv_3d.h` |
 | `tools/fontconv.py` | Converts bitmap fonts (Spectrum `.ch8`, `.psf`, `.bdf`, `.hex`, dumps...) into C for `zxv_font.h` |
+| `tools/textpack.py` | Compresses the texts of a game, one file per language, for `zxv_texts.h` |
 | `tools/mkweb.py` | The web page of a single game (see [Publishing your game on the web](web.md)) |
 | `tools/gfx/` | `zxv-gfx`, the graphics editor for the PC |
 | `tools/tracker/` | `zxv-tracker`, the tracker for the PC: `.zxm` and PT3 music, and AYFX effects; it also opens MOD, S3M, XM and MIDI files |
@@ -297,7 +298,7 @@ headers longer than 72 bytes); 0.4, that of 0.13.0; 0.3, that of 0.12.0;
 1.x has.
 
 **The ZX-V version is not this.** `ZXV_RELEASE` (from `zxv_version.h`, for
-example `"1.0.1"`) is the version of the ZX-V programs (the ROM, the
+example `"1.1.0"`) is the version of the ZX-V programs (the ROM, the
 emulator and the firmware, which are released together) this SDK came out
 with. It is a fixed string compiled into your program: it does not say
 which ROM the machine has, and many ZX-V versions meet the same
@@ -324,7 +325,7 @@ if (zxv_api_version() >= 2)         /* specification 0.2 or later */
 | `ZXV_FRAME_HZ` | 60 | Frames per second (the VBLANKs) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Reference speed of the processor (Hz); the real one is in the system variable `ZXV_SV_CPU_HZ` |
 | `ZXV_SPEC_VERSION` | 0x10000 | Version of the specification of these headers (1.0) |
-| `ZXV_RELEASE` | `"1.0.1"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_RELEASE` | `"1.1.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Screen and text
 
@@ -5439,7 +5440,7 @@ keeps its file open while the program runs (`ZXV_SV_PROG_FILE`).
 The Python ones are in `sdk/tools` and need only Python 3 (no other
 packages; `ttf2gfx.py` also needs Pillow). The C and C++ ones (`zxv-music`, `zxv-link`, `zxv-link-gui`,
 `zxv-gfx` and `zxv-tracker`) come compiled in the emulator packages.
-`elf2zxv.py`, `zxvbanks.py`, `png2gfx.py`, `ttf2gfx.py`, `mkweb.py`, `zxv-link` and the
+`elf2zxv.py`, `zxvbanks.py`, `png2gfx.py`, `ttf2gfx.py`, `textpack.py`, `mkweb.py`, `zxv-link` and the
 editors speak Spanish if the system is in Spanish (by `LC_ALL`,
 `LC_MESSAGES` or `LANG` or, on Windows, the user's language), and English
 otherwise; `obj2c.py`, `fontconv.py` and `zxv-music`, only Spanish.
@@ -5663,6 +5664,19 @@ more than 224 characters remain (what `zxv_font` holds; use `--range`) or
 none, or if a dump goes past code 255 (more than 256 characters from
 `--first`: usually a `--height` that is not the font's). A font's licence is still its own: being
 able to convert it does not mean you may distribute it.
+
+### `textpack.py`
+
+```sh
+python3 sdk/tools/textpack.py -o OUTPUT TEXTS.en.txt TEXTS.es.txt [--prefix P] [--bas] [--chars]
+```
+
+Compresses the texts of a game, one file per language, for
+[`zxv_texts.h`](libraries.md#compressed-texts-by-language-zxv_textsh): it
+writes `OUTPUT.h`, with their names, and an `OUTPUT-LANGUAGE.bin` per
+language, which go in the `.zxv` as banks. How the texts are written and what
+each option does, in [Writing the
+texts](libraries.md#writing-the-texts-textpackpy). Since 1.1.
 
 ### `mkweb.py`
 

@@ -100,13 +100,14 @@ it shows in a few things (explained in [How it works][how]):
 
 ## The versions
 
-This page is the one for **v1.19.0-zxv.10**, which comes out together with
-ZX-V 1.0: `zxv.bas` with the modes, the pages, sprites, shapes, tile maps
+This page is the one for **v1.19.0-zxv.11**, which comes out together with
+ZX-V 1.1.0: `zxv.bas` with the modes, the pages, sprites, shapes, tile maps
 (`TILE`, `MAPDIM`, `MAP`, `CELL`...), mode 7 (`TEXTURE`, `FLOOR`,
 `FLOORMAP`, `ROTATE`, `ROTATEMAP`), patterns (`PATTERN`, `PATTERNBITS`), the
 keyboard, the four joysticks, the AY chips, music (`.zxm`, PT3, TurboSound,
 VGM...), effects and recorded sounds; `SAVE`, `LOAD` and `VERIFY`; the SDK
-libraries (`zxvinput.bas`... `zxv3d.bas`, with `POINT3D`); and the `--loading-screen`,
+libraries (`zxvinput.bas`... `zxv3d.bas`, with `POINT3D`, and, since zxv.11,
+`zxvtexts.bas`, the compressed texts); and the `--loading-screen`,
 `--embed`, `--code-bank` and `--stack` options. Its programs need ZX-V 0.7.0 or later,
 and recorded sounds (`SAMPLE`), ZX-V 0.10.0 or later. Each entry of the
 [fork's documentation][fork] says which version it exists since; an earlier
@@ -126,8 +127,8 @@ frame.
 
 ## Installing it
 
-**On Windows:** download `zxbasic-1.19.0-zxv.10-win64.zip` from the
-[release page](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.10)
+**On Windows:** download `zxbasic-1.19.0-zxv.11-win64.zip` from the
+[release page](https://github.com/cronomantic/zxbasic/releases/tag/v1.19.0-zxv.11)
 and unzip it anywhere. It has `zxbc.exe`, which does not need Python.
 
 **On Linux and macOS:** download the source code from that same page, or

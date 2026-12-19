@@ -23,6 +23,10 @@ Opciones:
                       empezar con la tarjeta vacía (sin los récords de antes)
   --lang auto|es|en   el idioma de la máquina y de la página (auto: el del
                       navegador)
+  --start-en FICHERO  el programa que arranca cuando la página está en inglés
+                      (uno de los ficheros del juego): un juego con una
+                      versión en cada lengua
+  --title-en TEXTO    su nombre cuando la página está en inglés
   --border 0|1|2      el borde: completo, pequeño o ninguno
   --fit proporcion|entera|llenar   cómo se escala la imagen (también
                       aspect, integer y fill)
@@ -35,8 +39,8 @@ Opciones:
                       ella, como ../kit/), que comparten varias páginas de un
                       mismo sitio; en la carpeta solo van index.html y game.js
 
-game.json lleva lo mismo: "start", "files", "title", "id", "lang", "border",
-"fit", "touch", "kit" y "kit_url" (las rutas, relativas a él; kit_url no, que es
+game.json lleva lo mismo: "start", "start_en", "files", "title", "title_en", "id", "lang",
+"border", "fit", "touch", "kit" y "kit_url" (las rutas, relativas a él; kit_url no, que es
 una dirección vista desde la página). Las opciones de la línea
 de órdenes mandan sobre las suyas.
 """
@@ -101,6 +105,10 @@ Options:
                       with an empty card (without the old high scores)
   --lang auto|es|en   the machine's and the page's language (auto: the
                       browser's)
+  --start-en FILE     the program that starts when the page is in English
+                      (one of the game's files): a game with a version in
+                      each language
+  --title-en TEXT     its name when the page is in English
   --border 0|1|2      the border: full, small or none
   --fit aspect|integer|fill   how the image is scaled (also proporcion,
                       entera and llenar)
@@ -113,8 +121,8 @@ Options:
                       (relative to it, like ../kit/), shared by several pages
                       of a site; only index.html and game.js go in the folder
 
-game.json takes the same: "start", "files", "title", "id", "lang", "border",
-"fit", "touch", "kit" and "kit_url" (paths relative to it; not kit_url, which
+game.json takes the same: "start", "start_en", "files", "title", "title_en", "id", "lang",
+"border", "fit", "touch", "kit" and "kit_url" (paths relative to it; not kit_url, which
 is an address seen from the page). Command-line options win
 over its own.
 """
@@ -207,7 +215,7 @@ def touch_config(value):
 def parse(argv):
     """Las opciones: un diccionario con los campos de game.json."""
     cfg, files, config_path = {}, [], None
-    names = {"--title": "title", "--id": "id", "--lang": "lang", "--border": "border", "--fit": "fit",
+    names = {"--title": "title", "--id": "id", "--lang": "lang", "--start-en": "start_en", "--title-en": "title_en", "--border": "border", "--fit": "fit",
              "--touch": "touch", "--kit": "kit", "--zip": "zip", "--kit-url": "kit_url", "--config": None}
     i = 0
     while i < len(argv):
@@ -234,8 +242,9 @@ def parse(argv):
             base = json.load(f)
         here = os.path.dirname(os.path.abspath(config_path))
         rel = lambda p: p if os.path.isabs(p) else os.path.join(here, p)
-        if "start" in base:
-            base["start"] = rel(base["start"])
+        for key in ("start", "start_en"):
+            if key in base:
+                base[key] = rel(base[key])
         base["files"] = [rel(p) for p in base.get("files", [])]
         if "kit" in base:
             base["kit"] = rel(base["kit"])
@@ -300,6 +309,15 @@ def build(cfg):
             entries.append((name, f.read()))
     image = romdisk(entries)
 
+    start_en = cfg.get("start_en")
+    if start_en:
+        if os.path.basename(start_en).lower() not in seen:
+            raise Error(tr(f"--start-en {start_en}: it is not one of the game's files",
+                           f"--start-en {start_en}: no es uno de los ficheros del juego"))
+        if os.path.splitext(start_en)[1].lower() not in PROGRAMS:
+            raise Error(tr(f"--start-en {start_en}: it is a .zvb, .zxv, .tap, .tzx or .bas",
+                           f"--start-en {start_en}: es un .zvb, .zxv, .tap, .tzx o .bas"))
+
     stem = os.path.splitext(os.path.basename(start))[0]
     gid = cfg.get("id") or re.sub(r"[^a-z0-9_-]+", "-", stem.lower()).strip("-") or "juego"
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", gid):
@@ -326,6 +344,10 @@ def build(cfg):
         "touch": touch_config(cfg.get("touch", "joystick")),
         "romdisk": base64.b64encode(image).decode("ascii"),
     }
+    if start_en:
+        game["start_en"] = os.path.basename(seen[os.path.basename(start_en).lower()])
+    if cfg.get("title_en"):
+        game["title_en"] = cfg["title_en"]
     screen = loading_screen(entries[0][0], entries[0][1])
     if screen:
         game["screen"] = base64.b64encode(screen).decode("ascii")

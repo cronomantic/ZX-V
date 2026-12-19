@@ -77,8 +77,9 @@ They come with the emulator, for Windows and Linux:
 
 - **[Build the hardware](hardware/README.md)** — what you need and how it all
   connects.
-- **[The board](hardware/board.md)** — ordering the PCB assembled, and the
-  parts you solder yourself.
+- **[The board](hardware/board.md)** — ordering the PCB assembled, the parts
+  you solder yourself and the case.
+- **[Revision 1 of the board](hardware/board-rev1.md)** — the first one made.
 - **[The firmware](hardware/firmware.md)** — putting the software on the two
   Picos and updating it, and loading programs from the PC through the J5
   header, with `zxv-link` and the `EXT:` drive.
@@ -103,9 +104,9 @@ They come with the emulator, for Windows and Linux:
   frames per second.
 - [Cascade in BASIC](../../examples/basic/cascade/README.md) — a falling-gems puzzle
   whose graphics, music and effects are editable files.
-- [Alicia a través del espejo in BASIC](../../examples/basic/alicia/README.md) — a text
+- [Alice Through the Looking-Glass in BASIC](../../examples/basic/alicia/README.md) — a text
   adventure with pictures by José Luis Cebrián, based on Lewis Carroll, brought
-  from the Spectrum 128K with its author's permission (in Spanish).
+  from the Spectrum 128K with its author's permission, in English and Spanish.
 - [Cuatro en raya in BASIC](../../examples/basic/cuatro-en-raya/README.md) — four in
   a row by Tranqui69 (MindStorm Games), for two players or against a machine
   with three levels (in Spanish).

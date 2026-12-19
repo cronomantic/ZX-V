@@ -3,55 +3,59 @@
 # Building the hardware
 
 ZX-V is not only an emulator: you can build the real machine and plug it into
-a TV. It is made from two **Raspberry Pi Pico 2** boards, a handful of
-connectors and a few dozen small parts. You do not need to write any code: the
+a TV. It is made from two **Raspberry Pi Pico 2** boards (on the PCB, the
+CPU one is a Pico 2 W, with Wi-Fi), a handful of connectors and a few dozen small parts. You do not need to write any code: the
 software for both Picos comes ready to copy onto them.
 
-> **Status.** **The first board works**, with the two Picos together: it
-> starts into BASIC on an HDMI screen, and the `boardtest` program passes the
-> picture and palettes, the sound, the USB keyboard, the gamepads, the mouse,
-> the MODO button and the clock (with its coin cell, it keeps the time while
-> off), and the microSD card reads, saves and updates the firmware. Through
-> the J5 header, loading programs from the PC, the `EXT:` drive and updating
-> the firmware with no card work too. Nobody has built the machine on a
-> protoboard yet.
+> **Status.** **The boards work**, with the two Picos together: they start
+> into BASIC on an HDMI screen, and the `boardtest` program passes the picture
+> and palettes, the sound, the USB keyboard, the gamepads, the mouse, the mode
+> button and the clock (with its coin cell, it keeps the time while off), and
+> the microSD card reads, saves and updates the firmware. Through the J5
+> header, loading programs from the PC, the `EXT:` drive and updating the
+> firmware with no card work too. Revision 2 of the board, the recommended
+> one, adds Wi-Fi and a hub with four USB-A ports, also tested. Nobody has
+> built the machine on a protoboard yet.
 > If you build one now, you will be among the first: read
 > [The board](board.md) carefully.
 
 ## What you need
 
 - **Two Raspberry Pi Pico 2** boards. They must be the Pico **2** (with the
-  RP2350 chip): the original Raspberry Pi Pico does not run the firmware.
+  RP2350 chip): the original Raspberry Pi Pico does not run the firmware. For
+  the PCB, a **Pico 2 W** (the CPU, with Wi-Fi) and a **Pico 2** (the ULA).
 - **The board**, ordered assembled from JLCPCB, and the few parts you solder
   yourself ([The board](board.md)). Or, instead, a protoboard or breadboard and
   the parts in [On a protoboard](protoboard.md).
 - **The firmware**: two `.uf2` files, one for each Pico
   ([The firmware](firmware.md)).
 - **A screen with an HDMI input** (a TV or a monitor) and an HDMI cable.
-- **A USB keyboard.** Optionally a USB mouse, up to four USB gamepads and a
-  USB hub to plug them all in.
+- **A USB keyboard.** Optionally a USB mouse and up to four USB gamepads: the
+  PCB has four USB-A ports (for more devices, a hub).
 - **A microSD card**, to save your programs and load others.
-- **A USB-C phone charger** of 5 V that can give 2 A, with its cable.
+- **A USB-C phone charger** of 5 V that can give 3 A (2 A at least), with
+  its cable.
 - Optionally, **powered speakers** for the audio output, and a **CR2032 coin
   cell** so the clock keeps the date and time.
 - Optionally, **a 3.3 V USB-serial adapter** for the board's J5 header: with
   it you send programs from the PC and run them without taking the card out,
   debug BASIC on the board and serve a folder on the PC as the `EXT:` drive
   ([Loading programs from the PC](firmware.md#loading-programs-from-the-pc-j5)).
-- Optionally, **a Pico 2 W** instead of the CPU's Pico 2: with it all of that
-  also works over Wi-Fi, with no cables, with the same firmware ([Loading
-  programs over Wi-Fi](firmware.md#loading-programs-over-wi-fi-pico-2-w)).
+- With the CPU's Pico 2 W, all of that also works over **Wi-Fi**, with no
+  cables, with the same firmware ([Loading programs over
+  Wi-Fi](firmware.md#loading-programs-over-wi-fi-pico-2-w)).
 - A soldering iron, solder, and a computer with a micro-USB cable to put the
   firmware on the Picos.
+- Optionally, **the case**, 3D-printed ([The case](board.md#the-case)).
 
 ## Two ways to build it
 
 | | The PCB (recommended) | A protoboard or breadboard |
 |---|---|---|
-| What it is | A 100 × 100 mm board with everything on it | The two Picos and modules wired by hand |
-| Soldering | Only the two Picos, two buttons, a switch, two LEDs and, optionally, the J5 header for remote loading: all through-hole (the coin cell clips into its holder) | Many wires; HDMI and the link between the Picos need short, tidy wiring |
-| Connectors | HDMI, USB-A, microSD, audio jack, USB-C for power, real-time clock | Breakout boards and modules |
-| Status | **Works**: the first board passes `boardtest`, uses the microSD card, keeps the time with the coin cell and loads and updates through J5 | Each Pico tested on its own; the wiring of the two together on a protoboard, **not yet** (together they work on the board) |
+| What it is | A 120 × 100 mm board with everything on it, made for a 3D-printed case | The two Picos and modules wired by hand |
+| Soldering | Only the two Picos, three LEDs and the J5 header for remote loading (the coin cell clips into its holder) | Many wires; HDMI and the link between the Picos need short, tidy wiring |
+| Connectors | HDMI, four USB-A ports with a hub, microSD, audio jack, USB-C for power, real-time clock and Wi-Fi | Breakout boards and modules |
+| Status | **Works**: it passes `boardtest`, uses the microSD card, keeps the time with the coin cell, loads and updates through J5 and over Wi-Fi, and the hub works with several devices at once | Each Pico tested on its own; the wiring of the two together on a protoboard, **not yet** (together they work on the board) |
 | Guide | [The board](board.md) | [On a protoboard](protoboard.md) |
 
 Both run the same firmware and behave the same.
@@ -60,7 +64,7 @@ Both run the same firmware and behave the same.
 
 The two Picos split the work like the chips in the original Spectrum. The
 **CPU Pico** is the computer itself: it runs the BASIC and your programs, and
-looks after the keyboard, mouse and gamepads (through the USB-A port), the SD
+looks after the keyboard, mouse and gamepads (through the USB-A ports), the SD
 card and the clock. The **ULA Pico** makes the picture and the sound: it
 receives each finished image from the CPU Pico, sends it to the screen over
 HDMI, and plays the sound both on the HDMI and on the audio jack. It also
@@ -81,7 +85,8 @@ Pico has two output modes:
 | 0 | HDMI (the default) | Yes | Once |
 | 1 | DVI (the **safe mode**) | No | Twice |
 
-- **A short press of the MODE button** switches to the other mode. The ULA
+- **A short press of the mode button** (`MODE`; `MODO` on revision 1)
+  switches to the other mode. The ULA
   Pico restarts with it (the BASIC carries on) and remembers it when you
   switch off.
 - **Holding it for a second** shows or hides the diagnostic page (see
@@ -100,8 +105,9 @@ need an amplifier.
 
 ### Keyboard, mouse and gamepads
 
-Plug them into the **USB-A** port at the front. For more than one device, use
-a USB hub (a powered hub is best). ZX-V understands ordinary USB keyboards,
+Plug them into any of the board's four **USB-A** ports (two at the front and
+one on each side; revision 1 has one, at the front). For more devices, use a
+USB hub (a powered hub is best). ZX-V understands ordinary USB keyboards,
 mice and most gamepads.
 
 - **Ctrl+Alt+F1**, **F2** and **F3** choose the keyboard layout: Spanish,
@@ -138,8 +144,9 @@ comes inside the CPU Pico's firmware.
 
 Plug a USB-C charger into the **5 V** connector at the back, and slide the
 power switch (at the front, on the left) to the right, to `ON`; to the left is
-`OFF`. A 2 A charger is plenty: the whole machine uses
-under 1 A, including the USB devices. The USB-C port only takes power; it does
+`OFF`. A 3 A charger is plenty and a 2 A one is enough: the whole machine
+uses under 1 A with a few USB devices, and Wi-Fi has peaks while
+transmitting. The USB-C port only takes power; it does
 not carry data.
 
 ### The clock and the language
@@ -156,10 +163,12 @@ with the coin cell in place it is remembered.
 
 ## In this section
 
-- **[The board](board.md)**: ordering the PCB assembled from JLCPCB, the parts
-  you solder, a checklist, the first power-on, and what every connector and
-  control is; and revision 1.1, with generic parts for any maker (designed,
-  not built yet).
+- **[The board](board.md)**: revision 2, ordering it assembled from JLCPCB,
+  the parts you solder, a checklist, the first power-on, the case and what
+  every connector and control is; and revision 1.1, with generic parts for
+  any maker (designed, not built yet).
+- **[Revision 1 of the board](board-rev1.md)**: the first one made, with a
+  single USB-A port and no Wi-Fi.
 - **[The firmware](firmware.md)**: getting the `.uf2` files, putting them on
   each Pico, updating, building them yourself, and what to check if there is
   no picture or no sound.

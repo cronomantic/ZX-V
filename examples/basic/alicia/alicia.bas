@@ -153,7 +153,7 @@
 3200 LET p= 368: IF a$="BUJBUJ " THEN GO SUB 6080: PRINT "Humpty Dumpty: ""$C^mo? #Pero si esa es la respuesta correcta, y s^lo yo pod]a saberla!""": BEEP 0.05, 10: BEEP 0.15, 15: BEEP 0.05, 10: BEEP 0.25, 15: PAUSE 0: PRINT '"Apesadumbrado, el hombre huevo  se agita y lamenta, con tan malasuerte que #se cae del muro!": FOR i= 10 TO 0 STEP - 0.5: BEEP 0.005,i: NEXT i: PAUSE 0: POKE 23692, 255: PRINT '"Sus gritos son tan fuertes que, al rato, llega el ej|rcito rojo,pero ni entre todos sois capacesde recomponerlo. Aprovechando laconfusi^n te escabulles y siguesadelante hacia la zona roja.": PAUSE 0: LET l= 30: GO TO 6000
 3201 GO SUB 6010: PRINT '"Humpty Dumpty: ""#Ja, fallaste!""": FOR i= 10 TO 0 STEP - 0.5: BEEP 0.005,i: NEXT i: LET f( 9)=f( 9)+ 1: IF f( 9)> 2 THEN PAUSE 0: PRINT '"Humpty Dumpty: ""#No sabes nada!""": PAUSE 0: PRINT '"El hombre huevo se enfada y, en-rabietado, saca una varita de   mago de debajo de sus ropas, la agita varias veces y...": LET l= 1: LET i= 3: LET j= 4: GO SUB 370: LET i= 2: LET j= 9: GO SUB 370: PAUSE 0: GO SUB 6080: PRINT '"#Oh, no!"+CHR$ 6+CHR$ 6+"#Has vuelto a tu mundo!": PAUSE 0: GO TO 6000
 3202 GO TO 270
-3999 POKE 23692,255: POKE 23658,8: SPEED 0: POKE 23560,11: LET t$="": PRINT #0;x$;CHR$ 22+CHR$ 1+CHR$ 0+"$Qu| haces, Alicia?"+CHR$ 6+CHR$ 6+CHR$ 6+CHR$ 6+CHR$ 6+CHR$ 22+CHR$ 3+CHR$ 0+"> ";: LET y=3: LET x=2: LET a$="": LET e$="": LET b$=d$: PRINT #0; AT y,0;"> ";b$;: GO TO 7
+3999 POKE 23692,255: POKE 23658,8: SPEED 0: POKE 23560,11: LET t$="": PRINT #0;x$;CHR$ 22+CHR$ 1+CHR$ 0+"$Qu| haces, Alicia?"+CHR$ 6+CHR$ 6+CHR$ 6+CHR$ 6+CHR$ 6+CHR$ 22+CHR$ 3+CHR$ 0+"> ";: LET y=3: LET x=2: LET a$="": LET e$="": LET b$=d$: PRINT #0; AT y,0;"> ";b$;: GO TO 4000
 4000 FOR i=69 TO 0 STEP -2: BEEP 0.01,i: FOR j=1 TO 10: GO TO PEEK 23560+4000
 4007 GO TO 4031
 4008 GO TO 4280
@@ -163,7 +163,7 @@
 4013 IF a$ <> "" THEN PRINT #0; AT y,x;b$(6 TO );" ";: SPEED 1: GO TO 300
 4031 POKE 23560,11: LET j=j+6: NEXT j: NEXT i: GO TO 4000
 4032 IF x<3 THEN GO TO 4031
-4091 LET c$= INKEY$ : IF x<30 THEN PRINT #0; AT y,x;c$;b$;: LET x=x+1: LET a$=a$+c$
+4091 LET c$= CHR$ PEEK 23560: IF x<30 THEN PRINT #0; AT y,x;c$;b$;: LET x=x+1: LET a$=a$+c$
 4255 GO TO 4031
 4270 IF a$ <> "" THEN LET x=x-1: LET a$=a$( TO LEN a$-1): PRINT #0; AT y,x;b$;" ";
 4275 GO TO 4031

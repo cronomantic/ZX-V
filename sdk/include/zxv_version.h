@@ -8,8 +8,8 @@
 #define ZXV_VERSION_H
 
 #define ZXV_VERSION_MAJOR   1
-#define ZXV_VERSION_MINOR   0
-#define ZXV_VERSION_PATCH   1
-#define ZXV_RELEASE         "1.0.1"
+#define ZXV_VERSION_MINOR   1
+#define ZXV_VERSION_PATCH   0
+#define ZXV_RELEASE         "1.1.0"
 
 #endif

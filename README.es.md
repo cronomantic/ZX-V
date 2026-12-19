@@ -28,9 +28,10 @@ un programa.
 - **Hardware real** con dos Raspberry Pi Pico 2: una es la CPU y la otra la
   "ULA" (el vídeo y el sonido).
 
-> **Estado:** el emulador y la ROM con el BASIC funcionan, y también la
-> primera placa, con las dos Pico juntas: la imagen, el sonido, los USB, la
-> tarjeta microSD, el reloj con su pila y la carga desde el PC por J5.
+> **Estado:** el emulador y la ROM con el BASIC funcionan, y también las
+> placas, con las dos Pico juntas: la imagen, el sonido, los USB, la tarjeta
+> microSD, el reloj con su pila y la carga desde el PC por J5. La revisión 2
+> de la placa añade el Wi-Fi y un hub con cuatro USB-A.
 
 ## Pruébalo
 
@@ -75,6 +76,11 @@ por la [guía de primeros pasos](docs/es/getting-started.md).
 Todo está también en inglés: [docs/en](docs/en/README.md). Y en la
 web, con un índice para moverse: [zx-v.org/docs](https://zx-v.org/docs/es/).
 
+## Comunidad
+
+Dudas, programas y novedades en el grupo de Telegram:
+[t.me/zxvcomputer](https://t.me/zxvcomputer).
+
 ## Cómo está hecha
 
 ```
@@ -97,7 +103,7 @@ programa.
 | [`sdk/`](sdk) | El SDK para programas nativos en C, con sus ejemplos y ocho juegos completos en C. Licencia MIT ([`sdk/LICENSE`](sdk/LICENSE)): tus programas pueden tener la licencia que quieras |
 | [`examples/`](examples) | Juegos en BASIC (`basic/`) y cuatro ejemplos en BASIC compilado con ZX Basic (`zxbasic/stardust`, `zxbasic/petitsoccer`, `zxbasic/fases` y `zxbasic/nave3d`). Licencia MIT ([`examples/LICENSE`](examples/LICENSE)) |
 | [`docs/`](docs) | La documentación, en español y en inglés. Licencia CC BY 4.0 ([`docs/LICENSE`](docs/LICENSE)), igual que `dev/`; sus ejemplos de código son de dominio público |
-| [`pcb/`](pcb) | La placa, revisión 1: el proyecto de KiCad, los ficheros para pedirla a JLCPCB y los guiones que la hicieron. Hardware abierto, licencia CERN-OHL-W v2 ([`pcb/LICENSE`](pcb/LICENSE), con las excepciones en [`pcb/NOTICE`](pcb/NOTICE)); los guiones, MIT |
+| [`pcb/`](pcb) | La placa, revisiones 1, 2 y 1.1: los proyectos de KiCad, los ficheros para pedirlas y las cajas impresas en 3D, y los guiones que las hicieron. Hardware abierto, licencia CERN-OHL-W v2 ([`pcb/LICENSE`](pcb/LICENSE), con las excepciones en [`pcb/NOTICE`](pcb/NOTICE)); los guiones, MIT |
 | [`dev/`](dev) | La especificación técnica de la máquina ([`spec.md`](dev/spec.md)) y de su BASIC ([`basic.md`](dev/basic.md)): mapa de memoria, registros, la API de la ROM y los formatos de fichero |
 | [Releases](https://github.com/cronomantic/ZX-V/releases) | El emulador, la ROM y el firmware, en binario. Son gratis, y se pueden repartir sin cambios y sin cobrar: los términos están en [`TERMS.txt`](TERMS.txt) |
 

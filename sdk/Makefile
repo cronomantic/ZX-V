@@ -29,7 +29,9 @@ LIBC_LDFLAGS := -nostartfiles -static -T zxv.ld -Wl,--gc-sections \
 
 EXAMPLES := hello asmhello graphics scroll digital estela boardtest route128 mine street umbra keep player samples gfxedit chess gonesilent
 # Sin picolibc (MSYS2 no la tiene), sin estos: lo dice y compila los demás.
-LIBC_EXAMPLES := $(if $(filter /% %:/%,$(subst \,/,$(shell $(CC) -print-file-name=picolibc.specs))),files)
+# gcc da la ruta del specs si lo encuentra (/usr/..., o C:/... en Windows con
+# el kit de herramientas) y solo su nombre si no.
+LIBC_EXAMPLES := $(if $(filter-out picolibc.specs,$(strip $(shell $(CC) -print-file-name=picolibc.specs))),files)
 ifeq ($(LIBC_EXAMPLES),)
 $(info Sin picolibc: no se compila files)
 endif
@@ -69,6 +71,7 @@ LIB_MATH := lib/math.c include/zxv_math.h
 LIB_SAVE := lib/save.c include/zxv_save.h
 LIB_INFLATE := lib/inflate.c include/zxv_inflate.h
 LIB_M7 := lib/m7.c include/zxv_m7.h
+LIB_TEXTS := lib/texts.c lib/texts_bank.c zxvbank.c include/zxv_texts.h include/zxv_bank.h
 
 build/graphics.elf: $(LIB_M7) $(LIB_MATH)
 
@@ -101,13 +104,19 @@ build/keep.elf: examples/keep/keep.h examples/keep/keep.gfx examples/keep/keep.a
 build/player.elf: $(MUSIC_SRC) music/music_int.h include/zxv_music.h
 
 # Gone Silent, la aventura en 3D: va con -O2, que el 3D lo nota.
-build/gonesilent.elf: CFLAGS += -O2
+build/gonesilent.elf: CFLAGS += -O2 -Ibuild
 # La pila mínima (STACK_MIN, D161): en un paseo por los dos modos y en los
 # interiores usa unos 2,8 KB (D169); 8 KB, con margen.
 build/gonesilent.elf: LDFLAGS += -Wl,--defsym=__zxv_stack_min=8192
 build/gonesilent.elf: examples/gonesilent/gonesilent.h examples/gonesilent/gonesilent.afb build/gonesilent.spr \
                       $(wildcard examples/gonesilent/*.pt3) $(MUSIC_SRC) music/music_int.h include/zxv_music.h \
-                      $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE)
+                      $(LIB_INPUT) $(LIB_MATH) $(LIB_SAVE) $(LIB_TEXTS) build/gonesilent_txt.h
+# Sus textos (zxv_texts.h, D249), un banco por idioma.
+build/gonesilent_txt.h build/gonesilent_txt-es.bin build/gonesilent_txt-en.bin &: \
+    examples/gonesilent/gonesilent.es.txt examples/gonesilent/gonesilent.en.txt tools/textpack.py tools/elf2zxv.py | build
+	"$(PYTHON)" tools/textpack.py -o build/gonesilent_txt examples/gonesilent/gonesilent.es.txt examples/gonesilent/gonesilent.en.txt
+build/gonesilent.zxv: build/gonesilent.elf build/gonesilent_txt-es.bin build/gonesilent_txt-en.bin tools/elf2zxv.py
+	"$(PYTHON)" tools/elf2zxv.py $< $@ --bank textos-es=build/gonesilent_txt-es.bin --bank textos-en=build/gonesilent_txt-en.bin
 # Sus sprites, comprimidos (los de gonesilent.gfx, de los que solo se dibuja
 # lo que no es transparente).
 build/gonesilent.spr: examples/gonesilent/gonesilent.gfx examples/gonesilent/mkspr.py | build

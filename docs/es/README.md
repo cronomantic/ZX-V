@@ -77,8 +77,10 @@ Vienen con el emulador, para Windows y Linux:
 
 - **[Construir el hardware](hardware/README.md)**: qué hace falta y cómo se
   conecta todo.
-- **[La placa](hardware/board.md)**: pedir la placa montada y las piezas que
-  sueldas tú.
+- **[La placa](hardware/board.md)**: pedir la placa montada, las piezas que
+  sueldas tú y la caja.
+- **[La revisión 1 de la placa](hardware/board-rev1.md)**: la primera que se
+  fabricó.
 - **[El firmware](hardware/firmware.md)**: poner el software en las dos
   Pico y actualizarlo, y cargar programas desde el PC por la tira J5, con
   `zxv-link` y la unidad `EXT:`.
@@ -108,7 +110,8 @@ Vienen con el emulador, para Windows y Linux:
   editan.
 - [Alicia a través del espejo en BASIC](../../examples/basic/alicia/README.es.md):
   una aventura de texto con dibujos de José Luis Cebrián, basada en Lewis
-  Carroll, traída del Spectrum 128K con permiso de su autor.
+  Carroll, traída del Spectrum 128K con permiso de su autor, en español y en
+  inglés.
 - [Cuatro en raya en BASIC](../../examples/basic/cuatro-en-raya/README.es.md): el
   juego de mesa, de Tranqui69 (MindStorm Games), a dos o contra una máquina
   con tres niveles.

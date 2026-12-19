@@ -973,329 +973,45 @@ static const entry_t sealed_entries[] = {
 };
 
 const zone_t zones[] = {
-    { "Exterior", "Outside", outside, sizeof outside / sizeof outside[0], outside_pal,
+    { TXT_ZONE_OUTSIDE, outside, sizeof outside / sizeof outside[0], outside_pal,
       outside_sky, outside_ground, outside_entries, 1, 0, 0 },
-    { "Control", "Control", ctrl, sizeof ctrl / sizeof ctrl[0], ctrl_pal,
+    { TXT_ZONE_CTRL, ctrl, sizeof ctrl / sizeof ctrl[0], ctrl_pal,
       inside_ceiling, inside_floor, ctrl_entries, 0, 0, F_POWER },
-    { "Planta", "Plant", plant, sizeof plant / sizeof plant[0], plant_pal,
+    { TXT_ZONE_PLANT, plant, sizeof plant / sizeof plant[0], plant_pal,
       inside_ceiling, inside_floor, plant_entries, 0, 3, 0 },
-    { "Habitáculos", "Habitation", hab, sizeof hab / sizeof hab[0], hab_pal,
+    { TXT_ZONE_HAB, hab, sizeof hab / sizeof hab[0], hab_pal,
       inside_ceiling, inside_floor, hab_entries, 0, 0, 0 },
-    { "Invernadero", "Greenhouse", green, sizeof green / sizeof green[0], green_pal,
+    { TXT_ZONE_GREEN, green, sizeof green / sizeof green[0], green_pal,
       inside_ceiling, inside_floor, green_entries, 0, 0, 0 },
-    { "Mina, nivel 1", "Mine, level 1", mine1, sizeof mine1 / sizeof mine1[0], mine_pal,
+    { TXT_ZONE_MINE1, mine1, sizeof mine1 / sizeof mine1[0], mine_pal,
       inside_ceiling, inside_floor, mine1_entries, 0, 0, 0 },
-    { "Mina, nivel 2", "Mine, level 2", mine2, sizeof mine2 / sizeof mine2[0], mine2_pal,
+    { TXT_ZONE_MINE2, mine2, sizeof mine2 / sizeof mine2[0], mine2_pal,
       inside_ceiling, inside_floor, mine2_entries, 0, 3, 0 },
-    { "El nido", "The nest", nest, sizeof nest / sizeof nest[0], nest_pal,
+    { TXT_ZONE_NEST, nest, sizeof nest / sizeof nest[0], nest_pal,
       inside_ceiling, inside_floor, nest_entries, 0, 5, 0 },
-    { "Cuarto sellado", "Sealed room", sealed, sizeof sealed / sizeof sealed[0], plant_pal,
+    { TXT_ZONE_SEALED, sealed, sizeof sealed / sizeof sealed[0], plant_pal,
       inside_ceiling, inside_floor, sealed_entries, 0, 0, 0 },
 };
 const int zone_count = sizeof zones / sizeof zones[0];
 const int plant_zone = 2;
 
-/* --- Las marcas y los registros ------------------------------------------------- */
-
-#define PART(es, en, got_es, got_en) \
-    { es, en, got_es, got_en, "FALTAN PIEZAS DEL MÓDULO", "LANDER PARTS ARE MISSING" }
+/* --- Las marcas ------------------------------------------------- */
 
 const flag_info_t flag_info[FLAGS] = {
-    PART("TOBERA", "NOZZLE", "HAS ENCONTRADO LA TOBERA DEL MÓDULO", "YOU FOUND THE LANDER NOZZLE"),
-    PART("PLACA DE CONTROL", "CONTROL BOARD", "HAS ENCONTRADO LA PLACA DE CONTROL", "YOU FOUND THE CONTROL BOARD"),
-    PART("CÉLULA DE ENERGÍA", "POWER CELL", "HAS ENCONTRADO LA CÉLULA DE ENERGÍA", "YOU FOUND THE POWER CELL"),
-    PART("VÁLVULA DE COMBUSTIBLE", "FUEL VALVE", "HAS ENCONTRADO LA VÁLVULA DE COMBUSTIBLE",
-         "YOU FOUND THE FUEL VALVE"),
-    { "TARJETA DE ACCESO", "ACCESS CARD", "HAS COGIDO UNA TARJETA DE ACCESO", "YOU TOOK AN ACCESS CARD",
-      "HACE FALTA UNA TARJETA DE ACCESO", "AN ACCESS CARD IS NEEDED" },
-    { "FILTRO DEL TRAJE", "SUIT FILTER", "HAS COGIDO UN FILTRO PARA EL TRAJE", "YOU TOOK A SUIT FILTER",
-      "HACE FALTA UN FILTRO", "A FILTER IS NEEDED" },
-    { "CORTADOR", "CUTTER", "HAS COGIDO UN CORTADOR", "YOU TOOK A CUTTER",
-      "LA PUERTA ESTÁ SOLDADA", "THE DOOR IS WELDED SHUT" },
-    { "CÓDIGO DE LA PUERTA", "DOOR CODE", "HAS ANOTADO EL CÓDIGO", "YOU NOTED THE CODE",
-      "LA PUERTA PIDE UN CÓDIGO", "THE DOOR ASKS FOR A CODE" },
-    { 0, 0, "ENERGÍA RESTABLECIDA", "POWER RESTORED", "NO HAY ENERGÍA", "THERE IS NO POWER" },
-    { 0, 0, "DEFENSAS DESACTIVADAS", "DEFENCES DEACTIVATED", 0, 0 },
-    { 0, 0, "MÓDULO REPARADO", "LANDER REPAIRED", 0, 0 },
-#define PUMP { 0, 0, "BOMBA DE INYECCIÓN CERRADA", "INJECTION PUMP SHUT", \
-               "QUEDAN BOMBAS ABIERTAS", "SOME PUMPS ARE STILL OPEN" }
-    PUMP, PUMP, PUMP,
-    { 0, 0, "PLANTA PARADA", "PLANT SHUT DOWN", 0, 0 },
-    { "PRUEBAS DEL SABOTAJE", "SABOTAGE EVIDENCE", "TIENES PRUEBAS DEL SABOTAJE",
-      "YOU HAVE EVIDENCE OF THE SABOTAGE", 0, 0 },
-};
-
-/* --- La introducción y el final --------------------------------------------------- */
-
-const log_text_t intro_text = {
-    "SERVICIO DE RESCATE COLONIAL\n\n"
-    "LA COLONIA MINERA DE BETTER WORLDS\n"
-    "NO RESPONDE DESDE HACE SEMANAS. TU\n"
-    "MISIÓN: AVERIGUAR QUÉ HA PASADO Y\n"
-    "AYUDAR A QUIEN QUEDE CON VIDA.\n\n"
-    "UNA TORMENTA TE HA OBLIGADO A UN\n"
-    "ATERRIZAJE FORZOSO. EL MÓDULO NO\n"
-    "DESPEGARÁ SIN CUATRO PIEZAS.",
-    "COLONIAL RESCUE SERVICE\n\n"
-    "THE BETTER WORLDS MINING COLONY HAS\n"
-    "NOT ANSWERED FOR WEEKS. YOUR\n"
-    "MISSION: FIND OUT WHAT HAPPENED AND\n"
-    "HELP ANYONE STILL ALIVE.\n\n"
-    "A STORM HAS FORCED YOU INTO A CRASH\n"
-    "LANDING. THE LANDER WILL NOT TAKE\n"
-    "OFF WITHOUT FOUR PARTS."
-};
-
-/* El final se compone con una parte de cada pareja, según se haya parado la
- * planta y se lleven las pruebas del sabotaje. */
-const log_text_t ending[END_PARTS] = {
-    [END_LIFT] = { "EL MÓDULO DESPEGA ENTRE LA TORMENTA.",
-                   "THE LANDER LIFTS OFF INTO THE STORM." },
-    [END_PLANT_OFF] = { "ABAJO, LA PLANTA ESTÁ EN SILENCIO.\n"
-                        "LAS CRIATURAS VOLVERÁN A DORMIR.",
-                        "BELOW, THE PLANT IS SILENT. THE\n"
-                        "CREATURES WILL GO BACK TO SLEEP." },
-    [END_PLANT_ON] = { "ABAJO, LA PLANTA SIGUE CALENTANDO EL\n"
-                       "SUELO. LAS CRIATURAS SEGUIRÁN\n"
-                       "DESPERTANDO.",
-                       "BELOW, THE PLANT KEEPS HEATING THE\n"
-                       "GROUND. THE CREATURES WILL KEEP\n"
-                       "WAKING." },
-    [END_TRUTH] = { "LLEVAS LOS REGISTROS DE CONTROL: LA\n"
-                    "ORDEN DE BETTER WORLDS Y EL\n"
-                    "SABOTAJE DE LA ANTENA. ESTA VEZ SE\n"
-                    "SABRÁ.",
-                    "YOU CARRY THE CONTROL LOGS: THE\n"
-                    "BETTER WORLDS ORDER AND THE ANTENNA\n"
-                    "SABOTAGE. THIS TIME IT WILL BE\n"
-                    "KNOWN." },
-    [END_NO_TRUTH] = { "NADIE SABRÁ POR QUÉ MURIÓ LA\n"
-                       "COLONIA. BETTER WORLDS ENVIARÁ A\n"
-                       "OTROS.",
-                       "NOBODY WILL KNOW WHY THE COLONY\n"
-                       "DIED. BETTER WORLDS WILL SEND\n"
-                       "OTHERS." },
-};
-
-/* Los registros: primero los de los habitáculos, de varios colonos. */
-const log_text_t logs[] = {
-    { "LUCAS FERRO, TÉCNICO DE LA PLANTA\n\n"
-      "DÍA 211. OTRA NOCHE CON RUIDOS BAJO\n"
-      "EL SUELO. EN LA PLANTA DICEN QUE\n"
-      "SON LAS BOMBAS DEL TERRAFORMADO.\n"
-      "YO TRABAJO CON ESAS BOMBAS.\n"
-      "NO SUENAN ASÍ.",
-      "LUCAS FERRO, PLANT TECHNICIAN\n\n"
-      "DAY 211. ANOTHER NIGHT OF NOISES\n"
-      "UNDER THE FLOOR. AT THE PLANT THEY\n"
-      "SAY IT IS THE TERRAFORMING PUMPS.\n"
-      "I WORK WITH THOSE PUMPS.\n"
-      "THEY DON'T SOUND LIKE THAT." },
-    { "IRENE SAUCE, CULTIVOS\n\n"
-      "LAS RAÍCES APARECEN CORTADAS DESDE\n"
-      "ABAJO. EL SUELO ESTÁ CALIENTE, Y\n"
-      "DESDE QUE SE AUMENTÓ EL RITMO DE LA\n"
-      "PLANTA SE MUEVE. HE PEDIDO QUE LO\n"
-      "PAREN. NADIE ME CONTESTA.",
-      "IRENE SAUCE, CROPS\n\n"
-      "THE ROOTS ARE CUT FROM BELOW. THE\n"
-      "SOIL IS WARM, AND SINCE THE PLANT\n"
-      "WAS SPED UP IT MOVES. I HAVE ASKED\n"
-      "THEM TO STOP IT. NOBODY ANSWERS." },
-    { "ANA RIUS, RESPONSABLE DE TURNO\n\n"
-      "HEMOS VOTADO: NOS QUEDAMOS AQUÍ.\n"
-      "CERRAMOS LOS HABITÁCULOS Y ESPERAMOS\n"
-      "AL RELEVO. DEJO LA TARJETA DE\n"
-      "CONTROL EN LA MESA. QUE NADIE LA\n"
-      "USE SIN AVISAR.",
-      "ANA RIUS, SHIFT LEADER\n\n"
-      "WE HAVE VOTED: WE STAY HERE. WE\n"
-      "SEAL THE HABITATION AND WAIT FOR\n"
-      "THE RELIEF. I LEAVE THE CONTROL\n"
-      "CARD ON THE TABLE. NOBODY TAKES IT\n"
-      "WITHOUT TELLING ME." },
-    { "OMAR VIDAL, MANTENIMIENTO\n\n"
-      "TODO LO QUE PESA VA A LAS PUERTAS.\n"
-      "HEMOS TAPIADO LA DEL PASILLO. AL\n"
-      "TALLER SE ENTRA POR EL INVERNADERO.\n"
-      "LOS REPUESTOS DE NAVE LOS DEJO EN LA\n"
-      "ESTANTERÍA: SON LO ÚNICO QUE NOS\n"
-      "SACA DE AQUÍ.",
-      "OMAR VIDAL, MAINTENANCE\n\n"
-      "EVERYTHING HEAVY GOES TO THE DOORS.\n"
-      "WE WALLED UP THE CORRIDOR ONE. THE\n"
-      "WORKSHOP IS REACHED THROUGH THE\n"
-      "GREENHOUSE. I LEAVE THE SHIP SPARES\n"
-      "ON THE SHELF: THEY ARE THE ONLY WAY\n"
-      "OUT OF HERE." },
-    { "DOCTORA HANA MORI, ENFERMERÍA\n\n"
-      "YA NO DUERME NADIE. GOLPEAN LAS\n"
-      "PAREDES TODA LA NOCHE. HE PREPARADO\n"
-      "LOS FILTROS DE LOS TRAJES: EL AIRE\n"
-      "DE LA PLANTA Y DE LA MINA ES VENENO.\n"
-      "SI HAY QUE SALIR, QUE SEA CON ELLOS.",
-      "DOCTOR HANA MORI, INFIRMARY\n\n"
-      "NOBODY SLEEPS ANY MORE. THEY POUND\n"
-      "ON THE WALLS ALL NIGHT. I HAVE MADE\n"
-      "READY THE SUIT FILTERS: THE AIR OF\n"
-      "THE PLANT AND THE MINE IS POISON.\n"
-      "IF WE MUST GO OUT, WEAR THEM." },
-    { "ANA RIUS, RESPONSABLE DE TURNO\n\n"
-      "HAN ENTRADO POR EL INVERNADERO. NO\n"
-      "PODEMOS AGUANTAR MÁS. SI ALGUIEN\n"
-      "LLEGA: EL CÓDIGO DE LA PUERTA DE\n"
-      "CONTROL ES 2-0-6-1. DESDE ALLÍ SE\n"
-      "PUEDE DEVOLVER LA ENERGÍA.\n"
-      "LO SIENTO.",
-      "ANA RIUS, SHIFT LEADER\n\n"
-      "THEY GOT IN THROUGH THE GREENHOUSE.\n"
-      "WE CANNOT HOLD ANY LONGER. IF\n"
-      "SOMEONE COMES: THE CONTROL DOOR\n"
-      "CODE IS 2-0-6-1. FROM THERE THE\n"
-      "POWER CAN BE RESTORED.\n"
-      "I AM SORRY." },
-    /* Los de control, del personal que trabajaba allí. */
-    { "TEO BALSA, ENERGÍA\n\n"
-      "HAN ENTRADO POR LOS CONDUCTOS DE\n"
-      "VENTILACIÓN. VAN HACIA EL CALOR DE\n"
-      "LOS GENERADORES. LOS HE PARADO Y HE\n"
-      "SELLADO CONTROL. SIN ENERGÍA NO HAY\n"
-      "RECARGA, PERO TAMPOCO HAY NADA QUE\n"
-      "LAS ATRAIGA.",
-      "TEO BALSA, POWER\n\n"
-      "THEY GOT IN THROUGH THE AIR DUCTS.\n"
-      "THEY GO FOR THE HEAT OF THE\n"
-      "GENERATORS. I HAVE STOPPED THEM AND\n"
-      "SEALED CONTROL. NO POWER MEANS NO\n"
-      "RECHARGE, BUT NOTHING TO DRAW THEM\n"
-      "EITHER." },
-    { "MARA OSET, SEGURIDAD\n\n"
-      "HE REVISADO EL REGISTRO DE LA\n"
-      "ANTENA. NUESTRAS LLAMADAS DE SOCORRO\n"
-      "NO HAN SALIDO NUNCA. LA ANTENA SÍ\n"
-      "ENVÍA: DATOS DE LAS CRIATURAS, CADA\n"
-      "HORA, A LA EMPRESA.",
-      "MARA OSET, SECURITY\n\n"
-      "I HAVE CHECKED THE ANTENNA LOG. OUR\n"
-      "DISTRESS CALLS NEVER WENT OUT. THE\n"
-      "ANTENNA DOES SEND: DATA ON THE\n"
-      "CREATURES, EVERY HOUR, TO THE\n"
-      "COMPANY." },
-    { "JON ARIZA, COMUNICACIONES\n\n"
-      "NO ES UNA AVERÍA. LA ANTENA SE\n"
-      "CONFIGURÓ DESDE LA EMPRESA PARA\n"
-      "BLOQUEAR TODO MENOS SUS DATOS. HE\n"
-      "ENCONTRADO LA ORDEN. LA FIRMA LA\n"
-      "DIRECCIÓN.",
-      "JON ARIZA, COMMUNICATIONS\n\n"
-      "IT IS NOT A FAULT. THE ANTENNA WAS\n"
-      "SET UP FROM THE COMPANY TO BLOCK\n"
-      "EVERYTHING BUT THEIR DATA. I HAVE\n"
-      "FOUND THE ORDER. IT IS SIGNED BY\n"
-      "THE BOARD." },
-    { "MARA OSET, SEGURIDAD\n\n"
-      "LA ORDEN DICE: NO EVACUAR. OBSERVAR.\n"
-      "VALORAR SU USO COMO ARMA BIOLÓGICA.\n"
-      "EL EXPERIMENTO SOMOS NOSOTROS.\n\n"
-      "QUEDA OTRO REPUESTO DE NAVE EN LA\n"
-      "MINA, EN EL ÚLTIMO NIVEL.",
-      "MARA OSET, SECURITY\n\n"
-      "THE ORDER SAYS: DO NOT EVACUATE.\n"
-      "OBSERVE. ASSESS THEIR USE AS A\n"
-      "BIOLOGICAL WEAPON. WE ARE THE\n"
-      "EXPERIMENT.\n\n"
-      "THERE IS ANOTHER SHIP SPARE IN THE\n"
-      "MINE, ON THE LOWEST LEVEL." },
-    /* Los de la mina, de los mineros, uno por nivel. */
-    { "IKER SOLA, PERFORACIÓN\n\n"
-      "EN EL TERCER NIVEL LA BARRENA HA\n"
-      "DADO CON UN HUECO CALIENTE. DENTRO\n"
-      "HAY ALGO QUE SE MUEVE, MUCHAS COSAS.\n"
-      "HEMOS CERRADO LA GALERÍA Y LO HEMOS\n"
-      "COMUNICADO A CONTROL.",
-      "IKER SOLA, DRILLING\n\n"
-      "ON THE THIRD LEVEL THE DRILL HAS\n"
-      "BROKEN INTO A WARM HOLLOW. INSIDE\n"
-      "SOMETHING MOVES, MANY THINGS. WE\n"
-      "HAVE SEALED THE GALLERY AND\n"
-      "REPORTED IT TO CONTROL." },
-    { "NURIA PENAS, JEFA DE TURNO\n\n"
-      "HA LLEGADO UNA ORDEN DE LA EMPRESA:\n"
-      "REABRIR LA GALERÍA DEL TERCER NIVEL\n"
-      "Y SACAR MUESTRAS VIVAS PARA LA\n"
-      "LANZADERA. PAGAN EL TRIPLE. EL\n"
-      "ASCENSOR YA NO BAJA: IREMOS POR EL\n"
-      "POZO DE VENTILACIÓN.",
-      "NURIA PENAS, SHIFT LEADER\n\n"
-      "AN ORDER HAS COME FROM THE COMPANY:\n"
-      "REOPEN THE THIRD LEVEL GALLERY AND\n"
-      "TAKE LIVE SAMPLES FOR THE SHUTTLE.\n"
-      "THEY PAY TRIPLE. THE LIFT NO LONGER\n"
-      "GOES DOWN: WE WILL USE THE\n"
-      "VENTILATION SHAFT." },
-    { "ELENA CASAS, MINERA\n\n"
-      "BAJAMOS SEIS CON LAS CAJAS DE LAS\n"
-      "MUESTRAS Y EL REPUESTO DE NAVE DE\n"
-      "LA LANZADERA. QUEDAMOS DOS.\n"
-      "NINGUNA MUESTRA VALE ESTO.\n"
-      "QUE NADIE MÁS BAJE.",
-      "ELENA CASAS, MINER\n\n"
-      "SIX OF US WENT DOWN WITH THE SAMPLE\n"
-      "CASES AND THE SHUTTLE'S SHIP SPARE.\n"
-      "TWO OF US ARE LEFT.\n"
-      "NO SAMPLE IS WORTH THIS.\n"
-      "NOBODY ELSE COME DOWN HERE." },
-    /* Los de la planta: dos del personal y el del operario. */
-    { "SARA LLEDÓ, OPERACIONES\n\n"
-      "LA EMPRESA ORDENA MANTENER LA PLANTA\n"
-      "AL MÁXIMO. CADA VEZ QUE SUBIMOS LA\n"
-      "INYECCIÓN, LAS CRIATURAS SE ACERCAN\n"
-      "MÁS A LA SUPERFICIE. LO HE APUNTADO\n"
-      "TODO. NADIE QUIERE LEERLO.",
-      "SARA LLEDÓ, OPERATIONS\n\n"
-      "THE COMPANY ORDERS THE PLANT KEPT AT\n"
-      "FULL POWER. EVERY TIME WE RAISE THE\n"
-      "INJECTION, THE CREATURES COME CLOSER\n"
-      "TO THE SURFACE. I HAVE WRITTEN IT\n"
-      "ALL DOWN. NOBODY WANTS TO READ IT." },
-    { "PAU RIBAS, MANTENIMIENTO\n\n"
-      "LAS BOMBAS SE PUEDEN CERRAR A MANO,\n"
-      "UNA A UNA, Y CONFIRMARLO LUEGO EN\n"
-      "CONTROL. LO HE PROPUESTO TRES VECES.\n"
-      "LA RESPUESTA ES SIEMPRE LA MISMA:\n"
-      "SEGUIR.",
-      "PAU RIBAS, MAINTENANCE\n\n"
-      "THE PUMPS CAN BE SHUT BY HAND, ONE\n"
-      "BY ONE, AND THEN CONFIRMED IN\n"
-      "CONTROL. I HAVE PROPOSED IT THREE\n"
-      "TIMES. THE ANSWER IS ALWAYS THE\n"
-      "SAME: CARRY ON." },
-    { "BRUNO ESTEVE, OPERARIO\n\n"
-      "HE SOLDADO LA PUERTA DESDE DENTRO.\n"
-      "TENGO LA PIEZA QUE FALTABA PARA\n"
-      "ARREGLAR LA NAVE DE CARGA, PERO YA\n"
-      "NO PUEDO LLEGAR HASTA ELLA. SI\n"
-      "ALGUIEN LA ENCUENTRA, QUE LA USE Y\n"
-      "SE VAYA DE AQUÍ.",
-      "BRUNO ESTEVE, OPERATOR\n\n"
-      "I HAVE WELDED THE DOOR FROM INSIDE.\n"
-      "I HAVE THE PART THAT WAS MISSING TO\n"
-      "FIX THE CARGO SHIP, BUT I CAN NO\n"
-      "LONGER REACH IT. WHOEVER FINDS IT,\n"
-      "USE IT AND GET AWAY FROM HERE." },
-    /* El de la mina, junto al pozo, del primero que bajó al nido. */
-    { "TOMÁS RUIZ, MINERO\n\n"
-      "BAJÉ EL PRIMERO POR EL POZO. AL\n"
-      "FONDO DE LA CUEVA HAY ALGO GRANDE\n"
-      "PEGADO A LA ROCA, CON BOLSAS QUE\n"
-      "BRILLAN Y LATEN. DE ELLAS SALEN LAS\n"
-      "DEMÁS. MIENTRAS VIVA, EL NIDO NO\n"
-      "DUERME. Y ESCUPE DE LEJOS.",
-      "TOMÁS RUIZ, MINER\n\n"
-      "I WENT DOWN THE SHAFT FIRST. AT THE\n"
-      "BACK OF THE CAVE THERE IS SOMETHING\n"
-      "BIG STUCK TO THE ROCK, WITH SACS\n"
-      "THAT GLOW AND PULSE. THE OTHERS COME\n"
-      "OUT OF THEM. WHILE IT LIVES, THE\n"
-      "NEST NEVER SLEEPS. AND IT SPITS." },
+    { TXT_NAME_PART1, TXT_GOT_PART1, TXT_NEED_PARTS },
+    { TXT_NAME_PART2, TXT_GOT_PART2, TXT_NEED_PARTS },
+    { TXT_NAME_PART3, TXT_GOT_PART3, TXT_NEED_PARTS },
+    { TXT_NAME_PART4, TXT_GOT_PART4, TXT_NEED_PARTS },
+    { TXT_NAME_CARD, TXT_GOT_CARD, TXT_NEED_CARD },
+    { TXT_NAME_FILTER, TXT_GOT_FILTER, TXT_NEED_FILTER },
+    { TXT_NAME_CUTTER, TXT_GOT_CUTTER, TXT_NEED_CUTTER },
+    { TXT_NAME_CODE, TXT_GOT_CODE, TXT_NEED_CODE },
+    { NO_TEXT, TXT_GOT_POWER, TXT_NEED_POWER },
+    { NO_TEXT, TXT_GOT_DEFENCES, NO_TEXT },
+    { NO_TEXT, TXT_GOT_ESCAPED, NO_TEXT },
+    { NO_TEXT, TXT_GOT_PUMP, TXT_NEED_PUMP },
+    { NO_TEXT, TXT_GOT_PUMP, TXT_NEED_PUMP },
+    { NO_TEXT, TXT_GOT_PUMP, TXT_NEED_PUMP },
+    { NO_TEXT, TXT_GOT_PLANT, NO_TEXT },
+    { TXT_NAME_TRUTH, TXT_GOT_TRUTH, NO_TEXT },
 };

@@ -1,0 +1,2008 @@
+
+\STRINGS
+
+; \MESSAGES SYSTEM
+
+# SYSTEM 1
+@ un
+= a
+
+# SYSTEM 2
+@ una
+= an
+
+# SYSTEM 3
+@ unos
+>
+
+# SYSTEM 4
+@ unas
+= some
+
+# SYSTEM 5
+@ el
+>
+
+# SYSTEM 6
+@ la
+>
+
+# SYSTEM 7
+@ los
+>
+
+# SYSTEM 8
+@ las
+= the
+
+; \MESSAGES SCENERY
+
+# SCENERY 0
+@ el viejo desván siempre está lleno de trastos de lo más raro.
+= the venerable attic remains brimming with a most peculiar assortment of curiosities.
+
+# SCENERY 1
+@ está todo polvoriento e inservible. nada vale la pena, ¡jo!
+= all is so dusty and useless. nothing here is worth a whit, honestly!
+
+# SCENERY 2
+@ ¡qué alta! hay que andar con ojo para no descalabrarse.
+= how towering! one must watch one's step lest one tumble.
+
+# SCENERY 3
+@ es una cosa horrorosa. pero ese espejo enorme ¡es inquietante!
+= a dreadful thing, yet that vast mirror is most unsettling!
+
+# SCENERY 4
+@ es familiar y rara a la vez, al estar todo al revés.
+= looks familiar yet queer, as everything is flipped.
+
+# SCENERY 5
+@ es muy acogedor.
+= cozy!
+
+# SCENERY 6
+@ se interna en bosque, el este.
+= into the forest it goes, to the east.
+
+# SCENERY 7
+@ desde aquí, ¡se ve enorme!
+= from here, it looms quite vast!
+
+# SCENERY 8
+@ ¡qué lío! ¿te mueves al andar, o vuelves siempre al mismo sitio? ¡no sabrías decirlo!
+= what a muddle! do you truly tread forward, or merely return to your start? one simply cannot say!
+
+# SCENERY 9
+@ ¡oooh! ¡colorines por doquier!
+= oh! a riot of hues everywhere!
+
+# SCENERY 10
+@ figuras rojas de ajedrez, con cara de circunstancias. ¡aquí se hace lo que la reina diga!
+= crimson chess-pieces, of most solemn countenances. here, the Queen's word is law!
+
+# SCENERY 11
+@ ¡uf! son todo prisa y empujones.
+= good heavens! all haste and jostling!
+
+# SCENERY 12
+@ ¡qué rápido se mueve! ¿o eres tú quien lo hace? ¡qué enigma!
+= how swiftly it flies! or is the motion yours? a most curious conundrum!
+
+# SCENERY 13
+@ tú dirías que aburren al mal tiempo, pero la cabra los guarda como oro en paño.
+= one might deem them dreary in the gloom, yet the goat prizes them as gold!
+
+# SCENERY 14
+@ ¡pero qué alto! ¡haz algo!
+= mercy, such height! do something!
+
+# SCENERY 15
+@ vuelan y vuelan, fuera de vuestro alcance. ¡qué pena!
+= away and away they fly, out of reach. so sad!
+
+# SCENERY 16
+@ agüita fresquita y traicionera, ¡es un río bastante grande!
+= it is fresh, suspicious water, in quite a large river!
+
+# SCENERY 17
+@ es grande, pero un poco ominoso.
+= it is large, yet with an air of foreboding.
+
+# SCENERY 18
+@ al norte, muy lejos, se ve un castillo. debe ser la meta.
+= far off to the north, there is a castle. That must be our destination.
+
+# SCENERY 19
+@ dentro se escucha como si fuera un ronquido. está abierta.
+= from within, one hears a sound like a great snore.
+
+# SCENERY 20
+@ llevan su nombre escrito en un collar, para no confundir.
+= they wear their names, to prevent any mix-up.
+
+# SCENERY 21
+@ es alto y grande, pero se puede pasar por el lado.
+= an obstacle as unsurmountable as pointless, as the side is open.
+
+# SCENERY 22
+@ se llama Humpty Dumpty, ¡como todo el mundo sabe!
+= He is called Humpty Dumpty, as everybody knows!
+
+# SCENERY 23
+@ marchan sin moverse. y es que, a veces, para llegar a tu destino hay que correr lo menos posible.
+= they walk but do not move. sometimes, to reach your destination you need to hurry as less as you can.
+
+# SCENERY 24
+@ rojo, grande y, seguro, lleno de lujos y figuras de ajedrez.
+= it looks big and sturdy as they come, filled with chess pieces and luxury.
+
+# SCENERY 25
+@ acaba de terminar aquí un gran banquete, por lo visto.
+= a feast has just taken place here, it seems.
+
+# SCENERY 26
+@ ¡huele a pastel recién hecho! pero el cocinero parece que no está. ¡qué poco profesional!
+= it smells of freshly baked cake! but the cook seems to be away. how unprofessional!
+
+; \MESSAGES PISTAS_TEXTO
+
+# PISTAS_TEXTO 0
+@ escribe +salidas= o X para ver las salidas disponibles.
+= type +exits= or X to see the ways out.
+
+# PISTAS_TEXTO 1
+@ prueba {COMANDO}+subir={ATTR} para ir por arriba.
+= try {COMANDO}+up={ATTR} to go above.
+
+# PISTAS_TEXTO 2
+@ a veces, puedes ir por sitios que no son evidentes.
+= sometimes you may go by ways that are not obvious.
+
+# PISTAS_TEXTO 3
+@ examínalo todo, aunque no sean objetos que puedas coger.
+= examine everything, even things you cannot take.
+
+# PISTAS_TEXTO 4
+@ ¿has examinado el espejo?
+= have you examined the mirror?
+
+# PISTAS_TEXTO 5
+@ prueba {COMANDO}+entrar={ATTR}
+= try {COMANDO}+enter={ATTR}
+
+# PISTAS_TEXTO 6
+@ ¿has visto tu reflejo?
+= have you seen your reflection?
+
+# PISTAS_TEXTO 7
+@ las cosas, al revés, se ven diferentes. prueba a traer algo interesante para examinar.
+= things look different the other way round. try bringing something interesting to examine.
+
+# PISTAS_TEXTO 8
+@ letras raras... ¿qué significa?
+= queer letters... what can they mean?
+
+# PISTAS_TEXTO 9
+@ ¿y si están al revés?
+= and if they were the other way round?
+
+# PISTAS_TEXTO 10
+@ ¿te acuerdas de algo que sirva para ver cosas al revés?
+= do you recall anything that shows things the other way round?
+
+# PISTAS_TEXTO 11
+@ lee el libro delante del espejo
+= read the book before the mirror
+
+# PISTAS_TEXTO 12
+@ ¡oh, no, un laberinto!
+= oh, no, a maze!
+
+# PISTAS_TEXTO 13
+@ parece que no te mueves, pero en realidad sí lo haces. lo que pasa es que las localidades se ven todas igual.
+= you seem not to move, but move you do. it is only that every place looks the same.
+
+# PISTAS_TEXTO 14
+@ prueba {COMANDO}+dejar={ATTR} algo en el suelo para marcar cada sitio
+= try {COMANDO}+drop={ATTR} something on the floor to mark each place
+
+# PISTAS_TEXTO 15
+@ ...o sigue la pista del letrero. recuerda: ¡todo es al revés!
+= ...or follow the sign's hint. remember: everything is the other way round!
+
+# PISTAS_TEXTO 16
+@ prueba {COMANDO}+norte={ATTR} 3 veces
+= try {COMANDO}+north={ATTR} 3 times
+
+# PISTAS_TEXTO 17
+@ flores cantarinas, ¡a cantar!
+= singing flowers, let us sing!
+
+# PISTAS_TEXTO 18
+@ son tímidas. igual necesitan un poco de acompañamiento.
+= they are shy. perhaps they want a little accompaniment.
+
+# PISTAS_TEXTO 19
+@ tú no sabes cantar, pero puedes hacer música igual.
+= you cannot sing, but you may make music all the same.
+
+# PISTAS_TEXTO 20
+@ prueba {COMANDO}+abrir caja={ATTR}
+= try {COMANDO}+open box={ATTR}
+
+# PISTAS_TEXTO 21
+@ para que la reina roja te ayude, tendrás que jugar al juego.
+= if the Red Queen is to help you, you must play the game.
+
+# PISTAS_TEXTO 22
+@ intenta perder a propósito
+= try losing on purpose
+
+# PISTAS_TEXTO 23
+@ tendrás que conseguir que la reina tenga varias jugadas ganadoras a la vez.
+= you must contrive to leave the queen several winning moves at once.
+
+# PISTAS_TEXTO 24
+@ ¿has examinado la estación? ¿y el tren? ¿y al revisor?
+= have you examined the station? and the train? and the inspector?
+
+# PISTAS_TEXTO 25
+@ necesitas un billete como sea
+= you need a ticket somehow
+
+# PISTAS_TEXTO 26
+@ ante el niño, {COMANDO}+coger billete={ATTR}
+= before the boy, {COMANDO}+take ticket={ATTR}
+
+# PISTAS_TEXTO 27
+@ hay una pluma en el mostrador para {COMANDO}+escribir={ATTR} y {COMANDO}+borrar={ATTR} el trayecto
+= there is a pen on the counter to {COMANDO}+write={ATTR} and {COMANDO}+erase={ATTR} the route
+
+# PISTAS_TEXTO 28
+@ eres un peón y esta es la salida de un tablero de ajedrez
+= you are a pawn and this is a chess board's way out
+
+# PISTAS_TEXTO 29
+@ prueba e2-e4
+= try e2-e4
+
+# PISTAS_TEXTO 30
+@ prueba {COMANDO}+esperar={ATTR}, ¡impaciente!
+= try {COMANDO}+wait={ATTR}, impatient one!
+
+# PISTAS_TEXTO 31
+@ ¡oh, no, nos caemos!
+= oh, no, we are falling!
+
+# PISTAS_TEXTO 32
+@ ¡agárrate a algo! ¡lo que sea!
+= hold on to something! anything at all!
+
+# PISTAS_TEXTO 33
+@ prueba {COMANDO}+coger barba={ATTR}
+= try {COMANDO}+take beard={ATTR}
+
+# PISTAS_TEXTO 34
+@ ¡otro laberinto!
+= another maze!
+
+# PISTAS_TEXTO 35
+@ ¡no te puedes referir a nada, aquí las cosas no tienen nombre!
+= you cannot refer to anything, for here things have no name!
+
+# PISTAS_TEXTO 36
+@ prueba {COMANDO}+coger todo={ATTR} o {COMANDO}+dejar todo={ATTR}
+= try {COMANDO}+take all={ATTR} or {COMANDO}+drop all={ATTR}
+
+# PISTAS_TEXTO 37
+@ {COMANDO}+este={ATTR} siempre sale del laberinto
+= {COMANDO}+east={ATTR} always leaves the maze
+
+# PISTAS_TEXTO 38
+@ deja un número de objetos diferentes en cada sitio
+= leave a different number of objects in each place
+
+# PISTAS_TEXTO 39
+@ la solución es {COMANDO}+subir={ATTR}, {COMANDO}+o={ATTR}, {COMANDO}+bajar={ATTR}
+= the answer is {COMANDO}+up={ATTR}, {COMANDO}+w={ATTR}, {COMANDO}+down={ATTR}
+
+# PISTAS_TEXTO 40
+@ ¿cogiste el objeto que había en el laberinto del bosque?
+= did you take the object that lay in the forest maze?
+
+# PISTAS_TEXTO 41
+@ uno de los hermanos podría darle uso, si le interesa
+= one of the brothers might find a use for it, if it takes his fancy
+
+# PISTAS_TEXTO 42
+@ {COMANDO}+dar sonajero a tararan={ATTR} ¡y a esperar!
+= {COMANDO}+give rattle to tweedledee={ATTR} and then wait!
+
+# PISTAS_TEXTO 43
+@ ¡un gafotas de los que no se despegan de sus libros! para continuar, tendrás que resolver su acertijo.
+= a bespectacled fellow of the sort that never leaves his books! to go on, you must answer his riddle.
+
+# PISTAS_TEXTO 44
+@ es fácil si has leído el libro. si no lo hiciste, falla tres veces y tendrás otra oportunidad.
+= it is easy if you have read the book. if you have not, fail three times and you shall have another chance.
+
+# PISTAS_TEXTO 45
+@ la solución es el nombre del ave
+= the answer is the name of the bird
+
+# PISTAS_TEXTO 46
+@ ¡pero al revés!
+= but the other way round!
+
+# PISTAS_TEXTO 47
+@ la solución es {COMANDO}+bujbuj={ATTR}
+= the answer is {COMANDO}+bujbuj={ATTR}
+
+# PISTAS_TEXTO 48
+@ hay un solo pastel a repartir y cada noble exige el trozo exacto
+= there is but one cake to share and every noble demands the exact piece
+
+# PISTAS_TEXTO 49
+@ reparte primero y corta después
+= share first and cut afterwards
+
+# PISTAS_TEXTO 50
+@ ¿qué pasa si cortas 1/5 de un pastel, 2/5 de lo que queda, 3/5 de lo que quede luego, y así?
+= what happens if you cut 1/5 of a cake, then 2/5 of what is left, then 3/5 of what remains, and so on?
+
+# PISTAS_TEXTO 51
+@ si lo haces bien, el primer corte no es el más grande: al rey, le toca el trozo mediano
+= done rightly, the first cut is not the largest: the king gets the middling piece
+
+# PISTAS_TEXTO 52
+@ de más grande a menos: reina, alfil, rey, caballo y torre
+= from largest to least: queen, bishop, king, knight and tower
+
+# PISTAS_TEXTO 53
+@ ¡es el final!
+= this is the end!
+
+# PISTAS_TEXTO 54
+@ recuerda que eres un peón... ¿o ya no?
+= remember that you are a pawn... or are you no longer?
+
+# PISTAS_TEXTO 55
+@ prueba a {COMANDO}+comer reina={ATTR}
+= try to {COMANDO}+eat queen={ATTR}
+
+; \LOCATIONS
+
+# LOCATIONS 1
+@ estás en el desván, rodeada de trastos de todo tipo.
+= you stand in the attic, amidst a clutter of most curious trifles.
+
+# LOCATIONS 2
+@ estás subida a la repisa de la chimenea, al lado del gran espejo de pared.
+= you perch upon the mantelpiece, beside the towering wall-glass.
+
+# LOCATIONS 3
+@ estás al otro lado del espejo, ¡donde todo está al revés!
+= you find yourself beyond the looking glass, where the world itself lies quite inverted!
+
+# LOCATIONS 4
+@ estás en la casa del otro lado del espejo.
+= you are within the residence on the far side of the glass.
+
+# LOCATIONS 5
+@ estás en el porche de la casa. un camino empedrado se interna en el bosque cercano.
+= you stand upon the porch. a cobbled path winds into the neighboring wood.
+
+# LOCATIONS 8
+@ estás en el camino torticero, que gira, lía, y es un enredo.
+= you are upon the winding path, a labyrinthine coil of turns and tangles.
+
+# LOCATIONS 9
+@ estás en el jardín de las flores parlanchinas y cantarinas.
+= you are in the garden of the loquacious singing blooms.
+
+# LOCATIONS 10
+@ en el jardín de las flores, la reina roja ha aparecido con todo su séquito. ¡qué alboroto!
+= in the flowered garden, the Red Queen appears with her retinue. what a hullabaloo!
+
+# LOCATIONS 11
+@ estás en una imponente estación. el tren de vapor pita su próxima salida y el público se apelotona ante el revisor.
+= you are at the stately station. the steam engine whistles its next departure and the public crowds before the inspector.
+
+# LOCATIONS 12
+@ estás dentro de un cómodo vagón. fuera, el paisaje se desliza a toda velocidad.
+= you sit in a cozy carriage. outside, the scenery sweeps past in a dizzying blur.
+
+# LOCATIONS 13
+@ estás en el aire, ¡cayendo!
+= you are suspended in the air-falling!
+
+# LOCATIONS 14
+@ estás a la orilla de un río. un enorme arco de piedra preside la entrada a un bosque cerrado.
+= you stand by the riverbank, where a great stone arch marks the entrance to a dense wood.
+
+# LOCATIONS 17
+@ ¡estás completamente perdida! todo cuanto te rodea es verde, frondoso e inidentificable.
+= you are utterly lost! all about you is green, leafy, and quite unidentifiable.
+
+# LOCATIONS 18
+@ estás en una enorme pradera de tintes blanquinegros, en mitad del tablero (o eso parece).
+= you stand upon a vast prairie of black and white, in the heart of the board (or so it seems).
+
+# LOCATIONS 19
+@ estás frente a una pequeña casita, ante dos gemelos rechonchos con cara de mal humor.
+= you are before a tiny cottage, facing two plump twins of most sour countenances.
+
+# LOCATIONS 21
+@ estás al borde de un gran muro. sobre él, sonríe y se balancea un huevo patizambo.
+= you stand at the edge of a great wall. above, a wobbling egg smiles and sways.
+
+# LOCATIONS 22
+@ estás cerca de la zona roja. un poco más lejos, los peones marchan en dirección contraria. el castillo rojo se alza imponente.
+= you are near the Red Zone. further off, the pawns march in the opposite direction. the Red Castle looms imposing.
+
+# LOCATIONS 23
+@ estás en mitad del castillo rojo donde todo es hermoso y lujoso.
+= you are deep within the Red Castle, where all is grand and magnificent.
+
+# LOCATIONS 24
+@ estás en la cocina del castillo. ¡qué olor a pastel!
+= you are in the castle kitchen. oh, what a heavenly scent of pastry!
+
+# LOCATIONS 25
+@ estás en la casilla final, donde las ceremonias de coronación se celebran. la reina roja, en sus mejores galas, grita con enfado.
+= you are at the final square, where the coronation rites unfold. the Red Queen, in her finest gala, cries out in fury.
+
+; \OBJECTS
+
+# OBJNAMES 1
+@ ovillo
+= ball of wool
+
+# OBJTEXTS 1
+@ es un ovillo liado y redondito.
+= it's a little messy ball of thread.
+
+# OBJNAMES 2
+@ caja de música
+= music box
+
+# OBJTEXTS 2
+@ una preciosa cajita, de esas que suenan cuando las abres.
+= a precious little thing which sings when you open it.
+
+# OBJNAMES 3
+@ libro
+= book
+
+# OBJTEXTS 3
+@ ¡vaya! no se entiende nada, las letras son como muy raras.
+= bummer! you can't read a thing, letters are all funny and weird.
+
+# OBJNAMES 4
+@ sonajero
+-
+
+# OBJTEXTS 4
+@ es un ruidoso sonajero de plata, con un cascabel.
+-
+
+# OBJNAMES 6
+@ billete
+= ticket
+
+# OBJTEXTS 6
+@ es de primera, ¡y no se pueden comprar en cualquier sitio!
+= first class! you don't see those often!
+
+# OBJNAMES 7
+@ trozo diminuto
+= tiny piece of cake
+
+# OBJNAMES 8
+@ trozo pequeño
+= small piece of cake
+
+# OBJNAMES 9
+@ trozo mediano
+= medium piece of cake
+
+# OBJNAMES 10
+@ trozo grande
+= big piece of cake
+
+# OBJNAMES 11
+@ trozo enorme
+= huge piece of cake
+
+# OBJTEXTS 11
+@ un trozo de pastel de chocolate.
+= a piece of chocolate cake
+
+# OBJNAMES 12
+@ nota
+= note
+
+# OBJNAMES 13
+@ corona
+= crown
+
+# OBJTEXTS 13
+@ denota que el poseedor es una reina, ¡con todo su poder!
+= it designs the owner as a queen, with all the power!
+
+# OBJNAMES 15
+@ gatito negro
+= black kitty
+
+# OBJNAMES 16
+@ gatito blanco
+= white kitty
+
+# OBJTEXTS 16
+@ ¡qué mono! este gatito sí que es bonito, no como su hermano.
+= what a cute little thing! so unlike his brother!
+
+# OBJNAMES 18
+@ tu reflejo
+= your reflection
+
+# OBJTEXTS 18
+@ es un reflejo recíproco.
+= she looks back to you!
+
+# OBJTEXTS 19
+@ {LETRERO}{GRAPHIC}abcdea{GRAPHIC}+¡cuidado con perderse!=|{GRAPHIC}abcde{GRAPHIC}{ATTR}#¡el camino es traicionero! para no per~derte, puedes dejar cosas por el suelo marcando los sitios que ya has visitado. ¡pero no te preocupes! como este es tu primer laberinto, te daré la solución: ve al sur tres veces, ¡y problema resuelto!
+= {LETRERO}{GRAPHIC}abcdea{GRAPHIC}+careful! don't get lost!=|{GRAPHIC}abcde{GRAPHIC}{ATTR}#the path is treacherous! to avoid getting lost, you may mark your way by leaving objects on the floor for places already visited. worry not! here, the solution is at hand: go South three times, and problem solved!
+
+# OBJNAMES 20
+@ letrero
+= sign
+
+# OBJTEXTS 20
+@ {LETRERO}{GRAPHIC}aaaaaaaa{GRAPHIC}el bosque de las#{GRAPHIC}aaaaaaaa{GRAPHIC}cosas sin nombre#{ATTR}#¡ahí no hay quien haga nada!##pero tú no desesperes. al final, ¡todo tiene solución!
+= {LETRERO}{GRAPHIC}aaaaaaaa{GRAPHIC}the wood of the#{GRAPHIC}aaaaaaaa{GRAPHIC}nameless things#{ATTR}#nothing can be done here!##but do not despair. in the end, everything has a solution!
+
+# OBJTEXTS 21
+@ la cabra te ignora, malhumorada. «¡déjame en paz!», dice, «¡tengo formularios que rellenar!»
+= the goat ignores you, in a bad mood. «leave me alone!» it says, «I have forms to fill!»
+
+# OBJNAMES 22
+@ cabra barbuda
+= barbed goat
+
+# OBJTEXTS 22
+@ grita y patalea mientras caéis. «¡socorro! ¡mis formularios, mis formularios!» grita, su enorme barba agitándose al viento.
+= she shouts and kicks as you fall. «help! my forms! my forms!» she cries, the great beard flapping in the wind.
+
+# OBJNAMES 23
+@ a Tararín
+= Tararin
+
+# OBJNAMES 24
+@ a Tararán
+= Tararan
+
+# OBJTEXTS 24
+@ es feo, maleducado y gordinflón. debe ser el hermano tonto.
+= such a fatty, ugly, ill-mannered little man, he must be the dumb brother.
+
+# OBJNAMES 25
+@ torre roja
+= red tower
+
+# OBJNAMES 26
+@ caballo rojo
+= red knight
+
+# OBJNAMES 27
+@ alfil rojo
+= red bishop
+
+# OBJNAMES 28
+@ reina roja
+= red queen
+
+# OBJNAMES 29
+@ rey rojo
+= red king
+
+# OBJTEXTS 29
+@ todas las piezas rojas presentes se encuentran a la mesa y claman por el postre, hambrientas.
+= all red pieces here at the table demand their dessert. so hungry!
+
+# OBJNAMES 30
+@ niño
+= boy
+
+# OBJTEXTS 30
+@ un enano malcriado y llorón. que se quede fuera, ¡por tramposo!
+= what an ill-mannered, tearful midget! let cheater stay out!
+
+# OBJNAMES 31
+@ a Humpty Dumpty
+= Humpty Dumpty
+
+# OBJTEXTS 31
+@ un huevo grande, de patas largas, que se balancea sobre un muro. sonríe, con cara de listo.
+= a great big egg with long legs, swaying. it grins at you, with an smarty-pants look.
+
+# OBJTEXTS 35
+@ el mundo al otro lado invita a entrar, ¡todo está al revés!
+= the world beyond beckons to be entered! everything is topsy-turvy!
+
+# OBJTEXTS 36
+@ las hay de todos los colores, pero no cantan ni hablan mucho, las muy tímidas.
+= so bright and colorful! but shy as they are, they do not sing nor speak much.
+
+# OBJTEXTS 38
+@ de todas las piezas de ajedrez, la reina roja es la más mandona, ¡y la más presumida!
+= of all the chessmen, the Red Queen is the most imperious, and the most pretentious!
+
+# OBJTEXTS 40
+@ es un hombre recto, de reloj, bigote y sombrero.
+= a straight man of clock, beard and hat.
+
+# OBJTEXTS 42
+@ ¡enorme! parece una batamanta.
+= so vast! looks like a cape.
+
+# OBJTEXTS 43
+@ un tren de vapor, con su pitido, su humo y su revisor. la letra +e= brilla en la locomotora.
+= a steam train, with its whistle, smoke, and inspector. the letter +e= glows on the locomotive.
+
+# OBJTEXTS 44
+@ vaya... ¡la tienda de billetes está cerrada! pero bueno, no es que tuvieras dinero tampoco. hay pluma y tinta en el mostrador.
+= figures... the ticket stand is closed! oh, well, you are pennyless anyway. there is a pen in the counter.
+
+# OBJTEXTS 45
+@ puedes escribir y borrar con ella, pero eso sí, está encadenada al mostrador. ¡qué desconfiados!
+= you can write with it, but it's chained to the counter. how suspicious!
+
+; \MESSAGES NUMEROS
+
+# NUMEROS 1
+@ un
+= one
+
+# NUMEROS 2
+@ dos
+= two
+
+# NUMEROS 3
+@ tres
+= three
+
+# NUMEROS 4
+@ cuatro
+= four
+
+# NUMEROS 5
+@ cinco
+= five
+
+# NUMEROS 6
+@ seis
+= six
+
+; \MESSAGES EXITS
+
+# EXITS 1
+@ n
+= n
+
+# EXITS 2
+@ s
+= s
+
+# EXITS 3
+@ e
+= e
+
+# EXITS 4
+@ o
+= w
+
+# EXITS 5
+@ subir
+= up
+
+# EXITS 6
+@ bajar
+= down
+
+; \PROCESS PISTAS_LIBRO
+
+# INLINE
+@ {TITULO_BLANCO}
+= {TITULO_BLANCO}
+
+# INLINE
+@ libro de pistas#{ATTR}
+= book of hints#{ATTR}
+
+# INLINE
+@ tengo
+= I have
+
+# INLINE
+@ pistas para ti.
+= hints for you.
+
+# INLINE
+@ ¡no hay más pistas!
+= there are no more hints!
+
+# INLINE
+@ pulsa la tecla {PULSAR}+p={ATTR} para leer la siguiente pista o cualquier otra tecla para volver.
+= press {PULSAR}+p={ATTR} to read the next hint, or any other key to go back.
+
+# INLINE
+@ {GRAPHIC}j{GRAPHIC} 
+= {GRAPHIC}j{GRAPHIC} 
+
+; \PROCESS LISTA
+
+# INLINE
+@ {GRAPHIC}aa{GRAPHIC}nada
+= {GRAPHIC}aa{GRAPHIC}nothing
+
+# INLINE
+@ ...
+= ...
+
+# INLINE
+@ ¡no sabrías decir qué!
+= you could not say quite what!
+
+; \PROCESS LISTA_OBJETO
+
+# INLINE
+@ {GRAPHIC}a
+= {GRAPHIC}a
+
+# INLINE
+@ {ATTR}a{GRAPHIC}_
+= {ATTR}a{GRAPHIC}_
+
+; \PROCESS NOMBRA_TODO
+
+# INLINE
+@ ...?: 
+= ...?: 
+
+# INLINE
+@ _: 
+= _: 
+
+; \PROCESS SALIDAS_LISTA
+
+# INLINE
+@ salidas
+= visible exits
+
+# INLINE
+@ : +
+= : +
+
+# INLINE
+@ visibles: +
+= : +
+
+# INLINE
+@ ninguna
+= none
+
+# INLINE
+@ ={ATTR}
+= ={ATTR}
+
+; \PROCESS ACERTIJO
+
+# INLINE
+@ {TITULO_ACERTIJO}{GRAPHIC}a{GRAPHIC}adivina, adivinanza{GRAPHIC}a{GRAPHIC}{ATTR} #  #  # cuando no la miras, no la ves. # ¡guárdate de ella, dice el saber! # vuela sin garras, grazna con be. # ¿cómo se llama si está al revés?
+= {TITULO_ACERTIJO}{GRAPHIC}a{GRAPHIC}riddle me this{GRAPHIC}a{GRAPHIC}{ATTR} #  #  # when you do not look, it is not there. # beware of it, the wise ones say! # it flies clawless, and croaks with a b. # what is its name the other way?
+
+# INLINE
+@ tu respuesta:
+= your answer:
+
+# INLINE
+@ Humpty Dumpty: «¿+c=ómo? ¡pero si esa es la respuesta correcta, y sólo yo podía saberla!»
+= Humpty Dumpty: «+w=hat? but that is the right answer, and only I could have known it!»
+
+# INLINE
+@ apesadumbrado, el hombre huevo se agita y lamenta, con tan mala suerte que ¡se cae del muro!
+= grief-stricken, the egg man shakes and laments, with such ill luck that he falls off the wall!
+
+# INLINE
+@ sus gritos son tan fuertes que, al rato, llega el ejército rojo, pero ni entre todos sois capaces de recomponerlo. aprovechando la confusión te escabulles y sigues adelante hacia la zona roja.
+= his cries are so loud that presently the red army arrives, but not all of you together can put him together again. taking advantage of the confusion you slip away and press on towards the Red Zone.
+
+# INLINE
+@ Humpty Dumpty: «¡Ja, fallaste!»
+= Humpty Dumpty: «Ha, you failed!»
+
+# INLINE
+@ Humpty Dumpty: «¡No sabes nada!»
+= Humpty Dumpty: «You know nothing!»
+
+# INLINE
+@ el hombre huevo se enfada y, enrabietado, saca una varita de mago de debajo de sus ropas, la agita varias veces y...
+= the egg man grows angry and, in a tantrum, draws a wizard's wand from under his clothes, waves it several times and...
+
+# INLINE
+@ ¡oh, no! ¡has vuelto a tu mundo!
+= oh, no! you are back in your own world!
+
+; \PROCESS PUNTUACION
+
+# INLINE
+@ tras
+= after
+
+# INLINE
+@ turnos has resuelto el
+= turns you have solved
+
+# INLINE
+@ % de la aventura.
+= % of the adventure.
+
+; \PROCESS REFLEJO
+
+# INLINE
+@ la niña del otro lado del espejo
+= the girl on the other side of the glass
+
+# INLINE
+@ tiene un libro entre las manos.
+= holds a book in her hands.
+
+# INLINE
+@ no tiene nada en las manos.
+= holds nothing in her hands.
+
+# INLINE
+@ tiene las manos ocupadas.
+= her hands are full.
+
+; \MESSAGES TER_AVISOS
+
+# TER_AVISOS 0
+@ elige una casilla:
+= choose a square:
+
+# TER_AVISOS 1
+@ ¡ocupada! elige otra:
+= taken! choose another:
+
+; \MESSAGES TER_PULLAS
+
+# TER_PULLAS 0
+@ «¡nunca me ganarás!»
+= «you shall never beat me!»
+
+# TER_PULLAS 1
+@ «¡mi victoria es segura!»
+= «my victory is assured!»
+
+# TER_PULLAS 2
+@ «¡soy invencible!»
+= «I am invincible!»
+
+# TER_PULLAS 3
+@ «¡prepárate a perder!»
+= «prepare to lose!»
+
+# TER_PULLAS 4
+@ «¡ja, ja, ja!»
+= «ha, ha, ha!»
+
+# TER_PULLAS 5
+@ «¡ja! esta partida ya es mía»
+= «ha! this game is mine already»
+
+# TER_PULLAS 6
+@ «¡cometiste un grave error!»
+= «you have made a grave mistake!»
+
+; \PROCESS TER_MONTA
+
+# INLINE
+@ {TITULO_AMARILLO}
+= {TITULO_AMARILLO}
+
+# INLINE
+@ tres en raya
+= noughts and crosses
+
+# INLINE
+@ {ATTR}
+= {ATTR}
+
+; \PROCESS TER_PULLA
+
+# INLINE
+@ la reina dice:
+= the queen says:
+
+; \PROCESS TRESENRAYA
+
+# INLINE
+@ ¡has ganado!
+= you have won!
+
+# INLINE
+@ ¡has perdido!
+= you have lost!
+
+# INLINE
+@ ¡empate!
+= a draw!
+
+; \PROCESS REINA_INTRO
+
+# INLINE
+@ la reina roja dice: «Pero, ¿qué haces aquí, ratilla? ¡el juego va a empezar! los peones tendríais que estar ya en vuestra casilla de salida».
+= the Red Queen says: «But what are you doing here, little mouse? the game is about to begin! you pawns ought to be on your starting square already».
+
+# INLINE
+@ #«si quieres te llevo. pero antes tendrás que demostrar que eres digna enfren~tándote a mí en un juego de inteligen~cia... y te lo advierto: ¡yo siempre gano!»
+= #«I shall take you, if you like. but first you must prove yourself worthy by facing me in a game of wits... and I warn you: I always win!»
+
+# INLINE
+@ #¿quieres jugar?
+= #do you wish to play?
+
+# INLINE
+@ #¿otra partida?
+= #another game?
+
+; \PROCESS REINA_PARTIDA
+
+# INLINE
+@ «¡que empiece el juego!»
+= «let the game begin!»
+
+# INLINE
+@ «¡bueno, pues tú te lo pierdes!» La reina se larga por donde ha venido, muy digna ella.
+= «well then, it is your loss!» The queen sweeps off the way she came, very grand about it.
+
+# INLINE
+@ «¿cómo? ¡no puede ser, pero si yo siempre gano! esa partida no vale, ¡hagamos otra!»
+= «what? it cannot be, for I always win! that game does not count, let us have another!»
+
+# INLINE
+@ «¡ja, ja, ja! ya te lo dije, ¡yo siempre gano! venga, vámonos al tablero, que se nos hace tarde».
+= «ha, ha, ha! I told you so, I always win! come along to the board, it grows late».
+
+# INLINE
+@ con toda su parsimonia, la reina te lleva hasta una estación, ya en la zona del tablero. «a ti te toca la segunda fila, con los demás peones. yo, ¡me voy a mi parte del tablero, que empieza la partida!»##Y dicho esto, se marcha con su séquito, muy digna ella.
+= with all her leisure, the queen takes you to a station, within the board's own country. «yours is the second rank, with the other pawns. I am off to my side of the board, for the game begins!»##And with that she departs with her retinue, very grand about it.
+
+; \PROCESS BILLETE_MONTA
+
+# INLINE
+@ {CUERPO_BLANCO}
+= {CUERPO_BLANCO}
+
+# INLINE
+@ +billete de tren=
+= +railway ticket=
+
+# INLINE
+@ +compañia de ajedrez=
+= +the chess company=
+
+# INLINE
+@ +origen=
+= +from=
+
+# INLINE
+@ +destino=
+= +to=
+
+; \PROCESS RESPONSES
+
+# INLINE
+@ ¿qué?
+= what?
+
+# INLINE
+@ ¿cuál?
+= which one?
+
+# INLINE
+@ no tienes ganas de volver aún.
+= you bear no intention to go back yet.
+
+# INLINE
+@ no puedes ir por ahí.
+= you can't go that way.
+
+# INLINE
+@ lo tiene el niño flojo ese.
+= that flimsy boy has it.
+
+# INLINE
+@ ¡anda! en el reflejo, el libro está al revés y ¡se puede leer!
+= why! in the glass the book is the other way round and can be read!
+
+# INLINE
+@ +jabberwocky=##irradiaba el día, y los flexibabosos toves giraban y taladraban por el vado. mimados estaban los borogovos, y los lidios ranos zoladraban. # ¡cuídate del Jabberwock, hijo!  # ¡de mandíbulas que trolan, de garras que zarañan! # ¡guárdate del ave Jubjub y evita la Bandersnatch, pequeño! # al volver el gato Cheshire te dirá... que todo es un sueño.
+= +jabberwocky=##irradianting the day was, when the flomsy fumbuses troled and trilled up the fall. sourly were the borogoves, as the liddles louded. # beware of the Jabberwock, son!  # of its snarling claws and grating jaws! # beware of the Jubjub bird and avoid the Bandersnatch, little one! # once you return the Cheshire cat will tell you... that it was all a dream.
+
+# INLINE
+@ el mundo del otro lado se ve muy raro, ¡todo está al revés! invita a entrar, la verdad.
+= the world beyond beckons looks weird! everything is topsy-turvy!
+
+# INLINE
+@ el trayecto está en blanco.
+= the route is blank
+
+# INLINE
+@ en el trayecto pone
+= the route reads
+
+# INLINE
+@ .
+= .
+
+# INLINE
+@ y hay que ver, qué tinta más mala... se borra hasta con el dedo.
+= and what a poor ink that is, even with a finger it gets erased.
+
+# INLINE
+@ {ALARMA}+ {GRAPHIC}a{GRAPHIC} ¡oh,={ALARMA_INV}+ {GRAPHIC}a{GRAPHIC} no! ={ATTR}
+= {ALARMA}+ {GRAPHIC}a{GRAPHIC} oh,={ALARMA_INV}+ {GRAPHIC}a{GRAPHIC} no! ={ATTR}
+
+# INLINE
+@ matemáticas en la cocina#¡escucha atentamente!
+= maths in the kitchen#listen closely!
+
+# INLINE
+@ {NOTA_DESTACADA}los nobles no se andan con tonterías, ¡reparte bien! #  # para ser equitativos, el rey se lleva 1/5 del pastel. luego, 2/5 para la segunda pieza, 3/5 para la tercera, y así... #  # ya está cortado, así que es fácil. sólo recuerda: ¡la altura define el orden!
+= {NOTA_DESTACADA}the nobles will stand no nonsense, share it well! #  # to be equitable, the king takes 1/5 of the cake. then 2/5 for the second piece, 3/5 for the third, and so on... #  # it is cut already, so it is easy. only remember: height settles the order!
+
+# INLINE
+@ ¡vas a reiniciar la partida!#¿seguro?
+= you're going to restart the game!#are you sure?
+
+# INLINE
+@ uf, ¡qué susto!
+= phew, what a fright!
+
+# INLINE
+@ alicia a través del espejo
+= alice through the looking glass
+
+# INLINE
+@ ¡hola! ¡soy una aventura de texto!#{ATTR}
+= hello! I am a text adventure!#{ATTR}
+
+# INLINE
+@ para jugar, {COMANDO}+escríbeme={ATTR} lo que quieras hacer. soy un poco torpe y ¡no entiendo casi nada! pero no te preocupes. usa órdenes muy sencillas en infinitivo, como #  # > +coger ovillo # > {COMANDO}ex{ATTR}aminar caja # > dar ovillo a gatito negro= #  # ¡y no te olvides: pulsa {COMANDO}+enter={ATTR} para mandar la orden! si no entiendo una palabra, te diré cuál es (¡en seguida sabrás qué entiendo y qué no!)
+= to play, {COMANDO}+write to me={ATTR} whatever you wish to do. I am a little slow and understand hardly anything! but do not worry. use very simple commands, such as #  # > +take ball # > {COMANDO}ex{ATTR}amine box # > give ball to black cat= #  # and do not forget: press {COMANDO}+enter={ATTR} to send the order! if I do not know a word, I shall tell you which (you will soon learn what I know and what I do not!)
+
+# INLINE
+@ para moverte por mi mundo, usa los puntos cardinales. ¿y qué es eso? ¡pues las direcciones que salen en los mapas! norte, sur, este y oeste (+n, s, e, o=). y no te preocupes, te iré diciendo qué salidas hay allá donde estés. #  # > +{COMANDO}m{ATTR} (mirar)= # describe el lugar donde estés. # > +{COMANDO}i{ATTR} (inventario)= # lista los objetos que llevas # > +{COMANDO}ex{ATTR}aminar= algo # ¡muy importante, examínalo todo!
+= to move about my world, use the compass points. and what are those? why, the directions that appear on maps! north, south, east and west (+n, s, e, w=). and do not worry, I shall tell you what ways out there are wherever you stand. #  # > +{COMANDO}l{ATTR} (look)= # describes the place where you stand. # > +{COMANDO}i{ATTR} (inventory)= # lists what you are carrying # > +{COMANDO}ex{ATTR}amine= something # most important, examine everything!
+
+# INLINE
+@ y por cierto...{ALARMA}¡esta aventura es difícil!{ATTR} #  # escribe {COMANDO}+pistas={ATTR} si te atascas, y te daré una pista sobre qué hay que hacer allí donde estés. no abuses de las pistas, ¿eh? ¡que es trampa! #  # y sobre todo, recuerda: #  # a veces, hay salidas que no son obvias, y cosas a examinar que no son evidentes. ¡no te rindas!
+= also...{ALARMA}this adventure is hard!{ATTR} #  # type {COMANDO}+hints={ATTR} if you are stuck, and I shall give you a hint about what is to be done where you stand. do not overuse the hints, mind! that is cheating! #  # and above all, remember: #  # sometimes there are ways out that are not obvious, and things to examine that are not evident. do not give up!
+
+# INLINE
+@ ¡y diviértete!
+= and have fun!
+
+# INLINE
+@ no ves nada especial.
+= you see nothing special.
+
+# INLINE
+@ vale.
+= ok.
+
+# INLINE
+@ el niño se larga, berreando.
+= the boy goes away, crying.
+
+# INLINE
+@ Vale.
+= ok.
+
+# INLINE
+@ no ves nada útil.
+= you see nothing useful.
+
+# INLINE
+@ no puedes.
+= you can't do that.
+
+# INLINE
+@ no está aquí.
+= you don't see that.
+
+# INLINE
+@ ¡es muy escurridizo!
+= it's hard to catch!
+
+# INLINE
+@ ¡te coges a la barba! la masa de pelos se despliega como una lona y te hace planear. tras un suave descenso, te sueltas.
+= you catch hold of the beard! the mass of hair spreads like a canvas and sets you gliding. after a gentle descent, you let go.
+
+# INLINE
+@ no llevas nada.
+= you are carrying nothing.
+
+# INLINE
+@ no lo tienes.
+= you do not have it.
+
+# INLINE
+@ vale. el billete está ahora en blanco.
+= ok. the ticket is now blank.
+
+# INLINE
+@ vale, a ver si no se nota...
+= very well, let us hope it does not show...
+
+# INLINE
+@ ¿el qué?
+= what?
+
+# INLINE
+@ ¿a quién?
+= to who?
+
+# INLINE
+@ intenta «dar objeto a personaje»
+= try «give object to person»
+
+# INLINE
+@ el gatito se pone a jugar. de un zarpazo el ovillo sale disparado hacia la chimenea, ¡y el gatito sale corriento detrás de él!
+= the kitten begins to play. with one swipe the ball shoots off towards the chimney, and the kitten goes racing after it!
+
+# INLINE
+@ el gatito juega un ratillo.
+= the kitten plays a little while.
+
+# INLINE
+@ el revisor te mira desconfiado.
+= the inspector eyes you with suspicion.
+
+# INLINE
+@ «¡alto! ¡ese billete es falso!»
+= «halt! that ticket is false!»
+
+# INLINE
+@ «¡alto! ¡ese billete no vale! es para otro trayecto, niña.»
+= «halt! that ticket will not do! it is for another route, child.»
+
+# INLINE
+@ «¡todo correcto, puede pasar!»
+= «all in order, you may pass!»
+
+# INLINE
+@ Tararán: «¡Gracias!»
+= Tweedledee: «Thank you!»
+
+# INLINE
+@ no parece interesado.
+= he does not seem interested.
+
+# INLINE
+@ dice «gracias, niña» y se larga por ahí con su trozo.
+= it says «thank you, child» and wanders off with its piece.
+
+# INLINE
+@ ¡vaya! ¡has repartido todo el pastel!
+= well now! you have shared out the whole cake!
+
+# INLINE
+@ ¡suenan las trompetas! #  # las piezas, satisfechas, se van al sur a continuar la partida, ¡el camino hacia el final del tablero queda libre!
+= the trumpets sound! #  # the pieces, satisfied, go off south to carry on the game, and the way to the board's end lies open!
+
+# INLINE
+@ ¡oh, no! las piezas de ajedrez vuelven malhumoradas a sus casillas. ¡no lo has repartido bien!
+= oh, no! the chess pieces return to their squares in a temper. you have not shared it rightly!
+
+# INLINE
+@ pues nada, el tiempo pasa...
+= and so the time goes by...
+
+# INLINE
+@ llevas:
+= you are carrying:
+
+# INLINE
+@ las flores se abren, empiezan a cantar... ¡y no lo hacen mal!
+= the flowers open, and begin to sing... and not at all badly!
+
+# INLINE
+@ al rato, aparece un peon blanco, atraido por el escándalo. «¡pero bueno!», dice, «¿qué haces aquí? ¡la partida está terminando ya!»
+= presently a white pawn appears, drawn by the uproar. «well now!», it says, «what are you doing here? the game is nearly over!»
+
+# INLINE
+@ rápidamente, el peón te lleva de vuelta al tablero, donde te toca desandar lo andado, ¡otra vez!
+= swiftly the pawn takes you back to the board, where you must retrace your steps, once again!
+
+# INLINE
+@ #arman tanto jaleo que, al rato, la reina roja aparece, con todo su séquito ¡y muy mala cara!
+= #they make such an uproar that presently the Red Queen appears, with all her retinue and a very sour face!
+
+# INLINE
+@ no puedes abrir eso.
+= you can't open that.
+
+# INLINE
+@ no puedes cerrar eso.
+= you can't close that.
+
+# INLINE
+@ no es para ti.
+= it's not for you.
+
+# INLINE
+@ te zampas a la reina roja de un bocado. ¡qué barbaridad!
+= you gobble up the Red Queen in one bite. how outrageous!
+
+# INLINE
+@ el mundo entero del tablero debe haberse enterado, porque hay un gran revuelo. ¡las rojas se han rendido, al parecer! en algún lugar, el rey blanco despierta y...
+= the whole world of the board must have heard, for there is a great commotion. the reds have surrendered, it seems! somewhere, the white king awakes and...
+
+# INLINE
+@ ¡todo ha sido un sueño! pero bueno, al menos, ¡esta vez no ha sido el tuyo!
+= it has all been a dream! but at least, this time, it was not yours!
+
+# INLINE
+@ #¿quieres jugar otra vez?
+= #do you wish to play again?
+
+# INLINE
+@ «¡postre, postre!», gritan las fichas. «¡queremos el postre!»
+= «pudding, pudding!», cry the pieces. «we want the pudding!»
+
+# INLINE
+@ no está por aquí.
+= it is not about here.
+
+# INLINE
+@ nada, que sigue llorando.
+= nothing doing, he goes on crying.
+
+# INLINE
+@ «¡miau!» ¡Qué adorable!
+= «miaow!» How adorable!
+
+# INLINE
+@ «¡billetes, por favor!»
+= «tickets, please!»
+
+# INLINE
+@ no hay respuesta.
+= no answer.
+
+# INLINE
+@ ¿+
+= +
+
+# INLINE
+@ =? ¿qué es eso?
+= =? what is that?
+
+# INLINE
+@ escribe +ayuda= para ver qué clase de acciones puedes hacer.
+= type +help= to see what sort of things you may do.
+
+; \PROCESS LLEGADA
+
+# INLINE
+@ ¡ya lo estás haciendo!
+= you are doing it already!
+
+# INLINE
+@ Tararín: «¡Eh, no entres ahí! el Rey está durmiendo y si se despierta, ¡se acabó todo!»
+= Tweedledum: «Here, do not go in there! the King is sleeping and if he wakes, it is all over!»
+
+# INLINE
+@ Humpty Dumpty: «¡Eh, gualdrapa! este no es paso para zagalas, y menos sin erudición ni poesía. si te crees tan sagaz, ¡prueba a resolver mi acertijo!»
+= Humpty Dumpty: «hark! gown! this path is not for scamps, nor less so without poetry or wits. if you think yourself so wise, try to solve my riddle!»
+
+# INLINE
+@ #¿te atreves?
+= #do you dare?
+
+# INLINE
+@ «¡ja! ¡pues ahí te quedas!»
+= «ha! then there you stay!»
+
+# INLINE
+@ las puertas están cerradas. aquí no se sale hasta que terminen los postres, por lo visto.
+= the doors are shut. no one leaves here until the puddings are done, it seems.
+
+# INLINE
+@ ¡justo a tiempo! el tren pita de nuevo y arranca raudo, así que te apresuras a buscar asiento.
+= just in time! the train whistles again and starts off briskly, so you hurry to find a seat.
+
+; \PROCESS TURN
+
+# INLINE
+@ «¡pasajeros al tren!»
+= «all aboard!»
+
+# INLINE
+@ un niño intenta subir al tren. «¡quieto ahí, niño!», le dice el revisor al ver su billete. «¡ese billete es falso!». el niño se echa a llorar, apesadumbrado.
+= a boy tries to board the train. «hold there, boy!», the inspector tells him on seeing his ticket. «that ticket is false!». the boy bursts into tears, grief-stricken.
+
+# INLINE
+@ «¡y no hay excepciones!»
+= «no exceptions!»
+
+# INLINE
+@ se escucha un alegre pitido.
+= a cheerful whistle is heard.
+
+# INLINE
+@ el tren parece ganar velocidad.
+= the train seems to gather speed.
+
+# INLINE
+@ el tren da muchos trompicones.
+= the train lurches a great deal.
+
+# INLINE
+@ ¡algo va mal, el tren está descarrilando! ¡todo da vueltas!
+= something is wrong, the train is going off the rails! everything is spinning!
+
+# INLINE
+@ de repente, ¡la cabra y tú salís despedidas por la ventana!
+= all at once, you and the goat are flung out of the window!
+
+# INLINE
+@ Tararán: «¡Hay que despertarle!» Tararín: «¡No, déjale dormir!»
+= Tweedledee: «He must be woken!» Tweedledum: «No, let him sleep!»
+
+# INLINE
+@ la discusión se vuelve tensa.
+= the argument grows heated.
+
+# INLINE
+@ los hermanos se lian a bofetadas que da gusto, manotazos volando a diestro y siniestro.
+= the brothers set about slapping each other in fine style, blows flying left and right.
+
+# INLINE
+@ el sonajero, con el revoleo, lia un gran escándalo.
+= the rattle, in all the whirling, makes a fearful din.
+
+# INLINE
+@ ¡de pronto, un cuervo gigantesco sale de entre los árboles! ¡todos a correr!
+= all at once, a monstrous crow comes out from among the trees! everybody run!
+
+# INLINE
+@ el cuervo te pilla con su pico, ¡y te lleva volando!
+= the crow catches you in its beak, and carries you off flying!
+
+# INLINE
+@ al poco rato, algo en tu ropa se rasga y caes en otro lugar del bosque. ¡qué daño!
+= shortly, something in your clothes tears and you fall in another part of the wood. how it hurts!
+
+# INLINE
+@ de repente, notas como un cosquilleo y un peso en la cabeza.
+= all at once, you feel a sort of tickling and a weight upon your head.
+
+# INLINE
+@ la reina patalea, enfadada. «¡es culpa tuya, es culpa tuya!»
+= the queen stamps her feet, angry. «it is your fault, it is your fault!»
+
+# INLINE
+@ la reina dice: «¡un peón blanco, en la casilla final!»
+= the queen says: «a white pawn, on the final square!»
+
+# INLINE
+@ la reina dice: «¿pero cómo te atreves? ¡ahora verás!»
+= the queen says: «how dare you? now you shall see!»
+
+; \PROCESS MAIN
+
+# INLINE
+@ >
+= >
+
+; \PROCESS DESCRIBE
+
+# INLINE
+@ ves:
+= you see:
+
+; \PROCESS PROMPT_INK
+
+# INLINE
+@ {PROMPT_OSCURO}
+= {PROMPT_OSCURO}
+
+# INLINE
+@ {PROMPT_CLARO}
+= {PROMPT_CLARO}
+
+\END
+
+; The words the parser knows, one entry per *number* -- which is the
+; interface already: every use of a word in the source compiles to its
+; number, so nothing in the game has to be touched to change what a
+; player types. Give as many synonyms as the language wants; the count
+; need not match the Spanish.
+
+\VOCABULARY
+
+; VERB
+
+# VERB 1
+@ norte, n
+= north, n
+
+# VERB 2
+@ sur, s
+= south, s
+
+# VERB 3
+@ este, e
+= east, e
+
+# VERB 4
+@ oeste, o
+= west, w
+
+# VERB 5
+@ arriba, sube, subir
+= up, climb
+
+# VERB 6
+@ abajo, bajar
+= down, fall
+
+# VERB 7
+@ atravesar, cruzar, entrar
+= cross, enter, through
+
+# VERB 8
+@ salir
+= exit, leave
+
+# VERB 20
+@ mirar, m
+= look, l
+
+# VERB 21
+@ examinar, leer, x
+= examine, read, x, ex
+
+# VERB 22
+@ coger, tomar
+= take, get
+
+# VERB 23
+@ dejar
+= drop
+
+# VERB 24
+@ dar, mostrar, darle, dale, darse
+= give, show, send, offer
+
+# VERB 25
+@ escribir, rellenar
+= write, fill
+
+# VERB 26
+@ esperar
+= wait
+
+# VERB 27
+@ inventario, i
+= inventory, i
+
+# VERB 28
+@ salidas
+= exits
+
+# VERB 29
+@ abre, abrir
+= open
+
+# VERB 30
+@ cerrar, cierra
+= close
+
+# VERB 31
+@ mover, mueve
+= move
+
+# VERB 32
+@ seguir, sigue
+= follow
+
+# VERB 33
+@ comer
+= eat
+
+# VERB 34
+@ pistas
+= hints
+
+# VERB 35
+@ ayuda
+= help
+
+# VERB 36
+@ status
+= status
+
+# VERB 37
+@ fin
+= quit
+
+# VERB 41
+@ bujbuj
+= bujbuj
+
+# VERB 42
+@ borrar, borra
+= clean, erase
+
+# VERB 43
+@ hablar, cantar, preguntar, decir
+= talk, sing, say, tell
+
+; NOUN
+
+# NOUN 1
+@ norte, n
+= north, n
+
+# NOUN 2
+@ sur, s
+= south, s
+
+# NOUN 3
+@ este, e
+= east, e
+
+# NOUN 4
+@ oeste, o
+= west, w
+
+# NOUN 5
+@ arriba
+= up
+
+# NOUN 6
+@ abajo
+= down
+
+# NOUN 84
+@ ovillo
+= ball
+
+# NOUN 85
+@ caja, cajita
+= box, music
+
+# NOUN 86
+@ libro
+= book
+
+# NOUN 87
+@ sonajero, cascabel
+= rattle, bell
+
+# NOUN 89
+@ billete
+= ticket
+
+# NOUN 90
+@ trozo
+= piece
+
+# NOUN 91
+@ nota
+= note
+
+# NOUN 92
+@ corona
+= crown
+
+# NOUN 93
+@ gatito, gato
+= cat, kitty, kitten
+
+# NOUN 94
+@ reflejo, nina, ni`a
+= figure, girl, reflection
+
+# NOUN 95
+@ letrero
+= sign
+
+# NOUN 96
+@ cabra
+= goat
+
+# NOUN 97
+@ tararin
+= tweedledum
+
+# NOUN 98
+@ tararan
+= tweedledee
+
+# NOUN 99
+@ torre
+= tower
+
+# NOUN 100
+@ caballo
+= knight
+
+# NOUN 101
+@ alfil
+= bishop
+
+# NOUN 102
+@ reina
+= queen
+
+# NOUN 103
+@ rey
+= king
+
+# NOUN 40
+@ nino, ni`o
+= boy, kid, child
+
+# NOUN 41
+@ humpty
+= humpty
+
+# NOUN 42
+@ espejo
+= mirror, glass
+
+# NOUN 43
+@ flores
+= flowers, blooms
+
+# NOUN 44
+@ revisor
+= inspector, man, conductor
+
+# NOUN 45
+@ barba
+= beard
+
+# NOUN 46
+@ tren
+= train
+
+# NOUN 47
+@ estacion
+= station
+
+# NOUN 48
+@ pluma
+= pen
+
+# NOUN 49
+@ desvan
+= attic
+
+# NOUN 50
+@ trastos
+= things, trifles
+
+# NOUN 51
+@ repisa
+= mantelpiece
+
+# NOUN 52
+@ chimenea
+= chimney
+
+# NOUN 53
+@ casa
+= house
+
+# NOUN 54
+@ porche
+= porch
+
+# NOUN 55
+@ camino
+= path
+
+# NOUN 56
+@ bosque
+= woods, trees
+
+# NOUN 57
+@ jardin
+= garden
+
+# NOUN 58
+@ sequito
+= retinue
+
+# NOUN 59
+@ fichas
+= pieces
+
+# NOUN 60
+@ figuras
+= figures
+
+# NOUN 61
+@ gente
+= people
+
+# NOUN 62
+@ publico
+= public
+
+# NOUN 63
+@ vagon
+= wagon
+
+# NOUN 64
+@ fuera
+= out
+
+# NOUN 65
+@ paisaje
+= landscape
+
+# NOUN 66
+@ formularios
+= forms, papers
+
+# NOUN 67
+@ aire
+= wind, air
+
+# NOUN 68
+@ suelo
+= floor
+
+# NOUN 69
+@ cielo
+= sky
+
+# NOUN 70
+@ rio
+= river
+
+# NOUN 71
+@ agua
+= water
+
+# NOUN 72
+@ arco
+= arch
+
+# NOUN 73
+@ pradera
+= meadow
+
+# NOUN 74
+@ tablero
+= board
+
+# NOUN 75
+@ casita
+= barn
+
+# NOUN 76
+@ gemelos
+= brothers, tweens
+
+# NOUN 77
+@ muro
+= wall
+
+# NOUN 78
+@ huevo
+= egg
+
+# NOUN 79
+@ peones
+= pawns
+
+# NOUN 80
+@ castillo
+= castle
+
+# NOUN 81
+@ mesa
+= table
+
+# NOUN 82
+@ cocina
+= kitchen
+
+# NOUN 83
+@ todo
+= all
+
+; ADJECTIVE
+
+# ADJECTIVE 1
+@ diminuto
+= tiny
+
+# ADJECTIVE 2
+@ pequeno, peque`o
+= small
+
+# ADJECTIVE 3
+@ mediano
+= medium
+
+# ADJECTIVE 4
+@ grande
+= big
+
+# ADJECTIVE 5
+@ enorme
+= huge
+
+# ADJECTIVE 6
+@ negro
+= black
+
+# ADJECTIVE 7
+@ blanco
+= white
+
+# ADJECTIVE 8
+@ rojo
+= red, crimson
+
+; PREPOSITION
+
+# PREPOSITION 1
+@ a, al
+= to
+
+; PRONOUN
+
+# PRONOUN 1
+@ it
+= it
+
+; CONJUNCTION
+
+# CONJUNCTION 200
+@ y
+= and
+
+\END
+
+; Translations whose original has left the game. Nothing here is pruned
+; automatically: this is where a translation is recovered from when an
+; edit is reverted, and it costs the build nothing. Prune it by hand.
+
+\RETIRED
+
+# INLINE
+@ libro de pistas
+= book of hints
+
+# INLINE
+@ {GRAPHIC}aa{GRAPHIC}+nada=
+= {GRAPHIC}aa{GRAPHIC}+nothing=
+
+# INLINE
+@ {ATTR}{GRAPHIC}+_=
+= {ATTR}{GRAPHIC}+_=
+
+# INLINE
+@ =
+= =
+
+# INLINE
+@ {INK 1 PAPER 7}{GRAPHIC}a{GRAPHIC}adivina, adivinanza{GRAPHIC}a{GRAPHIC}{ATTR}
+= {INK 1 PAPER 7}{GRAPHIC}a{GRAPHIC}riddle me this{GRAPHIC}a{GRAPHIC}{ATTR}
+
+# INLINE
+@ cuando no la miras, no la ves. #  # ¡guárdate de ella, dice el saber! #  # vuela sin garras, grazna con be. #  # ¿cómo se llama si está al revés?
+= if you don't look, you'll never see. # # beware of her, should she roam free! # # clawless she flies, with her be-, # # what's her name, if it's upside-down?
+
+# INLINE
+@ Humpty Dumpty: «¿Cómo? ¡pero si esa es la respuesta correcta, y sólo yo podía saberla!»
+= Humpty Dumpty: «What? but that is the right answer, and only I could have known it!»
+
+# INLINE
+@ {INK 0 PAPER 6 INVERSE}{GRAPHIC}a{GRAPHIC}+tres
+= {INK 0 PAPER 6 INVERSE}{GRAPHIC}a{GRAPHIC}+noughts
+
+# INLINE
+@  en raya=
+=  and crosses=
+
+# INLINE
+@ {FLASH 1}
+= {FLASH 1}
+
+# INLINE
+@ {FLASH 0}
+= {FLASH 0}
+
+# INLINE
+@ +jabberwocky=###irradiaba el día, y los flexibabosos toves giraban y taladraban por el vado. #  # mimados estaban los borogovos, y los lidios ranos zoladraban. #  # ¡cuídate del Jabberwock, hijo! ¡de sus mandíbulas que trolan, de sus garras que zarañan! #  # ¡guárdate del ave Jubjub y evita a la Bandersnatch, mi pequeño! #  # al volver el gato Cheshire te dirá... que todo es un sueño.
+= +jabberwocky=###irradianting the day was, when the flomsy fumbuses troled and trilled up the fall.##Sourly were the borogoves, as the liddles louded.##Beware of the Jabberwock, son! of its snarling claws and grating jaws! Beware of the Jubjub bird! Avoid the Bandersnatch, little one!##Once you return, the Cheshire cat will tell you, everything was but a dream.
+
+# INLINE
+@ {INK 0 PAPER 6 FLASH}+ ¡oh,={INK 6 PAPER 0 FLASH}+ no! ={ATTR}
+= {INK 0 PAPER 6 FLASH}+ oh,={INK 6 PAPER 0 FLASH}+ no! ={ATTR}
+
+# INLINE
+@ matemáticas en la cocina
+= maths in the kitchen
+
+# INLINE
+@ ¡escucha atentamente! #  # los nobles no se andan con tonterías, ¡reparte bien! #  # para ser equitativos, el rey se lleva 1/5 del pastel. luego, 2/5 irán para la segunda pieza, 3/5 para la tercera, y así... #  # ya está cortado, así que es fácil. sólo recuerda: ¡la altura define el orden!
+= listen closely! #  # the nobles will stand no nonsense, share it well! #  # to be equitable, the king takes 1/5 of the cake. then 2/5 go to the second piece, 3/5 to the third, and so on... #  # it is cut already, so it is easy. only remember: height settles the order!
+
+# INLINE
+@ ¡hola!
+= hello!
+
+# INLINE
+@ ¡soy una aventura de texto! #  # {ATTR}
+= I'm a text adventure!##{ATTR}
+
+# INLINE
+@ para jugar, {INK 1 PAPER 6}escríbeme{ATTR} lo que quieras hacer. soy un poco torpe y ¡no entiendo casi nada! pero no te preocupes. usa órdenes muy sencillas en {INK 2 PAPER 6}infinitivo{ATTR}, como #  # > +coger ovillo=
+= to play, {INK 1 PAPER 6}write to me{ATTR} whatever you wish to do. I am a little slow and understand hardly anything! but do not worry. use very {INK 2 PAPER 6}simple{ATTR} commands, such as #  # > +take ball=
+
+# INLINE
+@ > +examinar caja.=
+= > +examine box.=
+
+# INLINE
+@ > +dar ovillo a gatito negro= #  # ¡y no te olvides de pulsar {INK 1 PAPER 6}+enter={ATTR} para mandar la orden! #  # si no entiendo una palabra, te diré cuál es (¡en seguida sabrás qué entiendo y qué no!)
+= > +give ball to black cat= #  # and do not forget to press {INK 1 PAPER 6}+enter={ATTR} to send the order! #  # if I do not know a word, I shall tell you which (you will soon learn what I know and what I do not!)
+
+# INLINE
+@ para moverte por mi mundo, usa los puntos cardinales. ¿y qué es eso? ¡pues las direcciones que salen en los mapas! norte, sur, este y oeste. #  # para abreviar, puedes usar {INK 1 PAPER 6}+n={ATTR}, {INK 1 PAPER 6}+s={ATTR}, {INK 1 PAPER 6}+e={ATTR} u {INK 1 PAPER 6}+o={ATTR}. ¡vaya lío! bueno, no te preocupes, te iré diciendo qué salidas hay allá donde estés. #  # > +{INK 1 PAPER 6}m{ATTR}irar=
+= to move about my world, use the compass points. and what are those? why, the directions that appear on maps! north, south, east and west. #  # to be brief, you may use {INK 1 PAPER 6}+n={ATTR}, {INK 1 PAPER 6}+s={ATTR}, {INK 1 PAPER 6}+e={ATTR} or {INK 1 PAPER 6}+w={ATTR}. what a muddle! well, do not worry, I shall tell you what ways out there are wherever you stand. #  # > +{INK 1 PAPER 6}l{ATTR}ook=
+
+# INLINE
+@ describe el lugar donde estés. #  # > +{INK 1 PAPER 6}i{ATTR}nventario=
+= describes the place where you stand. #  # > +{INK 1 PAPER 6}i{ATTR}nventory=
+
+# INLINE
+@ lista los objetos que llevas #  # > +{INK 1 PAPER 6}ex{ATTR}aminar= algo
+= lists what you are carrying #  # > +{INK 1 PAPER 6}ex{ATTR}amine= something
+
+# INLINE
+@ ¡muy importante, examínalo todo!
+= most important, examine everything!
+
+# INLINE
+@ y por cierto...
+= also...
+
+# INLINE
+@ {INK 0 PAPER 6 FLASH}¡esta aventura es difícil!{ATTR} #  # escribe {INK 1 PAPER 6}+pistas={ATTR} si te atascas, y te daré una pista sobre qué hay que hacer allí donde estés. no abuses de las pistas, ¿eh? ¡que es trampa! #  # y sobre todo, recuerda: #  # a ve~ces, hay salidas que no son obvias, y cosas a examinar que no son evidentes. ¡no te rindas!
+= {INK 0 PAPER 6 FLASH}this adventure is hard!{ATTR} #  # type {INK 1 PAPER 6}+hints={ATTR} if you are stuck, and I shall give you a hint about what is to be done where you stand. do not overuse the hints, mind! that is cheating! #  # and above all, remember: #  # sometimes there are ways out that are not obvious, and things to examine that are not evident. do not give up!
+
+# INLINE
+@ no hay nada que borrar aquí.
+= it's already blank.
+
+\END
+
+\OPTIONS
+LANGUAGE english
+\END

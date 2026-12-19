@@ -2,8 +2,9 @@
 
 # The editor
 
-When you switch on ZX-V you are in the **editor**, where you type and change
-BASIC programs and give commands. This page explains how it works and what
+When you switch on ZX-V you are in the **editor** (or, if you chose it, in
+the [start-up menu](#the-start-up-menu)), where you type and change BASIC
+programs and give commands. This page explains how it works and what
 every key does. For the BASIC language itself, see the
 [BASIC course](README.md) and the [reference](reference.md).
 
@@ -265,11 +266,95 @@ anything.
 | Date and time | Sets the machine's clock: see [The date and time](#the-date-and-time) |
 | Update firmware | On the real machine, updates its firmware from the `zxv-update.bin` file on the SD card: see [The firmware](../hardware/firmware.md#updating). In the emulator, the box says that it only works on the real machine |
 | Wi-Fi | With a Pico 2 W as the CPU, joins the machine to a Wi-Fi network and pairs the PCs that send it programs: see [Loading programs over Wi-Fi](../hardware/firmware.md#loading-programs-over-wi-fi-pico-2-w). Without a radio (with a Pico 2) or in the emulator, the box says why not |
+| Go to start-up menu | Opens the [start-up menu](#the-start-up-menu). The program stays in memory |
+| Start with the menu / Start in the editor | Chooses what you get when you switch the machine on: the start-up menu or the editor. The machine remembers it when switched off |
 | Copy here, Move here, Delete lines | Only with a block marked: see [Blocks of lines](#blocks-of-lines) |
 
 Renumber and Print work with the stored program: if the line you are on has
 been changed, it is stored first (and if it has a mistake, the menu closes so
 that you can fix it).
+
+## The start-up menu
+
+Like the one on the Spectrum 128: a box in the middle of the screen, to use
+the machine without typing commands, even with just a gamepad.
+
+![The start-up menu](../../images/editor-bootmenu-en.png)
+
+It comes up when you switch the machine on (or after RESET or
+Ctrl+Alt+Del) if you choose **Start with the menu** in the EDIT menu; the
+machine remembers it when switched off, like the key click. You can also
+open it at any time with **Go to start-up menu**, in the same EDIT menu; your
+program stays in memory.
+
+| Gamepad | Keyboard | What it does |
+|---|---|---|
+| D-pad up and down | ↑ and ↓ | Chooses; held down, it repeats |
+| Button 1 | Enter | Does what the chosen line says |
+| Button 2 | Esc | Goes back |
+| | A letter, a digit or a sign | Closes the menu and starts that line in the editor |
+
+Any connected gamepad will do. This way, what a PC sends (`zxv-link`, the VS
+Code extension) reaches the editor as always.
+
+| Option | What it does |
+|---|---|
+| Loader | A browser for the programs on the SD card, the ROM disk and the `EXT:` drive, which runs them (below) |
+| ZX-V BASIC | Closes the menu and leaves you in the editor. If there is a program in memory (the last one the Loader ran, or the one you had when you opened the menu from EDIT), it is still there |
+| Options | The machine's settings, in another box (below) |
+| Diagnostics | The board test: runs `boardtest.zxv` from the ROM disk, which checks the keyboard, gamepads, sound, SD card and clock. Leave it with Esc (or RESET, without a keyboard) and you are back in the menu |
+| About | A box with the ROM version, the firmware version (on the real machine), the free memory and the copyright. Any key closes it |
+
+### The Loader
+
+![The Loader](../../images/editor-loader-en.png)
+
+It shows the folders and the programs that can be loaded: `.zxv`, `.zvb`,
+`.bas`, `.tap` and `.tzx` files, with their extension. Folders come first,
+with `/` at the end, then the programs, in alphabetical order (ignoring
+case). Other files, and those whose name starts with a dot, are not shown.
+The top bar shows the folder, and the bottom line which part of the list is
+in view (`▼ 1 TO 28 OF 31`).
+
+- **The first time you open it** after switching the machine on, it starts
+  at the root of the SD card, or of the ROM disk (`ROM:`) if there is no
+  card. After that, it remembers the folder and the file where you left it.
+- **Enter (button 1)** goes into the highlighted folder or runs the program.
+- **Esc (button 2)**, or Enter on the first line, `../`, goes up a folder.
+  From the root of a drive you get the list of drives: `SD:` (if there is a
+  card), `ROM:` and `EXT:` (if a PC is serving it). From there, Esc goes
+  back to the menu.
+- **Running a program** is like typing `CD` to its folder, `LOAD` and `RUN`:
+  it always starts. A `.zxv`, a `.zvb` saved with `LINE` or a tape (`.tap`,
+  `.tzx`) whose program starts by itself start with `LOAD`; the rest, with
+  `RUN`. From a tape, the first program is loaded.
+- **When the program ends** (it finishes, stops with an error or Esc, or
+  returns to BASIC), you are back in the Loader, on the same file, with the
+  report on the bottom line (`0 OK, 10:1`, or the error in red). So you can
+  go from one game to the next without a keyboard. **ZX-V BASIC** shows you
+  the program that has just ended, which is still in memory.
+- **If something fails** (a file that does not load, the card taken out),
+  the error appears on the bottom line. If the folder cannot be read, you go
+  back to the list of drives.
+- **A very large folder** (thousands of files) is read in stretches: the
+  list is always complete and in order, but there is a pause when you move
+  from one stretch to the next while the folder is read again. If there is
+  not enough memory even for the lines in view (a huge program in memory),
+  it says `4 Out of memory`.
+
+Only the programs the Loader runs come back to it. If you choose ZX-V BASIC
+and load a program with `LOAD`, it returns to BASIC when it ends, as always.
+
+### The Options
+
+| Option | What it does |
+|---|---|
+| Date and time | Sets the clock: see [The date and time](#the-date-and-time). With a gamepad, ← and → are the d-pad sideways |
+| Language: English | Switches the machine to Spanish, like [`LANGUAGE`](reference.md#language) (in Spanish, the other way round) |
+| Key click off / Key click on | As in the EDIT menu |
+| Start in the editor / Start with the menu | As in the EDIT menu: it applies the next time the machine is switched on |
+| Update firmware | As in the EDIT menu: see [The firmware](../hardware/firmware.md#updating) |
+| Wi-Fi | As in the EDIT menu. The network password is typed |
 
 ## The date and time
 
@@ -317,7 +402,7 @@ The line just above the bar shows:
 
 | Message | When |
 |---|---|
-| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 1.0.1`) | When ZX-V starts, and after `NEW` |
+| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 1.1.0`) | When ZX-V starts, and after `NEW` |
 | `The clock is not set: EDIT > Date and time` | Instead of the copyright when ZX-V starts, if the clock has no time: see [The date and time](#the-date-and-time) |
 | An error in red, such as `C Nonsense in BASIC` | When a line you tried to store or run has a mistake |
 | `Program renumbered`, `Cannot renumber` | After the Renumber option |

@@ -100,19 +100,42 @@ Ubuntu 24.04.
 
 ### Windows
 
-Instala [MSYS2](https://www.msys2.org/) y, en su terminal **UCRT64**:
+Lo más sencillo es el **kit de herramientas para Windows**, un zip con todo
+lo necesario. No hay que instalar nada más:
+- el compilador de RISC-V, con picolibc;
+- `make` y un shell;
+- Python con Pillow, para las herramientas del SDK.
+
+1. Descarga `zxv-toolchain-windows-x64.zip` de su
+   [página de descarga](https://github.com/cronomantic/ZX-V/releases/tag/toolchain-1)
+   y descomprímelo donde quieras, por ejemplo en `C:\zxv-toolchain`.
+2. Pon su carpeta `bin` en el `PATH`. Puedes hacerlo para siempre, en
+   *Configuración del sistema > Variables de entorno*, o solo para la
+   terminal abierta:
+
+   ```powershell
+   $env:PATH = "C:\zxv-toolchain\bin;$env:PATH"
+   ```
+
+Las órdenes de esta guía funcionan igual en PowerShell, en `cmd` o en la
+terminal de VS Code. Con el kit se compilan todos los ejemplos, `files`
+también. El kit cambia poco y va aparte de las versiones de ZX-V: la misma
+página dice qué versión de cada herramienta trae.
+
+**Con MSYS2.** Si ya usas [MSYS2](https://www.msys2.org/), en su terminal
+**UCRT64**:
 
 ```sh
 pacman -S mingw-w64-ucrt-x86_64-riscv64-unknown-elf-toolchain \
           mingw-w64-ucrt-x86_64-python make
-# opcional, para depurar:
+# opcional, para depurar (el kit no trae GDB):
 pacman -S mingw-w64-ucrt-x86_64-gdb-multiarch
 ```
 
 Ejecuta las órdenes de esta guía en esa misma terminal. MSYS2 no tiene
-paquete de picolibc, así que en Windows puedes compilar todos los ejemplos
-menos `files` y escribir programas sin la biblioteca estándar de C (lo
-normal: todos los demás ejemplos, incluido el juego Estela, son así).
+paquete de picolibc. Por eso con él puedes compilar todos los ejemplos menos
+`files`, y tus programas tendrán que ir sin la biblioteca estándar de C. Es
+lo normal: todos los demás ejemplos van así, también el juego Estela.
 
 ### macOS
 
@@ -138,8 +161,9 @@ make -C sdk
 
 Compila todos los ejemplos de `sdk/examples/` y deja los programas en
 `sdk/build/`: `hello.zxv`, `graphics.zxv`, `estela.zxv`, etc. (y junto a cada
-uno, el `.elf` con la información para depurar). Sin picolibc (MSYS2, en
-Windows, no la tiene), `make` lo dice y compila los demás, sin `files`.
+uno, el `.elf` con la información para depurar). Sin picolibc (MSYS2 no la
+tiene; el kit para Windows sí), `make` lo dice y compila los demás, sin
+`files`.
 
 | Ejemplo | Qué enseña |
 |---|---|
@@ -423,7 +447,7 @@ estructuras). Tienes las cabeceras que vienen con el compilador
 | `zxv_gfx.h` | El motor gráfico: bitmaps, sprites, mapas de tiles, modo 7 y figuras (incluye `zxv_api.h`) |
 | `zxv_gfxfile.h` | Leer los ficheros de gráficos `.gfx` (con `gfxfile.c`; ver [Gráficos](graphics.md#leer-un-fichero-gfx-en-c)) |
 | `zxv_music.h` | La música y los efectos de los trackers (con `sdk/music`; ver [Sonido](#música-y-efectos-de-los-trackers)) |
-| `zxv_math.h`, `zxv_input.h`, `zxv_save.h`, `zxv_font.h`, `zxv_3d.h`... | Las bibliotecas opcionales de `sdk/lib`: cuentas en coma fija, teclado y mando, guardar, fuentes, 3D y más (ver [Las bibliotecas del SDK](libraries.md)) |
+| `zxv_math.h`, `zxv_input.h`, `zxv_save.h`, `zxv_font.h`, `zxv_texts.h`, `zxv_3d.h`... | Las bibliotecas opcionales de `sdk/lib`: cuentas en coma fija, teclado y mando, guardar, fuentes, los textos de una aventura, 3D y más (ver [Las bibliotecas del SDK](libraries.md)) |
 | `zxv.h` | Direcciones, registros y constantes (la incluyen `zxv_api.h` y `zxv_gfx.h`) |
 
 No hay `printf` ni `malloc`: escribes con `zxv_print_str` y guardas tus

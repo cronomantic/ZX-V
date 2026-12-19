@@ -78,7 +78,9 @@ Abre el emulador. Al momento verás esto:
 Eso es todo: una pantalla gris clara, una línea de copyright y una barra negra
 abajo. La barra es el **editor** del BASIC: *ZX-V BASIC* a la izquierda y, a la
 derecha, cuánta memoria queda libre para tu programa (unos 94.000 bytes). Las
-franjas de colores son un homenaje al Spectrum 128.
+franjas de colores son un homenaje al Spectrum 128. Si prefieres que la
+máquina arranque en un menú, como el del 128, mira [El menú de
+arranque](basic/editor.md#el-menú-de-arranque).
 
 La primera vez que abres `zxv`, además, crea una carpeta llamada **ZX-V** en tu
 carpeta *Documentos* y copia en ella los programas de ejemplo. Esa carpeta es
@@ -165,6 +167,7 @@ CAT "ROM:"
 | `muncher.bas` | *Muncher*, cómete los puntos del laberinto sin que te pillen sus cuatro perseguidores, en BASIC |
 | `cascade.bas` | *Cascade*, junta tres gemas del mismo color en línea antes de que se llene el pozo, en BASIC (con `cascade.gfx`, `cascade.pt3` y `cascade.afb`) |
 | `alicia.bas` | *Alicia a través del espejo*, una aventura de texto de José Luis Cebrián, en BASIC (con `alicia.gfx` y los dibujos `alicia01.gfx` a `alicia19.gfx`) |
+| `alice.bas` | La misma aventura en inglés, *Alice Through the Looking-Glass* (con los mismos `.gfx`) |
 | `cuatro-en-raya.bas` | *Cuatro en raya*, de Tranqui69, a dos o contra la máquina, en BASIC |
 | `duelo-de-tuercas.bas` | *Duelo de Tuercas*, de Tranqui69, dos robots se lanzan tuercas por encima de la ciudad, en BASIC |
 | `mine.zxv` | *The Mine*, cava y junta diamantes entre piedras que caen |

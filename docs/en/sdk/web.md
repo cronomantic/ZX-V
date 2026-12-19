@@ -80,6 +80,8 @@ score, a saved game) goes to the card, `SD:`, which is kept in the browser.
 | `--title TEXT` | The name on the cover and in the tab (by default, the file's) |
 | `--id NAME` | The name of its card in the browser: letters, digits, `-` and `_`, up to 40 (by default, the file's). Changing it starts with an empty card, without the old high scores |
 | `--lang auto\|es\|en` | The machine's and the page's language; `auto` (the default), the browser's. A link can choose it with `?lang=es` or `?lang=en` at the end of the address |
+| `--start-en FILE` | For a game with a version in each language: the program that starts when the page is in English (one of the game's files, by its name). In Spanish the first one starts. Both versions go on the same `ROM:` drive and share the card |
+| `--title-en TEXT` | Its name when the page is in English (on the cover and in the tab) |
 | `--border 0\|1\|2` | The border: full (the default), small or none. With no border, the game's picture is bigger |
 | `--fit aspect\|integer\|fill` | How the picture is scaled: keeping the aspect ratio (the default), in whole multiples or filling the window. `proporcion`, `entera` and `llenar` work too |
 | `--touch PRESET\|JSON` | The [touch controls](#the-touch-controls) |
@@ -154,9 +156,10 @@ The same, in a file you keep with the game:
 python3 sdk/tools/mkweb.py web --config game.json --zip minigame.zip
 ```
 
-The fields are those of the options: `start` (the program), `files` (what
-it needs), `kit`, `kit_url`, `title`, `id`, `lang`, `border`, `fit` and
-`touch`. Paths (`start`, `files`, `kit` and a `touch` in a file) are
+The fields are those of the options: `start` (the program), `start_en`,
+`files` (what it needs), `kit`, `kit_url`, `title`, `title_en`, `id`,
+`lang`, `border`, `fit` and `touch`. Paths (`start`, `start_en`, `files`,
+`kit` and a `touch` in a file) are
 relative to the `game.json` itself; `kit_url` is not, as it is an address
 seen from the page. What you give on the command line wins over the file.
 

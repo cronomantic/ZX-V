@@ -7,9 +7,7 @@ ZX-V (dev/propuesta-alicia.md).
 Uso: mkalicia.py [--tap original/alicia.tap] [--gfx CARPETA]
                  [--listado F.bas] [--fuente F.bas] [--png CARPETA]
 
-  --gfx DIR     los dibujos: alicia.gfx con la pantalla de carga (un objeto
-                pantalla, para LOAD "alicia" SCREEN$: no ocupa sitio en el
-                almacén de gráficos) y, para LOAD "x" GRAPHICS, alicia01.gfx a
+  --gfx DIR     los dibujos: para LOAD "x" GRAPHICS, alicia01.gfx a
                 alicia19.gfx con los dibujos de las localidades (256 x 64,
                 cada uno como el juego de tiles de 8 y el mapa 0, que dibuja
                 MAP 0,0,0,0,0,256,64: el juego carga el de la localidad al
@@ -18,7 +16,10 @@ Uso: mkalicia.py [--tap original/alicia.tap] [--gfx CARPETA]
                 con su máscara, y los 19 a la vez no caben). Con sus colores
                 tal cual (el tercio de arriba de la pantalla del Spectrum con
                 sus atributos); el negro con BRIGHT (el 8, que en un sprite
-                es transparente) pasa a negro, el 0
+                es transparente) pasa a negro, el 0. La pantalla de carga,
+                alicia.gfx, ya no sale de aquí: es la de la versión inglesa
+                del autor (Alicia ante el espejo, D235), que se sacó una vez
+                de original/alicia-en.tap simulando su carga (SkoolKit)
   --listado F   el programa del juego (y el cargador, en REM) como listado
                 en texto, para trabajar sobre él: los números con su valor de
                 verdad (el original enseña «0» y guarda otro valor en sus
@@ -264,6 +265,8 @@ def main(argv):
         pics = pictures(blocks)
         if '--gfx' in args:
             for n, rows in pics:
+                if n == 0:
+                    continue            # la pantalla de carga: la del TAP inglés (D235)
                 st = png2gfx.Store()
                 if n == 0:
                     st.screens[0] = png2gfx.screen_data(Picture(rows))

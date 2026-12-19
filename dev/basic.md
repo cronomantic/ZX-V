@@ -300,8 +300,20 @@ El editor imita al del **Spectrum +2/128K**:
   *Renumerar* (de 10 en 10, corrigiendo `GO TO`, `GO SUB`, `RESTORE`, `RUN`,
   `LIST`, `LLIST` y `LINE` seguidos de un número), *Pantalla* (enseña la del
   programa hasta pulsar una tecla), *Imprimir* (`LLIST`), *Deshacer* (D67),
-  *Modo 0/1*, *Quitar/Poner el clic* (D94) y *Fecha y hora* (D95: un cuadro
-  con un campo por fila, que pone el reloj en hora con `hal_clock_set`).
+  *Modo 0/1*, *Quitar/Poner el clic* (D94), *Fecha y hora* (D95: un cuadro
+  con un campo por fila, que pone el reloj en hora con `hal_clock_set`),
+  *Actualizar firmware* (D96), *Wi-Fi* (D106), *Ir al menú de arranque* y
+  *Arrancar con el menú/en el editor* (D237).
+- **El menú de arranque** (D237), como el del 128: con la preferencia
+  `ZXV_PREF_BOOT_MENU` (spec §7.11), el arranque en frío enseña un cuadro con
+  *Cargador* (un navegador de carpetas y programas que los lanza con `CD`,
+  `LOAD` y `RUN`, y al que vuelven cuando acaban, con el informe),
+  *ZX-V BASIC*, *Opciones* (fecha y hora, idioma, clic, arrancar con el menú
+  o en el editor, actualizar el firmware y Wi-Fi), *Diagnóstico* (la prueba de la placa) y
+  *Acerca de*, que se maneja
+  con los cursores, Enter y Esc o con cualquier mando (la cruceta, el botón 1
+  y el 2). Una letra, una cifra o un signo lo cierra y empieza esa línea en
+  el editor; mientras, `EDITOR` vale 1, así que la carga remota pasa.
 - **Bloques de líneas** (D64): Mayúsculas+↑/↓ marcan líneas enteras (la del
   cursor y la siguiente o la anterior; cada pulsación, una más), que se pintan
   en amarillo. Con un bloque marcado, el menú añade *Copiar aquí*, *Mover

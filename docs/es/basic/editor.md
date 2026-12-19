@@ -2,7 +2,8 @@
 
 # El editor
 
-Al encender ZX-V estás en el **editor**, donde se teclean y se cambian los
+Al encender ZX-V estás en el **editor** (o, si lo has elegido, en el [menú
+de arranque](#el-menú-de-arranque)), donde se teclean y se cambian los
 programas en BASIC y se dan las órdenes. Esta página explica cómo funciona y
 qué hace cada tecla. Para el lenguaje BASIC en sí, mira el [curso de
 BASIC](README.md) y la [referencia](reference.md).
@@ -273,11 +274,95 @@ Elige con ↑ y ↓ y pulsa Enter. Esc o Tab cierran el menú sin hacer nada.
 | Fecha y hora | Pone en hora el reloj de la máquina: ver [La fecha y la hora](#la-fecha-y-la-hora) |
 | Actualizar firmware | En la máquina real, actualiza su firmware desde el fichero `zxv-update.bin` de la tarjeta SD: ver [El firmware](../hardware/firmware.md#cómo-se-actualiza). En el emulador, el cuadro dice que solo funciona en la máquina real |
 | Wi-Fi | Con una Pico 2 W como CPU, une la máquina a una red Wi-Fi y empareja los PC que le mandan programas: ver [Cargar programas por Wi-Fi](../hardware/firmware.md#cargar-programas-por-wi-fi-pico-2-w). Sin radio (con una Pico 2) o en el emulador, el cuadro dice por qué no |
+| Ir al menú de arranque | Abre el [menú de arranque](#el-menú-de-arranque). El programa se queda en la memoria |
+| Arrancar con el menú / Arrancar en el editor | Elige qué sale al encender la máquina: el menú de arranque o el editor. La máquina lo recuerda al apagarla |
 | Copiar aquí, Mover aquí, Borrar líneas | Solo con un bloque marcado: ver [Bloques de líneas](#bloques-de-líneas) |
 
 Renumerar e Imprimir trabajan con el programa guardado: si la línea en la que
 estás ha cambiado, primero se guarda (y si tiene un error, el menú se cierra
 para que lo arregles).
+
+## El menú de arranque
+
+Como el del Spectrum 128: un cuadro en el centro de la pantalla, para usar la
+máquina sin teclear órdenes, también solo con un mando.
+
+![El menú de arranque](../../images/editor-bootmenu-es.png)
+
+Sale al encender la máquina (o tras RESET o Ctrl+Alt+Supr) si lo eliges en
+el menú EDIT, con **Arrancar con el menú**; la máquina lo recuerda al
+apagarla, como el clic. También se abre en cualquier momento con **Ir al menú
+de arranque**, en el mismo menú EDIT; el programa que tengas se queda en la
+memoria.
+
+| Mando | Teclado | Qué hace |
+|---|---|---|
+| Cruceta arriba y abajo | ↑ y ↓ | Elige; dejándola pulsada, se repite |
+| Botón 1 | Enter | Hace lo de la línea elegida |
+| Botón 2 | Esc | Vuelve atrás |
+| | Una letra, una cifra o un signo | Cierra el menú y empieza esa línea en el editor |
+
+Cualquier mando conectado vale. Así, lo que manda un PC (`zxv-link`, la
+extensión de VS Code) llega al editor como siempre.
+
+| Opción | Qué hace |
+|---|---|
+| Cargador | Un navegador de los programas de la tarjeta, del disco ROM y de la unidad `EXT:`, que los lanza (abajo) |
+| ZX-V BASIC | Cierra el menú y deja el editor. Si hay un programa en la memoria (el último que lanzó el Cargador, o el que tenías al abrir el menú desde EDIT), sigue ahí |
+| Opciones | Los ajustes de la máquina, en otro cuadro (abajo) |
+| Diagnóstico | La prueba de la placa: lanza `boardtest.zxv` del disco ROM, que prueba el teclado, los mandos, el sonido, la tarjeta y el reloj. Se sale con Esc (o con RESET, sin teclado) y se vuelve al menú |
+| Acerca de | Un cuadro con la versión de la ROM, la del firmware (en la máquina real), la memoria libre y el copyright. Cualquier tecla lo cierra |
+
+### El Cargador
+
+![El Cargador](../../images/editor-loader-es.png)
+
+Enseña las carpetas y los programas que se pueden cargar: los ficheros
+`.zxv`, `.zvb`, `.bas`, `.tap` y `.tzx`, con su extensión. Primero las
+carpetas, con `/` al final, y luego los programas, por orden alfabético (sin
+distinguir mayúsculas). Los demás ficheros y los que empiezan por un punto no
+salen. La barra de arriba dice la carpeta, y la línea de abajo, qué parte de
+la lista se ve (`▼ 1 A 28 DE 31`).
+
+- **Al abrirlo** por primera vez desde que se enciende la máquina, empieza en
+  la raíz de la tarjeta, o en la del disco ROM (`ROM:`) si no hay tarjeta.
+  Después, recuerda la carpeta y el fichero en los que lo dejaste.
+- **Enter (botón 1)** entra en la carpeta marcada o lanza el programa.
+- **Esc (botón 2)**, o Enter en la primera línea, `../`, sube una carpeta.
+  Desde la raíz de una unidad se va a la lista de unidades: `SD:` (si hay
+  tarjeta), `ROM:` y `EXT:` (si hay un PC sirviéndola). Desde ahí, Esc
+  vuelve al menú.
+- **Lanzar un programa** es como teclear `CD` a su carpeta, `LOAD` y `RUN`:
+  arranca siempre. Un `.zxv`, un `.zvb` grabado con `LINE` o una cinta
+  (`.tap`, `.tzx`) con un programa que arranca solo, arrancan con `LOAD`; los
+  demás, con `RUN`. De una cinta se carga el primer programa.
+- **Al acabar el programa** (termina, da un error, se para con Esc o vuelve
+  al BASIC), se vuelve al Cargador, en el mismo fichero, con el informe en la
+  línea de abajo (`0 OK, 10:1`, o el error en rojo). Así se pasa de un juego
+  a otro sin teclado. Con **ZX-V BASIC** se ve el programa que acaba de
+  terminar, que sigue en la memoria.
+- **Si algo falla** (un fichero que no carga, la tarjeta que se ha sacado), el
+  error sale en la línea de abajo. Si no se puede leer la carpeta, se vuelve a
+  la lista de unidades.
+- **Una carpeta muy grande** (miles de ficheros) se lee por tramos: la lista
+  está siempre completa y en orden, pero al pasar de un tramo al siguiente se
+  nota una pausa mientras se vuelve a leer la carpeta. Si no queda memoria ni
+  para las líneas que se ven (un programa enorme en la memoria), lo dice con
+  `4 Sin memoria`.
+
+Solo vuelven al Cargador los programas que lanza él. Si eliges ZX-V BASIC y
+cargas un programa con `LOAD`, al acabar vuelve al BASIC, como siempre.
+
+### Las Opciones
+
+| Opción | Qué hace |
+|---|---|
+| Fecha y hora | Pone en hora el reloj: ver [La fecha y la hora](#la-fecha-y-la-hora). Con el mando, ← y → son la cruceta a los lados |
+| Idioma: castellano | Pasa la máquina al inglés, como [`LANGUAGE`](reference.md#language) (en inglés, al revés) |
+| Quitar el clic / Poner el clic | Como en el menú EDIT |
+| Arrancar en el editor / Arrancar con el menú | Como en el menú EDIT: vale para la próxima vez que se encienda la máquina |
+| Actualizar firmware | Como en el menú EDIT: ver [El firmware](../hardware/firmware.md#cómo-se-actualiza) |
+| Wi-Fi | Como en el menú EDIT. La contraseña de la red se teclea |
 
 ## La fecha y la hora
 
@@ -326,7 +411,7 @@ La línea que hay justo encima de la barra enseña:
 
 | Mensaje | Cuándo |
 |---|---|
-| `© 2026 Cronomantic  ZX-V` y la versión de la ROM (por ejemplo, `ZX-V 1.0.1`) | Al arrancar ZX-V, y después de `NEW` |
+| `© 2026 Cronomantic  ZX-V` y la versión de la ROM (por ejemplo, `ZX-V 1.1.0`) | Al arrancar ZX-V, y después de `NEW` |
 | `El reloj no tiene hora: EDIT > Fecha y hora` | En lugar del copyright al arrancar ZX-V, si el reloj no está en hora: ver [La fecha y la hora](#la-fecha-y-la-hora) |
 | Un error en rojo, como `C Sintaxis incorrecta` | Cuando una línea que querías guardar o ejecutar tiene un error |
 | `Programa renumerado`, `No se puede renumerar` | Tras la opción Renumerar |

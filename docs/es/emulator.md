@@ -59,14 +59,23 @@ para la próxima vez.
 |---|---|
 | Parada (Alt+P) | Para la máquina o la deja seguir |
 | Reiniciar (Alt+R) | Un reinicio completo, como apagar y encender: el programa que haya en memoria se pierde |
-| Ctrl+Alt+Supr (reinicia la máquina) | El reset de emergencia: para lo que esté en marcha y reinicia la máquina, como el Ctrl+Alt+Supr de la placa; el programa BASIC que haya en memoria se pierde |
+| Ctrl+Alt+Supr (reinicia la máquina) (Ctrl+Alt+Fin) | El reset de emergencia: para lo que esté en marcha y reinicia la máquina, como el Ctrl+Alt+Supr de la placa; el programa BASIC que haya en memoria se pierde |
 | Pegar texto (Alt+V) | Teclea en la máquina el texto del portapapeles, como si lo escribieras tú |
 
 **Ver**: el tamaño de la ventana (x1 es 640 × 480, hasta x4), el borde, el
 escalado, la pantalla completa (Alt+Enter, sin menús) y la barra de estado. El borde es
 lo que rodea el área de 512 × 384 en la que se dibuja: **Completo** enseña lo
 que la máquina de verdad manda a la pantalla (640 × 480), **Pequeño**
-(576 × 432) lo recorta y **Sin borde** deja solo el área de dibujo. Se recuerda para la próxima vez. **Escalado** dice cómo llena la
+(576 × 432) lo recorta y **Sin borde** deja solo el área de dibujo. Se recuerda para la próxima vez. Los
+tamaños con los que la ventana no cabe en la pantalla salen en gris, con el
+aviso «no cabe en esta pantalla»: con el borde completo, x2 necesita una
+pantalla de unos 1920 × 1080 (más alta si se ve la barra de estado), y x3 y x4,
+una más grande. Si el tamaño guardado no cabe (en otra pantalla, o con otro
+borde), la ventana se queda en el mayor que cabe y la barra de estado lo dice.
+Con dos pantallas, cuenta aquella en la que está la ventana: si la llevas a
+una en la que no cabe, se achica igual; si la llevas a una más grande, no
+crece sola, elige el tamaño en el menú. Para verla más grande, la pantalla
+completa. **Escalado** dice cómo llena la
 imagen la ventana cuando la agrandas: **Mantener la proporción** (lo normal:
 tan grande como quepa sin deformarse), **Escala entera** (solo a x1, x2,
 x3..., con todos los píxeles iguales) o **Llenar la ventana**, aunque la
@@ -114,10 +123,13 @@ teclas del PC:
 | Tab | **EDIT**: el menú de opciones del editor |
 | Flechas, Inicio, Fin, RePág, AvPág, Ctrl+←/→ | Se mueven por el listado |
 | Retroceso, Supr | Borran a la izquierda o bajo el cursor |
-| Ctrl+Alt+Supr | Reset de emergencia: reinicia la máquina; el programa en memoria se pierde |
+| Ctrl+Alt+Supr, Ctrl+Alt+Fin | Reset de emergencia: reinicia la máquina; el programa en memoria se pierde |
 
 Windows se queda Ctrl+Alt+Supr para sí, y algunos escritorios de Linux
-también: si te pasa, usa **Máquina > Ctrl+Alt+Supr (reinicia la máquina)**.
+también: por eso el emulador también reinicia con **Ctrl+Alt+Fin** (como el
+Escritorio remoto de Windows), y está **Máquina > Ctrl+Alt+Supr (reinicia la
+máquina)**. Ctrl+Alt+Fin solo reinicia en el emulador: en la placa, que no
+tiene ese problema, llega al programa como cualquier otra tecla.
 
 El editor se explica en [El editor](basic/editor.md).
 
@@ -156,6 +168,61 @@ imagen, el de la máquina va al mismo sitio, y los botones y la rueda son de la
 máquina. Al salir de la imagen vuelve a ser el puntero de tu PC. Si un programa
 dibuja su propio puntero, **Opciones > Ocultar el puntero del PC sobre la
 imagen** quita el que sobra.
+
+**Las coordenadas del ratón**: con el puntero sobre el área de dibujo, la
+barra de estado dice a qué punto señalas, con los números que hay que teclear
+en el programa. Sirve para decidir dónde va un texto o un gráfico mientras
+pruebas un juego:
+
+```
+AT 10,5 · x,y 43,85 · PLOT 43,90
+```
+
+Es **un solo punto, dicho de tres maneras**: la primera, en caracteres, y las
+otras dos, en píxeles:
+
+| Lo que sale | Unidad | Orden | Se cuenta desde | Para |
+|---|---|---|---|---|
+| `AT 10,5` | **Caracteres** de 8 × 8 píxeles | Fila, columna | Arriba a la izquierda | `PRINT AT`, `SCREEN$`, `ATTR` |
+| `x,y 43,85` | **Píxeles** | x, y | Arriba a la izquierda | `SPRITE`, `TILE`, `BOX`..., y los programas en C |
+| `PLOT 43,90` | **Píxeles** | x, y | **Abajo** a la izquierda | `PLOT`, `CIRCLE`, `POINT` |
+
+Así, con esos números:
+
+```
+10 PRINT AT 10,5; "A"
+20 BOX 2, 43,85, 20,10
+30 PLOT 43,90
+```
+
+escribe la letra en el carácter que señalas (el píxel 43,85 está en la
+columna 5, que va de la x 40 a la 47, y en la fila 10, de la y 80 a la 87),
+pone ahí la esquina de un rectángulo y pinta ese mismo píxel.
+
+- **Cuidado con el orden:** en `AT` va primero la **fila** (lo vertical) y
+  luego la columna, como en `PRINT AT`; en los píxeles, primero la **x** (lo
+  horizontal).
+- **Cuidado con la `y`:** la de `x,y` crece hacia abajo, y la de `PLOT`, hacia
+  arriba, como en el Spectrum. No se pueden cambiar una por otra. `PLOT` no
+  llega a las 16 líneas de píxeles de abajo: ahí solo salen las otras dos.
+- **Los píxeles son los de ZX-V**, no los de tu monitor: no cambian con el
+  tamaño de la ventana. Dependen del modo que se ve:
+
+  | Modo | Caracteres (filas, columnas) | Píxeles (x, y) |
+  |---|---|---|
+  | 0 | 0 a 23, 0 a 31 | 0 a 255, 0 a 191 |
+  | 1 | 0 a 47, 0 a 63 | 0 a 511, 0 a 383 |
+
+  El editor del BASIC va en el modo 1: mira los números con tu programa en
+  marcha, no en el editor.
+- **Con `SCROLL`, `RASTER SCROLL` o una página más grande que la pantalla**, son
+  los del punto **de la página** que se ve ahí, que es donde dibujan todas esas
+  órdenes, y pueden pasar de los de la tabla. `MOUSE 0` y `MOUSE 1`, en cambio,
+  son píxeles contados desde la esquina de la pantalla.
+- En el borde no sale nada. Si un mensaje de la barra no cabe con ellas, se
+  quitan mientras se ve el mensaje.
+
+Desde la 1.1.0.
 
 **Los mandos** funcionan en cuanto los conectas, hasta cuatro; el primero es el
 jugador 1, el segundo, el jugador 2, y así. La cruceta o el stick izquierdo son las direcciones,
@@ -356,6 +423,7 @@ ratón como en `zxv`, y el emulador se maneja con estas teclas:
 | Alt+D | Panel de depuración sobre la imagen: CPU, VRAM, sonido, tabla por línea, ninguno |
 | Alt+B | El borde: completo (640 × 480), pequeño, ninguno (con el panel de depuración se ve siempre entero) |
 | Ctrl+Alt+Supr | Reset de emergencia: reinicia la máquina entera, como en `zxv` y en la versión web |
+| Ctrl+Alt+Fin | Lo mismo, para cuando el sistema se queda Ctrl+Alt+Supr (como en `zxv`) |
 | Alt+Q | Salir |
 
 `zxv-sdl` **no tiene tarjeta SD** salvo que le des una con `--sd CARPETA` o
@@ -378,13 +446,14 @@ lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
 | `--romdisk FICHERO` | La unidad `ROM:` (si no, `romdisk.bin` junto al programa) |
 | `--lang XX` | El idioma de la máquina, `es` o `en`, solo para esa vez. En `zxv-sdl` y `zxv-cli` es también el de los mensajes del emulador |
 | `--no-click` | Las teclas del editor, sin clic (también se quita en su menú EDIT) |
+| `--boot-menu` | Arranca en el [menú de arranque](basic/editor.md#el-menú-de-arranque) (también se pone en su menú EDIT) |
 | `--scale N` | Tamaño de la ventana, de 1 a 4 (`zxv`, `zxv-sdl`) |
 | `--border TAMAÑO` | El borde: `completo` (`full`, 640 × 480), `pequeño` (`small`) o `ninguno` (`none`) (`zxv`, `zxv-sdl`) |
 | `--no-sound` | Sin sonido (`zxv`, `zxv-sdl`) |
 | `--turbo` | CPU sin límite de velocidad |
 | `--cpu-hz N` | La velocidad del procesador emulado, en Hz (144000000 si no se dice) |
 | `--clock FECHA` | El reloj: `host` (la hora de tu PC, la de partida), `"2026-01-31 12:00:00"` (esa hora al arrancar, y luego avanza) u `off` (sin hora hasta que un programa la ponga) |
-| `--type TEXTO` | Teclea TEXTO al arrancar. `\n` o `{ENTER}` es Enter; también `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` espera n imágenes, `{RESET}` pulsa Ctrl+Alt+Supr, `{MOUSE dx,dy,botones}` mueve el ratón dx y dy píxeles y deja sus botones así (los de [`MOUSE 2`](basic/reference.md#mouse): 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y `{JOY bits}` deja el mando 1 con esos botones (los de [`JOY`](basic/reference.md#joy)) hasta el siguiente `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` lo lleva a la derecha un segundo; `{JOYn bits}` hace lo mismo con el mando de `JOY n` (de 0 a 3): `{JOY2 16}` |
+| `--type TEXTO` | Teclea TEXTO al arrancar. `\n` o `{ENTER}` es Enter; también `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` espera n imágenes, `{RESET}` pulsa Ctrl+Alt+Supr, `{MOUSE dx,dy,botones,rueda}` mueve el ratón dx y dy píxeles, deja sus botones así (los de [`MOUSE 2`](basic/reference.md#mouse): 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y gira la rueda esos pasos (hacia arriba positivo; sin ellos, ninguno) y `{JOY bits}` deja el mando 1 con esos botones (los de [`JOY`](basic/reference.md#joy)) hasta el siguiente `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` lo lleva a la derecha un segundo; `{JOYn bits}` hace lo mismo con el mando de `JOY n` (de 0 a 3): `{JOY2 16}` |
 | `--paste FICHERO` | Teclea el contenido de un fichero de texto (un listado BASIC, por ejemplo) después de `--type`, mucho más deprisa que tecla a tecla |
 | `--load-snapshot F.zxvs` | Empieza desde una instantánea |
 | `--save-snapshot F.zxvs` | Guarda una instantánea al terminar (`zxv-cli`) |
@@ -394,7 +463,7 @@ lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
 | `--wav F.wav` | Graba el sonido en un fichero WAV |
 | `--video F.webm` | Graba la pantalla con su borde y el sonido en un vídeo WebM, desde el principio (en `zxv-cli`, hasta `--frames`). Desde la 1.0 |
 | `--strict` | Modo estricto: avisa de lo que la máquina real no permitiría |
-| `--version` | Escribe la versión de ZX-V (`ZX-V 1.0.1`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
+| `--version` | Escribe la versión de ZX-V (`ZX-V 1.1.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
 
 Las demás (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) son para programadores:
@@ -610,6 +679,11 @@ PC...** la elige, y **Unidad EXT: sin servidor** la suelta:
   permitirlo en cada visita, al volver a abrir la página la usa otra vez sin
   preguntar.
 - Sin carpeta, `EXT:` no tiene servidor, como la placa sin nada conectado.
+
+**Las coordenadas del ratón** salen abajo, junto al número de frame: `AT`, la
+fila y la columna en caracteres; `x,y`, los píxeles desde arriba, y `PLOT`, los
+píxeles desde abajo. Son las mismas que en `zxv`: están explicadas en [El ratón
+y los mandos](#el-ratón-y-los-mandos).
 
 **Instantáneas**: Alt+I guarda una instantánea dentro de la página y Alt+U
 vuelve a ella; **Archivo > Descargar la instantánea** la guarda en un fichero

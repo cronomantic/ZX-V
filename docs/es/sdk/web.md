@@ -81,6 +81,8 @@ una partida) va a la tarjeta, `SD:`, que se guarda en el navegador.
 | `--title TEXTO` | El nombre de la portada y de la pestaña (por defecto, el del fichero) |
 | `--id NOMBRE` | El nombre de su tarjeta en el navegador: letras, números, `-` y `_`, hasta 40 (por defecto, el del fichero). Cambiarlo es empezar con la tarjeta vacía, sin los récords de antes |
 | `--lang auto\|es\|en` | El idioma de la máquina y de la página; `auto` (por defecto), el del navegador. Un enlace puede elegirlo con `?lang=es` o `?lang=en` al final de la dirección |
+| `--start-en FICHERO` | Para un juego con una versión en cada lengua: el programa que arranca cuando la página está en inglés (uno de los ficheros del juego, por su nombre). En español arranca el primero. Las dos versiones van en el mismo disco `ROM:` y comparten la tarjeta |
+| `--title-en TEXTO` | Su nombre cuando la página está en inglés (en la portada y en la pestaña) |
 | `--border 0\|1\|2` | El borde: completo (por defecto), pequeño o ninguno. Sin borde, la imagen del juego sale más grande |
 | `--fit proporcion\|entera\|llenar` | Cómo se escala la imagen: manteniendo la proporción (por defecto), en múltiplos enteros o llenando la ventana. Valen también `aspect`, `integer` y `fill` |
 | `--touch PREAJUSTE\|JSON` | Los [controles táctiles](#los-controles-táctiles) |
@@ -155,9 +157,10 @@ Lo mismo, en un fichero que se guarda con el juego:
 python3 sdk/tools/mkweb.py web --config game.json --zip minijuego.zip
 ```
 
-Los campos son los de las opciones: `start` (el programa), `files` (lo que
-necesita), `kit`, `kit_url`, `title`, `id`, `lang`, `border`, `fit` y
-`touch`. Las rutas (`start`, `files`, `kit` y un `touch` en un fichero) son
+Los campos son los de las opciones: `start` (el programa), `start_en`,
+`files` (lo que necesita), `kit`, `kit_url`, `title`, `title_en`, `id`,
+`lang`, `border`, `fit` y `touch`. Las rutas (`start`, `start_en`, `files`,
+`kit` y un `touch` en un fichero) son
 relativas al propio `game.json`; `kit_url` no, que es una dirección vista
 desde la página. Lo que se diga en la línea de órdenes manda sobre lo del
 fichero.

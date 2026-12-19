@@ -53,9 +53,9 @@ Todo está en la carpeta `sdk` del repositorio.
 | `include/zxv_music.h`, `music/` | [Música y efectos](#música-y-efectos): el formato propio `.zxm`, módulos PT3, TurboSound, PT2, STC, ASC, PSG y VGM, y efectos AYFX |
 | `include/zxv_bank.h`, `zxvbank.c` | Los [bancos](#bancos) de datos: `zxv_bank_load` y `zxv_bank_size` |
 | `zxvbankcode.c` | Los bancos de código: lo que hacen los puentes y `zxv_bank_preload`. Lo enlaza `tools/zxvbanks.py`, no hace falta ponerlo a mano |
-| `include/zxv_version.h` | La versión de ZX-V con la que se publicó este SDK (`ZXV_RELEASE`, por ejemplo `"1.0.1"`, y `ZXV_VERSION_MAJOR`, `_MINOR` y `_PATCH`); ver [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | La versión de ZX-V con la que se publicó este SDK (`ZXV_RELEASE`, por ejemplo `"1.1.0"`, y `ZXV_VERSION_MAJOR`, `_MINOR` y `_PATCH`); ver [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` y `DIR` para el `<dirent.h>` de picolibc |
-| `lib/` y sus cabeceras | Las [bibliotecas opcionales](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` y `lib/font_rom.c`) y `zxv_3d.h` (`lib/3d.c`) |
+| `lib/` y sus cabeceras | Las [bibliotecas opcionales](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` y `lib/font_rom.c`), `zxv_texts.h` (`lib/texts.c`, `lib/texts_bank.c` y `lib/texts_font.c`) y `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | El sonido de la máquina, el mismo código que suena en la Pico ULA, en el emulador y en `zxv-tracker`: los dos AY (`aysynth`), los doce canales de muestras (`smpsynth`, con el codificador de ADPCM `smp_adpcm_encode`) y la mezcla (`sndsynth`, con los registros de `sndregs.h`) |
 | `crt0.S` | Código de arranque: borra las variables de la VRAM oculta (`ZXV_VRAM0_DATA`, `ZXV_VRAM1_DATA`), pone el registro `tp` (las variables de hilo, que usa el `errno` de picolibc), marca la pila libre para [`zxv_stack_unused`](#zxv_stack_unused) y salta a `main` |
 | `zxv.ld` | Script de enlazado: todo seguido al principio de la RAM de usuario, las secciones de la VRAM oculta, el montón para picolibc y la comprobación de que queda la pila mínima (6 KB, o `STACK_MIN`: ver el [Makefile](README.md#un-makefile-para-tu-proyecto)) |
@@ -73,6 +73,7 @@ Todo está en la carpeta `sdk` del repositorio.
 | `tools/ttf2gfx.py` | Dibuja un rótulo o un logotipo con una fuente TrueType u OpenType y lo guarda en C, en un `.gfx` o en PNG (ver [Rótulos y logotipos](graphics.md#rótulos-y-logotipos-con-fuentes-truetype-ttf2gfxpy); necesita Pillow) |
 | `tools/obj2c.py` | Convierte un modelo `.obj` (Blender y casi todos los programas de 3D) en C para `zxv_3d.h` |
 | `tools/fontconv.py` | Convierte fuentes de mapa de bits (`.ch8` del Spectrum, `.psf`, `.bdf`, `.hex`, volcados...) en C para `zxv_font.h` |
+| `tools/textpack.py` | Comprime los textos de un juego, un fichero por idioma, para `zxv_texts.h` |
 | `tools/mkweb.py` | La página web de un juego solo (ver [Publicar tu juego en la web](web.md)) |
 | `tools/gfx/` | `zxv-gfx`, el editor de gráficos para el PC |
 | `tools/tracker/` | `zxv-tracker`, el tracker para el PC: música `.zxm` y PT3, y efectos AYFX; abre también MOD, S3M, XM y MIDI |
@@ -300,7 +301,7 @@ hay y cabeceras de `.zxv` de más de 72 bytes); la 0.4, la de la 0.13.0; la
 anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.
 
 **La versión de ZX-V no es esto.** `ZXV_RELEASE` (de `zxv_version.h`, por
-ejemplo `"1.0.1"`) es la versión de los programas de ZX-V (la ROM, el
+ejemplo `"1.1.0"`) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -328,7 +329,7 @@ if (zxv_api_version() >= 2)         /* especificación 0.2 o posterior */
 | `ZXV_FRAME_HZ` | 60 | Imágenes por segundo (los VBLANK) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Velocidad de referencia del procesador (Hz); la de verdad, en la variable del sistema `ZXV_SV_CPU_HZ` |
 | `ZXV_SPEC_VERSION` | 0x10000 | Versión de la especificación de estas cabeceras (1.0) |
-| `ZXV_RELEASE` | `"1.0.1"` | Versión de ZX-V con la que salió el SDK, en `zxv_version.h` (con `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_RELEASE` | `"1.1.0"` | Versión de ZX-V con la que salió el SDK, en `zxv_version.h` (con `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Pantalla y texto
 
@@ -5435,7 +5436,7 @@ fichero abierto mientras va el programa (`ZXV_SV_PROG_FILE`).
 Las de Python están en `sdk/tools` y solo necesitan Python 3 (sin otros
 paquetes; `ttf2gfx.py`, además, Pillow). Las de C y C++ (`zxv-music`, `zxv-link`, `zxv-link-gui`,
 `zxv-gfx` y `zxv-tracker`) van compiladas en los paquetes del emulador.
-`elf2zxv.py`, `zxvbanks.py`, `png2gfx.py`, `ttf2gfx.py`, `mkweb.py`, `zxv-link` y los
+`elf2zxv.py`, `zxvbanks.py`, `png2gfx.py`, `ttf2gfx.py`, `textpack.py`, `mkweb.py`, `zxv-link` y los
 editores hablan español si el sistema está en español (por `LC_ALL`,
 `LC_MESSAGES` o `LANG` o, en Windows, el idioma del usuario), y si no,
 inglés; `obj2c.py`, `fontconv.py` y `zxv-music`, solo español.
@@ -5656,6 +5657,19 @@ ninguno, o si un volcado pasa del código 255 (más de 256 caracteres desde
 `--first`: suele ser un `--height` que no es el de la fuente). La licencia de una fuente sigue
 siendo la suya: que se pueda convertir no quiere decir que se pueda
 repartir.
+
+### `textpack.py`
+
+```sh
+python3 sdk/tools/textpack.py -o SALIDA TEXTOS.es.txt TEXTOS.en.txt [--prefix P] [--bas] [--chars]
+```
+
+Comprime los textos de un juego, un fichero por idioma, para
+[`zxv_texts.h`](libraries.md#textos-comprimidos-y-por-idiomas-zxv_textsh):
+escribe `SALIDA.h`, con sus nombres, y un `SALIDA-IDIOMA.bin` por idioma,
+que se ponen en el `.zxv` como bancos. Cómo se escriben los textos y lo que
+hace cada opción, en [Escribir los
+textos](libraries.md#escribir-los-textos-textpackpy). Desde la 1.1.
 
 ### `mkweb.py`
 

@@ -83,8 +83,12 @@ que no es transparente: ocupan un tercio y se dibujan desde ahí.
 
 - [`world.c`](world.c): las zonas, como listas de piezas (cajas, pirámides,
   cuñas, prismas y octaedros) con su material en cada cara; las puertas, los
-  objetos, las consolas, las luces y el mobiliario también son piezas. Y los
-  textos: los registros, la introducción y los finales.
+  objetos, las consolas, las luces y el mobiliario también son piezas.
+- [`gonesilent.es.txt`](gonesilent.es.txt) y
+  [`gonesilent.en.txt`](gonesilent.en.txt): todos los textos, uno por idioma.
+  Los comprime `textpack.py` y el juego carga solo los del idioma de la
+  máquina, con la biblioteca
+  [`zxv_texts.h`](../../../docs/es/sdk/libraries.md#textos-comprimidos-y-por-idiomas-zxv_textsh).
 - [`render.c`](render.c): la vista. Las caras se sombrean según hacia dónde
   miran, con tramas de 4 × 4 entre los tonos de cada material, y se ordenan de
   atrás adelante (el algoritmo del pintor); lo lejano se mezcla con la bruma.

@@ -2,37 +2,42 @@
 
 # La placa
 
-La placa de ZX-V lleva las dos Pico y todo lo que necesitan: HDMI, USB-A para
-el teclado, microSD, jack de audio, USB-C para la corriente, un reloj con su
-pila y los mandos del frontal. Mide 100 × 100 mm, es de dos capas, y está
-pensada para que JLCPCB la haga **con todas las piezas pequeñas de montaje
-superficial (SMD) ya soldadas**. Cuando llega, solo te quedan por soldar las
-dos Pico y unas pocas piezas grandes de agujero pasante.
+La placa de ZX-V lleva las dos Pico y todo lo que necesitan: HDMI, cuatro
+puertos USB-A para el teclado, el ratón y los mandos (con un hub en la
+placa), microSD, jack de audio, USB-C para la corriente, un reloj con su pila,
+Wi-Fi y los mandos. Es la **revisión 2** (v0.2): mide 120 × 100 mm, es de dos
+capas, y está pensada para que JLCPCB la haga **con casi todo montado** y
+para meterla en una caja impresa en 3D. Cuando llega, solo te quedan por
+soldar las dos Pico, tres LED y una tira de pines.
 
-> **Las primeras placas ya están hechas y una se ha probado:** con las dos
-> Pico juntas pasa `boardtest`, usa la tarjeta microSD, guarda la hora con la
-> pila del reloj y carga y se actualiza por J5. Si la pides, comprueba todo lo
-> que dice esta página. El diseño está en [`pcb/`](../../../pcb/) (KiCad), como hardware
-> abierto: licencia CERN-OHL-W v2. Hay también una [revisión 1.1](#la-revisión-11-un-diseño-de-referencia-sin-fabricar)
-> con piezas genéricas, para cualquier fabricante: diseñada, pero sin fabricar todavía.
+> **Fabricada y probada (diciembre de 2026):** pasa `boardtest`; el hub
+> funciona con teclado, ratón y mando a la vez y enchufados en caliente; el
+> Wi-Fi empareja y carga programas desde el PC; la tarjeta, el reloj, la
+> carga y la actualización por J5 y desde la tarjeta, y que la Pico CPU
+> vuelva a grabar a la Pico ULA. La caja está diseñada, pero nadie la ha
+> impreso todavía. El diseño está en [`pcb/`](../../../pcb/) (KiCad), como
+> hardware abierto: licencia CERN-OHL-W v2. Las revisiones anteriores, al
+> final: [la 1](#la-revisión-1), la primera que se fabricó, y
+> [la 1.1](#la-revisión-11-un-diseño-de-referencia-sin-fabricar), un diseño
+> con piezas genéricas, sin fabricar.
 
-![La cara de arriba de la placa, sin las Pico. El frontal, con los mandos,
-está abajo.](../../images/hardware-board-top.png)
+![La cara de arriba de la placa, sin las Pico ni los LED. El frontal, con los
+mandos, está abajo.](../../images/hardware-board-v2-top.png)
 
-*La placa sin las Pico, dibujada por KiCad. El frontal queda abajo; algunos
-conectores solo se ven por sus pads. Los rótulos de la serigrafía están en
-español (ver [Conectores y mandos](#conectores-y-mandos)).*
+*La placa sin las Pico ni los LED, dibujada por KiCad. El frontal queda
+abajo; algunos conectores solo se ven por sus pads. Los rótulos de la
+serigrafía están en inglés (ver [Conectores y mandos](#conectores-y-mandos)).*
 
 ## Cómo pedirla a JLCPCB
 
 Todo lo que hay que subir está en
-[`pcb/fabrication/`](../../../pcb/fabrication/). Lo genera y lo comprueba
-`pcb/tools/fabricate.py`; para pedirla no hace falta KiCad.
+[`pcb/fabrication_v2/`](../../../pcb/fabrication_v2/). Lo genera y lo
+comprueba `pcb/tools/rev2/fabricate.py`; para pedirla no hace falta KiCad.
 
 | Fichero | Qué es | Dónde va |
 |---|---|---|
 | `zxv-gerber.zip` | Los Gerber: cobre, máscara, serigrafía y pasta de las dos caras, el contorno y los taladros | La placa («Add gerber file») |
-| `zxv-bom.csv` | La lista de piezas del montaje: 76 piezas, 28 números LCSC distintos | El montaje, «BOM file» |
+| `zxv-bom.csv` | La lista de piezas del montaje: 104 piezas, 36 números LCSC distintos | El montaje, «BOM file» |
 | `zxv-cpl.csv` | Dónde va cada pieza y cómo va girada | El montaje, «CPL file» |
 | `zxv-schematic.pdf` | El esquema, para consultarlo | No se sube |
 
@@ -42,7 +47,7 @@ JLCPCB (en inglés) mientras se escribe esto; pueden cambiar un poco.
 ### 1. La placa
 
 1. En jlcpcb.com, empieza un pedido de PCB y sube `zxv-gerber.zip`. La web lee
-   el tamaño de los ficheros: tiene que decir **2 capas, 100 × 100 mm**.
+   el tamaño de los ficheros: tiene que decir **2 capas, 120 × 100 mm**.
 2. Elige estas opciones (lo demás, como venga):
 
    | Opción | Qué elegir |
@@ -50,34 +55,33 @@ JLCPCB (en inglés) mientras se escribe esto; pueden cambiar un poco.
    | Base material | FR-4 |
    | Layers | 2 |
    | PCB thickness | 1,6 mm |
-   | Surface finish | HASL sin plomo (*lead-free*) |
+   | Surface finish | **HASL sin plomo** (*LeadFree HASL*) |
    | PCB color | El que quieras |
    | **Remove order number** | **Specify a location** |
 
+   JLCPCB propone ahora OSP como acabado: cámbialo. Las Pico y los LED se
+   sueldan a mano después, a veces mucho después, y OSP aguanta mal el tiempo
+   y un segundo calentón. Si no hubiera HASL sin plomo, ENIG.
 3. **El número de pedido.** JLCPCB imprime su número de pedido en la
    serigrafía. La placa tiene marcado el sitio **debajo de la Pico CPU**: el
    texto `JLCJLCJLCJLC`. Con *Specify a location* lo imprimen ahí, donde la
-   Pico lo tapará; si dejas lo que viene, lo ponen donde quieren, a lo mejor
-   en pleno frontal. (Debajo de la Pico ULA hay otra marca, `WayWayWay`, para
+   Pico lo tapará. (Debajo de la Pico ULA hay otra marca, `WayWayWay`, para
    pedirla a PCBWay.)
 
 ### 2. El montaje
 
 1. Activa **PCB Assembly** en el mismo pedido.
-2. Elige el montaje **Economic**, por la cara de arriba (**Top side**). Todo
-   lo que se monta es SMD y está arriba, así que vale el barato. Elige cuántas
-   placas quieres montadas.
+2. Elige el montaje **Economic**, por la cara de arriba (**Top side**), y
+   cuántas placas quieres montadas.
 3. Sube `zxv-bom.csv` como BOM y `zxv-cpl.csv` como CPL (el fichero de
    colocación).
-4. En la lista de piezas, mira que **las 28 líneas tengan su pieza** y que
-   todas estén **en existencias**. Las Pico, los pulsadores, el interruptor,
-   los LED y las tiras de pines no salen: los sueldas tú, así que no van en
-   los ficheros.
+4. En la lista de piezas, mira que **las 36 líneas tengan su pieza** y que
+   todas estén **en existencias**. Van todas las SMD y, soldados a mano por
+   JLCPCB, los dos pulsadores y el interruptor. Las Pico, los LED y las tiras
+   de pines no salen: los sueldas tú.
 
 Si una pieza está agotada, busca en el catálogo de JLCPCB una igual, del mismo
-valor y encapsulado. Por ejemplo, si se agotaran las ocho resistencias de
-240 Ω del HDMI (C17572), valdría cualquier otra de 240 Ω con el mismo
-encapsulado 0805.
+valor y encapsulado.
 
 ### 3. La vista previa de la colocación
 
@@ -86,231 +90,257 @@ como la de KiCad ni tiene el centro en el mismo sitio. El CPL ya corrige las
 diferencias conocidas, pero **mira la vista previa de la colocación** antes de
 pagar. Amplía y comprueba que:
 
-- el punto del pin 1 de **U3** (el chip del reloj, de 8 patas), de **Q1** y de
-  **D4** (de 3 patas cada uno) cae sobre la marca del pin 1 de la placa;
+- el punto del pin 1 de **U3** (el reloj, 8 patas), de **U4** (el hub USB, 28
+  patas), de **Q1** y **D4** (3 patas) y de **D5 a D8** (las protecciones de
+  los USB-A, 6 patas) cae sobre la marca del pin 1 de la placa;
 - la raya de los diodos **D1, D2 y D3** queda del lado de la raya dibujada en
   la placa;
-- el **USB-C** (J1), el zócalo de la **microSD** (J3) y el **jack** (J8)
-  caen bien sobre sus pads, y también el HDMI (J7), el USB-A (J4) y el
-  portapilas (BT1).
+- el **USB-C** (J1), el zócalo de la **microSD** (J3), el **jack** (J8) y los
+  cuatro **USB-A** (J4, J9, J10 y J11) caen bien sobre sus pads, y también el
+  HDMI (J7) y el portapilas (BT1);
+- el botón de los pulsadores **SW1** y **SW2** y la palanca del interruptor
+  **SW3** miran hacia su borde: SW1 y SW3 hacia delante, SW2 hacia detrás.
 
 Si una pieza sale girada, normalmente se puede girar en la propia vista
 previa, o pedírselo a JLCPCB en las notas del pedido.
 
 ### Lo que cuesta
 
-Las piezas salen por unos 5 dólares por placa (sin las Pico). Además, JLCPCB
-cobra una vez **por pedido** (no por placa) cada pieza *Extended* que no sea
-*preferida*: aquí son ocho (el portapilas, los dos fusibles, el USB-C, la
-microSD, el USB-A, el HDMI y el jack), a unos 3 dólares cada una. En un pedido
-de 5 placas, unos 5 dólares por placa. Son cifras aproximadas: las de verdad salen
-en el presupuesto de la web.
-
-### Sin el montaje de JLCPCB
-
-Todas las piezas SMD se pueden soldar a mano: las resistencias y los
-condensadores son de 0805 (un tamaño cómodo) con pads largos, los chips tienen
-las patas a la vista, y solo el cristal del reloj es pequeño (3,2 × 1,5 mm, dos
-pads; con flux se suelda bien). También puedes pedir el stencil con las placas
-y usar una placa caliente o un horno: todo lo SMD está en la cara de arriba.
-Los mismos números LCSC de `zxv-bom.csv` valen en LCSC o en cualquier tienda.
+Además de las piezas, JLCPCB cobra una vez **por pedido** (no por placa) cada
+pieza *Extended* que no sea *preferida*: aquí son quince (el portapilas, los
+fusibles, el USB-C, la microSD, el USB-A, el HDMI, el jack, el hub, los
+cristales, las protecciones USB, el condensador de 220 µF, los pulsadores y el
+interruptor), a unos 3 dólares cada una, y una tarifa por soldar a mano los
+pulsadores y el interruptor. Las cifras de verdad salen en el presupuesto de
+la web.
 
 ## Las piezas que sueldas tú
 
 | Ref. | Pieza | Cant. | LCSC | Notas |
 |---|---|---|---|---|
-| U1, U2 | Raspberry Pi Pico 2 | 2 | — | U1 es la Pico CPU; U2, la Pico ULA |
-| (U1, U2) | Tira de pines macho de 1 × 20, 2,54 mm | 4 | C50981 | No hacen falta si sueldas las Pico por sus bordes, o si tus Pico ya las traen |
-| (U1, U2) | Tira de pines hembra de 1 × 20, 2,54 mm (opcional) | 4 | — | Zócalos, para poder quitar las Pico; con las tiras macho en las Pico |
-| SW1, SW2 | Pulsador de 6 × 6 mm en ángulo recto (Omron B3F-3152) | 2 | C231320 | RESET y MODO |
-| SW3 | Interruptor deslizante en ángulo recto (Shou Han SK12D07VG4) | 1 | C393937 | El encendido (`OFF` / `ON`) |
-| LED1 | LED de 3 mm, verde difuso (Lite-On LTL-4231N) | 1 | C125082 | SD |
-| LED2 | LED de 3 mm, rojo difuso (Lite-On LTL-4221N) | 1 | C125081 | ENLACE |
-| J5 | Tira de pines macho de 1 × 3, 2,54 mm (opcional) | 1 | — | UART |
-| J6 | Tira de pines macho de 1 × 4, 2,54 mm (opcional) | 1 | — | I2C |
+| U1 | Raspberry Pi Pico 2 **W** | 1 | — | La Pico CPU (la del Wi-Fi), a la derecha. Su huella dice `Pico 2 W` |
+| U2 | Raspberry Pi Pico 2 (sin W) | 1 | — | La Pico ULA, a la izquierda. Su huella dice `Pico 2 (no W)` |
+| LED1 | LED de 3 mm, verde | 1 | C125082 | `SD` (la tarjeta) |
+| LED2 | LED de 3 mm, azul | 1 | C779435 | `LINK` (el enlace entre las Pico) |
+| LED3 | LED de 3 mm, rojo | 1 | C125081 | `POWER` (el encendido) |
+| J5 | Tira de pines macho **acodada** de 1 × 3, 2,54 mm (cuerpo de 2,5 y pines de 6 mm) | 1 | C32713262 | `UART`: la carga remota desde el PC |
+| J6 | Tira de pines macho de 1 × 4, 2,54 mm (opcional) | 1 | — | `I2C`: el bus del reloj |
 | — | Pila de botón CR2032 | 1 | — | Va en BT1, que viene montado |
 
 ## Cómo se sueldan
 
-Primero lo bajo del frontal, luego las tiras opcionales y, al final, las Pico.
+En este orden: los LED y las tiras; las comprobaciones sin las Pico; el
+firmware en cada Pico; las Pico, y la pila.
 
-### Los mandos y LED del frontal
+### Los LED
 
-Los cinco van en el borde de delante y asoman por él, para salir por los
-agujeros del frontal de una caja. Son piezas en ángulo recto que van tumbadas
-sobre la placa.
+Los tres van tumbados en el borde de delante y asoman por los agujeros del
+frontal de la caja: `POWER` (LED3, rojo) a la izquierda, junto al interruptor;
+`SD` (LED1, verde) y `LINK` (LED2, azul) a la derecha, junto a `RESET`.
 
-- **Los pulsadores (SW1, SW2)**: mételos hasta el fondo, con el cuerpo hasta
-  el borde; el botón asoma unos 4 mm. Las patas solo entran de una manera.
-- **El interruptor (SW3)**: mételo hasta el fondo y suelda sus tres patas y
-  sus dos pestañas de sujeción. La palanca asoma unos 3,4 mm. Visto desde
-  delante, con la palanca a la **derecha** está encendido y a la **izquierda**,
-  apagado: la placa pone `OFF` encima de la mitad izquierda y `ON` encima de
-  la derecha.
-- **Los LED (LED1 verde, LED2 rojo)**: van tumbados, apuntando hacia fuera
-  del borde. Dobla las dos patas en ángulo recto para que el LED quede
-  paralelo a la placa, a unos 2 mm de ella, con la punta saliendo 1 mm del
-  borde. **Ojo con la polaridad:** el cátodo (la pata más corta, del lado
-  plano del reborde del LED) va al **pad cuadrado**. No los cambies: el verde
-  es LED1 (`SD`) y el rojo, LED2 (`ENLACE`).
+- Dobla las dos patas a 90° para que el LED quede paralelo a la placa, **a
+  2 mm de ella**, con la punta hacia fuera del borde. Un separador de 2 mm
+  bajo el cuerpo mientras sueldas lo deja siempre igual; esa altura hace que
+  la punta salga por su agujero de la caja.
+- **Ojo con la polaridad:** el cátodo (la pata más corta, del lado plano del
+  reborde del LED) va al **pad cuadrado**.
+- Cada color en su sitio: las resistencias están pensadas para cada uno.
 
-### Las tiras opcionales
+### Las tiras
 
-**J5** (3 pines, `UART`) y **J6** (4 pines, `I2C`) están detrás a la derecha.
-Solo hacen falta para la carga remota (J5: mandar programas desde el PC,
-depurar el BASIC en la placa y servir la unidad `EXT:`; ver
+**J5** (3 pines, `UART`: `GND`, `TX`, `RX`) es una tira macho acodada en el
+borde de detrás, entre `MODE` y el HDMI. Suéldala con el cuerpo de plástico
+apoyado en la placa y los pines hacia fuera, perpendiculares al borde: con la
+caja puesta quedan dentro de una ranura donde entra el conector del cable del
+adaptador. Sirve para la carga remota (mandar programas desde el PC, depurar
+el BASIC en la placa y servir la unidad `EXT:`; ver
 [Cargar programas desde el PC](firmware.md#cargar-programas-desde-el-pc-j5))
-o para mirar el bus del reloj con un analizador, o conectar un módulo de reloj
-DS3231, que se usa en lugar del de la placa (J6; los programas no usan el I2C).
-Tiras macho rectas de 2,54 mm.
+y para actualizar el firmware sin tarjeta.
+
+**J6** (4 pines, `I2C`: `3V3`, `GND`, `SDA`, `SCL`), detrás a la izquierda,
+es opcional y queda dentro de la caja: una tira macho recta de 2,54 mm, con
+el pin 1 en el pad cuadrado. Saca el bus del reloj, para mirarlo con un
+analizador o para conectar un módulo de reloj DS3231, que se usa en lugar del
+de la placa (los programas no usan el I2C).
+
+### Antes de las Pico
+
+Con un polímetro, sin nada enchufado y sin las Pico:
+
+1. **Que no haya un cortocircuito.** Mide la resistencia entre los contactos
+   de los extremos de un USB-A (el 1, 5 V, y el 4, masa): no tiene que estar
+   cerca de 0 Ω. Los cuatro USB-A comparten esos 5 V.
+2. **El encendido.** Enchufa un cargador USB-C (de 3 A; 2 A como mínimo) en
+   `5 V`, detrás a la derecha. Con la palanca de SW3 a la **derecha** (`ON`)
+   se enciende el LED rojo `POWER` y hay unos 5 V entre el contacto 1 y el 4
+   de los USB-A; a la izquierda (`OFF`), el LED se apaga y hay 0 V.
+3. **Lo que llega a cada Pico.** Encendida, en la huella de cada Pico, entre
+   el pin 39 (VSYS) y el 38 (GND), el segundo y el tercero desde el lado del
+   micro-USB por la columna del pin 40: algo menos de 5 V (un diodo de
+   protección se come unas décimas de voltio).
+4. Apaga y desenchufa el cargador.
+
+### El firmware, antes de soldarlas
+
+Cada Pico lleva el suyo: `zxv_cpu.uf2` en la Pico 2 W (la CPU) y
+`zxv_ula_link.uf2` en la Pico 2 (la ULA), los mismos ficheros que para la
+revisión 1 ([Cómo se carga en una Pico](firmware.md#cómo-se-carga-en-una-pico)).
+**Cárgalo antes de soldarlas, y márcalas:** soldadas a ras, su micro-USB
+queda pegado a la placa y el cable no entra. Después, el firmware se
+actualiza desde la tarjeta o por J5
+([Cómo se actualiza](firmware.md#cómo-se-actualiza)). Si al actualizar la
+Pico ULA no contesta, la Pico CPU la vuelve a grabar por sus puntos de
+depuración (SWD), que la placa une.
 
 ### Las Pico
 
-La huella admite las Pico de tres maneras:
+**La orientación:** los componentes de la Pico hacia arriba y su **micro-USB
+hacia el frontal**. La **Pico ULA (Pico 2) a la izquierda** y la **Pico CPU
+(Pico 2 W) a la derecha**, vistas desde delante: la placa pone `ULA` y `CPU`
+delante de cada una, y la huella de cada una, `Pico 2 (no W)` y `Pico 2 W`.
+No las cambies: la antena de la Pico 2 W va sobre el hueco recortado de
+detrás a la derecha, y sobre el cobre el Wi-Fi no funcionaría bien.
 
-- **En zócalos** (lo recomendado en una placa que estás probando): suelda dos
-  tiras hembra de 1 × 20 en los agujeros de la placa, y dos tiras macho en la
-  Pico (o cómprala con ellas puestas). La Pico se enchufa y se quita sin
-  desoldar nada: puedes cambiarla por otra, intercambiar las dos o medir la
-  placa sin ellas. Queda más alta, a unos 8,5 mm de la placa: mírala si la vas
-  a meter en una caja.
-- **Con tiras de pines**: las tiras macho de la Pico, soldadas directamente en
-  los agujeros de la placa. La Pico queda un poco separada de la placa.
-- **Por sus bordes almenados**: apoya la Pico sobre la placa, cada medio
-  agujero sobre su pad, y suelda los dos lados. La mitad de soldaduras y la
-  más baja; la más difícil de quitar.
+**Se sueldan a ras, por sus bordes almenados, y solo por arriba:**
 
-**Para que queden rectas**, usa la placa de plantilla: mete las tiras en sus
-agujeros (en los zócalos, las hembra con las macho encajadas), apoya la Pico
-encima y suelda primero las cuatro esquinas por arriba. Mira que la Pico queda
-plana, suelda el resto y luego, con la Pico puesta para que no se tuerzan, las
-tiras por debajo de la placa, también empezando por las esquinas. Hazlo sin
-nada enchufado y repasa con lupa que no haya puentes entre pines vecinos.
+1. Pon un poco de flux en los pads de la placa.
+2. Apoya la Pico con cada medio agujero de su borde sobre su pad y suelda dos
+   esquinas opuestas.
+3. Mira que quede plana y centrada. Si no, recalienta una esquina y
+   colócala.
+4. Suelda el resto: el estaño baja por el medio agujero y moja el pad, que
+   asoma por fuera de la Pico.
+5. Repasa con lupa que no haya puentes entre pines vecinos.
 
-**La orientación:** los componentes de la Pico hacia arriba y su **conector
-micro-USB hacia el frontal** (hacia el USB-A y los pulsadores). La **Pico ULA
-va a la izquierda** y la **Pico CPU a la derecha**, vistas desde delante; la
-placa pone `ULA` y `CPU` delante de cada una.
+**Los puntos de depuración (SWD)**, para que la Pico CPU pueda volver a grabar
+a la ULA. Sin ellos todo funciona menos eso.
 
-Las dos Pico son iguales hasta que llevan su firmware. **Si las sueldas
-directamente** (con tiras de pines o por sus bordes), **cárgales el firmware
-antes** y márcalas, CPU o ULA ([Cómo se carga en una Pico](firmware.md#cómo-se-carga-en-una-pico)):
-así sabes que cada una arranca y acepta su firmware antes de que quitarla
-cueste, y no tienes que cargarla después con la placa encendida. En zócalos da
-igual: las sacas y las cargas cuando quieras. Ya soldadas también se puede: el
-micro-USB y el botón BOOTSEL quedan a mano.
+- **Pico ULA (Pico 2):** sus tres puntos están en el extremo de detrás, con
+  medio agujero en el canto, como las patas: se sueldan igual.
+- **Pico CPU (Pico 2 W):** sus tres puntos están en medio de la Pico (la
+  antena ocupa el extremo): son agujeros con aro, y en la placa, debajo de
+  cada uno, hay otro. Mete estaño desde arriba por el agujero de la Pico hasta
+  que baje por el de la placa y se vea salir por debajo. El del medio es de
+  masa y pide más calor. **No sueldes nada por debajo de la placa.**
+
+**En zócalos o con tiras de pines** también funciona, menos el rescate por
+SWD (los puntos de debajo de las Pico no llegan a la placa), y la caja
+necesita la tapa alta ([La caja](#la-caja)).
 
 ### La pila
 
-Mete una CR2032 en el portapilas (`CR2032`, en el lateral derecho) con el
-**lado `+` (el plano, el de las letras) hacia arriba**, como indica el `+` de
-la placa. Sin ella la máquina funciona, pero al apagarla olvida la hora, el
-idioma y la distribución del teclado.
-
-### Un condensador en el USB-A (recomendado)
-
-Con un hub sin alimentación propia, enchufar o quitar algo que tira mucha
-corriente (un mando de Xbox, o el hub entero con lo suyo) puede bajar un
-instante la tensión de la placa y reiniciar la máquina entera. Un condensador
-electrolítico en el USB-A lo evita; está probado en la placa con uno de
-220 µF:
-
-- **Cuál:** un electrolítico de 100 a 220 µF y 10 V o más.
-- **Dónde:** en la cara de arriba, detrás de `J4` (el USB-A), soldado a las
-  colas de sus patillas 1 (VBUS) y 4 (GND), que quedan a 7 mm. Mirando el
-  puerto de frente, la 1 es la de la izquierda: ahí va la pata **+**; la 4, a
-  la derecha, la **−**. Entre ellas, muy cerca, están las de los datos (2 y
-  3): que el estaño no las toque.
-- **Con cuidado:** justo detrás de los pads están los diodos de protección
-  `D5` y `D6`: tápalos con cinta aislante y apoya el condensador encima. Nada
-  por debajo de la placa (tiene que apoyar plana) ni en las Pico.
-
-La [revisión 1.1](#la-revisión-11-un-diseño-de-referencia-sin-fabricar) ya lo
-lleva en la placa.
+Mete una CR2032 en el portapilas (BT1, a la izquierda) con el **lado `+` (el
+plano, el de las letras) hacia arriba**, como indica el `+` de la placa. Sin
+ella la máquina funciona, pero al apagarla olvida la hora, el idioma y la
+distribución del teclado.
 
 ## Lista de comprobación
 
 - [ ] La placa montada no tiene puentes de estaño a la vista, sobre todo en
-      el HDMI y el USB-C.
-- [ ] SW1 (`RESET`) y SW2 (`MODO`), hasta el fondo y soldados.
-- [ ] SW3 (`OFF` / `ON`) soldado, con sus pestañas.
-- [ ] LED1 verde en `SD`, LED2 rojo en `ENLACE`, con el cátodo en el pad
-      cuadrado.
-- [ ] Si las quieres: J5 y J6.
-- [ ] Cada Pico con su firmware: `zxv_cpu.uf2` en la Pico CPU y
-      `zxv_ula_link.uf2` en la Pico ULA.
-- [ ] La Pico ULA a la izquierda, la Pico CPU a la derecha, con el micro-USB
-      hacia delante.
-- [ ] Los 80 pines de las Pico soldados (40 cada una), o en sus zócalos con
-      los 80 de los zócalos soldados.
+      el HDMI, el USB-C y el hub (U4).
+- [ ] LED3 rojo en `POWER`, LED1 verde en `SD` y LED2 azul en `LINK`, a 2 mm
+      de la placa, con el cátodo en el pad cuadrado.
+- [ ] J5, acodada, con los pines hacia el borde de detrás; si la quieres, J6.
+- [ ] Sin las Pico: ni un corto en los USB-A, y el LED `POWER` y los 5 V con
+      `ON`.
+- [ ] Cada Pico con su firmware: `zxv_cpu.uf2` en la Pico 2 W y
+      `zxv_ula_link.uf2` en la Pico 2.
+- [ ] La Pico 2 (ULA) a la izquierda y la Pico 2 W (CPU) a la derecha, con el
+      micro-USB hacia delante, planas.
+- [ ] Los 80 pines de las Pico soldados, sin puentes, y nada por debajo.
+- [ ] Los seis puntos SWD: los tres del canto de la ULA y los tres agujeros
+      de la CPU, con el estaño asomando por debajo.
 - [ ] La CR2032 puesta, con el `+` hacia arriba.
 
 ## El primer encendido
 
-Las primeras comprobaciones, **antes de soldar las Pico**, con un polímetro.
-
-1. **Que no haya un cortocircuito.** Sin nada enchufado, mide la resistencia
-   entre los dos contactos de los extremos del puerto USB-A (5 V y masa). No
-   tiene que estar cerca de 0 Ω.
-2. **El interruptor.** Enchufa el cargador USB-C y mide la tensión entre esos
-   mismos dos contactos del USB-A: unos 5 V con la palanca a la derecha (`ON`)
-   y 0 V a la izquierda (`OFF`). También puedes medir, en la huella de cada
-   Pico, entre el pin 39 (VSYS) y el 38 (GND), el segundo y el tercero desde el
-   extremo del micro-USB por el lado del pin 40: algo menos de 5 V encendida
-   (un diodo de protección se come unas décimas de voltio). Desenchufa el
-   cargador.
-3. **Suelda las Pico**, mete una tarjeta microSD y conecta la pantalla HDMI y
-   un teclado USB.
-4. **Enciende.** El LED rojo `ENLACE` parpadea una vez (el modo 0) y luego se
-   queda encendido mientras la Pico ULA recibe imágenes de la Pico CPU. En la
-   pantalla sale el BASIC.
-5. **Pruébala:** `PRINT 6*7`, luego `CAT` (el LED verde `SD` se enciende
+1. Mete una tarjeta microSD y conecta la pantalla HDMI y un teclado USB.
+2. **Enciende.** Se enciende el LED rojo `POWER`. El azul `LINK` parpadea una
+   vez (el modo 0) y luego se queda encendido mientras la Pico ULA recibe
+   imágenes de la Pico CPU. En la pantalla sale el BASIC.
+3. **Pruébala:** `PRINT 6*7`, luego `CAT` (el LED verde `SD` se enciende
    mientras lee la tarjeta) y `BEEP 1,0` para el sonido.
-6. **La prueba de la placa:** `LOAD "ROM:boardtest"` comprueba, uno a uno, lo que
-   ve un programa: el monitor (por su HPD), el reloj, la tarjeta, el teclado,
-   los mandos, el ratón y el sonido (teclas 1, 2 y 3: beeper, AY por la
-   izquierda y por la derecha). Pulsa MODO para ver cambiar la línea del vídeo,
-   y Esc para volver. Con **P**, las paletas: los colores de siempre de la ROM
-   y los mismos puestos a mano, línea a línea, sin que se vean rayas; una rampa
-   gris; una de fuego que gira, y el borde, que cambia cada segundo (negro,
-   negro, naranja y morado) sin que cambie nada más. Con Espacio se para la
-   rampa, y el «CRC paletas» debe ser `95AF97D6`, el mismo que en el emulador y
-   que el de la página de diagnóstico (Ctrl+Alt+F12), en la línea de la ULA:
-   así las paletas llegan bien a la ULA. P otra vez vuelve a la prueba.
-7. **Las preferencias, en el reloj:** la línea «Clic» de la prueba dice si las
-   teclas del editor hacen clic. Vuelve al BASIC con Esc, cámbialo en el menú
-   EDIT (Tab, «Quitar el clic»), pulsa RESET y carga otra vez la prueba: la
-   línea tiene que haber cambiado. RESET reinicia el firmware, que lo vuelve
-   a leer del reloj (Ctrl+Alt+Supr también vale, porque también lo reinicia).
-   Si vuelve a «sí», el reloj no lo guarda (o no hay reloj).
+4. **La prueba de la placa:** `LOAD "ROM:boardtest"` comprueba, uno a uno, lo
+   que ve un programa: el monitor, el reloj, la tarjeta, el teclado, los
+   mandos, el ratón y el sonido (teclas 1, 2 y 3). Pulsa `MODE` para ver
+   cambiar la línea del vídeo y Esc para volver. Con **P**, las paletas
+   ([en la revisión 1](board-rev1.md#el-primer-encendido) está qué mirar).
+5. **El hub:** enchufa un aparato en cada uno de los cuatro USB-A, y luego
+   todos a la vez. Enchufar y quitar un mando con la máquina en marcha no la
+   reinicia.
+6. **El Wi-Fi:** en **EDIT > Wi-Fi**, elige tu red y empareja el PC
+   ([Cargar programas por Wi-Fi](firmware.md#cargar-programas-por-wi-fi-pico-2-w)).
 
-Las Pico se pueden conectar al ordenador por su micro-USB con la placa
-encendida: los diodos de protección separan las dos alimentaciones. **Con la
-placa apagada, no**: una Pico sola alimentaría a la otra por los pines del
-enlace. Si algo no funciona, mira [Qué mirar](firmware.md#si-no-hay-imagen-o-no-hay-sonido).
+Si algo no funciona, mira [Qué mirar](firmware.md#si-no-hay-imagen-o-no-hay-sonido).
+
+## La caja
+
+Una caja impresa en 3D, de 125 × 105 mm, en dos piezas: la base, donde apoya
+la placa, y la tapa, que se juntan a la altura de la cara de arriba de la
+placa. La tapa sube en cuña hacia detrás. Hay dos tapas para la misma base;
+elige la de tus Pico:
+
+| Fichero | Para | Alto de la caja |
+|---|---|---|
+| `zxv-caja-base` | Todas | La base, 6,6 mm |
+| `zxv-caja-tapa` | Las Pico soldadas a ras | De 16,9 mm delante a 21,9 detrás |
+| `zxv-caja-tapa-zocalo` | Las Pico en zócalos o con tiras de pines | De 20,8 mm delante a 25,8 detrás |
+
+Están en [`pcb/fabrication_v2/caja/`](../../../pcb/fabrication_v2/caja/), en
+STEP y en STL, con unas vistas en PNG para ver cómo queda.
+
+- **Cómo se imprime:** con las reglas de diseño de JLC3DP para una pieza de
+  ese tamaño (pared de 2 mm y 0,5 de holgura con la placa), que valen para
+  cualquier servicio de impresión y para resina, nailon o filamento.
+- **Cómo se cierra:** cuatro tornillos M3 × 10 por debajo, que pasan por la
+  base y por los taladros de las esquinas de la placa y roscan en la tapa (en
+  un taladro guía de 2,5 mm: tornillo para plástico o de rosca chapa).
+- **Los conectores llegan a la cara de fuera** de la caja: la placa se diseñó
+  para ella. El USB-C no llega: su agujero es del tamaño del cuerpo del
+  enchufe, 13 × 7 mm. Si el de tu cable es más grueso, cambia `TAPON_USBC`, al
+  principio de [`pcb/tools/rev2/caja.py`](../../../pcb/tools/rev2/caja.py), y
+  vuelve a generar la caja (la receta está en el guion).
+- **La tira `UART` (J5)** queda dentro de una ranura de la cara de detrás: el
+  cable del adaptador se enchufa sin abrir la caja.
+- **La microSD** queda un poco por dentro del lado derecho, con un rebaje
+  redondeado para llegar a ella con el dedo. Los pulsadores y el interruptor
+  asoman; los LED se ven por sus agujeros.
+
+> **Sin imprimir todavía.** Las medidas salen del modelo de la placa, de las
+> hojas de datos y de una placa montada, y el modelo comprueba que la caja no
+> toca ninguna pieza, pero no se ha probado una impresa.
 
 ## Conectores y mandos
 
 | Rótulo | Dónde | Pieza | Qué es |
 |---|---|---|---|
-| `5 V` | Detrás, a la izquierda | J1, USB-C | La corriente: cualquier cargador USB-C de 5 V y 2 A. Solo corriente, sin datos |
-| `HDMI` | Detrás, tras la ULA | J7 | La pantalla: la imagen, y el sonido en el modo HDMI |
+| `5 V` | Detrás, a la derecha | J1, USB-C | La corriente: un cargador USB-C de 5 V y 3 A (2 A como mínimo). Solo corriente, sin datos |
 | `AUDIO` | Detrás, tras la CPU | J8, jack de 3,5 mm | El sonido estéreo, a nivel de línea, siempre |
+| `HDMI` | Detrás, tras la ULA | J7 | La pantalla: la imagen, y el sonido en el modo HDMI |
+| `UART` `GND` `TX` `RX` | Detrás, entre el HDMI y `MODE` | J5 | La carga remota: programas desde el PC con `zxv-link` y un adaptador USB-serie de 3,3 V ([cómo](firmware.md#cargar-programas-desde-el-pc-j5)). `TX` es la salida de la Pico |
+| `MODE` | Detrás, a la izquierda | SW2 | Una pulsación corta cambia el modo de vídeo; apretado un segundo, enseña o quita la página de diagnóstico; apretado al encender, el modo seguro |
+| `I2C` `3V3` `GND` `SDA` `SCL` | Detrás, a la izquierda, dentro de la caja | J6 (opcional) | El bus I2C del reloj, a 3,3 V: para mirarlo con un analizador o para un módulo de reloj DS3231. Los programas no usan el I2C |
 | `OFF` `ON` | Delante, en la esquina izquierda | SW3 | El encendido: con la palanca a la derecha, encendida; a la izquierda, apagada |
-| `MODO` | Delante, a la izquierda | SW2 | Una pulsación corta cambia el modo de vídeo; apretado un segundo, enseña o quita la página de diagnóstico; apretado al encender, el modo seguro |
-| `USB` | Delante, en el centro | J4, USB-A | Teclado, ratón y mandos (varios, con un hub). Con un fusible de 500 mA |
-| `RESET` | Delante, a la derecha | SW1 | Reinicia las dos Pico, como apagar y encender |
+| `POWER` | Delante, a la izquierda | LED3, rojo | Encendido mientras la placa tiene corriente |
+| `USB` | Delante, en el centro (dos) y uno en cada lado | J4, J9, J10, J11, USB-A | Teclado, ratón y mandos, por el hub de la placa (y más con otro hub). Con un fusible común de 2 A |
 | `SD` | Delante, a la derecha | LED1, verde | Encendido mientras la máquina usa la tarjeta o el reloj |
-| `ENLACE` | Delante, en la esquina derecha | LED2, rojo | Al arrancar parpadea el número del modo más uno; luego, encendido mientras llegan imágenes de la Pico CPU, parpadeando si algunas llegan con errores y apagado si no llega ninguna |
+| `LINK` | Delante, a la derecha | LED2, azul | Al arrancar parpadea el número del modo más uno; luego, encendido mientras llegan imágenes de la Pico CPU, parpadeando si algunas llegan con errores y apagado si no llega ninguna |
+| `RESET` | Delante, en la esquina derecha | SW1 | Reinicia las dos Pico, como apagar y encender |
 | `microSD` | Lateral derecho | J3 | La tarjeta SD (se empuja para meterla y otra vez para sacarla) |
-| `CR2032` `+` | Lateral derecho | BT1 | La pila del reloj, con el `+` hacia arriba |
-| `UART` `GND` `TX` `RX` | Detrás, a la derecha | J5 (sin montar) | La carga remota: programas desde el PC con `zxv-link` y un adaptador USB-serie de 3,3 V ([cómo](firmware.md#cargar-programas-desde-el-pc-j5)). `TX` es la salida de la Pico |
-| `I2C` `3V3` `GND` `SDA` `SCL` | Detrás, a la derecha | J6 (sin montar) | El bus I2C del reloj, a 3,3 V: para mirarlo con un analizador o para un módulo de reloj DS3231, que se usa en lugar del de la placa. Los programas no usan el I2C |
-| `ULA` *vídeo y sonido* | En el centro, a la izquierda | U2 | La Pico ULA |
-| `CPU` *BASIC y programas* | En el centro, a la derecha | U1 | La Pico CPU |
+| `+` | Lateral izquierdo, dentro | BT1 | La pila del reloj, con el `+` hacia arriba |
+| `ULA` *video & sound* | En el centro, a la izquierda | U2 | La Pico ULA (Pico 2) |
+| `CPU` *BASIC & programs* | En el centro, a la derecha | U1 | La Pico CPU (Pico 2 W) |
 
-Para arrancar en el modo de vídeo seguro con esta placa, mantén apretado
-`MODO` mientras enciendes, o mientras pulsas y sueltas `RESET`.
+Para arrancar en el modo de vídeo seguro, mantén apretado `MODE` mientras
+enciendes, o mientras pulsas y sueltas `RESET`.
+
+## La revisión 1
+
+La primera placa que se fabricó (v0.1), probada en noviembre de 2026: 100 ×
+100 mm, dos Pico 2, un solo USB-A, sin Wi-Fi, sin LED de encendido y sin
+rescate por SWD; los mandos y los LED, delante, y las Pico se pueden soldar o
+poner en zócalos. Tiene su caja impresa en 3D. Cómo pedirla, montarla y
+encenderla está en su página: [La revisión 1 de la placa](board-rev1.md).
 
 ## La revisión 1.1: un diseño de referencia, sin fabricar
 
@@ -320,9 +350,9 @@ Para arrancar en el modo de vídeo seguro con esta placa, mantén apretado
 > probado antes: revísalo todo antes de pedirla.
 
 La revisión 1.1 es el modelo básico, para quien quiera hacer ZX-V **con piezas
-genéricas y cualquier fabricante de placas**. Es la placa de esta página
-(100 × 100 mm, dos capas, los mismos circuitos y el mismo firmware) con estos
-cambios:
+genéricas y cualquier fabricante de placas**. Es la [revisión 1](board-rev1.md)
+(100 × 100 mm, dos capas, los mismos circuitos y el mismo firmware), sin el hub de la 2,
+con estos cambios:
 
 - **Mejor alimentación del USB:** un fusible rearmable de 2 A y un chip de
   protección USBLC6-2SC6 en el puerto USB-A, y más condensadores en sus 5 V

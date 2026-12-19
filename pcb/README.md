@@ -3,6 +3,18 @@
 > **Using ZX-V?** See the board guide: [English](../docs/en/hardware/board.md) · [Español](../docs/es/hardware/board.md). This page is developer documentation, in Spanish.  
 > **¿Usas ZX-V?** Mira la guía de la placa: [English](../docs/en/hardware/board.md) · [Español](../docs/es/hardware/board.md). Esta página es documentación de desarrollo.
 
+**Revisión 2 (v0.2), la placa recomendada, fabricada y probada (diciembre de
+2026):** 120 × 100 mm, con una Pico 2 W de CPU (Wi-Fi) y una Pico 2 de ULA,
+un hub USB en la placa con cuatro USB-A (dos delante y uno en cada lado), un
+LED de encendido, los pads SWD de cada Pico unidos a la otra (una vuelve a
+grabar a la otra), los conectores repartidos entre delante y detrás y pensada
+para una caja impresa en 3D (incluida). JLCPCB la monta entera salvo las Pico,
+los LED y la tira de la UART. Su proyecto está en `ZX-V/ZX-V_v2/`, sus
+scripts en `tools/rev2/` y sus ficheros, con la caja, en
+[`fabrication_v2/`](fabrication_v2/). Cómo pedirla, montarla y encenderla, en
+la guía de la placa ([English](../docs/en/hardware/board.md) ·
+[Español](../docs/es/hardware/board.md)). Lo que sigue es de la revisión 1.
+
 **Estado: revisión 1 (v0.1), fabricada y probada:** con las dos Pico pasa `boardtest`, usa la tarjeta microSD y, con la pila, el reloj guarda la hora. Licencia CERN-OHL-W v2 (§8). El esquema (85 piezas en
 tres hojas: alimentación, Pico CPU y Pico ULA) lo dibuja `tools/schematic.py`,
 con ERC sin errores y cada pieza con su número LCSC. Las huellas que no traía
@@ -19,6 +31,12 @@ la marca *DNP* que les pone el esquema. Las dos Pico 2 y todo lo de la
 protoboard en una placa. Los pines y los valores, para montarla
 sin la placa, están en [En una protoboard](../docs/es/hardware/protoboard.md);
 aquí, lo propio de la placa. El proyecto de KiCad (10) está en `ZX-V/ZX-V/`.
+
+**La caja:** una caja impresa en 3D para esta placa, con una tapa para las Pico
+soldadas y otra para las Pico en zócalos, en [`fabrication/caja/`](fabrication/caja/)
+(la hace `tools/caja.py`). Cómo se imprime y se monta, en la guía de la placa
+([English](../docs/en/hardware/board-rev1.md#the-case) ·
+[Español](../docs/es/hardware/board-rev1.md#la-caja)).
 
 **Revisión 1.1, diseño de referencia sin fabricar ni probar:** esta placa con
 piezas genéricas para cualquier fabricante, un fusible de 2 A y un

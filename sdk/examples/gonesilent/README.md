@@ -82,8 +82,13 @@ sprite row: the sprites take a third of the space and are drawn from there.
 
 - [`world.c`](world.c): the zones, as lists of pieces (boxes, pyramids,
   wedges, prisms and octahedra) with a material on each face; doors, items,
-  consoles, lights and furniture are pieces too. And the texts: the logs, the
-  introduction and the endings.
+  consoles, lights and furniture are pieces too.
+- [`gonesilent.en.txt`](gonesilent.en.txt) and
+  [`gonesilent.es.txt`](gonesilent.es.txt): all the texts, one file per
+  language. `textpack.py` compresses them and the game loads only those of the
+  machine's language, with the
+  [`zxv_texts.h`](../../../docs/en/sdk/libraries.md#compressed-texts-by-language-zxv_textsh)
+  library.
 - [`render.c`](render.c): the view. Faces are shaded by the way they face,
   with 4 × 4 dither patterns between the tones of each material, and drawn
   back to front (the painter's algorithm); far things fade into the haze.

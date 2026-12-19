@@ -42,7 +42,11 @@ actualizaciones desde la tarjeta) y, en la Pico CPU, la unidad `ROM:`.
   funciona antes de que quitarla cueste. Y márcalas (CPU o ULA): son iguales. Recuerda: la
   **Pico ULA va a la izquierda** y la **Pico CPU a la derecha**, vistas desde
   delante.
-- **Ya en la placa.** El micro-USB y el botón BOOTSEL siguen a mano. Conéctala
+- **Ya en la placa.** En la [revisión 2](board.md), soldadas a ras, el
+  micro-USB queda pegado a la placa y el cable no entra: cárgalas antes y,
+  después, actualízalas desde la tarjeta o por J5. En la
+  [revisión 1](board-rev1.md), o con las Pico en zócalos, el micro-USB y el
+  botón BOOTSEL siguen a mano. Conéctala
   al ordenador **con la placa encendida**: los diodos de la placa
   separan las dos alimentaciones. Con la placa apagada, una Pico sola por USB
   alimentaría a la otra por los pines del enlace, y el RESET que comparten
@@ -374,8 +378,8 @@ Lo que viaja va firmado, no cifrado: en tu red se puede leer lo que mandas.
 
 ### No hay imagen
 
-Fíjate en el **LED del enlace** (`ENLACE` en la placa, rojo; `LINK` en la 1.1,
-azul) al encender.
+Fíjate en el **LED del enlace** (`LINK` en la revisión 2 y en la 1.1, azul;
+`ENLACE` en la revisión 1, rojo) al encender.
 
 - **No parpadea nunca.** La Pico ULA no está ejecutando su firmware: mira que
   lleve `zxv_ula_link.uf2` y que le llegue corriente.
@@ -396,7 +400,8 @@ azul) al encender.
 Las veces que parpadea al arrancar son el modo de vídeo más uno (una vez en el
 modo 0, dos en el 1).
 
-**El modo seguro.** Mantén apretado **MODO** mientras enciendes: la ULA arranca
+**El modo seguro.** Mantén apretado **MODO** (`MODE` en la revisión 2)
+mientras enciendes: la ULA arranca
 en DVI, que lo acepta cualquier pantalla. Dura solo hasta el siguiente
 reinicio. Para quedarte con un modo, pulsa MODO brevemente con la máquina en
 marcha: cada pulsación corta pasa de HDMI a DVI o al revés, lo guarda y

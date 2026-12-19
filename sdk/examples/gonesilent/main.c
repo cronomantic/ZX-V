@@ -37,8 +37,24 @@
 #include "zxv_input.h"
 #include "zxv_math.h"
 #include "zxv_save.h"
+#include "zxv_texts.h"
 
 int lang;
+
+/* Los textos (zxv_texts.h), en la lengua de la máquina: el banco entero, en
+ * la memoria. */
+static uint8_t texts_mem[TXT_SIZE];
+static zxv_texts texts;
+
+/* Uno corto, para escribirlo ya: vale hasta cuatro después. */
+static const char *tx(int id)
+{
+    static char ring[4][64];
+    static int next;
+    char *s = ring[next++ & 3];
+    zxv_texts_get(&texts, id, s, sizeof ring[0]);
+    return s;
+}
 
 #define EYE         160                 /* la altura de los ojos */
 #define BODY        180                 /* la del cuerpo, para chocar */
@@ -101,7 +117,7 @@ static int hurt_show;                   /* el marco rojo de un golpe, en la vist
 static int blink_t;
 static int beam_show, beam_from;        /* el disparo de la torreta y la torreta que disparó */
 static int use_target;                  /* lo que se usaría, o -1 */
-static const char *msg;                 /* el aviso del marcador */
+static int msg;                         /* el aviso del marcador (TXT_...) */
 static int msg_time;
 #define HINT_TIME   (20 * ZXV_FRAME_HZ) /* lo que se ve «H: AYUDA» al empezar */
 static int hint_time;
@@ -252,9 +268,9 @@ static int mother = -1, spit = -1;
 static int32_t spit_x, spit_y, spit_z, spit_dx, spit_dy, spit_dz;
 static int spit_life;
 
-static void say(const char *s, int frames)
+static void say(int id, int frames)
 {
-    msg = s;
+    msg = id;
     msg_time = frames;
 }
 
@@ -389,12 +405,12 @@ static void palette_update(void)
 }
 
 /* El aviso de la primera marca de m que falte. */
-static const char *missing(uint16_t m)
+static int missing(uint16_t m)
 {
     for (int b = 0; b < FLAGS; b++)
-        if ((m & ~got) & (1u << b) && flag_info[b].need_es)
-            return T(flag_info[b].need_es, flag_info[b].need_en);
-    return T("NO SE PUEDE", "YOU CAN'T");
+        if ((m & ~got) & (1u << b) && flag_info[b].need != NO_TEXT)
+            return flag_info[b].need;
+    return TXT_CANT;
 }
 
 /* Consigue las marcas m: avisa de la primera nueva y lo que cambia con ellas. */
@@ -406,7 +422,7 @@ static void gain(uint16_t m)
     got |= now;
     for (int b = 0; b < FLAGS; b++)
         if (now & (1u << b)) {
-            say(T(flag_info[b].got_es, flag_info[b].got_en), 150);
+            say(flag_info[b].got, 150);
             break;
         }
     if (now & F_STRONG_STORM)
@@ -478,7 +494,7 @@ static void respawn(void)
     energy = ENERGY_MAX;
     if (cp_zone < 0) {
         zone_enter(0, 0);
-        say(T("HAS VUELTO AL MÓDULO", "BACK AT THE LANDER"), 150);
+        say(TXT_BACK_LANDER, 150);
         return;
     }
     zone_enter(cp_zone, 0);
@@ -486,7 +502,7 @@ static void respawn(void)
     pz = cp_z;
     feet = cp_feet;
     yaw = cp_yaw;
-    say(T("HAS VUELTO AL ÚLTIMO PUNTO DE RECARGA", "BACK AT THE LAST CHARGER"), 150);
+    say(TXT_BACK_CHARGER, 150);
 }
 
 /* Devuelve 1 si se guardó (sin tarjeta, no se puede). */
@@ -557,7 +573,7 @@ static int game_load(void)
     return 1;
 }
 
-static void hurt(int32_t cost, const char *why)
+static void hurt(int32_t cost, int why)
 {
     if (dead)
         return;
@@ -670,9 +686,9 @@ static void fire(void)
     if (--a->hp == 0) {
         creature_kill(i);
         if (a->kind == CR_MOTHER)
-            say(T("LA INCUBADORA HA MUERTO: EL NIDO SE CALMA", "THE INCUBATOR IS DEAD: THE NEST CALMS"), 150);
+            say(TXT_INCUBATOR_DEAD, 150);
         else
-            say(T("CRIATURA DESTRUIDA", "CREATURE DESTROYED"), 90);
+            say(TXT_CREATURE_DEAD, 90);
         sound_fx(FX_KILL);
     }
 }
@@ -699,7 +715,7 @@ static void use(void)
         gain(p->give);
     } else if (have(p->give)) {
         sound_fx(FX_DENIED);
-        say(T("YA ESTÁ HECHO", "ALREADY DONE"), 120);
+        say(TXT_ALREADY_DONE, 120);
     } else if (!have(p->need)) {
         sound_fx(FX_DENIED);
         say(missing(p->need), 120);
@@ -895,7 +911,7 @@ static void spit_update(int i)
     int hit = x > px - RADIUS - 25 && x < px + RADIUS + 25 && z > pz - RADIUS - 25 && z < pz + RADIUS + 25 &&
               y > feet && y < feet + BODY;
     if (hit) {
-        hurt(COST_SPIT, T("¡TE HA ALCANZADO SU ESCUPITAJO!", "ITS SPIT HIT YOU!"));
+        hurt(COST_SPIT, TXT_HIT_SPIT);
         sound_fx(FX_BITE);
     }
     if (hit || --spit_life <= 0 || y < 0 || ray_first(from, d, OBJ_CREATURE | OBJ_SPRITE, &t) >= 0) {
@@ -969,7 +985,7 @@ static void creature_update(int i)
     case A_REAR:
         if (--a->timer <= 0) {
             if (d < CR_REACH + 40) {
-                hurt(COST_BITE, T("¡UNA CRIATURA TE HA ALCANZADO!", "A CREATURE HIT YOU!"));
+                hurt(COST_BITE, TXT_HIT_CREATURE);
                 sound_fx(FX_BITE);
             }
             a->state = A_BACK;
@@ -1163,7 +1179,7 @@ static void turret_update(int i)
     a->timer = TURRET_DELAY;
     beam_show = 5;
     beam_from = i;
-    hurt(COST_TURRET, T("¡LA TORRETA TE HA ALCANZADO!", "THE TURRET HIT YOU!"));
+    hurt(COST_TURRET, TXT_HIT_TURRET);
     sound_fx(FX_TURRET);
 }
 
@@ -1341,7 +1357,7 @@ static void storm_update(void)
         else if (t >= STORM_LEN - STORM_RAMP)
             level = (int)(STORM_MAX * (STORM_LEN - t) / STORM_RAMP);
     } else if (t == STORM_CALM - STORM_WARN && out && !storm_strong) {
-        say(T("SE ACERCA UNA TORMENTA", "A STORM IS COMING"), 180);
+        say(TXT_STORM_COMING, 180);
         sound_fx(FX_SIREN);
     }
     if (storm_strong) {
@@ -1464,7 +1480,7 @@ static void update(int in, int edge, int dt)
         int was_charging = charging;
         charging = on_charger();
         if (charging && !was_charging && game_save())
-            say(T("PARTIDA GUARDADA", "GAME SAVED"), 90);
+            say(TXT_GAME_SAVED, 90);
         if (charging) {
             cp_zone = zone;
             cp_x = px;
@@ -1511,7 +1527,7 @@ static void update(int in, int edge, int dt)
             shot_show = hurt_show = beam_show = 0;
             sound_ambient(-1);
             sound_fx(FX_DEATH);
-            say(T("ENERGÍA AGOTADA", "SUIT ENERGY DEPLETED"), 180);
+            say(TXT_ENERGY_OUT, 180);
             return;
         }
     }
@@ -1666,66 +1682,79 @@ static void hud(void)
     hud_panel(100, 2, 104, 25);
     hud_panel(206, 2, 48, 25);
     hud_panel(2, 29, 252, 17);
-    text(6 * z, view_h + 6 * z, lang ? zones[zone].name_en : zones[zone].name_es, 6);
+    text(6 * z, view_h + 6 * z, tx(zones[zone].name), 6);
     hud_energy(6 * z, view_h + 17 * z);
     hud_compass(104 * z, 200 * z, view_h + 4 * z);
     hud_items(103 * z, view_h + 14 * z);
     int low = energy < ENERGY_MAX / 4;
     tracker_draw();
     /* El aviso, o lo que pasa ahora. */
-    const char *m = 0;
-    int c = 6;
+    int m = NO_TEXT, c = 6;
     if (msg_time)
         m = msg;
     else if (charging)
-        m = energy < ENERGY_MAX ? T("RECARGANDO EL TRAJE", "RECHARGING THE SUIT") : T("TRAJE CARGADO", "SUIT CHARGED");
+        m = energy < ENERGY_MAX ? TXT_RECHARGING : TXT_CHARGED;
     else if (use_target >= 0)
-        m = objects[use_target].p.flags & OBJ_LOG ? T("INTRO: LEER EL REGISTRO", "ENTER: READ THE LOG")
-                                                   : T("INTRO: USAR", "ENTER: USE");
+        m = objects[use_target].p.flags & OBJ_LOG ? TXT_USE_LOG : TXT_USE;
     else if (low && frame / 30 % 2) {
-        m = T("ENERGÍA BAJA", "LOW ENERGY");
+        m = TXT_ENERGY_LOW;
         c = 2;
     } else if (zones[zone].toxic) {
-        m = have(F_FILTER) ? T("ATMÓSFERA TÓXICA: FILTRO PUESTO", "TOXIC AIR: FILTER ON")
-                           : T("ATMÓSFERA TÓXICA", "TOXIC AIR");
+        m = have(F_FILTER) ? TXT_TOXIC_FILTER : TXT_TOXIC;
         c = 4;
     } else if (zones[zone].outside && storm > STORM_MAX / 2) {
-        m = T("TORMENTA", "STORM");
+        m = TXT_STORM;
         c = 2;
     } else if (hint_time) {
-        m = T("H: AYUDA", "H: HELP");
+        m = TXT_HINT_HELP;
         c = 13;
     }
-    if (m)
-        text(6 * z, view_h + 34 * z, m, c);
+    if (m != NO_TEXT)
+        text(6 * z, view_h + 34 * z, tx(m), c);
 }
 
-/* Un recuadro sobre la vista con el texto s (líneas separadas por '\n'),
- * con los colores de la vista: 0 negro, 12 el de las pantallas, 15 la luz. */
-static void panel_draw(const char *s)
+/* La letra es de ancho fijo: las líneas se miden en letras. */
+static int one(void *ctx, uint32_t c)
 {
-    int z = hires + 1, x = 8 * z, y = 8 * z;
+    (void)ctx;
+    (void)c;
+    return 1;
+}
+
+/* Un recuadro sobre la vista con el texto s, en líneas de 39 letras, con los
+ * colores de la vista: 0 negro, 12 el de las pantallas, 15 la luz. */
+#define PANEL_COLS  39
+#define PANEL_ROWS  11
+static void panel_text(const char *s)
+{
+    int z = hires + 1, x = 8 * z, y = 10 * z;
+    zxv_texts_line lines[PANEL_ROWS];
+    int n = zxv_texts_wrap(s, PANEL_COLS, one, 0, 0, lines, PANEL_ROWS);
     rect(4 * z, 4 * z, scr_w - 8 * z, view_h - 8 * z, 12);
     rect(5 * z, 5 * z, scr_w - 10 * z, view_h - 10 * z, 0);
-    while (*s) {
-        char row[48];
-        int n = 0;
-        while (*s && *s != '\n' && n < 47)
-            row[n++] = *s++;
-        row[n] = 0;
-        if (*s == '\n')
-            s++;
-        text(x, y + 2 * z, row, 15);
-        y += 11 * z;
+    for (int i = 0; i < n && i < PANEL_ROWS; i++, y += 11 * z) {
+        char row[PANEL_COLS * 2 + 1];
+        int k = 0;
+        for (; k < lines[i].len && k < PANEL_COLS * 2; k++)
+            row[k] = lines[i].s[k];
+        row[k] = 0;
+        text(x, y, row, 15);
     }
-    text(x, view_h - 16 * z, panel == P_END ? T("INTRO: VOLVER A EMPEZAR", "ENTER: START AGAIN")
-                                            : T("INTRO: SEGUIR", "ENTER: CONTINUE"), 12);
+    text(x, view_h - 16 * z, tx(panel == P_END ? TXT_PANEL_AGAIN : TXT_PANEL_CONTINUE), 12);
+}
+
+static void panel_draw(int id)
+{
+    char s[TXT_LONGEST];
+    zxv_texts_get(&texts, id, s, sizeof s);
+    panel_text(s);
 }
 
 /* El título: el nombre, grande, en una franja negra sobre la vista. */
 /* Una línea centrada, contando los caracteres y no los bytes. */
-static void title_line(const char *s, int y, int c)
+static void title_line(int id, int y, int c)
 {
+    const char *s = tx(id);
     int z = hires + 1, m = 0;
     for (const char *q = s; *q; q++)
         m += (*q & 0xC0) != 0x80;
@@ -1740,53 +1769,48 @@ static void title_draw(void)
     rect(0, y - 10 * z, scr_w, 52 * z, 0);
     text_size((scr_w - (n * 6 - 1) * big) / 2, y, name, 15, big);
     if (!saved) {
-        title_line(T("INTRO: EMPEZAR", "ENTER: START"), y + 30 * z, 12);
+        title_line(TXT_TITLE_START, y + 30 * z, 12);
         return;
     }
     /* Con una guardada: continuarla o empezar otra, la elegida en blanco. */
-    title_line(T("CONTINUAR", "CONTINUE"), y + 26 * z, title_pick ? 12 : 15);
-    title_line(T("PARTIDA NUEVA", "NEW GAME"), y + 36 * z, title_pick ? 15 : 12);
+    title_line(TXT_TITLE_CONTINUE, y + 26 * z, title_pick ? 12 : 15);
+    title_line(TXT_TITLE_NEW, y + 36 * z, title_pick ? 15 : 12);
 }
 
 /* El final: el despegue y una parte de cada pareja. */
 static void ending_draw(void)
 {
     static const uint8_t parts[3][2] = {
-        { END_LIFT, END_LIFT }, { END_PLANT_ON, END_PLANT_OFF }, { END_NO_TRUTH, END_TRUTH },
+        { TXT_END_LIFT, TXT_END_LIFT }, { TXT_END_PLANT_ON, TXT_END_PLANT_OFF }, { TXT_END_NO_TRUTH, TXT_END_TRUTH },
     };
     const int pick[3] = { 0, have(F_PLANT_OFF), have(F_TRUTH) };
-    char s[640], *p = s;
-    *p = 0;
+    char s[3 * TXT_LONGEST], *p = s;
     for (int i = 0; i < 3; i++) {
-        const log_text_t *e = &ending[parts[i][pick[i]]];
         if (i)
             p = put(p, "\n\n");
-        p = put(p, T(e->es, e->en));
+        int n = zxv_texts_get(&texts, parts[i][pick[i]], p, TXT_LONGEST);
+        p += n > 0 ? n : 0;
     }
-    panel_draw(s);
+    panel_text(s);
 }
 
 /* La lista de lo que se lleva y se sabe. */
 static void items_draw(void)
 {
-    char s[512], *p = s;
+    char s[512], num[12], *p = s;
     int parts = 0;
     for (int b = 0; b < 4; b++)
         parts += (got >> b) & 1;
-    p = put(p, T("OBJETOS\n\nPIEZAS DEL MÓDULO: ", "ITEMS\n\nLANDER PARTS: "));
-    p = put_num(p, parts);
-    p = put(p, T(" DE 4", " OF 4"));
-    for (int b = 0; b < 4; b++)
-        if (got & (1u << b)) {
-            p = put(p, "\n  ");
-            p = put(p, T(flag_info[b].name_es, flag_info[b].name_en));
+    const char *arg = zxv_texts_num(num, parts);
+    zxv_texts_format(&texts, TXT_ITEMS, s, sizeof s, &arg, 1);
+    while (*p)
+        p++;
+    for (int b = 0; b < FLAGS; b++)
+        if ((got & (1u << b)) && flag_info[b].name != NO_TEXT) {
+            p = put(p, b < 4 ? "\n  " : "\n");
+            p = put(p, tx(flag_info[b].name));
         }
-    for (int b = 4; b < FLAGS; b++)
-        if ((got & (1u << b)) && flag_info[b].name_es) {
-            p = put(p, "\n");
-            p = put(p, T(flag_info[b].name_es, flag_info[b].name_en));
-        }
-    panel_draw(s);
+    panel_text(s);
 }
 
 /* El mapa de la zona, visto desde arriba con el norte (+z) hacia arriba, con
@@ -1798,8 +1822,8 @@ static void map_draw(void)
     int z = hires + 1;
     rect(4 * z, 4 * z, scr_w - 8 * z, view_h - 8 * z, 12);
     rect(5 * z, 5 * z, scr_w - 10 * z, view_h - 10 * z, 0);
-    text(8 * z, 10 * z, lang ? zones[zone].name_en : zones[zone].name_es, 15);
-    text(8 * z, view_h - 16 * z, T("M: CERRAR", "M: CLOSE"), 12);
+    text(8 * z, 10 * z, tx(zones[zone].name), 15);
+    text(8 * z, view_h - 16 * z, tx(TXT_MAP_CLOSE), 12);
     /* El área, entre las dos líneas: la zona, lo más grande que quepa. */
     int ax = 8 * z, ay = 20 * z, aw = scr_w - 16 * z, ah = view_h - 40 * z;
     int32_t num = aw, den = map_bw;
@@ -1887,7 +1911,7 @@ static void overlay(const camera_t *cam)
         rect(scr_w - b, 0, b, view_h, 10);
     }
     if (dead) {
-        const char *s = T("ENERGÍA AGOTADA", "SUIT ENERGY DEPLETED");
+        const char *s = tx(TXT_ENERGY_OUT);
         int n = 0;
         for (const char *q = s; *q; q++)
             n += (*q & 0xC0) != 0x80;   /* los caracteres, no los bytes */
@@ -1896,34 +1920,17 @@ static void overlay(const camera_t *cam)
         return;
     }
     if (panel == P_LOG)
-        panel_draw(T(logs[panel_log].es, logs[panel_log].en));
+        panel_draw(TXT_LOG_0 + panel_log);
     else if (panel == P_ITEMS)
         items_draw();
     else if (panel == P_MAP)
         map_draw();
     else if (panel == P_HELP)
-        panel_draw(T("AYUDA\n\n"
-                     "Q A O P, FLECHAS: ANDAR Y GIRAR\n"
-                     "Z X: PASO A UN LADO   W S C: MIRAR\n"
-                     "ESPACIO: DISPARAR   INTRO O U: USAR\n"
-                     "I: OBJETOS   M: MAPA   H: ESTA AYUDA\n"
-                     "TAB: MODO DE VÍDEO   ESC: SALIR\n"
-                     "MANDO: BOTÓN 1 DISPARA, BOTÓN 2 USA\n"
-                     "L R: DE LADO  3: MAPA  4: OBJETOS\n"
-                     "SELECT: SALIR",
-                     "HELP\n\n"
-                     "Q A O P, ARROWS: WALK AND TURN\n"
-                     "Z X: SIDESTEP   W S C: LOOK\n"
-                     "SPACE: FIRE   ENTER OR U: USE\n"
-                     "I: ITEMS   M: MAP   H: THIS HELP\n"
-                     "TAB: VIDEO MODE   ESC: QUIT\n"
-                     "JOYSTICK: BUTTON 1 FIRES, BUTTON 2 USES\n"
-                     "L R: SIDESTEP  3: MAP  4: ITEMS\n"
-                     "SELECT: QUIT"));
+        panel_draw(TXT_HELP);
     else if (panel == P_TITLE)
         title_draw();
     else if (panel == P_INTRO)
-        panel_draw(T(intro_text.es, intro_text.en));
+        panel_draw(TXT_INTRO);
     else if (panel == P_END)
         ending_draw();
     if (panel)
@@ -1971,6 +1978,9 @@ static void border_update(int dt)
 int main(void)
 {
     lang = zxv_lang_get() == ZXV_LANG_ES ? 0 : 1;
+    int err = zxv_texts_open(&texts, lang ? "textos-en" : "textos-es", TXT_SIGNATURE, texts_mem, sizeof texts_mem);
+    if (err < 0)                        /* otro .zxv con el mismo nombre en la tarjeta, o sin sus bancos */
+        zxv_report_error(-err, lang ? "The texts cannot be read" : "No se pueden leer los textos");
     int mode = 0;
     zxv_input_init(&input, &keys);
     zxv_input_update(&input);           /* lo que esté pulsado al empezar no cuenta */

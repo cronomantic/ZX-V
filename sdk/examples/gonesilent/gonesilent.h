@@ -21,6 +21,7 @@
 #ifndef GONESILENT_H
 #define GONESILENT_H
 
+#include "gonesilent_txt.h"                /* TXT_...: lo hace tools/textpack.py */
 #include "zxv_gfx.h"
 
 #define TURN        1024
@@ -38,7 +39,7 @@ static inline int32_t isin(int a)
 static inline int32_t icos(int a) { return isin(a + TURN / 4); }
 
 extern int lang;                        /* 0 español, 1 inglés */
-#define T(es, en) (lang ? (en) : (es))
+#define NO_TEXT     (-1)                /* donde va un TXT_...: ninguno */
 
 /* --- video.c ------------------------------------------------------------------ */
 
@@ -203,7 +204,7 @@ void sound_done(void);
 typedef struct { int32_t x, z; int yaw; int32_t feet; } entry_t;   /* feet: la altura del suelo */
 
 typedef struct {
-    const char *name_es, *name_en;
+    int name;                           /* TXT_ZONE_... */
     const piece_t *pieces;
     int count;
     const uint8_t (*pal)[3];
@@ -240,21 +241,9 @@ enum {
 #define F_PUMPS     (F_PUMP1 | F_PUMP2 | F_PUMP3)
 #define F_STRONG_STORM  F_PART4         /* al conseguirla llega la tormenta fuerte */
 
-/* De cada marca: su nombre en la lista de objetos (0 si no va), el aviso al
- * conseguirla y el de cuando hace falta. */
-typedef struct {
-    const char *name_es, *name_en, *got_es, *got_en, *need_es, *need_en;
-} flag_info_t;
+/* De cada marca: su nombre en la lista de objetos, el aviso al conseguirla
+ * y el de cuando hace falta (TXT_... o NO_TEXT). */
+typedef struct { int16_t name, got, need; } flag_info_t;
 extern const flag_info_t flag_info[FLAGS];
-
-/* Los registros: líneas separadas por '\n', de 40 letras como mucho. */
-typedef struct { const char *es, *en; } log_text_t;
-extern const log_text_t logs[];
-
-/* La introducción, al empezar, y las partes del final: el despegue, la
- * planta parada o en marcha y con las pruebas o sin ellas. */
-extern const log_text_t intro_text;
-enum { END_LIFT, END_PLANT_OFF, END_PLANT_ON, END_TRUTH, END_NO_TRUTH, END_PARTS };
-extern const log_text_t ending[END_PARTS];
 
 #endif /* GONESILENT_H */

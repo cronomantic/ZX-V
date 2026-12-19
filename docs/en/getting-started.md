@@ -78,7 +78,9 @@ Open the emulator. After a moment you see this:
 That is all: a light grey screen, a copyright line, and a black bar at the
 bottom. The bar is the BASIC **editor**: *ZX-V BASIC* on the left, and on the
 right how much memory is free for your program (about 94,000 bytes). The
-coloured stripes are a tribute to the Spectrum 128.
+coloured stripes are a tribute to the Spectrum 128. If you would rather
+have the machine start in a menu, like the 128's, see [The start-up
+menu](basic/editor.md#the-start-up-menu).
 
 The first time you open `zxv`, it also creates a folder called **ZX-V** in your
 *Documents* folder and copies the example programs into it. That folder is the
@@ -163,7 +165,8 @@ CAT "ROM:"
 | `route128.zxv` | *Route 128*, a race against the clock along a road with bends and blind crests |
 | `muncher.bas` | *Muncher*, eat the dots in the maze without being caught by its four chasers, in BASIC |
 | `cascade.bas` | *Cascade*, line up three gems of a colour before the well fills up, in BASIC (with `cascade.gfx`, `cascade.pt3` and `cascade.afb`) |
-| `alicia.bas` | *Alicia a través del espejo*, a text adventure by José Luis Cebrián, in Spanish, in BASIC (with `alicia.gfx` and the pictures `alicia01.gfx` to `alicia19.gfx`) |
+| `alice.bas` | *Alice Through the Looking-Glass*, a text adventure by José Luis Cebrián, in BASIC (with `alicia.gfx` and the pictures `alicia01.gfx` to `alicia19.gfx`) |
+| `alicia.bas` | The same adventure in Spanish, *Alicia a través del espejo* (with the same `.gfx` files) |
 | `cuatro-en-raya.bas` | *Cuatro en raya*, four in a row by Tranqui69, for two or against the machine, in Spanish, in BASIC |
 | `duelo-de-tuercas.bas` | *Duelo de Tuercas*, two robots throwing nuts over the city by Tranqui69, in Spanish, in BASIC |
 | `mine.zxv` | *The Mine*, dig and gather diamonds among falling boulders |

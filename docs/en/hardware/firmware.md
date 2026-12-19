@@ -46,8 +46,11 @@ card), and on the CPU Pico the `ROM:` drive.
   look identical.
   Remember: the **ULA Pico goes on the left** and the **CPU Pico on the right**,
   seen from the front.
-- **Once on the board.** The micro-USB connector and the BOOTSEL button are
-  still reachable. Plug the Pico into the computer **with the board switched
+- **Once on the board.** On [revision 2](board.md), soldered flush, the
+  micro-USB sits against the board and the cable does not fit: put the
+  firmware on before and, after that, update from the card or through J5. On
+  [revision 1](board-rev1.md), or with the Picos in sockets, the micro-USB
+  connector and the BOOTSEL button are still reachable. Plug the Pico into the computer **with the board switched
   on**: the board's diodes keep the two supplies apart. With the board off, a
   single Pico on USB would feed the other one through the link pins, and the
   RESET they share could hold it in reset.
@@ -380,7 +383,8 @@ what you send can be read.
 
 ### No picture
 
-Look at the **link LED** (`ENLACE` on the board, red; `LINK` on 1.1, blue)
+Look at the **link LED** (`LINK` on revisions 2 and 1.1, blue; `ENLACE` on
+revision 1, red)
 when you switch on.
 
 - **It never blinks.** The ULA Pico is not running its firmware: check that it
@@ -401,7 +405,7 @@ when you switch on.
 The number of blinks at start-up is the video mode plus one (once for mode 0,
 twice for mode 1).
 
-**The safe mode.** Hold **MODE** down (`MODO` on the board) while switching on:
+**The safe mode.** Hold **MODE** down (`MODO` on revision 1) while switching on:
 the ULA starts in DVI, which every screen should accept. This lasts only until
 the next restart. To keep a mode, press MODE briefly with the machine running:
 each short press switches between HDMI and DVI, saves it and restarts the ULA.

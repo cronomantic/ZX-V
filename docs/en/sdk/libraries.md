@@ -24,8 +24,8 @@ The SDK examples use them, so they work as samples: the keyboard and the
 gamepad with `zxv_input` and the high score with `zxv_save.h` in Estela, The
 Mine, The Keep, Route 128, Umbra and Street Justice (each one, in the SDK
 `Makefile`, with its own); Gone Silent, the keyboard and gamepad also with
-`zxv_input` (its sixteen actions) and the saved game with
-`zxv_save.h`; the square roots and angles of `zxv_math` in
+`zxv_input` (its sixteen actions), the saved game with `zxv_save.h` and its
+texts with `zxv_texts.h`; the square roots and angles of `zxv_math` in
 Estela, Street Justice and Gone Silent; and the floor cones of `graphics`,
 with `zxv_m7cam_project`.
 
@@ -39,11 +39,12 @@ with `zxv_m7cam_project`.
 | [Saving](#saving-data-zxv_saveh) | `zxv_save.h` | `lib/save.c` | High scores, options and saved games, not lost if the power goes |
 | [Decompressing](#decompressing-zxv_inflateh) | `zxv_inflate.h` | `lib/inflate.c` | gzip-compressed data inside the program |
 | [Fonts](#fonts-zxv_fonth) | `zxv_font.h` | `lib/font.c` (and `lib/font_rom.c`, for `zxv_font_rom`) | Text of any size and colour, proportional |
+| [Texts](#compressed-texts-by-language-zxv_textsh) | `zxv_texts.h` | `lib/texts.c` (and `lib/texts_bank.c` and `lib/texts_font.c`, depending on what you use) | The texts of an adventure: compressed, by language, with holes and colours, and wrapped into lines |
 | [3D](#simple-3d-zxv_3dh) | `zxv_3d.h` | `lib/3d.c`, `lib/math.c` | Flat-faced models with lighting and pattern shading |
 
 As they are not in the ROM (the library goes inside your program), their
 "Since" is the SDK version each one arrived in, at its start: all of
-them, 0.11.0. All of them work with a ROM of specification 0.1, except
+them, 0.11.0, except the one for texts, 1.1.0. All of them work with a ROM of specification 0.1, except
 the in-between shades of the 3D one, which use
 [`zxv_gfx_pattern`](reference.md#shapes) (specification 0.2: with an
 older ROM, those faces come out in the light colour, with no pattern),
@@ -52,17 +53,18 @@ and fire 4, L and R and gamepads 2 and 3 of the input one, which need 0.3
 
 In [ZX Basic](../zxbasic.md) they are too: `zxvinput.bas`,
 `zxvsave.bas`, `zxvfade.bas`, `zxvfont.bas`, `zxvinflate.bas`, `zxvmath.bas`,
-`zxvmapmove.bas`, `zxvm7.bas` and `zxv3d.bas`, with the same C.
+`zxvmapmove.bas`, `zxvm7.bas`, `zxvtexts.bas` and `zxv3d.bas`, with the same C.
 
-And three tools for the PC, in `sdk/tools`:
+And four tools for the PC, in `sdk/tools`:
 [`fontconv.py`](#fonts-from-elsewhere-fontconvpy) (fonts from other
-formats), [`obj2c.py`](#models-from-blender-obj2cpy) (3D models) and, for
+formats), [`obj2c.py`](#models-from-blender-obj2cpy) (3D models),
+[`textpack.py`](#writing-the-texts-textpackpy) (the texts) and, for
 font sheets and textures, the usual `png2gfx.py`.
 
 **How to read the entries.** Hardly any of these functions return error
 codes: with a value out of range, most of them clip it or do nothing, and
 each entry says which. The ones that do return them (`zxv_save_write`,
-`zxv_save_read` and the decompressing ones) give them as negative numbers, like
+`zxv_save_read`, the decompressing ones and those of texts) give them as negative numbers, like
 the ROM's file functions. A `NULL` pointer where the entry does not say it
 is accepted hangs the program like any other invalid pointer.
 
@@ -2969,6 +2971,649 @@ int load_font(void)
     return zxv_font_bits(&f, mifuente_bits, mifuente_codes, (int)mifuente_n, (int)mifuente_h, 0);
 }
 ```
+
+## Compressed texts, by language: `zxv_texts.h`
+
+For games with **a lot of text**: text or graphic adventures, role-playing
+games... The texts are written on the PC, one file per language, and
+[`textpack.py`](#writing-the-texts-textpackpy) compresses them to a little
+less than half. On the machine there is only the language in use, and each
+text is taken out by its name, without touching the others.
+
+```make
+SOURCES := game.c $(SDK)/lib/texts.c $(SDK)/lib/texts_bank.c $(SDK)/zxvbank.c \
+           $(SDK)/lib/texts_font.c $(SDK)/lib/font.c $(SDK)/lib/font_rom.c
+
+texts.h texts-en.bin texts-es.bin &: texts.en.txt texts.es.txt
+	python3 $(SDK)/tools/textpack.py -o texts texts.en.txt texts.es.txt
+
+game.zxv: game.elf texts-en.bin texts-es.bin
+	python3 $(SDK)/tools/elf2zxv.py game.elf game.zxv \
+	    --bank texts-en=texts-en.bin --bank texts-es=texts-es.bin
+```
+
+- `lib/texts.c` is everything but the following.
+- `lib/texts_bank.c` (with `zxvbank.c`) is needed for
+  [`zxv_texts_open`](#zxv_texts_open) and
+  [`zxv_texts_open_file`](#zxv_texts_open_file), which take the texts from a
+  [data bank](README.md#banks-more-data-than-fits-at-once) of the `.zxv`.
+- `lib/texts_font.c` (with `lib/font.c`), to wrap them and draw them with a
+  font of [`zxv_font.h`](#fonts-zxv_fonth).
+
+```c
+#include "texts.h"                      /* TXT_...: textpack.py makes it */
+#include "zxv_api.h"
+#include "zxv_texts.h"
+
+static uint8_t mem[TXT_SIZE];           /* the language in use */
+static zxv_texts texts;
+static zxv_font font;
+
+/* The description of the kitchen, in a box 240 pixels wide. */
+void show_kitchen(void)
+{
+    static const int8_t colors[TXT_STYLES] = { [0] = 7, [TXT_STYLE_THING] = 14 };
+    const zxv_texts_look look = { &font, colors, 1, 2 };
+    zxv_texts_line lines[16];
+    char s[TXT_LONGEST];
+
+    zxv_texts_get(&texts, TXT_KITCHEN, s, sizeof s);
+    int n = zxv_texts_wrap_font(s, 240, &look, 0, lines, 16);
+    zxv_texts_draw(&look, 8, 8, lines, n < 16 ? n : 16);
+}
+
+int main(void)
+{
+    const char *bank = zxv_lang_get() == ZXV_LANG_ES ? "texts-es" : "texts-en";
+    if (zxv_texts_open(&texts, bank, TXT_SIGNATURE, mem, sizeof mem) < 0)
+        zxv_report_error(1, "The texts cannot be read");
+    zxv_font_rom(&font, 0);
+    show_kitchen();
+    while (zxv_key_get() < 0)
+        zxv_wait_vblank();
+    return 0;
+}
+```
+
+**In memory or in the file.** With [`zxv_texts_open`](#zxv_texts_open), the
+whole language is in memory, compressed. With
+[`zxv_texts_open_file`](#zxv_texts_open_file) only its tables are, and each
+text is read from the program's file when you ask for it: it takes almost no
+memory, but it can fail (the card can be taken out). Everything else is the
+same with both.
+
+Measured with 63 KB of text in Spanish, those of the Codex of a game:
+
+| | Bytes |
+|---|---|
+| Uncompressed | 63,081 |
+| In memory, compressed (`TXT_SIZE`) | 26,971 |
+| In the file: only the tables (`TXT_HEAD`) | 6,284 |
+
+With few texts, or very short ones, you gain less: the 5.6 KB of Gone Silent
+go down to 60%. The code takes about 2 KB, and the banks, another 2 if the
+game did not use them already. In the emulator, taking out a paragraph of 289
+bytes is about 18,000 instructions (0.1 ms); wrapping it, 0.7 ms; and
+**drawing it, 7 ms** (40% of a frame): draw a long text once, not on every
+frame.
+
+**Another font.** [`zxv_texts_wrap`](#zxv_texts_wrap) wraps the text with the
+width of the letters you tell it, so it also works for a font the game draws
+by itself.
+
+**Since:** SDK 1.1.0.
+
+### Writing the texts: `textpack.py`
+
+```sh
+python3 sdk/tools/textpack.py -o OUTPUT TEXTS.en.txt TEXTS.es.txt [options]
+```
+
+It compresses the texts and writes `OUTPUT.h`, with their names, and one file
+per language: `OUTPUT-en.bin`, `OUTPUT-es.bin`... The language is the two
+letters before `.txt`. **The first file rules:** the others must have the same
+texts, each with the same holes and styles, in any order. If a language lacks
+something, it says what and on which line, and writes nothing.
+
+The files are in UTF-8:
+
+```
+# A comment: a line that starts with #
+[KITCHEN]
+It smells of burnt bread. On the table
+there is a {thing:silver key}.
+
+A door leads north.
+
+[HIT]
+{0} loses {1} points.
+```
+
+| In the file | What it is |
+|---|---|
+| `[NAME]` | Starts a text: unaccented letters, digits and `_`. In C it is `TXT_NAME`. They are numbered from 0 in the order of the first file, so consecutive ones (`LOG_0`, `LOG_1`...) can be asked for with `TXT_LOG_0 + n` |
+| a line break | Inside a paragraph, a space: the game wraps the lines |
+| an empty line | Separates paragraphs (`\n\n` in the text) |
+| `\n` | A line break right there |
+| `{0}` to `{7}` | A hole, filled when the text is taken out ([`zxv_texts_format`](#zxv_texts_format)). It can be repeated, and each language puts them in whatever order it wants |
+| `{thing:...}` | A style with a name (up to 15), the same in every language: `TXT_STYLE_THING`. The game gives it its colour. A style cannot go inside another, but a hole can: `{person:{0}}` |
+| `\{` `\}` `\[` `\#` `\\` | Those characters, without their meaning |
+
+| Option | What it does |
+|---|---|
+| `-o OUTPUT` | The start of the names of what it writes (with its folder, if needed) |
+| `--prefix P` | The names start with `P` instead of `TXT_`: for two sets of texts in one program |
+| `--bas` | Also writes `OUTPUT.bas`, with the names for [ZX Basic](#in-zx-basic-zxvtextsbas) |
+| `--chars` | Says which characters each language uses: the ones a font of your own must have (those it lacks come out as `?`) |
+
+**What `OUTPUT.h` has:**
+
+| Name | What it is |
+|---|---|
+| `TXT_NAME`... `TXT_COUNT` | The number of each text, and how many there are |
+| `TXT_STYLE_NAME` | The number of each style, from 1 |
+| `TXT_STYLES` | How many styles there are, plus 1: the size of the table of colours of [`zxv_texts_look`](#zxv_texts_look) |
+| `TXT_SIGNATURE` | The fingerprint of the names: the functions that open the texts check it, in case the `.bin` files are from another time |
+| `TXT_SIZE` | What the largest language takes, whole: the memory for [`zxv_texts_open`](#zxv_texts_open) |
+| `TXT_HEAD` | What the largest tables take: the memory for [`zxv_texts_open_file`](#zxv_texts_open_file) |
+| `TXT_LONGEST` | The length of the longest text of all, with its 0 and without what goes in the holes: for the `char` of [`zxv_texts_get`](#zxv_texts_get) |
+
+The `.bin` files are already compressed: `elf2zxv.py --pack` leaves them as
+they are.
+
+### `zxv_texts`
+
+```c
+typedef struct zxv_texts zxv_texts;
+```
+
+The texts of a language, open. [`zxv_texts_open`](#zxv_texts_open),
+[`zxv_texts_open_file`](#zxv_texts_open_file) and
+[`zxv_texts_use`](#zxv_texts_use) fill it in; its fields are the library's
+business, except one you can read: `count`, how many texts there are (0 if
+they could not be opened). It takes 44 bytes. Several can be open at once,
+each with its own memory. They do not have to be closed.
+
+**Example:** see [`zxv_texts_open`](#zxv_texts_open).
+
+### `ZXV_TEXTS_E_DATA`, `ZXV_TEXTS_E_OTHER`, `ZXV_TEXTS_E_ID`, `ZXV_TEXTS_E_SPACE`
+
+| Constant | Value | What happened |
+|---|---|---|
+| `ZXV_TEXTS_E_DATA` | −68 | It is not a file of `textpack.py`, or it is damaged |
+| `ZXV_TEXTS_E_OTHER` | −69 | The signature is not the one asked for: the texts are from another version of the game, which must be compiled again |
+| `ZXV_TEXTS_E_ID` | −70 | There is no text with that number, or the texts are not open |
+| `ZXV_TEXTS_E_SPACE` | −71 | It does not fit: the text is cut at a whole letter |
+
+The functions that read the file also return the
+[`ZXV_E_...`](reference.md#error-codes) of the ROM.
+
+### `ZXV_TEXTS_HOLES`, `ZXV_TEXTS_STYLES`, `ZXV_TEXTS_STYLE`
+
+| Constant | Value | What it is |
+|---|---|---|
+| `ZXV_TEXTS_HOLES` | 8 | The holes a text can have, `{0}` to `{7}` |
+| `ZXV_TEXTS_STYLES` | 15 | The styles there can be |
+| `ZXV_TEXTS_STYLE` | 0x0F | The marks of the styles in a text taken out: the byte `ZXV_TEXTS_STYLE + TXT_STYLE_...` where one starts, and `ZXV_TEXTS_STYLE` where it ends |
+
+The marks only matter if you draw the text your own way:
+[`zxv_texts_draw`](#zxv_texts_draw) already understands them and
+[`zxv_texts_plain`](#zxv_texts_plain) takes them out.
+
+### `zxv_texts_open`
+
+```c
+int zxv_texts_open(zxv_texts *t, const char *bank, uint32_t signature, void *mem, uint32_t max);
+```
+
+Opens the texts of a bank of the `.zxv`, whole in memory. In
+`lib/texts_bank.c`.
+
+**Parameters**
+
+| Parameter | Values | What it is |
+|---|---|---|
+| `t` | pointer to a `zxv_texts` | Where they are opened |
+| `bank` | up to 15 letters | The name of the bank (the one of `--bank`) |
+| `signature` | `TXT_SIGNATURE`, or 0 | The fingerprint they must have; 0, it is not checked |
+| `mem` | pointer | Where they are loaded; it must exist while they are used |
+| `max` | bytes | What fits in `mem`: `TXT_SIZE` is enough for every language |
+
+**Returns:** what they take, or an error (negative). With an error, `t` is
+left without texts (`count` at 0): asking it for one gives `ZXV_TEXTS_E_ID`.
+
+**Errors:** those of [`zxv_bank_load`](reference.md#zxv_bank_load)
+(`ZXV_E_NOENT`, there is no such bank; `ZXV_E_RANGE`, it does not fit in
+`max`; `ZXV_E_NOCARD`...), `ZXV_TEXTS_E_DATA` and `ZXV_TEXTS_E_OTHER`.
+
+**Example**
+
+```c
+#include "texts.h"
+#include "zxv_texts.h"
+
+static uint8_t mem[TXT_SIZE];
+zxv_texts texts;
+
+/* Changing the language is opening the other one in the same place. */
+int set_language(int spanish)
+{
+    return zxv_texts_open(&texts, spanish ? "texts-es" : "texts-en", TXT_SIGNATURE, mem, sizeof mem);
+}
+```
+
+**See also:** [`zxv_texts_open_file`](#zxv_texts_open_file),
+[`zxv_texts_use`](#zxv_texts_use).
+
+### `zxv_texts_open_file`
+
+```c
+int zxv_texts_open_file(zxv_texts *t, const char *bank, uint32_t signature, void *mem, uint32_t max);
+```
+
+Like [`zxv_texts_open`](#zxv_texts_open), but only the tables go in `mem`, and
+each text is read from the program's file when you ask for it. The bank cannot
+be compressed (`elf2zxv.py --pack` does not compress those of `textpack.py`).
+In `lib/texts_bank.c`.
+
+**Parameters:** the same; in `max`, `TXT_HEAD` is enough for every language.
+
+**Returns:** what the tables take, or an error.
+
+**Errors:** the same. Besides, [`zxv_texts_get`](#zxv_texts_get) and
+[`zxv_texts_format`](#zxv_texts_format) can then give those of reading a
+file, if the card has been taken out or the server of `EXT:` has gone. Do not
+ask for texts from a frame hook.
+
+**Example**
+
+```c
+#include "texts.h"
+#include "zxv_texts.h"
+
+static uint8_t tables[TXT_HEAD];
+zxv_texts book;
+
+const char *page(int n, char *s, uint32_t max)
+{
+    if (!book.count)
+        zxv_texts_open_file(&book, "texts-en", TXT_SIGNATURE, tables, sizeof tables);
+    return zxv_texts_get(&book, TXT_LOG_0 + n, s, max) < 0 ? "(The page cannot be read)" : s;
+}
+```
+
+**See also:** [`zxv_texts_open`](#zxv_texts_open).
+
+### `zxv_texts_use`
+
+```c
+int zxv_texts_use(zxv_texts *t, const void *data, uint32_t len, uint32_t signature);
+```
+
+Opens texts that are already in memory: inside the program (a `.bin` put in
+with `.incbin`) or loaded by you. It does not copy them.
+
+**Parameters**
+
+| Parameter | Values | What it is |
+|---|---|---|
+| `t` | pointer to a `zxv_texts` | Where they are opened |
+| `data` | pointer | The contents of the `.bin`; it does not have to be aligned |
+| `len` | bytes | How long it is |
+| `signature` | `TXT_SIGNATURE`, or 0 | The fingerprint they must have; 0, it is not checked |
+
+**Returns:** what they take, or `ZXV_TEXTS_E_DATA` or `ZXV_TEXTS_E_OTHER`.
+
+**Example**
+
+```c
+#include "texts.h"
+#include "zxv_texts.h"
+
+__asm__(".section .rodata\nen_bin: .incbin \"texts-en.bin\"\nen_end:\n.text");
+extern const uint8_t en_bin[], en_end[];
+
+int open_inside(zxv_texts *t)
+{
+    return zxv_texts_use(t, en_bin, (uint32_t)(en_end - en_bin), TXT_SIGNATURE);
+}
+```
+
+**See also:** [`zxv_texts_open`](#zxv_texts_open).
+
+### `zxv_texts_get`
+
+```c
+int zxv_texts_get(const zxv_texts *t, int id, char *out, uint32_t max);
+```
+
+Takes out a text, in UTF-8 and with its 0 at the end. The holes are left
+empty.
+
+**Parameters**
+
+| Parameter | Values | What it is |
+|---|---|---|
+| `t` | pointer to a `zxv_texts` | The texts |
+| `id` | 0 to `count` − 1 | Which one: `TXT_...` |
+| `out` | pointer | Where it is written |
+| `max` | bytes | What fits in `out`, counting the 0: `TXT_LONGEST` is enough for all of them |
+
+**Returns:** the bytes of the text, without the 0, or an error.
+
+**Errors:** `ZXV_TEXTS_E_ID`; `ZXV_TEXTS_E_SPACE`, and `out` has what fits,
+cut at a whole letter; `ZXV_TEXTS_E_DATA`; and, with
+[`zxv_texts_open_file`](#zxv_texts_open_file), those of reading the file. With
+all but `ZXV_TEXTS_E_SPACE`, `out` is left empty.
+
+**Example:** see [`zxv_texts_open_file`](#zxv_texts_open_file).
+
+**See also:** [`zxv_texts_format`](#zxv_texts_format).
+
+### `zxv_texts_format`
+
+```c
+int zxv_texts_format(const zxv_texts *t, int id, char *out, uint32_t max, const char *const *args, int n);
+```
+
+Like [`zxv_texts_get`](#zxv_texts_get), with the holes filled.
+
+**Parameters:** those of [`zxv_texts_get`](#zxv_texts_get) and:
+
+| Parameter | Values | What it is |
+|---|---|---|
+| `args` | table of texts, or `NULL` | What goes in `{0}`, `{1}`... One that is `NULL` is left empty |
+| `n` | 0 to 8 | How many there are in `args`; further holes are left empty |
+
+**Returns:** the same. `TXT_LONGEST` does not count what goes in the holes:
+add it to `max`.
+
+**Errors:** the same.
+
+**Example**
+
+```c
+#include "texts.h"
+#include "zxv_texts.h"
+
+void hit(const zxv_texts *t, const char *who, int points, char *out, uint32_t max)
+{
+    char num[12];
+    const char *args[] = { who, zxv_texts_num(num, points) };
+    zxv_texts_format(t, TXT_HIT, out, max, args, 2);        /* "Ana loses 12 points." */
+}
+```
+
+**See also:** [`zxv_texts_num`](#zxv_texts_num).
+
+### `zxv_texts_num`
+
+```c
+const char *zxv_texts_num(char *buf, int32_t v);
+```
+
+A number in decimal, for a hole.
+
+**Parameters**
+
+| Parameter | Values | What it is |
+|---|---|---|
+| `buf` | pointer to 12 bytes | Where it is written |
+| `v` | any | The number |
+
+**Returns:** `buf`.
+
+**Errors:** none.
+
+**Example:** see [`zxv_texts_format`](#zxv_texts_format).
+
+### `zxv_texts_plain`
+
+```c
+char *zxv_texts_plain(char *s);
+```
+
+Takes the marks of the styles out of a text, in the same place: to write it
+with [`zxv_print_str`](reference.md#zxv_print_char-zxv_print_str) or with
+[`zxv_font_draw`](#zxv_font_draw), which do not understand them.
+
+**Parameters:** `s`, the text, ending in 0.
+
+**Returns:** `s`.
+
+**Errors:** none.
+
+**Example**
+
+```c
+#include "texts.h"
+#include "zxv_api.h"
+#include "zxv_texts.h"
+
+void print_kitchen(const zxv_texts *t)
+{
+    char s[TXT_LONGEST];
+    zxv_texts_get(t, TXT_KITCHEN, s, sizeof s);
+    zxv_print_str(zxv_texts_plain(s));
+}
+```
+
+**See also:** [`zxv_texts_wrap`](#zxv_texts_wrap).
+
+### `zxv_texts_line`
+
+```c
+typedef struct {
+    const char *s;
+    uint16_t len;
+    int16_t w;
+    uint8_t style;
+} zxv_texts_line;
+```
+
+A line of a wrapped text.
+
+| Field | What it is |
+|---|---|
+| `s` | Where it starts, inside the text that was wrapped: it does not end in 0 |
+| `len` | Its bytes, without the space at the end |
+| `w` | Its width: in pixels with [`zxv_texts_wrap_font`](#zxv_texts_wrap_font) and, with [`zxv_texts_wrap`](#zxv_texts_wrap), in whatever its function gives. To centre it |
+| `style` | The style it starts with: 0, none |
+
+**Example:** see [`zxv_texts_wrap`](#zxv_texts_wrap).
+
+### `zxv_texts_advance`
+
+```c
+typedef int (*zxv_texts_advance)(void *ctx, uint32_t c);
+```
+
+The function that says how much letter `c` (its Unicode code) advances with
+the font of the game. `ctx` is what was given to
+[`zxv_texts_wrap`](#zxv_texts_wrap).
+
+**Example:** see [`zxv_texts_wrap`](#zxv_texts_wrap).
+
+### `zxv_texts_wrap`
+
+```c
+int zxv_texts_wrap(const char *s, int width, zxv_texts_advance advance, void *ctx,
+                   int first, zxv_texts_line *lines, int max);
+```
+
+Wraps a text into lines, without breaking words (one that does not fit in a
+whole line, it does). It understands `\n` and the marks of the styles, which
+have no width.
+
+**Parameters**
+
+| Parameter | Values | What it is |
+|---|---|---|
+| `s` | text in UTF-8 | The text. The lines point inside it: it must go on existing, unchanged |
+| `width` | 1 or more | What fits in a line, in the same units as `advance` |
+| `advance` | function, or `NULL` | How much each letter advances; `NULL`: 8 for all, the letters of the ROM |
+| `ctx` | pointer | What `advance` is given |
+| `first` | 0 or more | The first line wanted in `lines`: to turn pages |
+| `lines` | table, or `NULL` | Where the lines are left |
+| `max` | 0 or more | How many fit in `lines` |
+
+**Returns:** how many lines the whole text has, even if there are fewer in
+`lines`.
+
+**Errors:** none; with `s` at `NULL`, 0 lines.
+
+**Example**
+
+```c
+#include "zxv_texts.h"
+
+void my_text(int x, int y, const char *s, int bytes);       /* the game's letters, 6 pixels wide */
+
+static int six(void *ctx, uint32_t c)
+{
+    (void)ctx;
+    (void)c;
+    return 6;
+}
+
+/* Page n (of 10 lines) of a long text; returns how many there are. */
+int draw_page(const char *s, int n)
+{
+    zxv_texts_line l[10];
+    int all = zxv_texts_wrap(s, 240, six, 0, n * 10, l, 10);
+    for (int i = 0; i < 10 && n * 10 + i < all; i++)
+        my_text(8 + (240 - l[i].w) / 2, 8 + i * 9, l[i].s, l[i].len);     /* centred */
+    return (all + 9) / 10;
+}
+```
+
+**See also:** [`zxv_texts_wrap_font`](#zxv_texts_wrap_font).
+
+### `zxv_texts_look`
+
+```c
+typedef struct {
+    const zxv_font *font;
+    const int8_t *colors;
+    uint8_t scale;
+    uint8_t leading;
+} zxv_texts_look;
+```
+
+How a text is drawn with a font of [`zxv_font.h`](#fonts-zxv_fonth).
+
+| Field | What it is |
+|---|---|
+| `font` | The font: the ROM's or one of your own, of any size |
+| `colors` | `TXT_STYLES` colours: `[0]`, the normal one, and the one of each style in `[TXT_STYLE_...]`. From 0 to 15, or `ZXV_FONT_OWN`, those of the sheet. `NULL`: everything in 15 |
+| `scale` | How many times larger, from 1 to 8 |
+| `leading` | The extra pixels between lines |
+
+**Example:** see [`zxv_texts_draw`](#zxv_texts_draw).
+
+### `zxv_texts_wrap_font`
+
+```c
+int zxv_texts_wrap_font(const char *s, int width, const zxv_texts_look *look,
+                        int first, zxv_texts_line *lines, int max);
+```
+
+[`zxv_texts_wrap`](#zxv_texts_wrap) with `width` in pixels and the widths of
+the font of `look`, with its scale. In `lib/texts_font.c`.
+
+**Parameters:** those of [`zxv_texts_wrap`](#zxv_texts_wrap), with `look`
+instead of `advance` and `ctx`.
+
+**Returns:** how many lines the whole text has.
+
+**Errors:** none.
+
+**Example:** see [`zxv_texts_draw`](#zxv_texts_draw).
+
+### `zxv_texts_draw`
+
+```c
+int zxv_texts_draw(const zxv_texts_look *look, int x, int y, const zxv_texts_line *lines, int n);
+```
+
+Draws `n` lines one after another, each word in the colour of its style. It
+uses [`zxv_font_draw`](#zxv_font_draw): it respects the clipping and the
+pattern. In `lib/texts_font.c`.
+
+**Parameters**
+
+| Parameter | Values | What it is |
+|---|---|---|
+| `look` | pointer to a `zxv_texts_look` | The font and the colours |
+| `x`, `y` | pixels | The top left corner of the first one |
+| `lines` | table | The lines |
+| `n` | 0 or more | How many |
+
+**Returns:** the `y` of the next line, to go on below.
+
+**Errors:** none.
+
+**Example**
+
+```c
+#include "texts.h"
+#include "zxv_texts.h"
+
+/* A text in a box of 240 x 80, by pages: page n. Returns how many there are. */
+int text_box(const zxv_font *font, const char *s, int n)
+{
+    static const int8_t colors[TXT_STYLES] = { [0] = 15, [TXT_STYLE_THING] = 14 };
+    const zxv_texts_look look = { font, colors, 1, 2 };
+    zxv_texts_line l[16];
+    int rows = zxv_texts_rows(&look, 80);
+    int all = zxv_texts_wrap_font(s, 240, &look, n * rows, l, rows), left = all - n * rows;
+    zxv_gfx_rect(4, 4, 248, 88, 1);
+    zxv_texts_draw(&look, 8, 8, l, left < rows ? left : rows);
+    return (all + rows - 1) / rows;
+}
+```
+
+**See also:** [`zxv_texts_rows`](#zxv_texts_rows).
+
+### `zxv_texts_rows`
+
+```c
+int zxv_texts_rows(const zxv_texts_look *look, int height);
+```
+
+How many lines fit in a height, with their spacing: those of a page. In
+`lib/texts_font.c`.
+
+**Parameters:** `look`, the font; `height`, the height in pixels.
+
+**Returns:** the lines that fit, or 1 if none does.
+
+**Errors:** none.
+
+**Example:** see [`zxv_texts_draw`](#zxv_texts_draw).
+
+### In ZX Basic: `zxvtexts.bas`
+
+With [ZX Basic](../zxbasic.md), `textpack.py --bas` also writes `OUTPUT.bas`,
+with the same names in lower case (`txt_kitchen`, `txt_signature`...), and the
+`zxvtexts.bas` library opens the `.bin` files, from the card or put inside the
+program with `--embed`:
+
+```basic
+#include <zxvtexts.bas>
+#include "texts.bas"
+
+DIM n, y AS INTEGER
+IF TEXTOPEN("texts-en.bin", txt_signature) <> 0 THEN STOP
+FONTROM 0
+TEXTCOLOUR txt_style_thing, 14
+LET n = TEXTWRAP(TEXTGET(txt_kitchen), 240, 0)
+LET y = TEXTDRAW(0, 8, 8, 0, n)
+```
+
+Since v1.19.0-zxv.11 of ZX Basic. The [documentation of ZX Basic for
+ZX-V](https://github.com/cronomantic/zxbasic/blob/zxv/docs/zxv.md#zxvtextsbas)
+has all its functions.
 
 ## Simple 3D: `zxv_3d.h`
 

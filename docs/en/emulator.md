@@ -59,14 +59,23 @@ time.
 |---|---|
 | Paused (Alt+P) | Pause or continue the machine |
 | Reset (Alt+R) | A full reset, like switching it off and on: the program in memory is lost |
-| Ctrl+Alt+Del (restarts the machine) | The emergency reset: stops whatever is running and restarts the machine, like Ctrl+Alt+Del on the board; the BASIC program in memory is lost |
+| Ctrl+Alt+Del (restarts the machine) (Ctrl+Alt+End) | The emergency reset: stops whatever is running and restarts the machine, like Ctrl+Alt+Del on the board; the BASIC program in memory is lost |
 | Paste text (Alt+V) | Type the text on the clipboard into the machine, as if you typed it |
 
 **View**: the window size (x1 is 640 × 480, up to x4), the border, the scaling, full screen
 (Alt+Enter, without menus) and the status bar. The border is what surrounds
 the 512 × 384 drawing area: **Full** shows what the real machine sends to
 the screen (640 × 480), **Small** (576 × 432) crops it, and **No border**
-leaves just the drawing area. It is remembered for next time. **Scaling**
+leaves just the drawing area. It is remembered for next time. The sizes at
+which the window does not fit on the screen are greyed out, marked «does not
+fit on this screen»: with the full border, x2 needs a screen of about
+1920 × 1080 (taller if the status bar is shown), and x3 and x4 a bigger one.
+If the saved size does not fit (on another screen, or with another border),
+the window takes the largest size that fits and the status bar says so.
+With two screens, the one the window is on counts: if you move it to one
+where it does not fit, it shrinks the same way; if you move it to a bigger
+one, it does not grow by itself, so choose the size in the menu. To see it
+bigger, use full screen. **Scaling**
 says how the picture fills the window when you make it bigger: **Keep the
 aspect ratio** (the usual: as big as fits without distortion), **Integer
 scale** (only x1, x2, x3..., with every pixel the same size) or **Fill the
@@ -114,10 +123,13 @@ key is what you get. BASIC and its editor use the PC keys directly:
 | Tab | **EDIT**: the editor's options menu |
 | Arrow keys, Home, End, Page Up, Page Down, Ctrl+Left/Right | Move around the listing |
 | Backspace, Delete | Delete to the left or under the cursor |
-| Ctrl+Alt+Del | Emergency reset: restarts the machine; the program in memory is lost |
+| Ctrl+Alt+Del, Ctrl+Alt+End | Emergency reset: restarts the machine; the program in memory is lost |
 
-Windows keeps Ctrl+Alt+Del for itself, and some Linux desktops do too: if
-that happens, use **Machine > Ctrl+Alt+Del (restarts the machine)**.
+Windows keeps Ctrl+Alt+Del for itself, and some Linux desktops do too: that
+is why the emulator also restarts with **Ctrl+Alt+End** (like Windows Remote
+Desktop), and there is **Machine > Ctrl+Alt+Del (restarts the machine)**.
+Ctrl+Alt+End only restarts in the emulator: on the board, which does not
+have that problem, it reaches the program like any other key.
 
 The editor is explained in [The editor](basic/editor.md).
 
@@ -156,6 +168,61 @@ picture, the machine's pointer goes to the same place, and the buttons and the
 wheel are the machine's. When it leaves the picture, it is your PC's pointer
 again. If a program draws its own pointer, **Options > Hide the PC pointer over
 the picture** removes the duplicate.
+
+**The mouse coordinates**: with the pointer over the drawing area, the status
+bar says which point you are pointing at, with the numbers to type in your
+program. It helps you decide where a text or a graphic goes while you try a
+game:
+
+```
+AT 10,5 · x,y 43,85 · PLOT 43,90
+```
+
+It is **a single point, given in three ways**: the first one in characters, and
+the other two in pixels:
+
+| What you see | Unit | Order | Counted from | For |
+|---|---|---|---|---|
+| `AT 10,5` | **Characters** of 8 × 8 pixels | Row, column | Top left | `PRINT AT`, `SCREEN$`, `ATTR` |
+| `x,y 43,85` | **Pixels** | x, y | Top left | `SPRITE`, `TILE`, `BOX`..., and C programs |
+| `PLOT 43,90` | **Pixels** | x, y | **Bottom** left | `PLOT`, `CIRCLE`, `POINT` |
+
+So, with those numbers:
+
+```
+10 PRINT AT 10,5; "A"
+20 BOX 2, 43,85, 20,10
+30 PLOT 43,90
+```
+
+writes the letter in the character you are pointing at (pixel 43,85 is in
+column 5, which goes from x 40 to 47, and in row 10, from y 80 to 87), puts the
+corner of a rectangle there and draws that same pixel.
+
+- **Mind the order:** `AT` gives the **row** first (vertical) and then the
+  column, as in `PRINT AT`; pixels give the **x** first (horizontal).
+- **Mind the `y`:** the one of `x,y` grows downwards, and the one of `PLOT`,
+  upwards, as on the Spectrum. You cannot use one for the other. `PLOT` does
+  not reach the bottom 16 lines of pixels: there, only the other two are shown.
+- **The pixels are those of ZX-V**, not those of your monitor: they do not
+  change with the size of the window. They depend on the mode on the screen:
+
+  | Mode | Characters (rows, columns) | Pixels (x, y) |
+  |---|---|---|
+  | 0 | 0 to 23, 0 to 31 | 0 to 255, 0 to 191 |
+  | 1 | 0 to 47, 0 to 63 | 0 to 511, 0 to 383 |
+
+  The BASIC editor is in mode 1: read the numbers with your program running,
+  not in the editor.
+- **With `SCROLL`, `RASTER SCROLL` or a page bigger than the screen**, they are
+  those of the point **of the page** seen there, which is where all those
+  commands draw, and they can be higher than the ones in the table. `MOUSE 0`
+  and `MOUSE 1`, on the other hand, are pixels counted from the corner of the
+  screen.
+- Over the border there are none. If a message of the bar does not fit next to
+  them, they go away while the message is shown.
+
+Since 1.1.0.
 
 **Gamepads** work as soon as you connect them, up to four; the first is player
 1, the second, player 2, and so on. The d-pad or the left stick are the directions, and the
@@ -351,6 +418,7 @@ mouse as in `zxv`, and you control the emulator with these keys:
 | Alt+D | Debug panel over the picture: CPU, VRAM, sound, line table, none |
 | Alt+B | The border: full (640 × 480), small, none (with the debug panel it is always shown whole) |
 | Ctrl+Alt+Del | Emergency reset: restarts the whole machine, as in `zxv` and the web version |
+| Ctrl+Alt+End | The same, for when the system keeps Ctrl+Alt+Del (as in `zxv`) |
 | Alt+Q | Quit |
 
 `zxv-sdl` has **no SD card** unless you give it one with `--sd FOLDER` or
@@ -373,13 +441,14 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--romdisk FILE` | The `ROM:` drive (by default, `romdisk.bin` next to the program) |
 | `--lang XX` | The machine's language, `en` or `es`, for this session only. In `zxv-sdl` and `zxv-cli` it is also the language of the emulator's messages |
 | `--no-click` | No click on the editor's keys (it can also be turned off in its EDIT menu) |
+| `--boot-menu` | Starts in the [start-up menu](basic/editor.md#the-start-up-menu) (it can also be turned on in its EDIT menu) |
 | `--scale N` | Window size, 1 to 4 (`zxv`, `zxv-sdl`) |
 | `--border SIZE` | The border: `full` (`completo`, 640 × 480), `small` (`pequeño`) or `none` (`ninguno`) (`zxv`, `zxv-sdl`) |
 | `--no-sound` | No sound (`zxv`, `zxv-sdl`) |
 | `--turbo` | Unlimited CPU speed |
 | `--cpu-hz N` | Emulated processor speed in Hz (default 144000000) |
 | `--clock DATE` | The clock: `host` (your PC's time, the default), `"2026-01-31 12:00:00"` (that time at start-up, then running), or `off` (no time until a program sets it) |
-| `--type TEXT` | Type TEXT at start-up. `\n` or `{ENTER}` is Enter; also `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` waits n frames, `{RESET}` presses Ctrl+Alt+Del, `{MOUSE dx,dy,buttons}` moves the mouse dx and dy pixels and leaves its buttons like that (those of [`MOUSE 2`](basic/reference.md#mouse): 1 left, 2 right, 4 middle; without them, released) and `{JOY bits}` holds gamepad 1 with those buttons (those of [`JOY`](basic/reference.md#joy)) until the next `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` pushes it right for one second; `{JOYn bits}` does the same with the gamepad of `JOY n` (0 to 3): `{JOY2 16}` |
+| `--type TEXT` | Type TEXT at start-up. `\n` or `{ENTER}` is Enter; also `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` waits n frames, `{RESET}` presses Ctrl+Alt+Del, `{MOUSE dx,dy,buttons,wheel}` moves the mouse dx and dy pixels, leaves its buttons like that (those of [`MOUSE 2`](basic/reference.md#mouse): 1 left, 2 right, 4 middle; without them, released) and turns the wheel that many steps (up is positive; without them, none) and `{JOY bits}` holds gamepad 1 with those buttons (those of [`JOY`](basic/reference.md#joy)) until the next `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` pushes it right for one second; `{JOYn bits}` does the same with the gamepad of `JOY n` (0 to 3): `{JOY2 16}` |
 | `--paste FILE` | Type the contents of a text file (a BASIC listing, for example) after `--type`, much faster than key by key |
 | `--load-snapshot F.zxvs` | Start from a snapshot |
 | `--save-snapshot F.zxvs` | Save a snapshot at the end (`zxv-cli`) |
@@ -389,7 +458,7 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--wav F.wav` | Record the sound to a WAV file |
 | `--video F.webm` | Record the screen with its border and the sound to a WebM video, from the start (in `zxv-cli`, until `--frames`). Since 1.0 |
 | `--strict` | Strict mode: warn about anything the real machine would not allow |
-| `--version` | Print the ZX-V version (`ZX-V 1.0.1`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
+| `--version` | Print the ZX-V version (`ZX-V 1.1.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
 
 The rest (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) are for programmers:
@@ -602,6 +671,11 @@ PC...** chooses it, and **EXT: drive: no server** lets it go:
   without asking.
 - Without a folder, `EXT:` has no server, like the board with nothing
   connected.
+
+**The mouse coordinates** are at the bottom, next to the frame number: `AT`, the
+row and the column in characters; `x,y`, the pixels from the top, and `PLOT`,
+the pixels from the bottom. They are the same as in `zxv`: see [Mouse and
+gamepads](#mouse-and-gamepads).
 
 **Snapshots**: Alt+I keeps a snapshot inside the page and Alt+U goes back to
 it; **File > Download the snapshot** saves it as a `.zxvs` file, which you can
