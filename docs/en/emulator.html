@@ -736,9 +736,11 @@ fast as your PC can (up to twenty times more work per frame), while the
 screen and the sound stay at their normal 60 frames per second. Programs that
 synchronise with the screen (most games) look the same; long BASIC
 calculations finish much sooner.</p>
-<p>The emulator counts the cycles of each instruction as the board's processor
-does (a division, for example, takes 19), and also what running the ROM
-from flash costs, so a native program runs almost as fast on both. Almost:
+<p>The emulator carries the same ROM as the machine, byte for byte, and counts
+the cycles of each instruction as the board's processor does (a division, for example, takes 19), also what running the ROM from
+flash costs and the memory waits (when a load or store meets the code
+fetch in the same RAM bank), so a native program runs almost as fast on
+both. Almost:
 on the real machine some ROM drawing calls take a little longer when the
 flash cache misses (up to 10 % more). See the <a href="sdk/index.html">SDK guide</a>
 for measuring.</p>
@@ -925,7 +927,7 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Print the ZX-V version (<code>ZX-V 1.1.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
+<td>Print the ZX-V version (<code>ZX-V 1.2.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
 </tr>
 </tbody>
 </table>

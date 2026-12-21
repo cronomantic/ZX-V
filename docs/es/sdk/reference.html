@@ -184,7 +184,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_version.h</code></td>
-<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.1.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
+<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.2.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
 </tr>
 <tr>
 <td><code>include/sys/dirent.h</code></td>
@@ -473,7 +473,7 @@ hay y cabeceras de <code>.zxv</code> de más de 72 bytes); la 0.4, la de la 0.13
 0.3, la de la 0.12.0; la 0.2, la de la 0.11.0; la 0.1, la de las
 anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.</p>
 <p><strong>La versión de ZX-V no es esto.</strong> <code>ZXV_RELEASE</code> (de <code>zxv_version.h</code>, por
-ejemplo <code>"1.1.0"</code>) es la versión de los programas de ZX-V (la ROM, el
+ejemplo <code>"1.2.0"</code>) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -515,7 +515,7 @@ if (zxv_api_version() &gt;= 2)         /* especificación 0.2 o posterior */
 </tr>
 <tr>
 <td><code>ZXV_RELEASE</code></td>
-<td><code>"1.1.0"</code></td>
+<td><code>"1.2.0"</code></td>
 <td>Versión de ZX-V con la que salió el SDK, en <code>zxv_version.h</code> (con <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code>, <code>_PATCH</code>)</td>
 </tr>
 </tbody>
@@ -1590,9 +1590,42 @@ y <code>zxv_ay_event</code>), y se leen en <code>ZXV_S_SMP_REGS</code> + 8 × ca
 <pre><code class="language-c">int zxv_smp_upload(uint32_t dst, const void *src, uint32_t len);
 </code></pre>
 <p>Copia bytes de la RAM a la memoria de sonido, y espera a que estén. La
-copia va por el enlace con la ULA, un trozo en cada imagen, así que una
-grande tarda varias imágenes. Sirve también para escribir la tabla de
-muestras directamente (desde <code>ZXV_SMP_TABLE</code>).</p>
+copia va por el enlace con la ULA, a trozos, uno en cada imagen: el trozo
+sale en el VBLANK siguiente y la subida acaba unos milisegundos después,
+cuando la ULA dice que lo tiene (unos 2,5 ms en el modo 0 y 7 ms con la
+página entera). Así que una pequeña tarda entre 3 y 24 ms, según cuándo
+la pidas. Sirve también para escribir la tabla de muestras directamente
+(desde <code>ZXV_SMP_TABLE</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Lo que se ve en pantalla</th>
+<th>Un trozo, como mucho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modo 0 sin campo virtual</td>
+<td>32 KB</td>
+</tr>
+<tr>
+<td>Modo 1, o campo virtual, sin tabla por línea</td>
+<td>4.468 bytes</td>
+</tr>
+<tr>
+<td>Modo 1 con tabla por línea</td>
+<td>628 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>Solo hay una subida a la vez. Para un sonido que se genera sobre la
+marcha, súbelo con unos 50 ms de adelanto, y mejor con los registros, sin
+esperar: lanza la subida y, la imagen siguiente, mira si
+<code>ZXV_S_SMP_UPLOAD</code> ya está a 0 antes de lanzar otra (ver
+<a href="#registros-de-sonido">Registros de sonido</a>). Con el firmware de la 1.1.0
+y anteriores la subida tardaba unos 50 ms aunque fuera pequeña, y
+un programa que subía en cada imagen esperando a la anterior iba en la
+placa a 20 imágenes por segundo.</p>
 <p><strong>Parámetros</strong></p>
 <table>
 <thead>
@@ -7488,8 +7521,12 @@ signos de puntuación pulsan SYMBOL SHIFT con la tecla que toca.</p>
 <p>Las colas son más fáciles de usar con <code>zxv_ay_write</code>, <code>zxv_beeper_event</code>,
 <code>zxv_ay_event</code> y <code>zxv_beeper_event_at</code>; la subida, con <code>zxv_smp_upload</code>
 (ver <a href="#canales-de-muestras">Canales de muestras</a>).</p>
-<p><strong>La subida</strong> copia en unas pocas imágenes; el programa no debe tocar el
-origen hasta que <code>ZXV_S_SMP_UPLOAD</code> vuelve a 0. Con <code>ZXV_S_SMP_LEN</code> a 0
+<p><strong>La subida</strong> va a trozos, uno en cada imagen (en el modo 0 sin campo
+virtual, hasta 32 KB; con la página entera, unos 4 KB): el trozo sale en el
+VBLANK siguiente y llega unos milisegundos después. Una pequeña acaba entre
+3 y 24 ms después de pedirla. Solo hay una a la vez (ver
+<a href="#zxv_smp_upload"><code>zxv_smp_upload</code></a>). El programa no debe tocar
+el origen hasta que <code>ZXV_S_SMP_UPLOAD</code> vuelve a 0. Con <code>ZXV_S_SMP_LEN</code> a 0
 acaba en el acto. Queda en 0x80, sin copiar nada, si <code>ZXV_S_SMP_LEN</code> no es
 múltiplo de 4, si no cabe desde <code>ZXV_S_SMP_DST</code> en la memoria de sonido, si
 el origen no está en la RAM de la máquina (de <code>0x2000_0000</code> a

@@ -741,10 +741,11 @@ trabajo en cada imagen), mientras la pantalla y el sonido siguen a sus 60
 imágenes por segundo. Los programas que se sincronizan con la pantalla (casi
 todos los juegos) se ven igual; los cálculos largos en BASIC terminan mucho
 antes.</p>
-<p>El emulador cuenta los ciclos de cada instrucción como el procesador de la
-placa (una división, por ejemplo, son 19), y también lo que cuesta ejecutar
-la ROM desde la flash, así que un programa nativo va casi igual de rápido en
-los dos. Casi: en la máquina real, alguna llamada de dibujo de la ROM tarda
+<p>El emulador lleva la misma ROM que la máquina, byte a byte, y cuenta los
+ciclos de cada instrucción como el procesador de la placa (una división, por ejemplo, son 19), también lo que cuesta ejecutar
+la ROM desde la flash y las esperas de la memoria (cuando una lectura o
+escritura coincide con la lectura del código en el mismo banco de la RAM),
+así que un programa nativo va casi igual de rápido en los dos. Casi: en la máquina real, alguna llamada de dibujo de la ROM tarda
 algo más cuando falla la caché de la flash (hasta un 10 % más). Cómo
 medirlo, en la <a href="sdk/index.html">guía del SDK</a>.</p>
 <h3 id="el-idioma">El idioma<a class="ancla" href="#el-idioma" aria-hidden="true">#</a></h3>
@@ -930,7 +931,7 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Escribe la versión de ZX-V (<code>ZX-V 1.1.0</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
+<td>Escribe la versión de ZX-V (<code>ZX-V 1.2.0</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
 </tr>
 </tbody>
 </table>
