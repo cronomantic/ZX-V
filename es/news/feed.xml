@@ -7,6 +7,24 @@
   <description>Las versiones nuevas de ZX-V, un ordenador de 32 bits para aficionados inspirado en el ZX Spectrum, y sus noticias.</description>
   <language>es</language>
   <item>
+    <title>ZX-V 1.2.0: ZX-V 1.2.0 hace que el emulador ejecute los programas a la velocidad de la máquina real, sube el sonido a la memoria de sonido de la placa más del doble de deprisa y publica la ROM aparte, para quien haga su propia versión de ZX-V</title>
+    <link>https://zx-v.org/es/news/#v1.2.0</link>
+    <guid isPermaLink="true">https://zx-v.org/es/news/#v1.2.0</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;El emulador, a la velocidad de la placa&lt;/strong&gt;: hemos medido la placa instrucción a instrucción con sus contadores de ciclos (los saltos, las cargas y escrituras, los bancos de la memoria, ejecutar desde la flash, las llamadas a la ROM) y el emulador cuenta ahora lo mismo. Con zxvbench, el benchmark de Menyiques (Sergio Morales), queda a menos de un 2 % de la placa en cada prueba; antes se apartaba hasta un 16 %. El emulador y la placa llevan además exactamente la misma ROM: la del emulador ejecutaba un 7,8 % más de instrucciones al dibujar.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Subidas más rápidas a la memoria de sonido&lt;/strong&gt; en la placa: una subida pequeña tardaba 50 ms; ahora, unos 19 en el modo 0 y 24 en el modo 1, y una larga va el doble de deprisa. Con esto, ZXV-Spectrum de Menyiques (un Spectrum 48K y 128K como programa de ZX-V) va a toda velocidad en la placa.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;La ROM aparte&lt;/strong&gt; (&lt;code&gt;zxv-rom.zip&lt;/code&gt;): la ROM y el disco ROM, con un manifiesto que dice la versión, la de la interfaz con la plataforma y dónde va cada uno. Es para quien hace su propia plataforma (otro emulador, otra placa), como ZXV-Pi de Menyiques (ZX-V en una Raspberry Pi 3B, no oficial). La última está siempre en &lt;code&gt;https://github.com/cronomantic/ZX-V/releases/latest/download/zxv-rom.zip&lt;/code&gt;; el formato, en &lt;a href="https://github.com/cronomantic/ZX-V/blob/main/dev/spec.md#71-contenido-de-la-rom-zx-v"&gt;la especificación, §7.1&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Defectos corregidos:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Los contadores de ciclos en la placa&lt;/strong&gt;: &lt;code&gt;mcycle&lt;/code&gt; y &lt;code&gt;minstret&lt;/code&gt;, que la especificación promete para medir, leían siempre 0 en la placa.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Las subidas a la memoria de sonido en el emulador&lt;/strong&gt; acababan una imagen después de pedirlas, mucho antes que en la placa. Un programa que subía sonido en cada imagen y esperaba a la subida anterior iba a 50 imágenes por segundo en el emulador y a 20 en la placa, sin que nada lo avisara.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;cm.push&lt;/code&gt;, &lt;code&gt;cm.pop&lt;/code&gt; y &lt;code&gt;cm.popret&lt;/code&gt; en el emulador&lt;/strong&gt; (la extensión Zcmp, que el SDK no usa pero algunos programas sí) costaban un ciclo; en la placa cuestan uno por registro. Esos programas iban más deprisa en el emulador que en la placa.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Los programas de la 1.0 y la 1.1 funcionan tal cual. Las subidas más rápidas necesitan en la placa el firmware de esta versión.&lt;/p&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 1.1.0: ZX-V 1.1.0 trae la revisión 2 de la placa, con Wi-Fi y cuatro puertos USB, y puede arrancar en un menú como el del Spectrum 128, con un cargador para elegir y lanzar programas solo con el mando. Trae también una biblioteca de textos comprimidos para aventuras, un kit de herramientas para programar en C en Windows, Alicia en inglés y cajas para imprimir en 3D para las placas</title>
     <link>https://zx-v.org/es/news/#v1.1.0</link>
     <guid isPermaLink="true">https://zx-v.org/es/news/#v1.1.0</guid>

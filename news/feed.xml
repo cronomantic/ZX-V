@@ -7,6 +7,24 @@
   <description>New versions of ZX-V, a 32-bit hobby computer inspired by the ZX Spectrum, and news about it.</description>
   <language>en</language>
   <item>
+    <title>ZX-V 1.2.0: ZX-V 1.2.0 makes the emulator run programs at the speed of the real machine, uploads sound to the board's sound memory more than twice as fast and publishes the ROM on its own, for those who make their own version of ZX-V</title>
+    <link>https://zx-v.org/news/#v1.2.0</link>
+    <guid isPermaLink="true">https://zx-v.org/news/#v1.2.0</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
+    <description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The emulator, at the speed of the board&lt;/strong&gt;: we have measured the board instruction by instruction with its cycle counters (taken jumps, loads and stores, the memory banks, running from the flash, calls to the ROM) and the emulator now counts the same. With zxvbench, the benchmark by Menyiques (Sergio Morales), it is within 2% of the board in every test; before, it was up to 16% off. The emulator and the board also run exactly the same ROM now: the one in the emulator ran 7.8% more instructions when drawing.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Faster uploads to the sound memory&lt;/strong&gt; on the board: a small upload took 50 ms; now about 19 ms in mode 0 and 24 in mode 1, and a long one goes twice as fast. With this, ZXV-Spectrum by Menyiques (a Spectrum 48K and 128K as a ZX-V program) runs at full speed on the board.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The ROM on its own&lt;/strong&gt; (&lt;code&gt;zxv-rom.zip&lt;/code&gt;): the ROM and the ROM disk, with a manifest that says the version, the platform interface version and where each one goes. It is for those who make their own platform (another emulator, another board), like ZXV-Pi by Menyiques (ZX-V on a Raspberry Pi 3B, unofficial). The latest one is always at &lt;code&gt;https://github.com/cronomantic/ZX-V/releases/latest/download/zxv-rom.zip&lt;/code&gt;; the format is in &lt;a href="https://github.com/cronomantic/ZX-V/blob/main/dev/spec.md#71-contenido-de-la-rom-zx-v"&gt;the specification, §7.1&lt;/a&gt; (in Spanish).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Defects fixed:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The cycle counters on the board&lt;/strong&gt;: &lt;code&gt;mcycle&lt;/code&gt; and &lt;code&gt;minstret&lt;/code&gt;, which the specification promises for measuring, always read 0 on the board.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Uploads to the sound memory in the emulator&lt;/strong&gt; finished one frame after asking, much sooner than on the board. A program that uploaded sound every frame and waited for the previous upload ran at 50 frames per second in the emulator and at 20 on the board, without anything showing it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;cm.push&lt;/code&gt;, &lt;code&gt;cm.pop&lt;/code&gt; and &lt;code&gt;cm.popret&lt;/code&gt; in the emulator&lt;/strong&gt; (the Zcmp extension, which the SDK does not use but some programs do) cost one cycle; on the board they cost one per register. Those programs ran faster in the emulator than on the board.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Programs for 1.0 and 1.1 work as they are. The faster uploads need the firmware of this version on the board.&lt;/p&gt;</description>
+  </item>
+  <item>
     <title>ZX-V 1.1.0: ZX-V 1.1.0 brings revision 2 of the board, with Wi-Fi and four USB ports, and can start up in a menu like the one of the Spectrum 128, with a loader to pick and run programs with just a gamepad. It also brings a library of compressed texts for adventures, a tools kit to program in C on Windows, Alice in English and 3D-printable cases for the boards</title>
     <link>https://zx-v.org/news/#v1.1.0</link>
     <guid isPermaLink="true">https://zx-v.org/news/#v1.1.0</guid>
