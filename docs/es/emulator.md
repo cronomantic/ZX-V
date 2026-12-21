@@ -385,10 +385,11 @@ imágenes por segundo. Los programas que se sincronizan con la pantalla (casi
 todos los juegos) se ven igual; los cálculos largos en BASIC terminan mucho
 antes.
 
-El emulador cuenta los ciclos de cada instrucción como el procesador de la
-placa (una división, por ejemplo, son 19), y también lo que cuesta ejecutar
-la ROM desde la flash, así que un programa nativo va casi igual de rápido en
-los dos. Casi: en la máquina real, alguna llamada de dibujo de la ROM tarda
+El emulador lleva la misma ROM que la máquina, byte a byte, y cuenta los
+ciclos de cada instrucción como el procesador de la placa (una división, por ejemplo, son 19), también lo que cuesta ejecutar
+la ROM desde la flash y las esperas de la memoria (cuando una lectura o
+escritura coincide con la lectura del código en el mismo banco de la RAM),
+así que un programa nativo va casi igual de rápido en los dos. Casi: en la máquina real, alguna llamada de dibujo de la ROM tarda
 algo más cuando falla la caché de la flash (hasta un 10 % más). Cómo
 medirlo, en la [guía del SDK](sdk/README.md).
 
@@ -463,7 +464,7 @@ lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
 | `--wav F.wav` | Graba el sonido en un fichero WAV |
 | `--video F.webm` | Graba la pantalla con su borde y el sonido en un vídeo WebM, desde el principio (en `zxv-cli`, hasta `--frames`). Desde la 1.0 |
 | `--strict` | Modo estricto: avisa de lo que la máquina real no permitiría |
-| `--version` | Escribe la versión de ZX-V (`ZX-V 1.1.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
+| `--version` | Escribe la versión de ZX-V (`ZX-V 1.2.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
 
 Las demás (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) son para programadores:

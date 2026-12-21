@@ -53,7 +53,7 @@ Todo está en la carpeta `sdk` del repositorio.
 | `include/zxv_music.h`, `music/` | [Música y efectos](#música-y-efectos): el formato propio `.zxm`, módulos PT3, TurboSound, PT2, STC, ASC, PSG y VGM, y efectos AYFX |
 | `include/zxv_bank.h`, `zxvbank.c` | Los [bancos](#bancos) de datos: `zxv_bank_load` y `zxv_bank_size` |
 | `zxvbankcode.c` | Los bancos de código: lo que hacen los puentes y `zxv_bank_preload`. Lo enlaza `tools/zxvbanks.py`, no hace falta ponerlo a mano |
-| `include/zxv_version.h` | La versión de ZX-V con la que se publicó este SDK (`ZXV_RELEASE`, por ejemplo `"1.1.0"`, y `ZXV_VERSION_MAJOR`, `_MINOR` y `_PATCH`); ver [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | La versión de ZX-V con la que se publicó este SDK (`ZXV_RELEASE`, por ejemplo `"1.2.0"`, y `ZXV_VERSION_MAJOR`, `_MINOR` y `_PATCH`); ver [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` y `DIR` para el `<dirent.h>` de picolibc |
 | `lib/` y sus cabeceras | Las [bibliotecas opcionales](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` y `lib/font_rom.c`), `zxv_texts.h` (`lib/texts.c`, `lib/texts_bank.c` y `lib/texts_font.c`) y `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | El sonido de la máquina, el mismo código que suena en la Pico ULA, en el emulador y en `zxv-tracker`: los dos AY (`aysynth`), los doce canales de muestras (`smpsynth`, con el codificador de ADPCM `smp_adpcm_encode`) y la mezcla (`sndsynth`, con los registros de `sndregs.h`) |
@@ -301,7 +301,7 @@ hay y cabeceras de `.zxv` de más de 72 bytes); la 0.4, la de la 0.13.0; la
 anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.
 
 **La versión de ZX-V no es esto.** `ZXV_RELEASE` (de `zxv_version.h`, por
-ejemplo `"1.1.0"`) es la versión de los programas de ZX-V (la ROM, el
+ejemplo `"1.2.0"`) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -329,7 +329,7 @@ if (zxv_api_version() >= 2)         /* especificación 0.2 o posterior */
 | `ZXV_FRAME_HZ` | 60 | Imágenes por segundo (los VBLANK) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Velocidad de referencia del procesador (Hz); la de verdad, en la variable del sistema `ZXV_SV_CPU_HZ` |
 | `ZXV_SPEC_VERSION` | 0x10000 | Versión de la especificación de estas cabeceras (1.0) |
-| `ZXV_RELEASE` | `"1.1.0"` | Versión de ZX-V con la que salió el SDK, en `zxv_version.h` (con `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_RELEASE` | `"1.2.0"` | Versión de ZX-V con la que salió el SDK, en `zxv_version.h` (con `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Pantalla y texto
 
@@ -1044,9 +1044,27 @@ int zxv_smp_upload(uint32_t dst, const void *src, uint32_t len);
 ```
 
 Copia bytes de la RAM a la memoria de sonido, y espera a que estén. La
-copia va por el enlace con la ULA, un trozo en cada imagen, así que una
-grande tarda varias imágenes. Sirve también para escribir la tabla de
-muestras directamente (desde `ZXV_SMP_TABLE`).
+copia va por el enlace con la ULA, a trozos, uno en cada imagen: el trozo
+sale en el VBLANK siguiente y la subida acaba unos milisegundos después,
+cuando la ULA dice que lo tiene (unos 2,5 ms en el modo 0 y 7 ms con la
+página entera). Así que una pequeña tarda entre 3 y 24 ms, según cuándo
+la pidas. Sirve también para escribir la tabla de muestras directamente
+(desde `ZXV_SMP_TABLE`).
+
+| Lo que se ve en pantalla | Un trozo, como mucho |
+|---|---|
+| Modo 0 sin campo virtual | 32 KB |
+| Modo 1, o campo virtual, sin tabla por línea | 4.468 bytes |
+| Modo 1 con tabla por línea | 628 bytes |
+
+Solo hay una subida a la vez. Para un sonido que se genera sobre la
+marcha, súbelo con unos 50 ms de adelanto, y mejor con los registros, sin
+esperar: lanza la subida y, la imagen siguiente, mira si
+`ZXV_S_SMP_UPLOAD` ya está a 0 antes de lanzar otra (ver
+[Registros de sonido](#registros-de-sonido)). Con el firmware de la 1.1.0
+y anteriores la subida tardaba unos 50 ms aunque fuera pequeña, y
+un programa que subía en cada imagen esperando a la anterior iba en la
+placa a 20 imágenes por segundo.
 
 **Parámetros**
 
@@ -5056,8 +5074,12 @@ Las colas son más fáciles de usar con `zxv_ay_write`, `zxv_beeper_event`,
 `zxv_ay_event` y `zxv_beeper_event_at`; la subida, con `zxv_smp_upload`
 (ver [Canales de muestras](#canales-de-muestras)).
 
-**La subida** copia en unas pocas imágenes; el programa no debe tocar el
-origen hasta que `ZXV_S_SMP_UPLOAD` vuelve a 0. Con `ZXV_S_SMP_LEN` a 0
+**La subida** va a trozos, uno en cada imagen (en el modo 0 sin campo
+virtual, hasta 32 KB; con la página entera, unos 4 KB): el trozo sale en el
+VBLANK siguiente y llega unos milisegundos después. Una pequeña acaba entre
+3 y 24 ms después de pedirla. Solo hay una a la vez (ver
+[`zxv_smp_upload`](#zxv_smp_upload)). El programa no debe tocar
+el origen hasta que `ZXV_S_SMP_UPLOAD` vuelve a 0. Con `ZXV_S_SMP_LEN` a 0
 acaba en el acto. Queda en 0x80, sin copiar nada, si `ZXV_S_SMP_LEN` no es
 múltiplo de 4, si no cabe desde `ZXV_S_SMP_DST` en la memoria de sonido, si
 el origen no está en la RAM de la máquina (de `0x2000_0000` a

@@ -1964,8 +1964,8 @@ por dirección, con cuántas muestras cayeron en ella y, detrás de `<`, la pila
 de llamadas de esas muestras. `riscv64-unknown-elf-addr2line -f -e hello.elf
 DIRECCIÓN` dice de qué función y de qué línea es. El emulador cuenta los ciclos de
 cada instrucción como el procesador de la placa (una división de 32 bits son
-19 ciclos; un salto que se toma, 2), y lo que cuesta ejecutar la ROM desde
-la flash; en la máquina real, alguna llamada de dibujo de la ROM tarda algo
+19 ciclos; un salto que se toma, 2), lo que cuesta ejecutar la ROM desde
+la flash y las esperas de los bancos de la RAM; en la máquina real, alguna llamada de dibujo de la ROM tarda algo
 más cuando falla la caché de la flash (hasta un 10 % más). Deja algo de
 tiempo libre en cada frame.
 
@@ -2009,9 +2009,9 @@ cargado (en la tabla `_ovly_table`, la de GDB), y las herramientas la leen:
 
 Un frame son **2,4 millones de ciclos** (144 MHz entre 60). El emulador
 cuenta los ciclos de cada instrucción como el procesador de la placa (un
-Hazard3), también lo que cuesta ejecutar la ROM desde la flash, así que lo
-que mides en él vale para la máquina, con una excepción: lo que falla la
-caché de la flash. Por eso algunas llamadas de dibujo de la ROM tardan en la
+Hazard3), también lo que cuesta ejecutar la ROM desde la flash y las
+esperas de la RAM (abajo), así que lo que mides en él vale para la máquina,
+con una excepción: lo que falla la caché de la flash. Por eso algunas llamadas de dibujo de la ROM tardan en la
 placa hasta un 10 % más (la mayoría, de un 2 a un 4 %). **Deja un 15 o 20 %
 del frame libre**, y si puedes, prueba en la máquina.
 
@@ -2044,7 +2044,13 @@ están incluidos.
 Y por instrucción: un salto que se toma cuesta 2 ciclos (el que cierra un
 bucle, 1); usar en la instrucción siguiente lo que se acaba de leer de la
 memoria, 2; la memoria (toda la RAM, también la [VRAM
-oculta](#la-memoria)) va a la misma velocidad, sin caché.
+oculta](#la-memoria)) va a la misma velocidad, sin caché. La RAM está
+repartida en bancos (cada palabra de 4 bytes, en uno de cuatro): una
+lectura o escritura que cae en el banco del que el procesador está leyendo
+a la vez el programa espera un ciclo (en una racha, uno de cada dos); si
+es una instrucción de 16 bits seguida de otra de 16, casi nunca, porque el
+procesador ya tiene leído lo que viene. En código normal se nota poco; en un bucle que lee o escribe una y otra vez
+la misma palabra, de un 25 a un 50 % más. El emulador también lo cuenta.
 
 ### Lo que más se nota
 

@@ -47,6 +47,7 @@ there, is [zx-v.org](https://zx-v.org/).
 | `zxv-linux-x86_64.tar.gz` and the `.AppImage` | The emulator for Linux |
 | `zxv-web.zip` | The web version: unzip it and open `index.html` (no server needed) |
 | `zxv-uf2.zip` | The firmware for the two Picos of the real machine |
+| `zxv-rom.zip` | The ROM and the ROM disk on their own, with a manifest, for anyone making their own emulator or board (since 1.2.0) |
 
 Open it and you are in BASIC. Type this, pressing Enter after each line:
 

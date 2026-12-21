@@ -1944,7 +1944,8 @@ line per address, with how many samples fell on it and, after `<`, the call
 stack of those samples. `riscv64-unknown-elf-addr2line -f -e hello.elf
 ADDRESS` tells which function and line it is. The emulator counts the cycles of each
 instruction as the board's processor does (a 32-bit division takes 19
-cycles; a taken jump, 2), and what running the ROM from flash costs; on the
+cycles; a taken jump, 2), what running the ROM from flash costs and the
+waits of the RAM banks; on the
 real machine some ROM drawing calls take a little longer when the flash
 cache misses (up to 10 % more). Leave some spare time in each frame.
 
@@ -1988,8 +1989,9 @@ loaded (in the `_ovly_table` table, GDB's), and the tools read it:
 
 A frame is **2.4 million cycles** (144 MHz over 60). The emulator counts
 the cycles of each instruction as the board's processor (a Hazard3) does,
-and also what running the ROM from flash costs, so what you measure in it
-holds for the machine, with one exception: flash cache misses. Because of
+and also what running the ROM from flash costs and the RAM waits (below),
+so what you measure in it holds for the machine, with one exception: flash
+cache misses. Because of
 them some ROM drawing calls take up to 10 % longer on the board (most, 2 to
 4 %). **Leave 15 or 20 % of the frame free**, and test on the machine if
 you can.
@@ -2023,7 +2025,13 @@ option), with the operands in variables: fetching them already takes about
 And per instruction: a taken jump costs 2 cycles (the one that closes a
 loop, 1); using in the next instruction what was just read from memory,
 2; memory (all the RAM, the [hidden VRAM](#memory) too) runs at the same
-speed, with no cache.
+speed, with no cache. The RAM is split into banks (each 4-byte word in one
+of four): a load or store that falls in the bank the processor is fetching
+the program from at that moment waits a cycle (in a run, one in two);
+a 16-bit instruction followed by another 16-bit one hardly ever does,
+because the processor has already fetched what comes next. In normal code it is barely noticeable; in a loop that reads or writes the
+same word again and again, 25 to 50 % more. The emulator counts it
+too.
 
 ### What matters most
 

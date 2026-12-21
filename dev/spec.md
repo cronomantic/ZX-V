@@ -499,9 +499,14 @@ hace en la Pico ULA y en el emulador (D97).
 - **El modo directo** no lee la memoria: suena `OFFSET`, con la hora de su
   escritura. Es un DAC de 8 bits.
 - **La subida** (`SMP_SRC`, `SMP_DST`, `SMP_LEN` y `SMP_UPLOAD`) copia de la RAM
-  del programa a la memoria de sonido en unas pocas imágenes (en la Pico, por
-  el enlace, en el sitio que deja la imagen). El programa no toca el origen
-  hasta que `SMP_UPLOAD` vuelve a 0.
+  del programa a la memoria de sonido a trozos (en la Pico, por el enlace, en
+  el sitio que deja la imagen: hasta 32 KB en el modo 0 sin campo virtual,
+  4.468 bytes con la página entera y 628 en el modo 1 con tabla por línea),
+  uno en cada imagen: sale en el VBLANK siguiente y la ULA dice que lo tiene
+  en cuanto llega (unos 2,5 ms después en el modo 0, 7 con la página entera).
+  Una pequeña, pedida justo tras un VBLANK, acaba a los ~19 ms en el modo 0 y
+  a los ~24 en el modo 1. El emulador lo hace igual (D260, D261). El programa no toca el origen hasta que
+  `SMP_UPLOAD` vuelve a 0.
 - **Al encender**, la memoria de sonido está a cero y los canales, parados;
   la ROM los para también al arrancar en frío.
 
@@ -682,6 +687,46 @@ En el emulador, estas funciones apuntan a ranuras de la zona de firmware que
 contienen una instrucción *custom-0* (opcode `0x0B`), que el emulador ejecuta
 en C. En la Pico, su código está en la propia interfaz (desde `+0x100`), porque
 la flash del firmware está cerrada con PMP para la CPU.
+
+**La ROM aparte.** Desde la 1.2.0, cada versión publica, junto a los demás paquetes,
+`zxv-rom.zip`, para quien hace su propia plataforma (otro emulador, otra
+placa): la ROM y el disco ROM, los mismos bytes que llevan el emulador y el
+firmware, sin depender de dónde van en la flash de la Pico ni de cómo son
+los `.uf2`. La última está siempre en
+`https://github.com/cronomantic/ZX-V/releases/latest/download/zxv-rom.zip`.
+Lleva tres ficheros:
+
+| Fichero | Qué es |
+|---|---|
+| `rom.bin` | La ROM, en bruto: va en `0x1004_0000` y se entra por su principio |
+| `romdisk.bin` | El disco ROM (la unidad `ROM:`, §7.7), en bruto, con su cabecera `ZXVROMD1`: va en `ZXV_ROMDISK_BASE` |
+| `manifest.json` | Lo que hay que saber de los dos, abajo |
+
+```json
+{
+  "format": 1,
+  "version": "1.2.0",
+  "interface": 7,
+  "rom": { "file": "rom.bin", "address": "0x10040000", "max_size": 524288,
+           "size": 204892, "sha256": "…" },
+  "romdisk": { "file": "romdisk.bin", "address": "0x10400000", "max_size": 2600960,
+               "size": 1425328, "sha256": "…" }
+}
+```
+
+- `format`: el del manifiesto, 1. Las claves nuevas se añaden sin cambiarlo
+  (quien lo lee se salta las que no conoce). Si una clave cambiara de
+  sentido, sería otro paquete, con otro nombre.
+- `version`: la de ZX-V (`ZXV_RELEASE`).
+- `interface`: la versión más alta de la interfaz de arriba que conoce esta
+  ROM. Con una plataforma de una versión anterior, la ROM no usa lo que
+  falta (mira `+0x00`); si la plataforma es de una más alta, también
+  funciona.
+- `rom` y `romdisk`: el fichero, la dirección donde va (en hexadecimal), lo
+  que puede medir como máximo, lo que mide y su SHA-256.
+
+El nombre del paquete y este formato no cambian; la interfaz sí puede cambiar
+(§11.5): la versión dice qué hay.
 
 ### 7.2 Tabla de vectores
 
@@ -1638,6 +1683,7 @@ rompe la promesa: se corrige, y lo dicen las notas de la versión.
 | Los de `zxv_save.h` (SDK) | El contenedor `ZXVS`, versión 0 | La versión de los datos la pone el programa: si no es la suya, `zxv_save_read` no los carga; uno de otra versión del contenedor, tampoco |
 | Los modelos de `zxv_3d.h` (SDK, D220) | La firma `ZX3D`, la versión 1 | Marcas, bits del material y el byte reservado, a 0; lo que no conoce, la biblioteca no lo dibuja (`zxv_3d_add` da −1). Lo que no se pueda leer igual, otra versión |
 | Las instantáneas del emulador | Las de la versión 2 a la de la 1.0 | Bloques con nombre: los que no se conocen se saltan. Un emulador anterior no abre las de uno nuevo y lo dice |
+| El manifiesto de `zxv-rom.zip` (§7.1) | El formato 1 y el nombre del paquete | Claves nuevas, que quien lo lee se salta. Lo que no se pueda leer igual, otro paquete |
 
 Y una máquina con la 1.0 se actualiza a cualquier 1.x, desde la tarjeta o por
 J5 (§7.12): el fichero de actualización se sigue pudiendo leer con el

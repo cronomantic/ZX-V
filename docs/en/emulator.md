@@ -380,9 +380,11 @@ screen and the sound stay at their normal 60 frames per second. Programs that
 synchronise with the screen (most games) look the same; long BASIC
 calculations finish much sooner.
 
-The emulator counts the cycles of each instruction as the board's processor
-does (a division, for example, takes 19), and also what running the ROM
-from flash costs, so a native program runs almost as fast on both. Almost:
+The emulator carries the same ROM as the machine, byte for byte, and counts
+the cycles of each instruction as the board's processor does (a division, for example, takes 19), also what running the ROM from
+flash costs and the memory waits (when a load or store meets the code
+fetch in the same RAM bank), so a native program runs almost as fast on
+both. Almost:
 on the real machine some ROM drawing calls take a little longer when the
 flash cache misses (up to 10 % more). See the [SDK guide](sdk/README.md)
 for measuring.
@@ -458,7 +460,7 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--wav F.wav` | Record the sound to a WAV file |
 | `--video F.webm` | Record the screen with its border and the sound to a WebM video, from the start (in `zxv-cli`, until `--frames`). Since 1.0 |
 | `--strict` | Strict mode: warn about anything the real machine would not allow |
-| `--version` | Print the ZX-V version (`ZX-V 1.1.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
+| `--version` | Print the ZX-V version (`ZX-V 1.2.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
 
 The rest (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
 `--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) are for programmers:

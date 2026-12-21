@@ -53,7 +53,7 @@ Everything is in the `sdk` folder of the repository.
 | `include/zxv_music.h`, `music/` | [Music and effects](#music-and-effects): the own `.zxm` format, PT3, TurboSound, PT2, STC, ASC, PSG and VGM modules, and AYFX effects |
 | `include/zxv_bank.h`, `zxvbank.c` | Data [banks](#banks): `zxv_bank_load` and `zxv_bank_size` |
 | `zxvbankcode.c` | Code banks: what the bridges and `zxv_bank_preload` do. `tools/zxvbanks.py` links it; there is no need to add it by hand |
-| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.1.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.2.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` and `DIR` for picolibc's `<dirent.h>` |
 | `lib/` and its headers | The [optional libraries](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` and `lib/font_rom.c`), `zxv_texts.h` (`lib/texts.c`, `lib/texts_bank.c` and `lib/texts_font.c`) and `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | The machine's sound, the same code that plays in the Pico ULA, in the emulator and in `zxv-tracker`: the two AY chips (`aysynth`), the twelve sample channels (`smpsynth`, with the ADPCM encoder `smp_adpcm_encode`) and the mix (`sndsynth`, with the registers of `sndregs.h`) |
@@ -298,7 +298,7 @@ headers longer than 72 bytes); 0.4, that of 0.13.0; 0.3, that of 0.12.0;
 1.x has.
 
 **The ZX-V version is not this.** `ZXV_RELEASE` (from `zxv_version.h`, for
-example `"1.1.0"`) is the version of the ZX-V programs (the ROM, the
+example `"1.2.0"`) is the version of the ZX-V programs (the ROM, the
 emulator and the firmware, which are released together) this SDK came out
 with. It is a fixed string compiled into your program: it does not say
 which ROM the machine has, and many ZX-V versions meet the same
@@ -325,7 +325,7 @@ if (zxv_api_version() >= 2)         /* specification 0.2 or later */
 | `ZXV_FRAME_HZ` | 60 | Frames per second (the VBLANKs) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Reference speed of the processor (Hz); the real one is in the system variable `ZXV_SV_CPU_HZ` |
 | `ZXV_SPEC_VERSION` | 0x10000 | Version of the specification of these headers (1.0) |
-| `ZXV_RELEASE` | `"1.1.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_RELEASE` | `"1.2.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Screen and text
 
@@ -1042,9 +1042,26 @@ int zxv_smp_upload(uint32_t dst, const void *src, uint32_t len);
 ```
 
 Copies bytes from the RAM to the sound memory, and waits until they are
-there. The copy goes through the link with the ULA, a piece every frame,
-so a big one takes several frames. It also serves to write the sample
-table directly (from `ZXV_SMP_TABLE`).
+there. The copy goes through the link with the ULA in pieces, one every
+frame: the piece goes out at the next VBLANK and the upload finishes a few
+milliseconds later, when the ULA says it has it (about 2.5 ms in mode 0
+and 7 ms with the whole page). So a small one takes between 3 and 24 ms,
+depending on when you ask for it. It also serves to write the sample table
+directly (from `ZXV_SMP_TABLE`).
+
+| What is on screen | One piece, at most |
+|---|---|
+| Mode 0 with no virtual field | 32 KB |
+| Mode 1, or a virtual field, with no line table | 4,468 bytes |
+| Mode 1 with a line table | 628 bytes |
+
+There is only one upload at a time. For sound made on the fly, upload it
+about 50 ms ahead, and better through the registers, without waiting:
+start the upload and, the next frame, check that `ZXV_S_SMP_UPLOAD` is
+already 0 before starting another (see [Sound registers](#sound-registers)).
+With the firmware of 1.1.0 and earlier an upload took about 50 ms even when small,
+and a program uploading every frame while waiting for the previous one ran
+at 20 frames per second on the board.
 
 **Parameters**
 
@@ -5060,8 +5077,13 @@ The queues are easier to use through `zxv_ay_write`, `zxv_beeper_event`,
 `zxv_ay_event` and `zxv_beeper_event_at`; the upload, through
 `zxv_smp_upload` (see [Sample channels](#sample-channels)).
 
-**The upload** copies within a few frames; the program must not touch the
-source until `ZXV_S_SMP_UPLOAD` goes back to 0. With `ZXV_S_SMP_LEN` at 0
+**The upload** goes in pieces, one every frame (in mode 0 with no virtual
+field, up to 32 KB; with the whole page, about 4 KB): the piece goes out at
+the next VBLANK and arrives a few milliseconds later. A small one finishes
+between 3 and 24 ms after asking for it. There is only one at a time (see
+[`zxv_smp_upload`](#zxv_smp_upload)).
+The program must not touch the source until `ZXV_S_SMP_UPLOAD` goes back
+to 0. With `ZXV_S_SMP_LEN` at 0
 it finishes at once. It stays at 0x80, without copying anything, if
 `ZXV_S_SMP_LEN` is not a multiple of 4, if it does not fit from
 `ZXV_S_SMP_DST` in the sound memory, if the source is not in the

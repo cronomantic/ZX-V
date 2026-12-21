@@ -42,6 +42,7 @@ trae estos paquetes:
 | `zxv-linux-x86_64.tar.gz` | El emulador para Linux (x86-64), con el Qt y el SDL del sistema |
 | `zxv-web.zip` | La versión web |
 | `zxv-uf2.zip` | El firmware de las dos Pico de la máquina real (ver [El firmware](hardware/firmware.md)) |
+| `zxv-rom.zip` | La ROM y el disco ROM solos, con un manifiesto: para quien hace su propio emulador o su propia placa ([especificación §7.1](../../dev/spec.md#71-contenido-de-la-rom-zx-v)). No hace falta para usar ZX-V. Desde la 1.2.0 |
 
 **Windows:** descomprime `zxv-windows-x64.zip` donde quieras (en el escritorio,
 por ejemplo) y haz doble clic en `zxv.exe`. No hay que instalar nada más.

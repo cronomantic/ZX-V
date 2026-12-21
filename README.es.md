@@ -48,6 +48,7 @@ es [zx-v.org](https://zx-v.org/es/).
 | `zxv-linux-x86_64.tar.gz` y la `.AppImage` | El emulador para Linux |
 | `zxv-web.zip` | La versión web: descomprímela y abre `index.html` (no hace falta servidor) |
 | `zxv-uf2.zip` | El firmware de las dos Pico de la máquina real |
+| `zxv-rom.zip` | La ROM y el disco ROM solos, con un manifiesto, para quien hace su propio emulador o su propia placa (desde la 1.2.0) |
 
 Ábrelo y estás en el BASIC. Escribe esto, pulsando Enter tras cada línea:
 
