@@ -41,11 +41,12 @@
       </svg>
     </a>
     <nav>
-      <a href="../#machine">The machine</a>
-      <a href="../#program">Program it</a>
-      <a href="../#hardware">Hardware</a>
-      <a href="../#download">Download</a>
-      <a href="./" aria-current="page">News</a>
+      <a href="../machine/">Machine</a>
+      <a href="../tools/">Tools</a>
+      <a href="../games/">Games</a>
+      <a href="../hardware/">Board</a>
+      <a href="../download/">Download</a>
+      <a href="../news/" aria-current="page">News</a>
       <a href="../docs/en/">Docs</a>
     </nav>
     <div class="lang" role="group" aria-label="Language"><b>EN</b><span>·</span><a href="../es/news/" hreflang="es" lang="es">ES</a></div>
@@ -62,9 +63,46 @@
       <h1>What's new in ZX-V.</h1>
       <p>New versions and news about the project, newest first. <a class="rss" href="feed.xml">Follow it by RSS</a></p>
     </div>
-<article class="release" id="v1.2.0" style="--c: var(--red)">
+<article class="release" id="v1.3.0" style="--c: var(--red)">
   <div class="when">
-    <a class="ver" href="#v1.2.0">v1.2.0</a><span class="latest">Latest</span>
+    <a class="ver" href="#v1.3.0">v1.3.0</a><span class="latest">Latest</span>
+    <time datetime="2026-12-28">28 December 2026</time>
+  </div>
+  <div class="what">
+    <h2>ZX-V 1.3.0 brings a much more capable graphics editor (animations, tile stamps, brush and symmetry, a dark theme), lets you drive the machine with just a gamepad, adds a register to lower the AY music under the effects and comes with the documentation reviewed, with diagrams and a manual for each tool</h2>
+<ul>
+<li><strong>The graphics editor (<code>zxv-gfx</code>)</strong>, with a lot more to draw with (<a href="https://zx-v.org/docs/en/tools/gfx.html">its manual</a>): - <strong>Animations</strong>: a strip with the frames of a sprite, to step through them, play them on the canvas, trace over the previous frame (onion skin) and duplicate a frame. - <strong>Maps</strong>: a stamp of several tiles, picked from the map itself, for the pencil, the box and the fill; select a piece to move, copy, cut, paste or mirror it; a guide of screens; the tiles no map uses are crossed out, and one tile can be swapped for another in the whole map. - <strong>Drawing</strong>: a brush of 1 to 8 pixels, symmetry (left-right, top-bottom or both), straight lines and square shapes with Shift, swap one colour for another, and a reference image to trace over. - <strong>Look</strong>: a dark theme (the default) and a light one, a bigger toolbar and new icons.</li>
+<li><strong>The same theme in <code>zxv-tracker</code> and <code>zxv-link-gui</code></strong>: dark by default, light in View &gt; Theme.</li>
+<li><strong>With a gamepad and no keyboard, the start menu opens by itself</strong>: three seconds after starting, if there is a gamepad, no keyboard and nothing has been typed. Before, a board with only gamepads could not be used unless the menu had been set as the start option. In the emulators, <code>--no-keyboard</code> tries it.</li>
+<li><strong>Lowering the AY music (<code>AY_ATTEN</code>)</strong>: a new sound register lowers the two AYs in the mix, from 0 (not at all, as before) to 255 (silent), envelope included. It is for putting AY music under effects made with samples (<a href="https://zx-v.org/docs/en/sdk/reference.html#lowering-the-ay-music"><code>ZXV_S_AY_ATTEN</code></a>).</li>
+<li><strong>The ROM puts the sound back</strong> when a native program ends and with <code>NEW</code>: the volume, the stereo, the mute, the volume of the samples and <code>AY_ATTEN</code> return to their power-on values. Before, a program that ended with the sound muted left it muted for the next one.</li>
+<li><strong>The firmware, in two packages</strong>: <code>zxv-uf2.zip</code> keeps what the owner of a board needs (the two <code>.uf2</code> and <code>zxv-update.bin</code>), and the picture and sound tests for those who build their own go in <code>zxv-uf2-test.zip</code>.</li>
+<li><strong><code>textpack.py</code> writes <code>TXT_RAW</code></strong>: what all the texts take uncompressed, for games with few, short texts that take them all out at start-up (<a href="https://zx-v.org/docs/en/sdk/libraries.html#with-few-texts-all-of-them-out-at-start-up">how</a>).</li>
+<li><strong>The documentation, reviewed against the code</strong> from beginning to end, with ten diagrams (how to connect the J5 serial header to the PC, the two Picos, the memory map, the path of a pixel to the screen, the sound...) and <a href="https://zx-v.org/docs/en/tools/">a manual for each tool with a window</a>: the graphics editor, the tracker, remote loading, the debugger and the BASIC debugger, each with a first use step by step, every menu and every key.</li>
+<li><strong><a href="https://zx-v.org/">zx-v.org</a>, in several pages</strong>: a short home page and one page per subject (the machine, the games, the tools, the hardware, the downloads).</li>
+</ul>
+<p>Defects fixed:</p>
+<ul>
+<li><strong>Remote loading over Wi-Fi with two programs of the PC at once</strong> (for example <code>zxv-link log</code> and VS Code): now and then one of them got no answer from the machine, and with the PC clock set back, for several seconds.</li>
+<li><strong><code>zxv-link run --pc</code> with a small program</strong> waited 30 seconds and ended with an error, with the program already running on the machine. It also affected the VS Code extension.</li>
+<li><strong><code>FIND</code> with more than 32 characters</strong> searched only for the first 32 without saying so: now it gives <code>A Invalid argument</code>.</li>
+<li><strong><code>MERGE</code> with <code>CODE</code> or with the Spectrum's <code>SCREEN$</code></strong> loaded the bytes, like <code>LOAD</code>: now it gives <code>C Nonsense in BASIC</code>.</li>
+<li><strong><code>zxv_smp_define</code> with a sample number out of range</strong> wrote inside the sample memory: now it returns <code>ZXV_E_RANGE</code>.</li>
+<li><strong>AYFX effects over a song made only of samples</strong> had three channels and not the six of the reference.</li>
+<li><strong><code>mkweb.py</code></strong> accepted a ROM disk bigger than the machine's.</li>
+<li><strong>In <code>zxv-gfx</code></strong>, selecting by dragging upwards or to the left left out a row and a column, and something pasted and not yet dropped stayed in the next object chosen.</li>
+<li><strong>In the BASIC debugger of <code>zxv</code></strong>, the reports with accents came out garbled.</li>
+<li><strong>In <code>zxv-link-gui</code></strong>, the bottom line kept asking to choose the machine once connected.</li>
+<li><strong><code>ttf2gfx.py --c</code></strong> gave a "redefined" warning when the file and the drawing had the same name.</li>
+<li><strong>The third-party notices of the firmware</strong> did not name lwIP or cyw43-driver, which the Wi-Fi firmware includes.</li>
+</ul>
+<p>Programs for 1.0, 1.1 and 1.2 work as they are. On the board, <code>AY_ATTEN</code> and the start menu without a keyboard need the firmware of this version <strong>in both Picos</strong>. <strong>Update all the PC tools together</strong>: a <code>zxv-link</code> or <code>zxv-link-gui</code> from 1.2.0 or earlier left running while a new one talks to the same machine over Wi-Fi stops getting answers.</p>
+    <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.3.0">Downloads for v1.3.0 →</a></p>
+  </div>
+</article>
+<article class="release" id="v1.2.0" style="--c: var(--yellow)">
+  <div class="when">
+    <a class="ver" href="#v1.2.0">v1.2.0</a>
     <time datetime="2026-12-21">21 December 2026</time>
   </div>
   <div class="what">
@@ -84,7 +122,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.2.0">Downloads for v1.2.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.1.0" style="--c: var(--yellow)">
+<article class="release" id="v1.1.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v1.1.0">v1.1.0</a>
     <time datetime="2026-12-19">19 December 2026</time>
@@ -117,7 +155,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.1.0">Downloads for v1.1.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.0.1" style="--c: var(--green)">
+<article class="release" id="v1.0.1" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v1.0.1">v1.0.1</a>
     <time datetime="2026-12-12">12 December 2026</time>
@@ -132,7 +170,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.1">Downloads for v1.0.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.0.0" style="--c: var(--cyan)">
+<article class="release" id="v1.0.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v1.0.0">v1.0.0</a>
     <time datetime="2026-12-11">11 December 2026</time>
@@ -152,7 +190,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.0">Downloads for v1.0.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.13.0" style="--c: var(--red)">
+<article class="release" id="v0.13.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.13.0">v0.13.0</a>
     <time datetime="2026-12-05">5 December 2026</time>
@@ -175,7 +213,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.13.0">Downloads for v0.13.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.12.0" style="--c: var(--yellow)">
+<article class="release" id="v0.12.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.12.0">v0.12.0</a>
     <time datetime="2026-11-26">26 November 2026</time>
@@ -200,7 +238,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.12.0">Downloads for v0.12.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.11.0" style="--c: var(--green)">
+<article class="release" id="v0.11.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.11.0">v0.11.0</a>
     <time datetime="2026-11-24">24 November 2026</time>
@@ -224,7 +262,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.11.0">Downloads for v0.11.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.10.0" style="--c: var(--cyan)">
+<article class="release" id="v0.10.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.10.0">v0.10.0</a>
     <time datetime="2026-11-22">22 November 2026</time>
@@ -247,7 +285,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.10.0">Downloads for v0.10.0 →</a></p>
   </div>
 </article>
-<article class="release" id="2026-11-19-las-placas" style="--c: var(--red)">
+<article class="release" id="2026-11-19-las-placas" style="--c: var(--yellow)">
   <div class="when">
     <a class="kind" href="#2026-11-19-las-placas">News</a>
     <time datetime="2026-11-19">19 November 2026</time>
@@ -261,7 +299,7 @@
 <p>If you want to build one, <a href="https://zx-v.org/docs/en/hardware/board.html">the board guide</a> has the files for JLCPCB, the parts list and how to fit the Picos.</p>
   </div>
 </article>
-<article class="release" id="v0.9.0" style="--c: var(--yellow)">
+<article class="release" id="v0.9.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.9.0">v0.9.0</a>
     <time datetime="2026-11-04">4 November 2026</time>
@@ -275,7 +313,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.9.0">Downloads for v0.9.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.8.0" style="--c: var(--green)">
+<article class="release" id="v0.8.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.8.0">v0.8.0</a>
     <time datetime="2026-11-04">4 November 2026</time>
@@ -291,7 +329,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.8.0">Downloads for v0.8.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.2" style="--c: var(--cyan)">
+<article class="release" id="v0.7.2" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.7.2">v0.7.2</a>
     <time datetime="2026-11-02">2 November 2026</time>
@@ -305,7 +343,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.2">Downloads for v0.7.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.1" style="--c: var(--red)">
+<article class="release" id="v0.7.1" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.7.1">v0.7.1</a>
     <time datetime="2026-11-01">1 November 2026</time>
@@ -319,7 +357,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.1">Downloads for v0.7.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.0" style="--c: var(--yellow)">
+<article class="release" id="v0.7.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.7.0">v0.7.0</a>
     <time datetime="2026-10-31">31 October 2026</time>
@@ -338,7 +376,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.0">Downloads for v0.7.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.2" style="--c: var(--green)">
+<article class="release" id="v0.6.2" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.6.2">v0.6.2</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -354,7 +392,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.2">Downloads for v0.6.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.1" style="--c: var(--cyan)">
+<article class="release" id="v0.6.1" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.6.1">v0.6.1</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -371,7 +409,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.1">Downloads for v0.6.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.0" style="--c: var(--red)">
+<article class="release" id="v0.6.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.6.0">v0.6.0</a>
     <time datetime="2026-10-30">30 October 2026</time>
@@ -389,7 +427,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.0">Downloads for v0.6.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.5.0" style="--c: var(--yellow)">
+<article class="release" id="v0.5.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.5.0">v0.5.0</a>
     <time datetime="2026-10-29">29 October 2026</time>
@@ -409,7 +447,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.5.0">Downloads for v0.5.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.1" style="--c: var(--green)">
+<article class="release" id="v0.4.1" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.4.1">v0.4.1</a>
     <time datetime="2026-10-28">28 October 2026</time>
@@ -422,7 +460,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.4.1">Downloads for v0.4.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.0" style="--c: var(--cyan)">
+<article class="release" id="v0.4.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.4.0">v0.4.0</a>
     <time datetime="2026-10-28">28 October 2026</time>
@@ -473,9 +511,9 @@
       <div class="stripe diag" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <p style="margin-top:16px;max-width:22em">A hobby computer by Cronomantic. Inspired by the ZX Spectrum; not affiliated with Sinclair or Amstrad.</p>
     </div>
-    <div><h4>Use it</h4><ul><li><a href="../emulator/?lang=en">Try it online</a></li><li><a href="../#download">Download</a></li><li><a href="../docs/en/getting-started.html">Getting started</a></li></ul></div>
+    <div><h4>Use it</h4><ul><li><a href="../emulator/?lang=en">Try it online</a></li><li><a href="../download/">Download</a></li><li><a href="../docs/en/getting-started.html">Getting started</a></li></ul></div>
     <div><h4>Learn</h4><ul><li><a href="../docs/en/basic/reference.html">BASIC reference</a></li><li><a href="../docs/en/sdk/index.html">SDK</a></li><li><a href="../docs/en/machine.html">The machine</a></li><li><a href="../docs/en/hardware/board.html">The board</a></li></ul></div>
-    <div><h4>Project</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Telegram group</a></li><li><a href="../news/">News</a></li><li><a href="../#thanks">Thanks</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Releases</a></li><li><a href="https://github.com/cronomantic/ZX-V#what-is-here">Licences</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Telegram group</a></li><li><a href="../news/">News</a></li><li><a href="../thanks/">Thanks</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Releases</a></li><li><a href="https://github.com/cronomantic/ZX-V#what-is-here">Licences</a></li></ul></div>
     <div class="legal">SDK and examples MIT · Documentation CC BY 4.0 · Hardware CERN-OHL-W v2 · © 2026 Cronomantic</div>
   </div>
 </footer>

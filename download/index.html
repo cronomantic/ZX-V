@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download — ZX-V</title>
+<meta name="description" content="Download the ZX-V emulator for Windows, Linux and the browser, and the firmware for the board.">
+<link rel="icon" type="image/png" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="canonical" href="https://zx-v.org/download/">
+<link rel="alternate" hreflang="en" href="https://zx-v.org/download/">
+<link rel="alternate" hreflang="es" href="https://zx-v.org/es/download/">
+<link rel="alternate" type="application/rss+xml" title="ZX-V · News" href="../news/feed.xml">
+<link rel="alternate" hreflang="x-default" href="https://zx-v.org/download/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Download — ZX-V">
+<meta property="og:description" content="Download the ZX-V emulator for Windows, Linux and the browser, and the firmware for the board.">
+<meta property="og:url" content="https://zx-v.org/download/">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The ZX-V logo, the motto “Switch it on. You're in BASIC.” and four of its built-in games">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/zxv8x8.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="inner">
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="ZX-V">
+      <svg viewBox="-2 -2 216 86" role="img" aria-label="ZX-V">
+        <g fill="#f0f6fc">
+          <polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/>
+          <polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/>
+          <rect x="120" y="25" width="28" height="11"/>
+          <polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/>
+        </g>
+        <rect x="0" y="72" width="53" height="9" fill="#d70000"/>
+        <rect x="53" y="72" width="53" height="9" fill="#d7d700"/>
+        <rect x="106" y="72" width="53" height="9" fill="#00d700"/>
+        <rect x="159" y="72" width="53" height="9" fill="#00d7d7"/>
+      </svg>
+    </a>
+    <nav>
+      <a href="../machine/">Machine</a>
+      <a href="../tools/">Tools</a>
+      <a href="../games/">Games</a>
+      <a href="../hardware/">Board</a>
+      <a href="../download/" aria-current="page">Download</a>
+      <a href="../news/">News</a>
+      <a href="../docs/en/">Docs</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><b>EN</b><span>·</span><a href="../es/download/" hreflang="es" lang="es">ES</a></div>
+    <a class="btn small" href="https://t.me/zxvcomputer">Telegram</a>
+    <a class="btn small" href="https://github.com/cronomantic/ZX-V">GitHub</a>
+  </div>
+</header>
+
+<main id="content">
+
+<section id="download">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Download · <span data-version>v1.3.0</span></div>
+      <h1>Get the emulator.</h1>
+      <p>Free, with the ROM, the examples and the documentation included.</p>
+    </div>
+    <div class="dl">
+      <a href="https://github.com/cronomantic/ZX-V/releases/latest/download/zxv-windows-x64.zip" style="--c: var(--cyan)"><span class="os">Windows</span><strong>Windows x64</strong><span>Unzip and run. Nothing to install.</span><code>zxv-windows-x64.zip</code></a>
+      <a href="https://github.com/cronomantic/ZX-V/releases/latest" style="--c: var(--yellow)"><span class="os">Linux</span><strong>Linux x86-64</strong><span>AppImage or a plain tarball.</span><code>.AppImage · .tar.gz</code></a>
+      <a href="https://github.com/cronomantic/ZX-V/releases/latest/download/zxv-web.zip" style="--c: var(--green)"><span class="os">Web</span><strong>In the browser</strong><span>To use it offline: unzip it and open it in your browser.</span><code>zxv-web.zip</code></a>
+      <a href="https://github.com/cronomantic/ZX-V/releases/latest/download/zxv-uf2.zip" style="--c: var(--red)"><span class="os">Pico 2</span><strong>Firmware</strong><span>For the two Picos of the real machine; later updates, from the microSD card or from the PC through J5.</span><code>zxv-uf2.zip</code></a>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="inside">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">In the package</div>
+      <h2>What comes with the emulator.</h2>
+      <p>The Windows and Linux packages hold the same things. There is no package for macOS: on a Mac, use the web version.</p>
+    </div>
+    <div class="extras">
+      <a href="../docs/en/emulator.html"><b>The emulator, in three forms</b><span>With a window and menus (<code>zxv</code>), with a plain window (<code>zxv-sdl</code>) and with no window, for scripts and tests (<code>zxv-cli</code>).</span></a>
+      <a href="../games/"><b>The ROM and the examples</b><span>BASIC, the games on the <code>ROM:</code> drive and the examples folder, with their source.</span></a>
+      <a href="../tools/"><b>The tools</b><span>The graphics editor, the tracker, the music converter and <code>zxv-link</code>, which sends programs to the board.</span></a>
+    </div>
+    <p class="next"><a href="https://github.com/cronomantic/ZX-V/releases">Every release, with its notes →</a></p>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <h2>10 PRINT "HELLO"<br>20 GO TO 10</h2>
+    <a class="btn primary" href="../emulator/?lang=en"><span aria-hidden="true">▶</span>&nbsp; Open ZX-V in your browser</a>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="stripe diag" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p style="margin-top:16px;max-width:22em">A hobby computer by Cronomantic. Inspired by the ZX Spectrum; not affiliated with Sinclair or Amstrad.</p>
+    </div>
+    <div><h4>Use it</h4><ul><li><a href="../emulator/?lang=en">Try it online</a></li><li><a href="../download/">Download</a></li><li><a href="../docs/en/getting-started.html">Getting started</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="../docs/en/basic/reference.html">BASIC reference</a></li><li><a href="../docs/en/sdk/index.html">SDK</a></li><li><a href="../docs/en/machine.html">The machine</a></li><li><a href="../docs/en/hardware/board.html">The board</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Telegram group</a></li><li><a href="../news/">News</a></li><li><a href="../thanks/">Thanks</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Releases</a></li><li><a href="https://github.com/cronomantic/ZX-V#what-is-here">Licences</a></li></ul></div>
+    <div class="legal">SDK and examples MIT · Documentation CC BY 4.0 · Hardware CERN-OHL-W v2 · © 2026 Cronomantic</div>
+  </div>
+</footer>
+
+<script src="../demo.js"></script>
+</body>
+</html>

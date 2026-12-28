@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools — ZX-V</title>
+<meta name="description" content="The ZX-V tools: the graphics editor, the tracker, the VS Code extension and the debugger, and three ways to program: the BASIC in the ROM, compiled ZX Basic and C with the SDK.">
+<link rel="icon" type="image/png" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="canonical" href="https://zx-v.org/tools/">
+<link rel="alternate" hreflang="en" href="https://zx-v.org/tools/">
+<link rel="alternate" hreflang="es" href="https://zx-v.org/es/tools/">
+<link rel="alternate" type="application/rss+xml" title="ZX-V · News" href="../news/feed.xml">
+<link rel="alternate" hreflang="x-default" href="https://zx-v.org/tools/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Tools — ZX-V">
+<meta property="og:description" content="The ZX-V tools: the graphics editor, the tracker, the VS Code extension and the debugger, and three ways to program: the BASIC in the ROM, compiled ZX Basic and C with the SDK.">
+<meta property="og:url" content="https://zx-v.org/tools/">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The ZX-V logo, the motto “Switch it on. You're in BASIC.” and four of its built-in games">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/zxv8x8.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="inner">
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="ZX-V">
+      <svg viewBox="-2 -2 216 86" role="img" aria-label="ZX-V">
+        <g fill="#f0f6fc">
+          <polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/>
+          <polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/>
+          <rect x="120" y="25" width="28" height="11"/>
+          <polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/>
+        </g>
+        <rect x="0" y="72" width="53" height="9" fill="#d70000"/>
+        <rect x="53" y="72" width="53" height="9" fill="#d7d700"/>
+        <rect x="106" y="72" width="53" height="9" fill="#00d700"/>
+        <rect x="159" y="72" width="53" height="9" fill="#00d7d7"/>
+      </svg>
+    </a>
+    <nav>
+      <a href="../machine/">Machine</a>
+      <a href="../tools/" aria-current="page">Tools</a>
+      <a href="../games/">Games</a>
+      <a href="../hardware/">Board</a>
+      <a href="../download/">Download</a>
+      <a href="../news/">News</a>
+      <a href="../docs/en/">Docs</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><b>EN</b><span>·</span><a href="../es/tools/" hreflang="es" lang="es">ES</a></div>
+    <a class="btn small" href="https://t.me/zxvcomputer">Telegram</a>
+    <a class="btn small" href="https://github.com/cronomantic/ZX-V">GitHub</a>
+  </div>
+</header>
+
+<main id="content">
+
+<section id="tools">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Tools</div>
+      <h1>What it takes to make a game.</h1>
+      <p>The graphics editor and the tracker come with the emulator, for Windows and Linux. The extension is installed from VS Code.</p>
+    </div>
+
+    <div class="tool" style="--c: var(--cyan)">
+      <img src="../img/shot-gfx-en.png" width="1180" height="910" alt="zxv-gfx with the level of a platform game: the map in the middle, the objects on the left and the tiles to paint with on the right" loading="lazy">
+      <div>
+        <div class="tag">zxv-gfx</div>
+        <h3>Graphics editor</h3>
+        <p>Sprites, tiles, maps, textures and screens, in one file that the machine loads as it is.</p>
+        <ul>
+          <li>Imports a PNG, a sprite sheet or a whole level.</li>
+          <li>Paints maps with their tiles and shows the sprites animated.</li>
+          <li>Tells you how much space it will all take up on the machine.</li>
+        </ul>
+        <a href="../docs/en/tools/gfx.html">How to use it →</a>
+      </div>
+    </div>
+
+    <div class="tool" style="--c: var(--yellow)">
+      <img src="../img/shot-tracker-en.png" width="1645" height="932" alt="zxv-tracker with a song open: the patterns of the three channels of one AY" loading="lazy">
+      <div>
+        <div class="tag">zxv-tracker</div>
+        <h3>Music tracker</h3>
+        <p>For the two AY chips and the twelve sample channels, together in the same song.</p>
+        <ul>
+          <li>Opens PT3, MOD, S3M and XM modules, and MIDI files.</li>
+          <li>An AY instrument editor, with templates.</li>
+          <li>It sounds like the machine: it uses the same synthesiser.</li>
+        </ul>
+        <a href="../docs/en/tools/tracker.html">How to use it →</a>
+      </div>
+    </div>
+
+    <div class="tool" style="--c: var(--green)">
+      <img src="../img/shot-vscode-en.png" width="1280" height="800" alt="VS Code with a BASIC program and, next to it, the ZX-V emulator running it" loading="lazy">
+      <div>
+        <div class="tag">VS Code</div>
+        <h3>The VS Code extension</h3>
+        <p>The emulator, inside the editor: you type and the program runs next to it.</p>
+        <ul>
+          <li>BASIC and ZX Basic, with help on hover; C, with building and debugging.</li>
+          <li>Errors marked in place, as the machine reports them.</li>
+          <li>Previews of graphics and sounds.</li>
+        </ul>
+        <a href="https://marketplace.visualstudio.com/items?itemName=cronomantic.zxv">On the Marketplace →</a>
+      </div>
+    </div>
+
+    <div class="tool" style="--c: var(--red)">
+      <img src="../img/shot-debug-en.png" width="1280" height="800" alt="VS Code stopped at a breakpoint in a C program, with its variables and call stack" loading="lazy">
+      <div>
+        <div class="tag">Debugger</div>
+        <h3>Step-by-step debugging</h3>
+        <p>Breakpoints, variables and the call stack, in BASIC and in C.</p>
+        <ul>
+          <li>The BASIC debugger also works with the program running on the board.</li>
+          <li>From the emulator itself or from VS Code; in C, with GDB too.</li>
+        </ul>
+        <a href="../docs/en/tools/basic-debugger.html">The BASIC one →</a> &nbsp; <a href="../docs/en/tools/debugger.html">The C one →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="program">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Program it</div>
+      <h2>Start in BASIC. Go as deep as you like.</h2>
+      <p>Like on the Spectrum, there's BASIC for everyone and “machine code” for the
+        brave — except the machine code is C on a 144 MHz RISC-V.</p>
+    </div>
+    <div class="levels">
+      <div class="level" style="--c: var(--yellow)">
+        <div class="top"><div class="tag">Level 1</div><h3>ZX-V BASIC</h3>
+          <p>Built into the ROM. Type it, RUN it. Errors point at the exact spot.</p></div>
+<pre><span class="n">10</span> <span class="k">BORDER</span> <span class="n">0</span>: <span class="k">PAPER</span> <span class="n">0</span>: <span class="k">INK</span> <span class="n">7</span>: <span class="k">CLS</span>
+<span class="n">20</span> <span class="k">PRINT</span> <span class="s">"Hello, I am ZX-V!"</span>
+<span class="n">30</span> <span class="k">FOR</span> i=<span class="n">1</span> <span class="k">TO</span> <span class="n">7</span>
+<span class="n">40</span>   <span class="k">CIRCLE INK</span> i;<span class="n">128</span>,<span class="n">88</span>,i*<span class="n">10</span>
+<span class="n">50</span> <span class="k">NEXT</span> i</pre>
+      </div>
+      <div class="level" style="--c: var(--green)">
+        <div class="top"><div class="tag">Level 2</div><h3>ZX Basic, compiled</h3>
+          <p>A version of Boriel's ZX Basic compiler that makes programs for ZX-V: write BASIC on your PC, get native speed. <a href="../docs/en/zxbasic.html">ZX Basic on ZX-V</a>.</p></div>
+<pre><span class="c">#include</span> <span class="s">&lt;zxv.bas&gt;</span>
+
+<span class="k">GRABSTR</span> <span class="n">1</span>, <span class="n">8</span>, <span class="s">"...ee..."</span>
+<span class="k">PAPER</span> <span class="n">0</span>: <span class="k">INK</span> <span class="n">7</span>: <span class="k">BORDER</span> <span class="n">0</span>
+<span class="k">PRINT AT</span> <span class="n">8</span>, <span class="n">12</span>; <span class="k">INK</span> <span class="n">14</span>; <span class="s">"STARDUST"</span></pre>
+      </div>
+      <div class="level" style="--c: var(--cyan)">
+        <div class="top"><div class="tag">Level 3</div><h3>C with the SDK</h3>
+          <p>RISC-V native programs with GCC: the ROM's sprite and tile engine, the music player, optional libraries (mode 7, 3D, fades, fonts…) and code banks for bigger games.</p></div>
+<pre><span class="c">#include</span> <span class="s">"zxv_api.h"</span>
+
+<span class="k">int</span> main(<span class="k">void</span>) {
+  zxv_cls(<span class="n">7</span>);
+  zxv_print_str(<span class="s">"Hello from C!"</span>);
+  <span class="k">while</span> (zxv_key_get() &lt; <span class="n">0</span>)
+    zxv_wait_vblank();
+  <span class="k">return</span> <span class="n">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="more">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">And also</div>
+      <h2>More utilities.</h2>
+    </div>
+    <div class="extras">
+      <a href="../docs/en/tools/link.html"><b>From the PC to the board</b><span>Send and run programs on the real machine, by cable or over Wi-Fi.</span></a>
+      <a href="../docs/en/sdk/index.html#the-own-format-zxm-and-zxv-music"><b>zxv-music</b><span>Converts PT3, MOD, S3M and XM modules and MIDI files to the machine's music format.</span></a>
+      <a href="../docs/en/emulator.html#zxv-check-checking-listings"><b>zxv-check</b><span>Checks BASIC listings without the machine and converts Spectrum programs.</span></a>
+      <a href="../docs/en/sdk/graphics.html#images-from-png-files-png2gfxpy"><b>Graphics converters</b><span>From PNG to sprites and tiles, and lettering with TrueType fonts.</span></a>
+      <a href="../docs/en/sdk/index.html"><b>The C SDK</b><span>With GCC: the sprite and tile engine, the music, and libraries for mode 7, 3D and more.</span></a>
+      <a href="../docs/en/sdk/web.html"><b>Your game, on a web page</b><span>Package a program with the emulator to play it in the browser.</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <h2>10 PRINT "HELLO"<br>20 GO TO 10</h2>
+    <a class="btn primary" href="../emulator/?lang=en"><span aria-hidden="true">▶</span>&nbsp; Open ZX-V in your browser</a>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="stripe diag" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p style="margin-top:16px;max-width:22em">A hobby computer by Cronomantic. Inspired by the ZX Spectrum; not affiliated with Sinclair or Amstrad.</p>
+    </div>
+    <div><h4>Use it</h4><ul><li><a href="../emulator/?lang=en">Try it online</a></li><li><a href="../download/">Download</a></li><li><a href="../docs/en/getting-started.html">Getting started</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="../docs/en/basic/reference.html">BASIC reference</a></li><li><a href="../docs/en/sdk/index.html">SDK</a></li><li><a href="../docs/en/machine.html">The machine</a></li><li><a href="../docs/en/hardware/board.html">The board</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Telegram group</a></li><li><a href="../news/">News</a></li><li><a href="../thanks/">Thanks</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Releases</a></li><li><a href="https://github.com/cronomantic/ZX-V#what-is-here">Licences</a></li></ul></div>
+    <div class="legal">SDK and examples MIT · Documentation CC BY 4.0 · Hardware CERN-OHL-W v2 · © 2026 Cronomantic</div>
+  </div>
+</footer>
+
+<script src="../demo.js"></script>
+</body>
+</html>

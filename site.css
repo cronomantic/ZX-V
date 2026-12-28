@@ -382,3 +382,76 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-
   .game:hover img, .btn:hover, .dl a:hover { transform: none; }
 }
 
+/* ---------- La web en varias páginas (D264) ---------- */
+.nav nav a[aria-current="page"] { color: var(--text); }
+.nav nav { gap: 16px; font-size: 14.5px; }
+.nav nav a { white-space: nowrap; }
+body.inner main > section:first-child { padding-top: 64px; }
+/* El titular de cada página es su h1, con el aspecto de los h2 de sección */
+.sec-head h1 { font: 700 clamp(30px, 3.6vw, 44px)/1.1 var(--sans); letter-spacing: -1px; margin: 14px 0 14px; }
+
+/* La portada: qué es, con la foto, y adónde ir */
+.what { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.what .board { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); position: relative; }
+.what .board img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 42%; }
+.what .badge { position: absolute; left: 14px; top: 14px; font: 16px var(--pixel); background: rgb(10 10 15 / .85);
+  color: var(--yellow); padding: 8px 10px; border-radius: 8px; }
+.what h2 { font: 700 clamp(28px, 3.2vw, 40px)/1.12 var(--sans); letter-spacing: -1px; margin: 14px 0 16px; }
+.what p { color: var(--muted); font-size: 18px; margin: 0 0 14px; }
+.what p strong { color: var(--text); }
+.go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.gocard { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; border-top: 3px solid var(--c, var(--cyan)); }
+.gocard:hover { border-color: var(--c, var(--cyan)); }
+.gocard img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 0 0; image-rendering: auto; background: #000; }
+.gocard.pix img { image-rendering: pixelated; object-position: 50% 50%; }
+.gocard div { padding: 16px 18px 18px; }
+.gocard h3 { margin: 0 0 6px; font-size: 20px; }
+.gocard h3::after { content: " →"; color: var(--c, var(--cyan)); }
+.gocard p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+/* La máquina: lo que se ve, con capturas */
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.shots figure { margin: 0; }
+.shots img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); image-rendering: pixelated; background: #000; }
+.shots figcaption { margin-top: 10px; font-size: 14.5px; color: var(--muted); }
+.shots figcaption b { display: block; color: var(--text); font-size: 16px; margin-bottom: 2px; }
+
+/* Las herramientas: una fila por herramienta, con su captura */
+.tool { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center; padding: 34px 0; border-top: 1px solid var(--line); }
+.tool:first-of-type { border-top: 0; padding-top: 0; }
+.tool:nth-of-type(even) > img { order: 2; }
+.tool img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 20px 50px rgb(0 0 0 / .45); }
+.tool .tag { font: 16px var(--pixel); color: var(--c, var(--cyan)); letter-spacing: 1px; }
+.tool h3 { font-size: 26px; letter-spacing: -.5px; margin: 10px 0 10px; }
+.tool p { color: var(--muted); margin: 0 0 12px; }
+.tool ul { margin: 0 0 14px; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
+.tool a { color: var(--text); }
+.extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.extras a { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.extras a:hover { border-color: var(--muted); }
+.extras b { display: block; margin-bottom: 4px; }
+.extras span { color: var(--muted); font-size: 15px; }
+.extras code { font: 0.92em var(--mono); color: var(--text); }
+
+@media (max-width: 900px) {
+  .what, .tool { grid-template-columns: 1fr; gap: 20px; }
+  .tool:nth-of-type(even) > img { order: 0; }
+  .go, .extras { grid-template-columns: 1fr; }
+  .shots { grid-template-columns: repeat(2, 1fr); }
+}
+/* El menú tiene ocho páginas: no cabe en una fila con lo demás por debajo de
+   1160 px (en español), así que desde ahí va en su propia fila, y en dos si
+   hace falta, en vez de esconderse o de sacar los botones de la pantalla. */
+@media (max-width: 1160px) {
+  .nav .wrap { flex-wrap: wrap; height: auto; padding-top: 12px; padding-bottom: 8px; row-gap: 6px; }
+  .nav nav { order: 3; width: 100%; margin-left: 0; flex-wrap: wrap; overflow: visible; row-gap: 6px; column-gap: 18px; padding-bottom: 4px; }
+  .nav .lang { margin-left: auto; }
+}
+/* En un móvil, dos filas justas, y la cabecera no se queda pegada arriba */
+@media (max-width: 700px) { header.nav { position: static; } }
+@media (max-width: 560px) { .nav nav { font-size: 13px; column-gap: 12px; } }
+/* De «Programar» a las herramientas */
+.next { margin: 28px 0 0; font-size: 17px; }
+.next a { color: var(--text); }
+

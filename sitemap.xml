@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://zx-v.org/</loc></url>
+  <url><loc>https://zx-v.org/machine/</loc></url>
+  <url><loc>https://zx-v.org/tools/</loc></url>
+  <url><loc>https://zx-v.org/games/</loc></url>
+  <url><loc>https://zx-v.org/hardware/</loc></url>
+  <url><loc>https://zx-v.org/download/</loc></url>
+  <url><loc>https://zx-v.org/thanks/</loc></url>
   <url><loc>https://zx-v.org/es/</loc></url>
+  <url><loc>https://zx-v.org/es/machine/</loc></url>
+  <url><loc>https://zx-v.org/es/tools/</loc></url>
+  <url><loc>https://zx-v.org/es/games/</loc></url>
+  <url><loc>https://zx-v.org/es/hardware/</loc></url>
+  <url><loc>https://zx-v.org/es/download/</loc></url>
+  <url><loc>https://zx-v.org/es/thanks/</loc></url>
   <url><loc>https://zx-v.org/news/</loc></url>
   <url><loc>https://zx-v.org/es/news/</loc></url>
   <url><loc>https://zx-v.org/emulator/</loc></url>

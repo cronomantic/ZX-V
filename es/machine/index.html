@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La máquina — ZX-V</title>
+<meta name="description" content="Lo que lleva la máquina y cómo es usarla: color sin clash, un BASIC de verdad, dos chips AY y muestras, y tarjeta SD.">
+<link rel="icon" type="image/png" href="../../img/icon.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="canonical" href="https://zx-v.org/es/machine/">
+<link rel="alternate" hreflang="en" href="https://zx-v.org/machine/">
+<link rel="alternate" hreflang="es" href="https://zx-v.org/es/machine/">
+<link rel="alternate" type="application/rss+xml" title="ZX-V · Novedades" href="../news/feed.xml">
+<link rel="alternate" hreflang="x-default" href="https://zx-v.org/machine/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="La máquina — ZX-V">
+<meta property="og:description" content="Lo que lleva la máquina y cómo es usarla: color sin clash, un BASIC de verdad, dos chips AY y muestras, y tarjeta SD.">
+<meta property="og:url" content="https://zx-v.org/es/machine/">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logo de ZX-V, el lema «Lo enciendes. Ya estás en BASIC.» y cuatro de los juegos que trae">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/zxv8x8.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body class="inner">
+<a class="skip" href="#content">Saltar al contenido</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="ZX-V">
+      <svg viewBox="-2 -2 216 86" role="img" aria-label="ZX-V">
+        <g fill="#f0f6fc">
+          <polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/>
+          <polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/>
+          <rect x="120" y="25" width="28" height="11"/>
+          <polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/>
+        </g>
+        <rect x="0" y="72" width="53" height="9" fill="#d70000"/>
+        <rect x="53" y="72" width="53" height="9" fill="#d7d700"/>
+        <rect x="106" y="72" width="53" height="9" fill="#00d700"/>
+        <rect x="159" y="72" width="53" height="9" fill="#00d7d7"/>
+      </svg>
+    </a>
+    <nav>
+      <a href="../machine/" aria-current="page">Máquina</a>
+      <a href="../tools/">Herramientas</a>
+      <a href="../games/">Juegos</a>
+      <a href="../hardware/">Placa</a>
+      <a href="../download/">Descargar</a>
+      <a href="../news/">Novedades</a>
+      <a href="../../docs/es/">Documentación</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma"><a href="../../machine/" hreflang="en" lang="en">EN</a><span>·</span><b>ES</b></div>
+    <a class="btn small" href="https://t.me/zxvcomputer">Telegram</a>
+    <a class="btn small" href="https://github.com/cronomantic/ZX-V">GitHub</a>
+  </div>
+</header>
+
+<main id="content">
+
+<section id="machine">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">La máquina</div>
+      <h1>Lo que habría hecho un fan del Spectrum con los chips de hoy.</h1>
+      <p>Conserva lo que hacía especial al Spectrum (el BASIC al instante, los colores
+        vivos, una máquina que se puede entender entera) y deja atrás los límites que solo
+        venían de la tecnología de 1982.</p>
+    </div>
+    <div class="features">
+      <div class="feature" style="--c: var(--red)">
+        <div class="palette">
+          <i style="background:#000"></i><i style="background:#0000d7"></i><i style="background:#d70000"></i><i style="background:#d700d7"></i>
+          <i style="background:#00d700"></i><i style="background:#00d7d7"></i><i style="background:#d7d700"></i><i style="background:#d7d7d7"></i>
+        </div>
+        <h3>Color sin <em>clash</em></h3>
+        <p>Cada píxel tiene su color: la paleta del Spectrum o cualquier otra, 16 por línea de entre 65.536 (hasta 64 en pantalla). Fundidos y ciclos de color, de regalo.</p>
+      </div>
+      <div class="feature" style="--c: var(--yellow)">
+        <svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#d7d700" d="M2 3h1v1H2zM3 4h1v1H3zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2zM6 7h3v1H6z"/></svg>
+        <h3>Un BASIC de verdad</h3>
+        <p>Compatible con el Sinclair BASIC, con editor a pantalla completa, procedimientos, bucles estructurados, sprites, mapas de tiles, scroll y música.</p>
+      </div>
+      <div class="feature" style="--c: var(--green)">
+        <svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d700" d="M1 5h1v1H1zM2 3h1v5H2zM3 1h1v9H3zM4 4h1v3H4zM5 2h1v7H5zM6 4h1v3H6zM7 3h1v5H7zM8 5h1v1H8zM9 4h1v3H9z"/></svg>
+        <h3>Dos chips AY y muestras</h3>
+        <p>Seis canales de AY-3-8912 y doce de muestras, en estéreo, más el beeper. Música en <code>.zxm</code>, PT3, MOD, XM y más, y MIDI convertido en el PC; sonidos en WAV; efectos AYFX.</p>
+      </div>
+      <div class="feature" style="--c: var(--cyan)">
+        <svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d7d7" d="M3 1h4l2 2v7H3zM4 2v2h1V2zm2 0v2h1V2z"/></svg>
+        <h3>Tarjeta SD, no cinta</h3>
+        <p>Carga y graba al instante. Hasta lee los <code>.TAP</code> y <code>.TZX</code> del Spectrum. Los juegos y los ejemplos vienen de serie en la ROM.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="see">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">A la vista</div>
+      <h2>Lo que da de sí, en pantalla.</h2>
+      <p>Capturas de la máquina, tal como salen: son programas de los tutoriales y de la ROM.</p>
+    </div>
+    <div class="shots">
+      <figure><img src="../../img/shot-drawing.png" width="640" height="480" alt="Un dibujo hecho en BASIC: una casa con el tejado rojo y el sol, en colores planos" loading="lazy"><figcaption><b>Color por píxel</b>Sin bloques de atributos: cada punto, con su color.</figcaption></figure>
+      <figure><img src="../../img/shot-graphics.png" width="640" height="480" alt="El ejemplo graphics: bolas y una estrella sobre un suelo de cuadros en perspectiva" loading="lazy"><figcaption><b>Sprites y suelo en perspectiva</b>El ejemplo <code>graphics</code>, que viene en la ROM.</figcaption></figure>
+      <figure><img src="../../img/shot-tiles-es.png" width="640" height="480" alt="Un nivel hecho con tiles: plataformas de ladrillo sobre un fondo azul" loading="lazy"><figcaption><b>Mapas de tiles y scroll</b>Niveles más grandes que la pantalla.</figcaption></figure>
+      <figure><img src="../../img/es/game-gonesilent.png" width="640" height="480" alt="Gone Silent: los edificios de una colonia minera en 3D, con el panel de mandos debajo" loading="lazy"><figcaption><b>3D</b>Gone Silent, uno de los juegos de la ROM.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="use">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Cómo es usarla</div>
+      <h2>Del encendido al juego, sin instalar nada.</h2>
+      <p>Se enciende y arranca directa en el editor, que ocupa toda la pantalla y tiene menús.
+        Con el Cargador se eligen los programas con el teclado o con el mando.</p>
+    </div>
+    <div class="shots">
+      <figure><img src="../../img/shot-mode0-es.png" width="512" height="384" alt="El editor con un programa en BASIC de siete líneas" loading="lazy"><figcaption><b>Escribes</b>El editor, a pantalla completa.</figcaption></figure>
+      <figure><img src="../../img/shot-run-es.png" width="640" height="480" alt="El programa en marcha: un saludo y siete círculos de colores" loading="lazy"><figcaption><b>RUN</b>Y el programa corre al momento.</figcaption></figure>
+      <figure><img src="../../img/shot-menu-es.png" width="512" height="384" alt="El editor con uno de sus menús abierto" loading="lazy"><figcaption><b>Los menús</b>Sin memorizar órdenes.</figcaption></figure>
+      <figure><img src="../../img/shot-loader-es.png" width="512" height="384" alt="El Cargador con los programas del disco ROM, y uno elegido" loading="lazy"><figcaption><b>El Cargador</b>Los programas de la tarjeta y de la ROM, con el teclado o con el mando.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <h2>10 PRINT "HOLA"<br>20 GO TO 10</h2>
+    <a class="btn primary" href="../../emulator/?lang=es"><span aria-hidden="true">▶</span>&nbsp; Abre ZX-V en el navegador</a>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="stripe diag" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p style="margin-top:16px;max-width:22em">Un ordenador para aficionados de Cronomantic. Inspirado en el ZX Spectrum; sin relación con Sinclair ni Amstrad.</p>
+    </div>
+    <div><h4>Úsalo</h4><ul><li><a href="../../emulator/?lang=es">Pruébalo en línea</a></li><li><a href="../download/">Descargar</a></li><li><a href="../../docs/es/getting-started.html">Primeros pasos</a></li></ul></div>
+    <div><h4>Aprende</h4><ul><li><a href="../../docs/es/basic/reference.html">Referencia del BASIC</a></li><li><a href="../../docs/es/sdk/index.html">SDK</a></li><li><a href="../../docs/es/machine.html">La máquina</a></li><li><a href="../../docs/es/hardware/board.html">La placa</a></li></ul></div>
+    <div><h4>Proyecto</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Grupo de Telegram</a></li><li><a href="../news/">Novedades</a></li><li><a href="../thanks/">Gracias</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Versiones</a></li><li><a href="https://github.com/cronomantic/ZX-V/blob/main/README.es.md#qué-hay-aquí">Licencias</a></li></ul></div>
+    <div class="legal">SDK y ejemplos MIT · Documentación CC BY 4.0 · Hardware CERN-OHL-W v2 · © 2026 Cronomantic</div>
+  </div>
+</footer>
+
+<script src="../../demo.js"></script>
+</body>
+</html>

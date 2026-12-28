@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La placa — ZX-V</title>
+<meta name="description" content="El hardware de ZX-V: dos Raspberry Pi Pico 2, HDMI, cuatro USB y microSD. Hardware abierto.">
+<link rel="icon" type="image/png" href="../../img/icon.png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="canonical" href="https://zx-v.org/es/hardware/">
+<link rel="alternate" hreflang="en" href="https://zx-v.org/hardware/">
+<link rel="alternate" hreflang="es" href="https://zx-v.org/es/hardware/">
+<link rel="alternate" type="application/rss+xml" title="ZX-V · Novedades" href="../news/feed.xml">
+<link rel="alternate" hreflang="x-default" href="https://zx-v.org/hardware/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="La placa — ZX-V">
+<meta property="og:description" content="El hardware de ZX-V: dos Raspberry Pi Pico 2, HDMI, cuatro USB y microSD. Hardware abierto.">
+<meta property="og:url" content="https://zx-v.org/es/hardware/">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logo de ZX-V, el lema «Lo enciendes. Ya estás en BASIC.» y cuatro de los juegos que trae">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/zxv8x8.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body class="inner">
+<a class="skip" href="#content">Saltar al contenido</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="ZX-V">
+      <svg viewBox="-2 -2 216 86" role="img" aria-label="ZX-V">
+        <g fill="#f0f6fc">
+          <polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/>
+          <polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/>
+          <rect x="120" y="25" width="28" height="11"/>
+          <polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/>
+        </g>
+        <rect x="0" y="72" width="53" height="9" fill="#d70000"/>
+        <rect x="53" y="72" width="53" height="9" fill="#d7d700"/>
+        <rect x="106" y="72" width="53" height="9" fill="#00d700"/>
+        <rect x="159" y="72" width="53" height="9" fill="#00d7d7"/>
+      </svg>
+    </a>
+    <nav>
+      <a href="../machine/">Máquina</a>
+      <a href="../tools/">Herramientas</a>
+      <a href="../games/">Juegos</a>
+      <a href="../hardware/" aria-current="page">Placa</a>
+      <a href="../download/">Descargar</a>
+      <a href="../news/">Novedades</a>
+      <a href="../../docs/es/">Documentación</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma"><a href="../../hardware/" hreflang="en" lang="en">EN</a><span>·</span><b>ES</b></div>
+    <a class="btn small" href="https://t.me/zxvcomputer">Telegram</a>
+    <a class="btn small" href="https://github.com/cronomantic/ZX-V">GitHub</a>
+  </div>
+</header>
+
+<main id="content">
+
+<section id="hardware">
+  <div class="wrap">
+  <div class="hw">
+    <div>
+      <div class="board">
+        <span class="badge">FUNCIONANDO</span>
+          <img src="../../img/board-running.jpg" width="1000" height="1000"
+               alt="La placa de ZX-V en una mesa, conectada a un monitor que enseña el juego de carreras Route 128 en su demostración, con un teclado USB delante">
+      </div>
+      <div class="gallery">
+        <div class="board">
+          <span class="badge">REVISIÓN 2</span>
+        <img src="../../img/board-v2.jpg" width="1200" height="960" loading="lazy"
+             alt="La revisión 2 de la placa de ZX-V en 3D: una Pico 2 y una Pico 2 W en el centro; el USB-C, el audio, el HDMI y la tira de la UART detrás; dos USB-A, el interruptor y los LED delante, y un USB-A en cada lado">
+        </div>
+        <div class="board">
+          <span class="badge">REVISIÓN 1</span>
+          <img src="../../img/board-top.jpg" width="1000" height="1000" loading="lazy"
+               alt="La placa de ZX-V vista desde arriba: las dos Pico 2, la ULA y la CPU, con el USB-A, el HDMI, el USB-C, el audio, la microSD y el portapilas alrededor">
+        </div>
+        <div class="board">
+          <span class="badge">LA CAJA</span>
+          <img src="../../img/case-v2.jpg" width="800" height="800" loading="lazy"
+               alt="La caja de la revisión 2 dibujada en 3D, abierta: la tapa con el logotipo de ZX-V levantada sobre la base, con la placa dentro">
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-head" style="margin-bottom:24px">
+        <div class="eyebrow">Hardware</div>
+        <h1>Dos Pico: una CPU y una «ULA».</h1>
+        <p>Una Raspberry Pi Pico 2 es la CPU RISC-V y ejecuta el BASIC (en la revisión 2 es una
+          Pico 2 W, con Wi-Fi); la otra dibuja la imagen y hace el sonido, como la ULA del Spectrum.</p>
+        <p style="margin-top:12px">La placa es hardware abierto (CERN-OHL-W v2) y la puedes hacer tú: la revisión 2 tiene
+          Wi-Fi y cuatro puertos USB, y JLCPCB la manda con casi todas las piezas puestas. <a href="../../docs/es/hardware/board.html">La guía de la placa</a>.</p>
+      </div>
+      <p class="warn"><b>La caja todavía no se ha impreso.</b> Está comprobada con el modelo de la placa y con una placa
+        montada, pero nadie la ha impreso aún. Las fotos son de la revisión 1, la primera placa; sus ficheros también
+        están en el repositorio, igual que los de la revisión 1.1, un diseño con piezas genéricas para cualquier fabricante
+        que todavía nadie ha fabricado.</p>
+      <table class="specs">
+        <tr><th>CPU</th><td>Hazard3 RISC-V (RV32IMAC) a 144 MHz</td></tr>
+        <tr><th>Memoria</th><td>240 KB para un programa nativo (unos 94 KB libres en BASIC), más la memoria de vídeo</td></tr>
+        <tr><th>Vídeo</th><td>HDMI / DVI, 640×480 a 60 Hz · 256×192 con borde, o 512×384</td></tr>
+        <tr><th>Sonido</th><td>2 × AY-3-8912, 12 canales de muestras (96 KB, 8 bits o ADPCM) + beeper, en estéreo por HDMI y por la salida de línea</td></tr>
+        <tr><th>Almacenamiento</th><td>microSD (FAT, FAT32 o exFAT) · unidad <code>ROM:</code> con ejemplos · una carpeta del PC como unidad <code>EXT:</code></td></tr>
+        <tr><th>Entrada</th><td>Teclado y ratón USB y hasta cuatro mandos (genéricos, de PlayStation y de Xbox con cable); cuatro USB-A con el hub de la placa, hasta seis aparatos</td></tr>
+        <tr><th>Reloj</th><td>Reloj de tiempo real, con su pila</td></tr>
+        <tr><th>Enlace</th><td>Una UART y Wi-Fi (la CPU es una Pico 2 W), para mandar programas desde el PC y servir la unidad <code>EXT:</code></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="make">
+    <h3>Hazla tú</h3>
+    <p>Todo está en <a href="https://github.com/cronomantic/ZX-V/tree/main/pcb">el repositorio</a>: el proyecto de KiCad, los ficheros para fabricarla y la caja.</p>
+    <ol class="steps">
+      <li style="--c: var(--green)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d700" d="M1 2h9v1H1zM1 8h9v1H1zM1 3h1v5H1zM9 3h1v5H9zM3 4h2v1H3zM6 4h2v1H6zM3 6h1v1H3zM5 6h3v1H5z"/></svg><span class="n">1</span><h4>Pide la placa</h4><p>Sube los ficheros a JLCPCB: 120 × 100 mm y dos capas, con las piezas ya puestas.</p></li>
+      <li style="--c: var(--yellow)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#d7d700" d="M5 1h1v3H5zM3 4h5v1H3zM4 5h3v1H4zM5 6h1v1H5zM2 8h7v1H2zM3 9h1v1H3zM5 9h1v1H5zM7 9h1v1H7z"/></svg><span class="n">2</span><h4>Carga el firmware</h4><p>Un fichero <code>.uf2</code> en cada Pico, desde el PC, antes de soldarlas. Las siguientes actualizaciones, desde la microSD o desde el PC por J5.</p></li>
+      <li style="--c: var(--cyan)"><svg class="icon" viewBox="0 0 11 11" aria-hidden="true"><rect width="11" height="11" fill="#1d1d28"/><path fill="#00d7d7" d="M8 1h2v1H8zM7 2h2v1H7zM6 3h2v1H6zM5 4h2v1H5zM4 5h1v1H4zM3 6h1v1H3zM2 7h1v1H2zM1 9h2v1H1z"/></svg><span class="n">3</span><h4>Suelda lo que falta</h4><p>Solo las dos Pico, tres LED y una tira de pines. Luego, si quieres, imprime la caja: la cierran cuatro tornillos M3.</p></li>
+    </ol>
+    <div class="chips">
+        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v2">Los ficheros para fabricarla</a>
+        <a class="chip" href="https://github.com/cronomantic/ZX-V/tree/main/pcb/fabrication_v2/caja">La caja para imprimir en 3D (cuatro tornillos M3)</a>
+        <a class="chip" href="../../docs/es/hardware/board.html">La guía de la placa</a>
+    </div>
+  </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <h2>10 PRINT "HOLA"<br>20 GO TO 10</h2>
+    <a class="btn primary" href="../../emulator/?lang=es"><span aria-hidden="true">▶</span>&nbsp; Abre ZX-V en el navegador</a>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="stripe diag" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p style="margin-top:16px;max-width:22em">Un ordenador para aficionados de Cronomantic. Inspirado en el ZX Spectrum; sin relación con Sinclair ni Amstrad.</p>
+    </div>
+    <div><h4>Úsalo</h4><ul><li><a href="../../emulator/?lang=es">Pruébalo en línea</a></li><li><a href="../download/">Descargar</a></li><li><a href="../../docs/es/getting-started.html">Primeros pasos</a></li></ul></div>
+    <div><h4>Aprende</h4><ul><li><a href="../../docs/es/basic/reference.html">Referencia del BASIC</a></li><li><a href="../../docs/es/sdk/index.html">SDK</a></li><li><a href="../../docs/es/machine.html">La máquina</a></li><li><a href="../../docs/es/hardware/board.html">La placa</a></li></ul></div>
+    <div><h4>Proyecto</h4><ul><li><a href="https://github.com/cronomantic/ZX-V">GitHub</a></li><li><a href="https://t.me/zxvcomputer">Grupo de Telegram</a></li><li><a href="../news/">Novedades</a></li><li><a href="../thanks/">Gracias</a></li><li><a href="https://github.com/cronomantic/ZX-V/releases">Versiones</a></li><li><a href="https://github.com/cronomantic/ZX-V/blob/main/README.es.md#qué-hay-aquí">Licencias</a></li></ul></div>
+    <div class="legal">SDK y ejemplos MIT · Documentación CC BY 4.0 · Hardware CERN-OHL-W v2 · © 2026 Cronomantic</div>
+  </div>
+</footer>
+
+<script src="../../demo.js"></script>
+</body>
+</html>
