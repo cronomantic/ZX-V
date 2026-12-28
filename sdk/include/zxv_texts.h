@@ -74,7 +74,10 @@ int zxv_texts_use(zxv_texts *t, const void *data, uint32_t len, uint32_t signatu
 int zxv_texts_get(const zxv_texts *t, int id, char *out, uint32_t max);
 
 /* Lo mismo, rellenando los huecos: {0} con args[0]... (n, cuántos hay; un
- * hueco sin el suyo, o con NULL, se queda vacío). */
+ * hueco sin el suyo, o con NULL, se queda vacío). Para dejar un hueco en el
+ * texto y rellenarlo después, su argumento es su propio código: "\x01" para
+ * {0}... "\x08" para {7}. Sacados así todos los textos, uno tras otro,
+ * ocupan TXT_RAW como mucho. */
 int zxv_texts_format(const zxv_texts *t, int id, char *out, uint32_t max, const char *const *args, int n);
 
 /* Un número para un hueco: lo escribe en buf (12 bytes) y devuelve buf. */

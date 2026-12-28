@@ -288,7 +288,13 @@ def write_c(path, name, rows, pal, own, cmd):
                            for y in range(h))
     base = os.path.splitext(path)[0]
     hname = os.path.basename(base) + ".h"
-    guard = "".join(c if c.isalnum() else "_" for c in os.path.basename(base).upper()) + "_H"
+    # La guarda acaba en _INCLUDED: así no puede ser ninguna de las macros
+    # del dibujo (NOMBRE_W y NOMBRE_H), aunque el fichero y el dibujo se
+    # llamen igual. Solo el propio nombre del dibujo podría coincidir.
+    guard = "".join(c if c.isalnum() else "_" for c in os.path.basename(base).upper()) + "_H_INCLUDED"
+    if name == guard:
+        die(tr("--c: %r is the name of the include guard of %s; choose another one",
+               "--c: %r es el nombre de la guarda de %s; elige otro") % (name, hname))
     head = "/* Generado por ttf2gfx.py; no lo edites a mano. Para rehacerlo:\n *   %s */\n" % cmd.replace("*/", "* /")
     h_text = (head + "#ifndef %s\n#define %s\n#include \"zxv_gfx.h\"\n\n" % (guard, guard)
               + "#define %s_W %d\n#define %s_H %d\n\n" % (name.upper(), w, name.upper(), h)

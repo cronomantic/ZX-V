@@ -4,6 +4,7 @@
 #include "window.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <algorithm>
 #include <QApplication>
 #include <QButtonGroup>
@@ -53,6 +54,7 @@ static QLabel *hint(const QString &text)
 {
     auto *l = new QLabel(text);
     l->setWordWrap(true);
+    l->setProperty("hint", true);       /* para darle su color otra vez al cambiar de tema */
     QPalette pal = l->palette();
     pal.setColor(QPalette::WindowText, pal.color(QPalette::PlaceholderText));
     l->setPalette(pal);
@@ -69,8 +71,15 @@ static QFrame *line()
 
 Window::Window(bool spanish)
     : spanish(spanish), locale(spanish ? QLocale::Spanish : QLocale::English),
-      settings(QStringLiteral("ZX-V"), QStringLiteral("zxv-link-gui"))
+      /* Con ZXV_HOME (las pruebas), en un .ini de allí (main.cpp pone la
+       * carpeta): el constructor de organización y programa usa siempre los
+       * ajustes del sistema, aunque se cambie el formato por omisión. */
+      settings(qEnvironmentVariableIsSet("ZXV_HOME") ? QSettings::IniFormat : QSettings::NativeFormat, QSettings::UserScope,
+               QStringLiteral("ZX-V"), QStringLiteral("zxv-link-gui"))
 {
+    /* El tema (D272), el mismo de zxv-gfx y zxv-tracker, antes de construir
+     * nada: oscuro, si no se ha elegido el claro. */
+    applyTheme(themeFromName(settings.value(QStringLiteral("theme")).toString()));
     setWindowTitle(tr("ZX-V: carga remota"));
     setAcceptDrops(true);
     for (QString &p : paths)
@@ -306,6 +315,17 @@ Window::Window(bool spanish)
     machineMenu->addSeparator();
     machineMenu->addAction(tr("Salir"), this, &QWidget::close);
 
+    /* Ver: el tema (D272). */
+    QMenu *themes = menuBar()->addMenu(tr("&Ver"))->addMenu(tr("&Tema"));
+    auto *themeGroup = new QActionGroup(this);
+    for (Theme t : { Theme::Dark, Theme::Light }) {
+        QAction *a = themes->addAction(t == Theme::Dark ? tr("&Oscuro") : tr("&Claro"));
+        a->setCheckable(true);
+        a->setChecked(currentTheme() == t);
+        themeGroup->addAction(a);
+        connect(a, &QAction::triggered, this, [this, t] { setTheme(t); });
+    }
+
     /* El hilo que habla con la máquina. */
     worker = new Worker;
     worker->moveToThread(&thread);
@@ -403,6 +423,8 @@ Window::Window(bool spanish)
         }
         machine = text;
         setLink(Link::On, tr("Conectada: %1").arg(text));
+        /* La línea de abajo decía aún que se eligiera la máquina. */
+        say(Ic::Plug, tr("Conectada: ejecuta un programa del PC o elige abajo lo que hay en la máquina."));
         settings.setValue(QStringLiteral("port"), currentPort());
         serveExt();
         refreshList();
@@ -410,10 +432,13 @@ Window::Window(bool spanish)
             startPair();
     });
     connect(worker, &Worker::closed, this, [this](const QString &why) {
-        if (why.isEmpty())
+        if (why.isEmpty()) {
             setLink(Link::Off, tr("Sin conectar"));
-        else
+            say(Ic::File, tr("Elige la máquina arriba: al elegirla, se conecta."));
+        } else {
             setLink(Link::Error, why);
+            say(Ic::Error, why, true);
+        }
         refreshList();
     });
     connect(worker, &Worker::ask, this, &Window::askUser);
@@ -546,6 +571,31 @@ void Window::autoConnect()
         ports->setCurrentIndex(i);
         connectTo(port);
     }
+}
+
+void Window::shotConnected(const QString &port, const QString &path)
+{
+    auto *t = new QTimer(this);
+    connect(t, &QTimer::timeout, this, [this, t, port, path, n = 0]() mutable {
+        if (link == Link::Off && !busy) {
+            /* Las de la red tardan un segundo y medio en salir en la lista,
+             * y salen con su dirección detrás: «ZX-V-1A2B (192.168.1.20)». */
+            for (int i = 0; i < ports->count(); i++) {
+                QString p = ports->itemData(i).toString();
+                if (p.compare(port, Qt::CaseInsensitive) && !p.startsWith(port + QStringLiteral(" ("), Qt::CaseInsensitive))
+                    continue;
+                ports->setCurrentIndex(i);
+                connectTo(p);
+                break;
+            }
+        }
+        bool ready = link == Link::On && !listing && !busy;
+        if (!ready && ++n < 150 && link != Link::Error && link != Link::Unpaired)
+            return;
+        t->stop();
+        QApplication::exit(ready && grab().save(path) ? 0 : 1);
+    });
+    t->start(200);
 }
 
 void Window::refreshPorts()
@@ -1233,11 +1283,31 @@ void Window::begin(Op o, const QString &text)
 
 void Window::say(Ic ic, const QString &text, bool error)
 {
+    lastIc = ic;
+    lastError = error;
     statusIcon->setPixmap(icon(ic).pixmap(18, 18));
     status->setText(text);
     QPalette pal = status->palette();
-    pal.setColor(QPalette::WindowText, error ? QColor(0xD7, 0, 0) : palette().color(QPalette::WindowText));
+    /* El rojo de la máquina, más claro en el tema oscuro para que se lea. */
+    QColor red = currentTheme() == Theme::Dark ? QColor(0xFF, 0x60, 0x60) : QColor(0xD7, 0, 0);
+    pal.setColor(QPalette::WindowText, error ? red : QApplication::palette().color(QPalette::WindowText));
     status->setPalette(pal);
+}
+
+/* El tema (D272): a toda la aplicación, y se recuerda. Los iconos se dibujan
+ * con la paleta de cada momento y cambian solos; lo que guardó un color al
+ * crearse (las notas en gris, el aviso de abajo), lo coge otra vez. */
+void Window::setTheme(Theme t)
+{
+    applyTheme(t);
+    settings.setValue(QStringLiteral("theme"), themeName(t));
+    for (QLabel *l : findChildren<QLabel *>())
+        if (l->property("hint").toBool()) {
+            QPalette pal = QApplication::palette();
+            pal.setColor(QPalette::WindowText, pal.color(QPalette::PlaceholderText));
+            l->setPalette(pal);
+        }
+    say(lastIc, status->text(), lastError);
 }
 
 /* Con un programa en marcha: preguntar y, con permiso, otra vez. */

@@ -3,7 +3,8 @@
 La ventana de zxv-tracker, sin pantalla (QT_QPA_PLATFORM=offscreen, sin
 sonido): abre un módulo de prueba de sdk/music y un banco de efectos y se
 guarda la ventana en cada pestaña, en español y en inglés. Y --wav toca el
-módulo una vez a un WAV: lo que dura tiene que ser lo de una vuelta.
+módulo una vez a un WAV: lo que dura tiene que ser lo de una vuelta. El tema
+(D270): oscuro de salida y claro si los ajustes lo dicen, mirando la captura.
 
     window_test.py ZXV_TRACKER CARPETA_TEMPORAL
 """
@@ -11,6 +12,7 @@ import os
 import struct
 import subprocess
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "emulator", "tests", "music"))
@@ -47,6 +49,54 @@ for lang in ("es", "en"):
         if r.returncode or not os.path.exists(shot) or os.path.getsize(shot) < 2000:
             bad += 1
             print("%s, pestaña %d, %s: no se ha guardado la ventana (%d)" % (lang, tab, f, r.returncode))
+
+
+
+def first_row(path):
+    """La primera fila de un PNG de 8 bits sin entrelazar, como (r, g, b) de cada punto."""
+    data = open(path, "rb").read()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    pos, idat, width, bpp = 8, b"", 0, 0
+    while pos < len(data):
+        n, kind = struct.unpack_from(">I4s", data, pos)
+        body = data[pos + 8:pos + 8 + n]
+        if kind == b"IHDR":
+            width, _, depth, color, _, _, lace = struct.unpack(">IIBBBBB", body)
+            assert depth == 8 and lace == 0 and color in (2, 6)
+            bpp = 3 if color == 2 else 4
+        elif kind == b"IDAT":
+            idat += body
+        pos += 12 + n
+    raw = zlib.decompress(idat)
+    assert raw[0] in (0, 1)             # la primera fila: sin filtro, o con el de la izquierda
+    row = bytearray(raw[1:1 + width * bpp])
+    if raw[0] == 1:
+        for i in range(bpp, len(row)):
+            row[i] = (row[i] + row[i - bpp]) & 255
+    return [tuple(row[i:i + 3]) for i in range(0, len(row), bpp)]
+
+
+# El tema (D270): de salida, el oscuro (la barra de menús, arriba del todo,
+# oscura); con view/theme=light en los ajustes, el claro.
+def menu_light(name):
+    shot = os.path.join(tmp, name)
+    r = subprocess.run([prog, "--lang", "es", "--screenshot", shot, "--tab", "0", pt3], env=env, timeout=60)
+    if r.returncode or not os.path.exists(shot):
+        return None
+    r, g, b = first_row(shot)[-8]       # a la derecha, donde no hay letras
+    return (r + g + b) / 3
+
+
+ini = os.path.join(tmp, "zxv-tracker.ini")
+if os.path.exists(ini):
+    os.remove(ini)
+dark = menu_light("tema-oscuro.png")
+open(ini, "w").write("[view]\ntheme=light\n")
+light = menu_light("tema-claro.png")
+os.remove(ini)
+if dark is None or light is None or not (dark < 90 and light > 180):
+    bad += 1
+    print("el tema: de salida, oscuro, y claro si se pide; la barra de menús sale a %s y a %s" % (dark, light))
 
 # El WAV: 48 kHz, estéreo, una vuelta del módulo (lo que dice sdk/music).
 wav = os.path.join(tmp, "prueba.wav")

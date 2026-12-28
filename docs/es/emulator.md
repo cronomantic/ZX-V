@@ -13,12 +13,12 @@ hardware, y al revés. Viene en varias formas:
 | **`zxv-cli`** | Sin ventana: va tan rápido como puede, para guiones, pruebas y capturas |
 | **La versión web** | La misma máquina en el navegador |
 | **`sdimg`** | Una pequeña herramienta para crear y llenar imágenes de tarjeta SD |
-| **`zxv-gfx`** | El editor de gráficos: sprites, tiles, mapas, texturas y pantallas en ficheros `.gfx` (ver la [guía de gráficos del SDK](sdk/graphics.md#el-editor-de-gráficos-para-el-pc-zxv-gfx)) |
+| **`zxv-gfx`** | El editor de gráficos: sprites, tiles, mapas, texturas y pantallas en ficheros `.gfx` (ver [su manual](tools/gfx.md)) |
 | **`zxv-check`** | Comprueba listados BASIC sin la máquina (ver [abajo](#zxv-check-comprobar-listados)) y convierte programas del Spectrum (ver [Convertir programas del Spectrum](#convertir-programas-del-spectrum)) |
-| **`zxv-tracker`** | El tracker: música para los dos AY y los canales de muestras (canciones `.zxm` y módulos PT3) y efectos AYFX, los que toca la biblioteca de música del SDK (ver la [guía del SDK](sdk/README.md#el-tracker-para-el-pc-zxv-tracker)) |
+| **`zxv-tracker`** | El tracker: música para los dos AY y los canales de muestras (canciones `.zxm` y módulos PT3) y efectos AYFX, los que toca la biblioteca de música del SDK (ver [su manual](tools/tracker.md)) |
 | **`zxv-music`** | Convierte PT3, TurboSound, MOD, S3M, XM y MIDI al formato de música propio, `.zxm`, y a PT3 lo que solo usa los AY (ver la [guía del SDK](sdk/README.md#el-formato-propio-zxm-y-zxv-music)) |
 | **`zxv-link`** | Manda programas a la máquina de verdad desde el PC y los ejecuta, por la tira J5 de la placa con un adaptador USB-serie (o por Wi-Fi, con una Pico 2 W), y sirve una carpeta como su unidad `EXT:` (ver [El firmware](hardware/firmware.md#cargar-programas-desde-el-pc-j5)) |
-| **`zxv-link-gui`** | Lo mismo que `zxv-link`, con ventana: la máquina (por cable o por Wi-Fi, y emparejarla), ejecutar un fichero del PC directo a la memoria, y la tarjeta, la ROM y `EXT:` como un explorador (ejecutar, mandar, traer, carpetas, renombrar, borrar); con el informe de la máquina |
+| **`zxv-link-gui`** | Lo mismo que `zxv-link`, con ventana: la máquina (por cable o por Wi-Fi, y emparejarla), ejecutar un fichero del PC directo a la memoria, y la tarjeta, la ROM y `EXT:` como un explorador (ejecutar, mandar, traer, carpetas, renombrar, borrar); con el informe de la máquina (ver [su manual](tools/link.md)) |
 
 Los paquetes de Windows y Linux traen `zxv`, `zxv-sdl`, `zxv-cli`, `sdimg`, `zxv-check`, `zxv-gfx`, `zxv-tracker`, `zxv-music`, `zxv-link` y `zxv-link-gui`,
 además de los ejemplos (la carpeta `examples`) y la unidad `ROM:`
@@ -148,7 +148,7 @@ tecla Alt sola no abre la barra de menús.
 | Alt+W | Grabar vídeo, o parar |
 | Alt+Enter | Pantalla completa |
 | Alt+D | El depurador |
-| Alt+B | [El depurador del BASIC](#el-depurador-del-basic) (en `zxv-sdl` y en la versión web, Alt+B cambia el borde) |
+| Alt+B | [El depurador del BASIC](tools/basic-debugger.md) (en `zxv-sdl` y en la versión web, Alt+B cambia el borde) |
 | Alt+N, Alt+F | Una instrucción; hasta el final del frame |
 | Alt+Q | Salir |
 
@@ -282,6 +282,14 @@ sdimg mkdir tarjeta.img /juegos           # crea una carpeta
 sdimg ls tarjeta.img /                    # lista una carpeta, con las fechas
 ```
 
+| Orden | Qué hace |
+|---|---|
+| `new IMAGEN MEGAS [fat\|fat32\|exfat]` | Crea una imagen vacía de ese tamaño. Sin el formato, elige el que corresponde al tamaño |
+| `put IMAGEN FICHERO RUTA` | Copia un fichero del PC a la imagen. Crea las carpetas de la ruta que falten |
+| `get IMAGEN RUTA FICHERO` | Copia un fichero de la imagen al PC |
+| `mkdir IMAGEN RUTA` | Crea una carpeta, y las de antes si faltan |
+| `ls IMAGEN [RUTA]` | Lista una carpeta (sin la ruta, la raíz): el nombre, el tamaño y la fecha |
+
 `sdimg` habla el idioma de tu sistema; `--lang en` o `--lang es` delante de la
 orden lo cambia.
 
@@ -291,7 +299,7 @@ está junto al emulador. Si falta, `ROM:` está vacía.
 ### La unidad EXT:
 
 **La unidad `EXT:`** es la carpeta que en la máquina real sirve otro equipo
-por la tira J5 (ver [La unidad EXT:](hardware/firmware.md#la-unidad-ext)).
+por la tira J5 o por Wi-Fi (ver [La unidad EXT:](hardware/firmware.md#la-unidad-ext)).
 En el emulador la sirve el propio emulador; en `zxv`, desde **Archivo >
 Unidad EXT:**:
 
@@ -448,6 +456,7 @@ lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
 | `--lang XX` | El idioma de la máquina, `es` o `en`, solo para esa vez. En `zxv-sdl` y `zxv-cli` es también el de los mensajes del emulador |
 | `--no-click` | Las teclas del editor, sin clic (también se quita en su menú EDIT) |
 | `--boot-menu` | Arranca en el [menú de arranque](basic/editor.md#el-menú-de-arranque) (también se pone en su menú EDIT) |
+| `--no-keyboard` | La máquina cree que no hay ningún teclado, como una placa sin él: con un mando, sale solo el [menú de arranque](basic/editor.md#el-menú-de-arranque). Las teclas siguen llegando (desde la 1.3.0) |
 | `--scale N` | Tamaño de la ventana, de 1 a 4 (`zxv`, `zxv-sdl`) |
 | `--border TAMAÑO` | El borde: `completo` (`full`, 640 × 480), `pequeño` (`small`) o `ninguno` (`none`) (`zxv`, `zxv-sdl`) |
 | `--no-sound` | Sin sonido (`zxv`, `zxv-sdl`) |
@@ -464,12 +473,24 @@ lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
 | `--wav F.wav` | Graba el sonido en un fichero WAV |
 | `--video F.webm` | Graba la pantalla con su borde y el sonido en un vídeo WebM, desde el principio (en `zxv-cli`, hasta `--frames`). Desde la 1.0 |
 | `--strict` | Modo estricto: avisa de lo que la máquina real no permitiría |
-| `--version` | Escribe la versión de ZX-V (`ZX-V 1.2.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
+| `--version` | Escribe la versión de ZX-V (`ZX-V 1.3.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
 
-Las demás (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
-`--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) son para programadores:
-`zxv-cli --help` las explica, y la [guía del SDK](sdk/README.md#depurar)
-cuenta cómo depurar.
+Las demás son para programadores (la [guía del SDK](sdk/README.md#depurar)
+cuenta cómo depurar):
+
+| Opción | Qué hace |
+|---|---|
+| `--gdb PUERTO` | Servidor GDB en `127.0.0.1:PUERTO`: la máquina espera parada a que GDB se conecte |
+| `--basic-debug PUERTO` | El depurador del BASIC en `127.0.0.1:PUERTO`, para la extensión de VS Code |
+| `--debug` | Empieza parado en el [depurador de consola](tools/debugger.md#sin-ventana-zxv-cli---debug) (`zxv-cli`) |
+| `--panel VISTA` | Un panel de depuración sobre la imagen: `cpu`, `vram`, `sonido` (`sound`) o `lineas` (`lines`). En `zxv-cli` sale en la captura |
+| `--profile F.txt` | Un perfil por muestreo: en cada línea, una dirección, sus muestras y, tras `<`, la pila de llamadas |
+| `--symbols F.elf` | El ELF del programa: con `--profile`, el banco de código de cada muestra |
+| `--fail-on-warning` | Termina con el código 4 si el modo estricto ha avisado de algo |
+| `--test` | El modo de pruebas: un programa puede terminar el emulador con un código de salida y escribir en la consola |
+| `--rom FICHERO` | Otra ROM, en bruto (se carga en `10040000`); sin ella, la que lleva el emulador |
+| `--elf FICHERO` | Carga un programa ELF y empieza en su punto de entrada |
+| `--load FICHERO@DIR` | Carga un binario en bruto en la dirección `DIR` (en hexadecimal) |
 
 ### `zxv-cli`: la máquina sin ventana
 
@@ -699,8 +720,8 @@ velocidad y ocultar el puntero sobre la imagen. El idioma de la máquina cambia
 al reiniciarla. El borde y el escalado se recuerdan, y Guardar la imagen
 (Alt+S) guarda lo que se ve, con ese borde.
 
-**Lo que no tiene:** las imágenes de tarjeta (`.img`), el servidor GDB y las
-ventanas del depurador; en Firefox y Safari, la unidad `EXT:` con una carpeta
+**Lo que no tiene:** las imágenes de tarjeta (`.img`), grabar vídeo, el
+servidor GDB y las ventanas del depurador; en Firefox y Safari, la unidad `EXT:` con una carpeta
 del PC. El panel de depuración (Alt+D) sí está.
 
 ### Ponerla en tu web
@@ -728,7 +749,7 @@ nativos:
 
 - en `zxv`, la ventana del **depurador** (Alt+D): desensamblado, puntos de
   ruptura, vigilancias, registros, memoria, pila, los chips de vídeo y de
-  sonido, y los símbolos de tu programa;
+  sonido, y los símbolos de tu programa ([su manual](tools/debugger.md));
 - en `zxv-sdl` y en la versión web, un **panel de depuración** dibujado sobre
   la imagen;
 - en `zxv-cli`, un depurador de consola (`--debug`);
@@ -741,31 +762,19 @@ nativos:
 - el **modo estricto**, que avisa de lo que fallaría en la máquina real.
 
 Todo esto se explica en la [guía del SDK](sdk/README.md), salvo el depurador
-del BASIC, que va aquí abajo.
+del BASIC, que tiene [su manual](tools/basic-debugger.md).
 
 ### El depurador del BASIC
 
-Con la ventana del depurador del BASIC abierta (Depurar > El BASIC..., Alt+B),
-un programa del BASIC de la ROM se para donde le digas:
+Con su ventana abierta (Depurar > El BASIC..., Alt+B), un programa del BASIC
+de la ROM se para en la línea o en la sentencia que le digas, o cuando da un
+error, y enseña el listado, las variables, la pila de `GO SUB` y `PROC` y las
+expresiones que vigilas. Se avanza sentencia a sentencia (F11, F10,
+Mayús+F11) y se sigue con F5. Tiene su manual, con un primer uso paso a paso:
+**[El depurador del BASIC](tools/basic-debugger.md)**.
 
-- **El listado** del programa, el que tienes en la máquina, con la sentencia
-  que va a ejecutarse resaltada. Un clic en el margen pone o quita un **punto
-  de ruptura** en esa línea; Ctrl+clic en una sentencia, en esa sentencia (las
-  separan `:`, `THEN` y `ELSE`).
-- **Seguir** (F5), **parar** (Mayús+F5) y los pasos: **paso a paso** (F11, la
-  sentencia siguiente, aunque entre en un `GO SUB` o un `PROC`), **por encima**
-  (F10, sin entrar) y **salir** (Mayús+F11, hasta salir del `GO SUB` o del
-  `PROC` en curso).
-- **Parar en los errores**, antes de `ON ERROR` o del informe, o solo en los
-  que no recoge `ON ERROR`.
-- Alrededor, **las variables** (las matrices se abren para ver sus
-  elementos), **la pila** de `GO SUB` y `PROC` (un clic lleva a la línea) y
-  las expresiones que **vigilas**: se evalúan en cada parada con el propio
-  intérprete, así que valen `PEEK`, `FN`, `SCREEN$`...
-
-Al cerrar la ventana, el programa sigue sin pararse en nada. La extensión de
-VS Code depura lo mismo desde el editor, en su panel o en un emulador con
-`--basic-debug`; mientras está conectada, la ventana se aparta. También
-depura el BASIC en la placa, por la tira J5 (ver [Cargar programas desde el
+La extensión de VS Code depura lo mismo desde el editor, en su panel, en un
+emulador con `--basic-debug` o en la placa, por la tira J5 o por Wi-Fi (ver
+[Cargar programas desde el
 PC](hardware/firmware.md#cargar-programas-desde-el-pc-j5)).
 

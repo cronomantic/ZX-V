@@ -366,7 +366,8 @@ def header(out, prefix, names, styles, sizes, crc):
               "#define {}SIGNATURE   0x{:08X}u".format(prefix, crc),
               "#define {}SIZE        {}u".format(prefix, max(s[0] for s in sizes)),
               "#define {}HEAD        {}u".format(prefix, max(s[1] for s in sizes)),
-              "#define {}LONGEST     {}u".format(prefix, max(s[2] for s in sizes)), "", "#endif", ""]
+              "#define {}LONGEST     {}u".format(prefix, max(s[2] for s in sizes)),
+              "#define {}RAW         {}u".format(prefix, max(s[3] for s in sizes)), "", "#endif", ""]
     return "\n".join(lines)
 
 
@@ -381,7 +382,8 @@ def basic(out, prefix, names, styles, sizes, crc):
               "CONST {}signature AS ULong = {}".format(p, crc),
               "CONST {}size AS ULong = {}".format(p, max(s[0] for s in sizes)),
               "CONST {}head AS ULong = {}".format(p, max(s[1] for s in sizes)),
-              "CONST {}longest AS UInteger = {}".format(p, max(s[2] for s in sizes)), "#endif", ""]
+              "CONST {}longest AS UInteger = {}".format(p, max(s[2] for s in sizes)),
+              "CONST {}raw AS ULong = {}".format(p, max(s[3] for s in sizes)), "#endif", ""]
     return "\n".join(lines)
 
 
@@ -395,7 +397,7 @@ def run(args):
     if len(names) > MAX_TEXTS:
         raise Error(tr("too many texts", "demasiados textos"))
     taken = {n.upper() for n in names}
-    for n in ("COUNT", "STYLES", "SIGNATURE", "SIZE", "HEAD", "LONGEST"):
+    for n in ("COUNT", "STYLES", "SIGNATURE", "SIZE", "HEAD", "LONGEST", "RAW"):
         if n in taken:
             raise Error(tr("{}: that name is taken by the header", "{}: ese nombre lo usa la cabecera").format(n))
     styles, errors, packed, first = [], [], [], {}
@@ -434,9 +436,9 @@ def run(args):
     sizes, outputs = [], []
     for lang, texts in packed:
         data, head, longest = pack(texts, crc, lang)
-        sizes.append((len(data), head, longest))
+        raw = sum(len(t.encode("utf-8")) + 1 for t in texts)     # sin comprimir, cada uno con su 0 (TXT_RAW)
+        sizes.append((len(data), head, longest, raw))
         outputs.append(("{}-{}.bin".format(args.out, lang), data))
-        raw = sum(len(t.encode("utf-8")) + 1 for t in texts)
         print(tr("{}: {} texts, {} bytes in {} ({} %)", "{}: {} textos, {} bytes en {} ({} %)")
               .format(lang, len(texts), raw, len(data), (100 * len(data) + raw // 2) // raw))
         if args.chars:

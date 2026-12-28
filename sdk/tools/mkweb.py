@@ -148,7 +148,7 @@ JOY_BITS = ("UP", "DOWN", "LEFT", "RIGHT", "FIRE1", "FIRE2", "FIRE3", "START", "
 ROMDISK_MAGIC = b"ZXVROMD1"
 ROMDISK_HEADER = 16
 ROMDISK_ENTRY = 80
-ROMDISK_MAX = 0x10400000 - 0x100C0000      # lo que cabe en la flash (spec §3.1)
+ROMDISK_MAX = 0x27B000                     # lo que cabe en la máquina (ZXV_ROMDISK_SIZE de zxv.h, spec §3.1)
 
 
 class Error(Exception):

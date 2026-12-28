@@ -20,10 +20,11 @@ Pico.
 1. Go to the **Releases** page of the project on GitHub
    (<https://github.com/cronomantic/ZX-V/releases>).
 2. In the latest version, download **`zxv-uf2.zip`** and unzip it. It contains
-   all the `.uf2` files: you need `zxv_cpu.uf2` and `zxv_ula_link.uf2`. The
-   others are tests (see [Test programs](#test-programs)). It also has
-   `zxv-update.bin`, to update a machine from its card or from the PC
-   through J5 ([Updating](#updating)).
+   the two `.uf2` files you need, `zxv_cpu.uf2` and `zxv_ula_link.uf2`, and
+   `zxv-update.bin`, to update a machine from its card or from the PC through
+   J5 ([Updating](#updating)). The tests for building a board come
+   separately, in `zxv-uf2-test.zip` (see [Test programs](#test-programs));
+   up to 1.2.0 they were all together in `zxv-uf2.zip`.
 
 
 ## Putting the firmware on a Pico
@@ -131,7 +132,7 @@ Use BOOTSEL or the SD card.
 
 **Every 5 seconds the CPU Pico writes a report**, in the machine's language
 (the one `LANGUAGE` chooses), about the link, the sound, the SD card, the USB
-devices, the clock, the ULA and the flash cache (misses per second: with the
+devices, the clock, the Wi-Fi, the ULA and the flash cache (misses per second: with the
 machine idle, about 60,000; hundreds of thousands mean the ROM is running
 slower than it should). It is the best place to look when something
 does not work. It goes out through J5: see it with `zxv-link log` and a
@@ -158,36 +159,14 @@ switch: set it to 3.3 V):
   (`sudo usermod -aG dialout $USER`, then log in again). If not, `zxv-link`
   says it has no permission to open it.
 
+![Connecting the UART header (J5) to a 3.3 V USB-serial adapter: ground to ground, TX and RX crossed, VCC not connected](../../images/hardware-j5-en.svg)
+
 On the PC, **`zxv-link-gui`**, with a window, which comes with the
-emulator packages. From top to bottom:
-
-- **Machine:** choose the J5 adapter (`COM5 · cable (J5)`) or a ZX-V on the
-  network (`ZX-V-1A2B · Wi-Fi`); choosing it connects, and it tells which
-  firmware it has and whether BASIC is waiting for a command. With one on
-  the network, **Pair...** appears ([over Wi-Fi](#loading-programs-over-wi-fi-pico-2-w)).
-  **Disconnect** releases the port, to use it with another program (such as
-  the VS Code extension). In the **Machine** menu, **Update firmware...**
-  asks for a `zxv-update.bin`, shows its version and the machine's and, if
-  you accept, updates it with no card ([Updating](#updating)).
-- **Run a file from the PC, straight into memory:** choose it, drop it on
-  the window or pick a recent one, and **Run**. The machine reads it from
-  the PC and runs it: it isn't copied to the card. If the program loads
-  other files (graphics, music...), they must be on the machine: it is for
-  simple programs, such as a test `.bas`.
-- **On the machine**, an explorer with three drives: **Card** (`SD:`),
-  **ROM** (read only) and **EXT:** (the PC folder served to it: see [The
-  EXT: drive](#the-ext-drive)). Double-clicking a folder goes into it; a
-  program, runs it (going into its folder first, so it finds its files).
-  On top, **Run**, **Send...** (files from the PC to that folder; also by
-  dropping them on the list), **Fetch...** (to a PC folder), **New
-  folder...**, **Rename...** and **Delete** (folders, with what is inside).
-  **Replacing and deleting ask first**; the card has no recycle bin, and
-  what is deleted from `EXT:` goes to the PC's recycle bin.
-- **Below**, how the current task goes (with **Stop**) and the **Machine
-  report**, folded: a click opens it.
-
-If a program is running, running another asks before restarting the
-machine.
+emulator packages: you choose the machine (the J5 adapter or a ZX-V on the
+network) and, from there, run a program from the PC on the board, browse and
+change what is on its card as in a file browser, serve it a PC folder ([The
+EXT: drive](#the-ext-drive)) and update its firmware. It has its manual:
+**[Remote loading: `zxv-link-gui`](../tools/link.md)**.
 
 The same, on the command line, with `zxv-link`:
 
@@ -251,6 +230,9 @@ zxv-link --port COM5 update zxv-update.bin
   unless you give `--overwrite`
   (`zxv-link --port COM5 --overwrite run game.zxv`). The VS Code extension
   and the window ask.
+- Messages come out in the system's language (Spanish or English), or in
+  that of `--lang es` or `--lang en`. If the port cannot be opened, it
+  exits with code 3.
 
 J5 speaks in frames with `zxv-link`: a terminal program will not do.
 
@@ -301,6 +283,8 @@ zxv-link --port COM5 serve --folder FOLDER --run FOLDER/games/game.zxv
 - **`--run`** first runs the program (which must be inside the folder) from
   `EXT:`: it types `CD "EXT:/games": LOAD "game.zxv"`, so that a `.zxv`
   finds its files, and keeps serving.
+- Any files given at the end (`serve ... FILE...`) are copied to the card
+  first.
 - It needs firmware with protocol 4 (`zxv-link info` tells).
 
 **What is in the folder is not lost by accident** (with `zxv-link`, the
@@ -373,6 +357,12 @@ another version of the network protocol is shown apart ("Not compatible" in
 `zxv-link ports`; greyed out in the window's list), with what to update: the
 machine (over J5 or from the SD card) or `zxv-link`. In VS Code, put the
 name in the board port setting.
+
+Several PC programs can talk to the same machine at once (for example
+`zxv-link serve` and `zxv-link log`, or the window and VS Code). Keep them
+all on the same version: one from 1.2.0 or earlier that stays running
+(`serve`, `log`, the window) while one from 1.3.0 is used stops getting
+answers.
 
 **What does not go over the network:** updating the firmware (when it
 restarts to update, the machine only listens to J5): do it through J5 or
@@ -471,13 +461,14 @@ micro-USB follow it too, once the link is working.
 
 ## Test programs
 
-`zxv-uf2.zip` also contains test programs. Two are useful when building:
+`zxv-uf2-test.zip`, on the same **Releases** page, has some tests for those who
+build their own board (up to 1.2.0 they came in `zxv-uf2.zip`):
 
 | File | On | What it does |
 |---|---|---|
 | `zxv_ula.uf2` | One Pico 2 alone | The ULA's picture and sound with some demos, without the CPU Pico. Proves the HDMI output and the audio jack. The MODE button works the same |
-| `zxv_hdmi.uf2` | One Pico 2 alone | Colour bars and a test tone on each side (left, right, centre) over HDMI. `zxv_dvi.uf2` is the same in DVI, without sound |
+| `zxv_hdmi.uf2` | One Pico 2 alone | Colour bars and a test tone on each side (left, right, centre) over HDMI |
+| `zxv_dvi.uf2` | One Pico 2 alone | The same bars in DVI, without sound |
 
-The rest (`zxv_linktx`, `zxv_bench`, `zxv_bench_ram`, `zxv_isatest`) are for
-the firmware's developers. Remember to put the right firmware back afterwards.
+Remember to put the real firmware, the one in `zxv-uf2.zip`, on it afterwards.
 

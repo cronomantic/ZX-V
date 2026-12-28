@@ -119,8 +119,8 @@ the listing and come back.
 
 **The listing indents itself:** whatever is inside a `FOR`, `WHILE`,
 `REPEAT`, `DEF PROC`, `SELECT CASE` or a [block IF](reference.md#if-then-else)
-shows two spaces further right for each level, and `ELSE` and `CASE` one level
-less. The spaces are not stored (they take no memory), so there is no need to
+shows two spaces further right for each level (up to twelve), and `ELSE` and
+`CASE` one level less. The spaces are not stored (they take no memory), so there is no need to
 type them: when the line is stored, the editor indents it. `LIST` and the
 `.bas` files written by `SAVE` look the same.
 
@@ -211,7 +211,7 @@ free numbers for all of them, the program is first renumbered in tens, as with
 they still point to the same lines as before.
 
 To **delete** the block, put the cursor on one of its lines and press Delete:
-the status line asks `Delete 3 lines? (Y/N)`, and only Y deletes them.
+the status line asks `Delete 3 lines? (Y/N)`, and only Y (or S) deletes them.
 **Esc** unmarks the block without doing anything.
 
 ## Find and replace: FIND and REPLACE
@@ -219,7 +219,8 @@ the status line asks `Delete 3 lines? (Y/N)`, and only Y deletes them.
 - [`FIND "text"`](reference.md#find) moves the cursor to the next program line
   where the text appears, starting with the line after the cursor and going
   round to the start at the end. The cursor lands right on the text. Upper and
-  lower case are the same: `FIND "print"` finds the `PRINT`s.
+  lower case are the same: `FIND "print"` finds the `PRINT`s. The text can
+  have up to 32 characters.
 - **F3** finds the same text again, from the cursor. So does `FIND` on its
   own.
 - [`REPLACE "old", "new"`](reference.md#replace) changes the text in the whole
@@ -286,6 +287,15 @@ Ctrl+Alt+Del) if you choose **Start with the menu** in the EDIT menu; the
 machine remembers it when switched off, like the key click. You can also
 open it at any time with **Go to start-up menu**, in the same EDIT menu; your
 program stays in memory.
+
+**With only a gamepad**, and no keyboard, it comes up by itself even if you
+have not chosen it: the real machine starts in the editor and, after 3
+seconds of seeing a gamepad and no keyboard, opens the menu (since 1.3.0). It
+does so once per start-up, and never if something has already been typed, also
+from a PC. Some mice and wireless receivers also present themselves as a
+keyboard: with one of them plugged in, the machine stays in the editor. To
+always start in the menu, choose **Start with the menu** in its
+[Options](#the-options), with the same gamepad.
 
 | Gamepad | Keyboard | What it does |
 |---|---|---|
@@ -402,7 +412,7 @@ The line just above the bar shows:
 
 | Message | When |
 |---|---|
-| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 1.2.0`) | When ZX-V starts, and after `NEW` |
+| `© 2026 Cronomantic  ZX-V` and the ROM version (for example, `ZX-V 1.3.0`) | When ZX-V starts, and after `NEW` |
 | `The clock is not set: EDIT > Date and time` | Instead of the copyright when ZX-V starts, if the clock has no time: see [The date and time](#the-date-and-time) |
 | An error in red, such as `C Nonsense in BASIC` | When a line you tried to store or run has a mistake |
 | `Program renumbered`, `Cannot renumber` | After the Renumber option |

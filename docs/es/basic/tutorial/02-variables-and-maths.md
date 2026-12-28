@@ -29,7 +29,9 @@ Las reglas de los nombres de las variables numéricas:
 - Empiezan por una letra y pueden seguir con letras y cifras: `x`, `puntos`,
   `nivel2`.
 - Da igual mayúsculas que minúsculas: `Puntos` y `PUNTOS` son la misma caja.
-  Los espacios dentro del nombre tampoco cuentan.
+  Los espacios dentro del nombre tampoco cuentan, si lo que va detrás no es
+  una palabra del BASIC (`game over` no vale, porque `OVER` es una orden:
+  escribe `gameover`).
 - Sin tildes ni eñes: `numero`, no `número` (si tecleas `número`, el
   editor escribe `numero`).
 - Un nombre no puede ser justo una palabra clave: `LET print=1` es un error.

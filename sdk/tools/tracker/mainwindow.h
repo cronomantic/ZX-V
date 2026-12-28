@@ -12,6 +12,7 @@
 #include <memory>
 
 #include "engine.h"
+#include "theme.h"
 #include "tune.h"
 
 class Audio;
@@ -123,6 +124,8 @@ private:
     void resizeOrnament(int lines);
     QString groupName(int group) const;
     void about();
+    /* El aspecto (D270): el tema, a toda la aplicación, y se recuerda. */
+    void setTheme(Theme t);
     void keysHelp();
     void message(const QString &text);
 
@@ -167,6 +170,7 @@ private:
     QListWidget *effects_;
     QAction *undo_, *redo_, *cut_, *copy_, *paste_, *selectAll_, *follow_;
     QList<QAction *> patternOnly_;
+    QAction *themeDark_, *themeLight_;
     QMenu *recentMenu_;
     QLabel *where_, *size_;
     bool refreshing_ = false;

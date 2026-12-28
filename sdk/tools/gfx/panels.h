@@ -84,7 +84,7 @@ private:
     Editor *ed_;
     QLabel *title_;
     QStackedWidget *pages_;
-    QSpinBox *spriteW_, *spriteH_, *tilesN_, *mapW_, *mapH_;
+    QSpinBox *spriteW_, *spriteH_, *tilesN_, *mapW_, *mapH_, *guideW_, *guideH_;
     QComboBox *mapTile_, *texSide_, *texOut_, *scrMode_, *scrBorder_;
     QCheckBox *mapWrap_, *texWrap_, *texTransp_;
     QLabel *scrPalette_;
@@ -135,6 +135,7 @@ private:
     Editor *ed_;
     QListWidget *list_;
     QCheckBox *flags_[4];
+    QLabel *stamp_;                     /* el sello, cuando lo hay */
     bool updating_ = false;
 };
 

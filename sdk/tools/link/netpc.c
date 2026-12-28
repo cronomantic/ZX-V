@@ -30,6 +30,7 @@ typedef SOCKET sock_t;
 #include <netinet/in.h>
 #include <sys/select.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <unistd.h>
 typedef int sock_t;
@@ -43,22 +44,49 @@ typedef int sock_t;
 #define TRIES           3
 #define SENT            32              /* los contadores de los últimos D, para creer un b */
 /*
- * El contador del PC nunca baja para una máquina (zlnet.h), aunque el reloj
- * del PC se atrase entre una ejecución y otra o mientras tanto: se apunta en
- * el PC, con la hora a la que se apunta, cada vez que sube CTR_STEP (un
- * segundo, si sale del reloj) o CTR_STEP_BEHIND (si va por delante del
- * reloj: el reloj se ha atrasado y sube de uno en uno). Al empezar, se
- * sigue por encima de lo apuntado:
- *   - si el reloj no ha bajado desde entonces, lo que se usó después de
- *     apuntarlo (hasta un Ctrl+C) salió del reloj, que ya va por delante, o
- *     va como mucho CTR_STEP_BEHIND por encima: se sigue desde ahí (o el
- *     reloj). Otro programa del mismo PC que esté en marcha no se queda
- *     atrás: la máquina tira lo que no pasa de su suelo, y un programa que
- *     empezara muy por delante dejaría sordo al otro;
- *   - si ha bajado, CTR_STEP por encima.
+ * El contador de un D (zlnet.h): en los 16 bits de abajo, el puerto UDP de
+ * este programa, que es solo suyo mientras está abierto (lo da el sistema);
+ * por encima, el reloj en treintaidosavos de ms desde 1970 (cabe hasta el
+ * año 2248). Dos programas del mismo PC no dan nunca el mismo, manden cuando
+ * manden; hasta la 1.2.0 era ms << 10 con una vía al azar de 6 bits, y 1 de
+ * cada 64 parejas la compartía: lo que mandaban en el mismo ms, la máquina
+ * lo tiraba por repetido (D273).
+ *
+ * Los programas de un PC van a la par del reloj: la máquina tira lo que no
+ * pasa del suelo de su PC, y uno que fuera por delante dejaría sordos a los
+ * demás. Por eso el reloj es el fino (con el de ms, uno que mandara muchos
+ * en el mismo ms quedaba por delante del que empezara en ese ms) y un
+ * programa no empieza por encima de los que están en marcha.
+ *
+ * El contador del PC nunca baja para una máquina, aunque el reloj del PC se
+ * atrase entre una ejecución y otra o mientras tanto. Lo que se usa no es el
+ * reloj a secas, sino el reloj más una corrección, que solo sube y es de
+ * todos los programas del PC: va apuntada, con el último contador y la hora
+ * a la que se apunta, en un fichero que todos miran antes de mandar (si ha
+ * cambiado, lo leen). Quien ve que el reloj más la corrección queda por
+ * debajo de lo más alto que conoce (su último contador, o lo apuntado; con
+ * CTR_STEP más si el reloj ha bajado desde que se apuntó, que es lo que se
+ * pudo usar del reloj de entonces) sube la corrección lo que falta y la
+ * apunta en el momento: los demás la cogen en su siguiente paquete y todos
+ * siguen a la par. Sin esto, cada uno seguía desde su último contador, de
+ * uno en uno, y el que iba más bajo quedaba por debajo del suelo de la
+ * máquina hasta que el reloj recuperaba lo atrasado (D274).
+ *
+ * Se apunta cada vez que el contador sube CTR_STEP (un segundo), al subir la
+ * corrección y al cerrar. Dentro del mismo treintaidosavo de ms, el
+ * contador sube de uno en uno (CTR_ONE), sin corrección mientras no pase de
+ * un ms por delante.
  */
-#define CTR_STEP        ((uint64_t)1000 << 10)
-#define CTR_STEP_BEHIND 256u
+#define CTR_PORT_BITS   16
+#define CTR_ONE         ((uint64_t)1 << CTR_PORT_BITS)          /* el siguiente de este programa */
+#define CTR_MS          (32 * CTR_ONE)                          /* un ms del reloj */
+#define CTR_STEP        (1000 * CTR_MS)
+#define CTR_REREAD_MS   200                                     /* lo apuntado se lee otra vez, aunque no parezca cambiado */
+
+/* Lo que cambia de un fichero cuando se reescribe. */
+typedef struct {
+    uint64_t time, id, size;
+} ctr_sig_t;
 
 struct netpc {
     sock_t fd;
@@ -69,8 +97,12 @@ struct netpc {
     uint8_t pc_id[ZLN_ID], machine_id[ZLN_ID], boot[ZLN_BOOT], key[ZLN_KEY];
     bool paired;
     uint64_t rx_counter, tx_counter;
-    uint64_t lane;                      /* la vía de este programa en el contador (zlnet.h) */
+    uint64_t port;                      /* el puerto UDP de este programa: lo de abajo del contador */
     uint64_t ctr_saved;                 /* el último contador apuntado en el PC (CTR_STEP) */
+    uint64_t shift;                     /* la corrección del reloj, en sus unidades (ctr_clock) */
+    uint64_t top;                       /* lo más alto apuntado por los programas de este PC */
+    ctr_sig_t ctr_sig;                  /* el fichero, cuando se leyó */
+    uint64_t ctr_read_ms;               /* y a qué hora */
     char ctr_file[1040];                /* dónde */
     uint64_t sent[SENT];                /* los contadores de los últimos D con este arranque */
     unsigned sent_n;
@@ -110,17 +142,42 @@ static void os_random(uint8_t *p, size_t n)
 #endif
 }
 
+/* Para las pruebas: lo que se le suma al reloj del PC (netpc_test_clock). */
+static long long clock_shift_us;
+
+void netpc_test_clock(long long shift_us)
+{
+    clock_shift_us = shift_us;
+}
+
 static uint64_t now_ms(void)
 {
 #ifdef _WIN32
     FILETIME ft;
     GetSystemTimeAsFileTime(&ft);
-    return (((uint64_t)ft.dwHighDateTime << 32 | ft.dwLowDateTime) / 10000u);
+    uint64_t ms = (((uint64_t)ft.dwHighDateTime << 32 | ft.dwLowDateTime) / 10000u);
 #else
     struct timeval tv;
     gettimeofday(&tv, NULL);
-    return (uint64_t)tv.tv_sec * 1000u + (uint64_t)tv.tv_usec / 1000u;
+    uint64_t ms = (uint64_t)tv.tv_sec * 1000u + (uint64_t)tv.tv_usec / 1000u;
 #endif
+    return ms + (uint64_t)(clock_shift_us / 1000);
+}
+
+/* El reloj del contador: en treintaidosavos de ms desde 1970, del reloj
+ * fino (en Windows el otro avanza a saltos de hasta 15,6 ms). */
+static uint64_t ctr_clock(void)
+{
+#ifdef _WIN32
+    FILETIME ft;
+    GetSystemTimePreciseAsFileTime(&ft);
+    uint64_t us = ((uint64_t)ft.dwHighDateTime << 32 | ft.dwLowDateTime) / 10u - UINT64_C(11644473600000000);
+#else
+    struct timeval tv;
+    gettimeofday(&tv, NULL);
+    uint64_t us = (uint64_t)tv.tv_sec * 1000000u + (uint64_t)tv.tv_usec;
+#endif
+    return (us + (uint64_t)clock_shift_us) * 32u / 1000u;
 }
 
 static sock_t udp_socket(bool broadcast)
@@ -134,6 +191,20 @@ static sock_t udp_socket(bool broadcast)
         setsockopt(fd, SOL_SOCKET, SO_BROADCAST, (const char *)&on, sizeof on);
     }
     return fd;
+}
+
+/* El puerto del PC de un socket por el que ya se ha mandado algo (el
+ * sistema se lo da entonces, y ningún otro socket abierto lo tiene); 0 si no
+ * lo tiene. No se ata a mano: así el socket es el de siempre para el
+ * cortafuegos, uno que pregunta y espera la respuesta. */
+static uint16_t own_port(sock_t fd)
+{
+    struct sockaddr_in me;
+    memset(&me, 0, sizeof me);
+    socklen_t ml = sizeof me;
+    if (getsockname(fd, (struct sockaddr *)&me, &ml) != 0)
+        return 0;
+    return ntohs(me.sin_port);
 }
 
 /* Lo que llega en ms: cuántos bytes (de *from), 0 si nada, -1 si falla. */
@@ -252,8 +323,9 @@ static void cfg_save_pair(const char *cfg, const uint8_t machine[ZLN_ID], const 
 }
 
 /* El contador de cada máquina, apuntado aparte (cfg sin ".txt", con
- * "-counters.txt"): una línea "id contador hora" por máquina, en
- * hexadecimal (la hora, en ms desde 1970). Se reescribe entero en un
+ * "-counters.txt"): una línea "id contador hora corrección" por máquina, en
+ * hexadecimal (la hora, en ms desde 1970; la corrección, desde la 1.3.0: sin
+ * ella, 0). Se reescribe entero en un
  * temporal que luego pasa a su nombre: un corte deja el de antes o el
  * nuevo, nunca uno a medias, y las claves no se tocan. */
 static void ctr_file(const char *cfg, char *out, size_t n)
@@ -264,39 +336,69 @@ static void ctr_file(const char *cfg, char *out, size_t n)
     snprintf(out, n, "%.*s-counters.txt", (int)l, cfg);
 }
 
-/* Una línea del fichero: si es de mid, su contador y su hora. */
-static bool ctr_line(const char *line, const char *mid, uint64_t *c, uint64_t *when)
+/* Una línea del fichero: si es de mid, su contador, su hora y su corrección. */
+static bool ctr_line(const char *line, const char *mid, uint64_t *c, uint64_t *when, uint64_t *shift)
 {
-    unsigned long long a, b = 0;
+    unsigned long long a, b = 0, s = 0;
     if (strncmp(line, mid, 2 * ZLN_ID) || line[2 * ZLN_ID] != ' ' ||
-        sscanf(line + 2 * ZLN_ID + 1, "%llx %llx", &a, &b) < 1)
+        sscanf(line + 2 * ZLN_ID + 1, "%llx %llx %llx", &a, &b, &s) < 1)
         return false;
     *c = a;
     *when = b;
+    *shift = s;
     return true;
 }
 
-/* Lo apuntado para machine (0 si nada) y cuándo. */
-static uint64_t ctr_load(const char *file, const uint8_t machine[ZLN_ID], uint64_t *when)
+/* Lo apuntado para machine (0 si nada), cuándo y la corrección. */
+static uint64_t ctr_load(const char *file, const uint8_t machine[ZLN_ID], uint64_t *when, uint64_t *shift)
 {
     char mid[2 * ZLN_ID + 1], line[128];
     to_hex(machine, ZLN_ID, mid);
-    uint64_t v = 0, c, w;
+    uint64_t v = 0, c, w, s;
     *when = 0;
+    *shift = 0;
     FILE *f = fopen(file, "r");
     while (f && fgets(line, sizeof line, f))
-        if (ctr_line(line, mid, &c, &w) && c > v) {
-            v = c;
-            *when = w;
+        if (ctr_line(line, mid, &c, &w, &s)) {
+            if (c > v) {
+                v = c;
+                *when = w;
+            }
+            if (s > *shift)
+                *shift = s;
         }
     if (f)
         fclose(f);
     return v;
 }
 
-/* Apuntar v para machine (si lo apuntado no es ya más alto: otro programa
- * del mismo PC puede ir por delante). */
-static void ctr_save(const char *file, const uint8_t machine[ZLN_ID], uint64_t v)
+/* Lo que distingue al fichero de como estaba (ceros si no está). */
+static void ctr_sig(const char *file, ctr_sig_t *sig)
+{
+    memset(sig, 0, sizeof *sig);
+#ifdef _WIN32
+    WIN32_FILE_ATTRIBUTE_DATA d;
+    if (GetFileAttributesExA(file, GetFileExInfoStandard, &d)) {
+        sig->time = (uint64_t)d.ftLastWriteTime.dwHighDateTime << 32 | d.ftLastWriteTime.dwLowDateTime;
+        sig->size = (uint64_t)d.nFileSizeHigh << 32 | d.nFileSizeLow;
+    }
+#else
+    struct stat st;
+    if (stat(file, &st) == 0) {
+#ifdef __APPLE__
+        sig->time = (uint64_t)st.st_mtimespec.tv_sec * 1000000000u + (uint64_t)st.st_mtimespec.tv_nsec;
+#else
+        sig->time = (uint64_t)st.st_mtim.tv_sec * 1000000000u + (uint64_t)st.st_mtim.tv_nsec;
+#endif
+        sig->id = (uint64_t)st.st_ino;
+        sig->size = (uint64_t)st.st_size;
+    }
+#endif
+}
+
+/* Apuntar v y la corrección para machine (si lo apuntado no es ya más alto:
+ * otro programa del mismo PC puede ir por delante). */
+static void ctr_save(const char *file, const uint8_t machine[ZLN_ID], uint64_t v, uint64_t shift)
 {
     char mid[2 * ZLN_ID + 1], line[128], tmp[1100];
     to_hex(machine, ZLN_ID, mid);
@@ -308,14 +410,16 @@ static void ctr_save(const char *file, const uint8_t machine[ZLN_ID], uint64_t v
     FILE *out = fopen(tmp, "w");
     if (!out)
         return;
-    uint64_t when = now_ms(), c, w;
+    uint64_t when = now_ms(), c, w, s;
     FILE *f = fopen(file, "r");
     while (f && fgets(line, sizeof line, f)) {
-        if (ctr_line(line, mid, &c, &w)) {
+        if (ctr_line(line, mid, &c, &w, &s)) {
             if (c > v) {
                 v = c;
                 when = w;
             }
+            if (s > shift)
+                shift = s;
             continue;
         }
         if (strchr(line, '\n'))
@@ -323,7 +427,7 @@ static void ctr_save(const char *file, const uint8_t machine[ZLN_ID], uint64_t v
     }
     if (f)
         fclose(f);
-    fprintf(out, "%s %016llx %llx\n", mid, (unsigned long long)v, (unsigned long long)when);
+    fprintf(out, "%s %016llx %llx %llx\n", mid, (unsigned long long)v, (unsigned long long)when, (unsigned long long)shift);
     bool ok = fflush(out) == 0;
     ok &= fclose(out) == 0;
 #ifdef _WIN32
@@ -546,6 +650,8 @@ static bool hello(netpc_t *n, const char *name, netpc_found_t *f)
     return k > 0 && parse_found(buf, k, n->machine_id, n->boot, f) && (!name || !strcmp(f->name, name));
 }
 
+static void ctr_sync(netpc_t *n, bool force);
+
 netpc_t *netpc_open(const char *cfg, const char *target, bool *paired, char *why, unsigned *version)
 {
     if (version)
@@ -581,7 +687,8 @@ netpc_t *netpc_open(const char *cfg, const char *target, bool *paired, char *why
     }
     if (version)
         *version = f.version;
-    if (f.version != ZLN_VERSION) {     /* otra versión de la red: no se entenderían */
+    n->port = own_port(n->fd);          /* ya lo tiene: ha preguntado por él (hello) */
+    if (f.version != ZLN_VERSION || !n->port) {     /* otra versión de la red: no se entenderían; sin puerto, no hay contador */
         snprintf(why, 160, "%s", n->addr);
         close_sock(n->fd);
         free(n);
@@ -589,15 +696,14 @@ netpc_t *netpc_open(const char *cfg, const char *target, bool *paired, char *why
     }
     snprintf(n->name, sizeof n->name, "%s", f.name);
     n->paired = f.paired && cfg_load(cfg, n->pc_id, n->machine_id, n->key);
-    uint8_t lane;
-    os_random(&lane, 1);
-    n->lane = (uint64_t)(lane & 63) << 4;
-    /* Por encima de lo que se apuntó la última vez (zlnet.h). */
+    /* Desde lo que se apuntó la última vez (el primero que se mande irá
+     * por encima), con el puerto de este programa abajo (lo apuntado lleva
+     * el de otro). */
     ctr_file(cfg, n->ctr_file, sizeof n->ctr_file);
-    uint64_t when;
-    n->ctr_saved = ctr_load(n->ctr_file, n->machine_id, &when);
-    if (n->ctr_saved)
-        n->tx_counter = n->ctr_saved + (now_ms() >= when ? CTR_STEP_BEHIND : CTR_STEP);
+    ctr_sync(n, true);
+    n->ctr_saved = n->top;
+    if (n->top)
+        n->tx_counter = (n->top & ~(CTR_ONE - 1)) | n->port;
     *paired = n->paired;
     return n;
 }
@@ -607,23 +713,57 @@ void netpc_close(netpc_t *n)
     if (!n)
         return;
     if (n->tx_counter > n->ctr_saved)
-        ctr_save(n->ctr_file, n->machine_id, n->tx_counter);
+        ctr_save(n->ctr_file, n->machine_id, n->tx_counter, n->shift);
     close_sock(n->fd);
     memset(n, 0, sizeof *n);
     free(n);
 }
 
+/* Lo apuntado por los programas de este PC, si ha cambiado (o hace
+ * CTR_REREAD_MS que no se lee, por si el cambio no se nota en el fichero):
+ * la corrección, que es de todos, y lo más alto que han usado. */
+static void ctr_sync(netpc_t *n, bool force)
+{
+    uint64_t now = now_ms();
+    ctr_sig_t sig;
+    ctr_sig(n->ctr_file, &sig);
+    if (!force && !memcmp(&sig, &n->ctr_sig, sizeof sig) && now >= n->ctr_read_ms && now - n->ctr_read_ms < CTR_REREAD_MS)
+        return;
+    n->ctr_sig = sig;
+    n->ctr_read_ms = now;
+    uint64_t when, shift, c = ctr_load(n->ctr_file, n->machine_id, &when, &shift);
+    if (shift > n->shift)
+        n->shift = shift;
+    if (c) {
+        /* Si el reloj ha bajado desde que se apuntó, lo que se pudo usar
+         * del reloj de entonces. */
+        uint64_t top = c + (now >= when ? 0 : CTR_STEP);
+        if (top > n->top)
+            n->top = top;
+    }
+}
+
 static void send_frame(netpc_t *n, const uint8_t *frame, size_t len)
 {
     uint8_t buf[ZLN_DATAGRAM_MAX];
-    /* Del reloj, con la vía de este programa: otro del mismo PC no da el
-     * mismo en el mismo ms. Sube siempre, también entre ejecuciones (lo
-     * apuntado) y aunque el reloj se atrase. */
-    uint64_t c = ((uint64_t)now_ms() << 10) | n->lane;
-    n->tx_counter = c > n->tx_counter ? c : n->tx_counter + 1;
-    bool behind = n->tx_counter >= c + 1024;    /* el reloj se ha atrasado: de uno en uno */
-    if (n->tx_counter >= n->ctr_saved + (behind ? CTR_STEP_BEHIND : CTR_STEP)) {
-        ctr_save(n->ctr_file, n->machine_id, n->tx_counter);
+    /* Del reloj más la corrección, con el puerto de este programa abajo:
+     * otro del mismo PC no da nunca el mismo, y todos van a la par. Sube
+     * siempre, también entre ejecuciones (lo apuntado) y aunque el reloj se
+     * atrase: entonces sube la corrección, y se apunta para los demás. */
+    ctr_sync(n, false);
+    uint64_t clock = ctr_clock();
+    uint64_t c = (clock + n->shift) << CTR_PORT_BITS | n->port;
+    uint64_t top = n->tx_counter > n->top ? n->tx_counter : n->top;
+    bool raised = top >= c + CTR_MS;
+    if (raised) {
+        n->shift += (top >> CTR_PORT_BITS) - (c >> CTR_PORT_BITS) + 1;
+        c = (clock + n->shift) << CTR_PORT_BITS | n->port;
+    }
+    n->tx_counter = c > n->tx_counter ? c : n->tx_counter + CTR_ONE;
+    if (raised || n->tx_counter >= n->ctr_saved + CTR_STEP) {
+        /* La marca del fichero no se toca: el siguiente paquete lo lee, por
+         * si otro apuntó entre medias una corrección más alta. */
+        ctr_save(n->ctr_file, n->machine_id, n->tx_counter, n->shift);
         n->ctr_saved = n->tx_counter;
     }
     n->sent[n->sent_n++ % SENT] = n->tx_counter;

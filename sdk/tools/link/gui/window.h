@@ -25,6 +25,7 @@
 #include <QVariantList>
 
 #include "icons.h"
+#include "theme.h"
 
 class QAction;
 class QComboBox;
@@ -55,6 +56,11 @@ public:
 
     /* Conectar con la última máquina, si está. */
     void autoConnect();
+
+    /* Para las capturas de la documentación (--screenshot con --port):
+     * conecta con esa máquina y, con su carpeta ya leída, guarda la ventana y
+     * acaba; si no lo consigue en medio minuto, acaba con el código 1. */
+    void shotConnected(const QString &port, const QString &path);
 
 signals:
     void wantOpen(const QString &port, bool spanish);
@@ -131,6 +137,7 @@ private:
     /* Lo que se hace y cómo va. */
     void begin(Op op, const QString &text);
     void say(Ic ic, const QString &text, bool error = false);
+    void setTheme(Theme t);             /* el aspecto (D272) */
     void askUser(int what, const QString &text);
     void updateButtons();
     QString bytes(qint64 n) const;
@@ -167,6 +174,8 @@ private:
     QAction *menuPair, *menuUpdate, *menuSearch;
     QTreeWidget *list;
     QLabel *statusIcon, *status;
+    Ic lastIc = Ic::Done;               /* lo último dicho abajo, para decirlo otra vez con otro tema */
+    bool lastError = false;
     QProgressBar *bar;
     QPushButton *stopButton;
     QToolButton *logToggle;

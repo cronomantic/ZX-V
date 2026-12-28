@@ -43,7 +43,9 @@ step](#building-it-step-by-step)): the ULA Pico alone already shows a picture.
 Both Picos use **the same pin numbers for the link** (GP4 to GP4, GP26 to
 GP26...), which makes the wiring easier. Physical pin numbers are counted
 round the Pico as usual: pin 1 (GP0) and pin 40 (VBUS) are at the micro-USB
-end. Here are all the pins ZX-V uses:
+end. Here are all the pins ZX-V uses (those marked "on the board" are used
+by the same firmware on the board: on the protoboard, leave them
+unconnected):
 
 | Pin | GPIO | CPU Pico | ULA Pico |
 |---|---|---|---|
@@ -59,13 +61,14 @@ end. Here are all the pins ZX-V uses:
 | 21 | GP16 | Clock SDA | HDMI D2+ |
 | 22 | GP17 | Clock SCL | HDMI D2− |
 | 24 | GP18 | Return channel (in) | HDMI D1+ |
-| 25 | GP19 | — | HDMI D1− |
+| 25 | GP19 | — (on the board, the SWD rescue of the ULA: SWCLK) | HDMI D1− |
 | 26 | GP20 | Sound line (out) | Return channel (out) |
-| 27 | GP21 | — | Sound line (in) |
-| 29 | GP22 | SD card LED | — |
+| 27 | GP21 | — (on the board, the card-detect contact) | Sound line (in) |
+| 29 | GP22 | SD card LED | — (on the board, the HDMI HPD: whether there is a monitor) |
 | 30 | RUN | Reset (optional) | Reset (optional) |
 | 31 | GP26 | Link CLK (out) | Link CLK (in) |
 | 32 | GP27 | Link VBLANK (in) | Link VBLANK (out) |
+| 34 | GP28 | — (on the board, the SWD rescue of the ULA: SWDIO) | — |
 | 36 | 3V3 | 3.3 V for the SD card and the clock | — |
 | 39 | VSYS | 5 V in, through a diode (single supply) | 5 V in, through a diode (single supply) |
 | 40 | VBUS | 5 V for the USB-A (see [Power](#power)) | — |
@@ -251,9 +254,10 @@ PCF8563, and uses the one it finds.
 ## Building it step by step
 
 1. **The ULA Pico alone.** Wire the HDMI and the audio, and flash the
-   `zxv_ula.uf2` test ([The firmware](firmware.md#test-programs)). You should
-   see some demos and hear music, on the screen and on the jack. Add the mode
-   button and the LED, and try the modes.
+   `zxv_ula.uf2` test, from `zxv-uf2-test.zip`
+   ([The firmware](firmware.md#test-programs)). You should see some demos
+   and hear music, on the screen and on the jack. Add the mode button and the
+   LED, and try the modes.
 2. **The two Picos.** Wire the link, flash `zxv_cpu.uf2` on the CPU Pico and
    `zxv_ula_link.uf2` on the ULA Pico. The BASIC should appear on the screen.
    Every 5 seconds the CPU Pico writes a report through the remote loading pins (GP12 and GP13):

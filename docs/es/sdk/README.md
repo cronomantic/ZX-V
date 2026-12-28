@@ -437,7 +437,7 @@ estricto en `zxv`): avisa de casi todas las reglas incumplidas.
 
 **Sin la biblioteca estándar de C** (lo normal, y lo que hacen los
 ejemplos): enlazas `zxvlib.c`, que solo trae `memcpy`, `memset`, `memmove`
-y `memcmp` (el compilador puede llamarlas por su cuenta para copiar
+y `memcmp`, además de `zxv_stack_unused` (el compilador puede llamarlas por su cuenta para copiar
 estructuras). Tienes las cabeceras que vienen con el compilador
 (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`, `<stdarg.h>`...) y las de ZX-V:
 
@@ -722,9 +722,9 @@ int main(void)
   aplica unos milisegundos después, en orden. Nunca esperas al chip.
 - El ejemplo [`hello`](../../../sdk/examples/hello/hello.c) usa una
   envolvente (registros 11–13) para una nota que se apaga sola.
-- El [`sound.c`](../../../sdk/examples/estela/sound.c) de Estela es un motor
-  completo de música y efectos: la música en el primer AY y los efectos en
-  el segundo.
+- El [`sound.c`](../../../sdk/examples/estela/sound.c) de Estela hace sus
+  propios efectos y voces digitalizadas con el segundo AY; el primero lo deja
+  para la música, que toca la biblioteca del SDK.
 
 ### El beeper
 
@@ -825,8 +825,11 @@ cola guarda 256 escrituras: 32 ms de sonido a 8 kHz.
 
 El volumen general (`ZXV_S_VOLUME`), el estéreo de los AY
 (`ZXV_S_AY_STEREO`: mono, ABC o ACB), el volumen de los canales de muestras
-(`ZXV_S_SMP_VOLUME`) y el silencio total (`ZXV_S_AFLAGS`) son registros:
-sus valores, en [Registros de sonido](reference.md#registros-de-sonido).
+(`ZXV_S_SMP_VOLUME`), cuánto se bajan los AY (`ZXV_S_AY_ATTEN`, desde la
+1.3.0: para poner la música por debajo de los efectos, ver
+[Bajar la música de los AY](reference.md#bajar-la-música-de-los-ay)) y el
+silencio total (`ZXV_S_AFLAGS`) son registros: sus valores, en
+[Registros de sonido](reference.md#registros-de-sonido).
 
 Muchos canales a todo volumen a la vez pueden saturar: baja `ZXV_S_VOLUME`
 o el volumen de los canales.
@@ -921,107 +924,18 @@ enseña los registros de los dos AY.
 #### El tracker para el PC: `zxv-tracker`
 
 Para hacer la música, los paquetes del emulador traen **`zxv-tracker`**, un
-tracker para Windows y Linux (en la AppImage,
-`./ZX-V-*.AppImage zxv-tracker`). Guarda canciones **`.zxm`**, con los
-dos AY y hasta 12 pistas de muestras (el [formato propio](#el-formato-propio-zxm-y-zxv-music));
-módulos **PT3**, los de Vortex Tracker y los reproductores del Spectrum, si
-solo usan los AY; y bancos de efectos **AYFX**. Es todo lo que toca esta
-biblioteca. Suena con el mismo código que la máquina (el sintetizador de la
-ULA, con sus AY y sus canales de muestras), así que lo que se oye es lo que
-sonará. Es software libre con la licencia MIT: su código está en
-[`sdk/tools/tracker`](../../../sdk/tools/tracker), y el del sonido de la
-máquina, en [`sdk/sound`](../../../sdk/sound) (el mismo que compilan la Pico
-ULA y el emulador). Se compila solo con
-Qt 6 y SDL2 (`cmake -S sdk/tools/tracker -B build-tracker`). Habla español o
-inglés, el del sistema (o el que se le pida: `zxv-tracker --lang en`).
+tracker para Windows y Linux. Guarda canciones **`.zxm`**, con los dos AY y
+hasta 12 pistas de muestras (el [formato propio](#el-formato-propio-zxm-y-zxv-music));
+módulos **PT3**, si solo usan los AY; y bancos de efectos **AYFX**. Es todo
+lo que toca esta biblioteca. Suena con el mismo código que la máquina, así
+que lo que se oye es lo que sonará. Abre también, convertidos, los MOD, S3M
+y XM y los MIDI.
 
-![zxv-tracker con una canción de demostración: un AY y cuatro pistas de muestras](../../images/sdk-tracker-es.png)
+![zxv-tracker con la música del título de Estela, un módulo PT3: los tres canales de un AY](../../images/sdk-tracker-es.png)
 
-- **Los patrones:** a la izquierda, las pistas de los AY, como en Vortex
-  Tracker; a la derecha, las de muestras. Cada AY tiene, por fila, el
-  periodo de la envolvente, el ruido y, en cada canal, la nota, el
-  instrumento, la forma de la envolvente, el ornamento, el volumen y un
-  efecto (1 y 2 el tono baja y sube, 3 portamento, 4 y 5 la posición en el
-  instrumento y en el ornamento, 6 vibrato, 9 y A la envolvente, B el
-  tempo). Cada pista de muestras tiene la nota, el instrumento (01-80), el
-  volumen (00-40) y dos efectos, con la letra y el parámetro del MOD, el S3M
-  y el XM. Las notas se escriben con el teclado como un piano (Z S X D C... y
-  Q 2 W 3 E...) y suenan al escribirlas; lo demás, en hexadecimal. Se
-  selecciona con las mayúsculas, se copia, se pega y se transpone; deshacer
-  no tiene límite práctico. Un clic en el nombre de una pista la silencia.
-- **La canción y las posiciones:** el título, el autor, la velocidad y el
-  tempo; cuántos AY usa (ninguno, uno o dos, un TurboSound: seis voces) y
-  cuántas pistas de muestras. Cada posición dice cuántas filas tiene y qué
-  patrón toca cada AY y cada pista de muestras.
-- **Los instrumentos AY** (tono, ruido y envolvente de cada paso, sus
-  desplazamientos y el volumen, con una gráfica de cómo suena una nota y
-  plantillas para empezar: nota plana, bombo, caja...) y **los ornamentos**,
-  con un piano para oírlos.
-- **Las muestras:** se importan de un WAV (de 8 o 16 bits, mono o estéreo,
-  con su bucle si lo trae), afinadas para que un C-4 suene a la altura de la
-  grabación. Se ve la onda y se pone el bucle con el ratón; cada una va en 8
-  bits o en ADPCM (algo más de la mitad), y una barra dice lo que ocupan de
-  los 96 KB de la memoria de sonido. Si no caben, al importar se pasan a
-  ADPCM y, si hace falta, a la mitad de muestras.
-- **Los instrumentos de muestras**, como en FastTracker 2: qué muestra
-  suena con cada nota (se pinta con el ratón), las envolventes de volumen y
-  de panorama (hasta 12 puntos que se arrastran, con su punto de sostener y
-  su bucle), el desvanecer al soltar la nota y el vibrato automático.
-- **Los efectos AYFX**, en su pestaña: un banco con sus nombres, los frames
-  de cada efecto (tono, ruido, sus periodos y el volumen), importar y
-  exportar `.afx`.
-- **Tocar** la canción (F5), la posición (F6) o desde el cursor (F7), con el
-  cursor siguiendo lo que suena y las pistas que se quieran en silencio; y
-  **exportar** la canción a WAV.
-
-![Los instrumentos de muestras: el mapa de notas y las envolventes](../../images/sdk-tracker-ins-es.png)
-
-Abre también los PT3 de Vortex Tracker y de Pro Tracker 3 (leídos y
-guardados otra vez suenan igual) y, convertidos, los MOD, S3M y XM (como
-[`zxv-music`](#el-formato-propio-zxm-y-zxv-music)); de uno con más de 12
-canales con notas, pregunta cuáles van, con los que más notas tocan ya
-marcados. Y los **MIDI** (`.mid`), con un diálogo: una fila por canal, con
-sus notas y cuántas toca a la vez, en la que se elige con qué suena (las
-voces de los AY, o las pistas de muestras con un WAV, con una onda: seno,
-sierra o triangular, o con el sonido de su programa en una SoundFont),
-cuántas voces tiene (o ninguna), su instrumento del AY
-(por la familia de su programa, o una plantilla), si va una octava arriba o
-abajo y si es la batería; el kit de la batería (un WAV para el bombo, los
-toms, la caja, los charles y los platos, o lo que falte, de la SoundFont),
-la SoundFont, la rejilla, si va al tempo de un
-PT3 y cuánta memoria de sonido se deja para `SAMPLE`. Dice lo que sale (las
-voces y las pistas que usa, lo que ocupan las muestras, las notas que no
-caben, la velocidad y el tempo) y
-**Escuchar** lo toca antes de convertirlo. Lo elegido se guarda junto al
-MIDI, en `cancion.mid.json`: la próxima vez empieza con eso, y
-[`zxv-music`](#el-formato-propio-zxm-y-zxv-music) también lo usa. Si algo no se ha podido
-pasar (dos efectos en la misma fila de un PT3, por ejemplo), lo avisa al
-abrirlo. Guardar deja la canción en su formato: un PT3 sigue siendo PT3
-mientras solo use los AY, y si ya no cabe, ofrece guardarlo como `.zxm`.
-Las canciones y los efectos los tocan los programas en C, con esta
-biblioteca, y el BASIC, con [`MUSIC` y `SFX`](../basic/reference.md#music).
-
-Las teclas del patrón (en el programa, Ayuda > Teclas):
-
-| Teclas | Qué hacen |
-|---|---|
-| Z S X D C V G B H N J M · Q 2 W 3 E R 5 T 6 Y 7 U | Las notas, en la columna de la nota: dos octavas desde la elegida |
-| 1 o A | El silencio (`R--` en los AY; `===`, soltar la nota, en las pistas de muestras) |
-| 0-9 y A-F | Lo demás, en hexadecimal (el instrumento AY, de 1 a 9 y de A a V); el efecto de una pista de muestras, con su letra |
-| \* y / del teclado numérico | Una octava más alta o más baja |
-| Flechas, Re Pág, Av Pág, Inicio y Fin · Tab | Moverse · a la pista siguiente |
-| Mayúsculas y las flechas · Ctrl+C, Ctrl+X, Ctrl+V | Seleccionar · copiar, cortar y pegar |
-| Ctrl+↑ y Ctrl+↓ (con Mayúsculas, una octava) | Transponer lo seleccionado, o la pista |
-| Supr · Insert · Retroceso | Borrar · meter una fila · quitarla |
-| F5 · F6 · F7 · F8 o Esc | Tocar la canción · la posición · desde el cursor · parar |
-| Bloq Despl | Seguir lo que suena |
-| Ctrl+Z · Ctrl+Y | Deshacer · rehacer |
-
-En los instrumentos AY, los ornamentos y los efectos, el espacio o un clic
-cambia los interruptores (T, N, E), Insert y Supr meten y quitan líneas, y
-el volumen se pinta arrastrando el ratón por su barra; Enter toca el efecto.
-En las envolventes de los instrumentos de muestras, un clic añade un punto,
-arrastrarlo lo mueve y el botón derecho lo quita.
+Tiene su manual: **[El tracker: `zxv-tracker`](../tools/tracker.md)**, con
+la primera canción paso a paso, la ventana, cada pestaña, cada menú y cada
+tecla.
 
 #### El formato propio (`.zxm`) y `zxv-music`
 
@@ -1878,8 +1792,8 @@ En ensamblador, de `zxv.h` valen las direcciones, los números y los bits,
 pero no las macros que llevan conversiones de tipo de C (`ZXV_LANG`,
 `ZXV_RGB`...): ahí se pone el valor. El ejemplo
 [`asmhello`](../../../sdk/examples/asmhello/asmhello.S) es un programa
-entero en ensamblador: saluda en el idioma de la máquina (la variable
-`LANGUAGE`) y mueve una estrella con el mando (su registro, `JOY0`) o con
+entero en ensamblador: saluda en el idioma de la máquina (la variable del
+sistema `LANG`) y mueve una estrella con el mando (su registro, `JOY0`) o con
 los cursores.
 
 Como la tabla está en la RAM, un programa puede cambiar una entrada por una
@@ -1920,13 +1834,14 @@ Es práctico para pruebas rápidas.
 El emulador de escritorio `zxv` tiene un depurador completo (Alt+D):
 desensamblado, puntos de ruptura, registros, memoria, las páginas de vídeo
 y los chips de sonido. Al abrir un `.zxv`, carga también los símbolos del
-`.elf` que haya a su lado, así que ves tus funciones por su nombre. Ver
-[El emulador](../emulator.md).
+`.elf` que haya a su lado, así que ves tus funciones por su nombre. Tiene
+su manual: [El depurador de `zxv`](../tools/debugger.md).
 
 Sin ventana, `zxv-cli --debug` empieza parado en un depurador de consola:
 `b DIRECCIÓN` pone un punto de ruptura, `c` sigue, `s` ejecuta una
 instrucción, `r` enseña los registros, `d` desensambla y `x` vuelca la
-memoria. Todos los programas empiezan en `20034000`, así que `b 20034000` y
+memoria (todas sus órdenes, en [el manual](../tools/debugger.md#sin-ventana-zxv-cli---debug)).
+Todos los programas empiezan en `20034000`, así que `b 20034000` y
 `c` paran en su primera instrucción cuando lo cargas con `LOAD`.
 
 ### GDB
@@ -2078,7 +1993,8 @@ la misma palabra, de un 25 a un 50 % más. El emulador también lo cuenta.
   puntos o líneas en una página de vídeo, escríbelos en ella con
   [`zxv_page.h`](reference.md#dibujar-en-la-página-zxv_pageh), sin llamar
   a la ROM: un punto, unos 20 ciclos en vez de 100; una línea de 8 píxeles,
-  unos 235 en vez de 380.
+  unos 235 en vez de 380 (medido con `-O2` y con el bucle que los recorre;
+  la tabla de arriba, con `-Os`, da 75 y 310 para la ROM).
 - **`-Os` o `-O2`.** El SDK compila con `-Os` (el código más pequeño). Lo
   que va en cada frame puede ir bastante más rápido con `-O2` (en la tabla,
   `(int64_t)a * b`, casi el doble; `zxv_atan2`, un 20 %), a cambio de

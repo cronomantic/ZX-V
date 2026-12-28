@@ -27,7 +27,7 @@ typedef struct netpc netpc_t;
 typedef struct {
     char name[ZLN_NAME + 1];            /* "ZX-V-1A2B" */
     char addr[24];                      /* "192.168.0.24" (con ":puerto" si no es ZLN_PORT) */
-    char firmware[48];                  /* "ZX-V 1.2.0" */
+    char firmware[48];                  /* "ZX-V 1.3.0" */
     bool paired;                        /* con este PC */
     unsigned version;                   /* su protocolo de la red: si no es ZLN_VERSION, no se habla con ella */
 } netpc_found_t;
@@ -62,6 +62,10 @@ int netpc_write(netpc_t *n, const uint8_t *frame, size_t len);
  * ZLN_PAIR_BUSY en negativo, o -100 si no contesta. */
 int netpc_pair_begin(netpc_t *n, const char *pc_name, uint32_t *code, char *why);
 int netpc_pair_poll(netpc_t *n);
+
+/* Para las pruebas: lo que se le suma al reloj del PC, en µs (negativo: se
+ * atrasa). Es de todo el programa. */
+void netpc_test_clock(long long shift_us);
 
 /* El nombre de la máquina y su dirección. */
 const char *netpc_name(const netpc_t *n);

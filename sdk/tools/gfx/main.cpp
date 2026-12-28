@@ -4,7 +4,7 @@
  * GRAPHICS y SAVE "x" SCREEN$).
  *
  *   zxv-gfx [FICHERO.gfx]
- *   zxv-gfx --screenshot CAPTURA.png [--section N] [FICHERO.gfx]
+ *   zxv-gfx --screenshot CAPTURA.png [--section N] [--object N] [FICHERO.gfx]
  *         (para las pruebas: abre, guarda la ventana en la captura y acaba)
  *
  * Habla el idioma del sistema si es el español y si no, el inglés; con
@@ -50,8 +50,9 @@ int main(int argc, char **argv)
     args.addVersionOption();
     QCommandLineOption shot("screenshot", "Guarda la ventana en una imagen y acaba.", "fichero");
     QCommandLineOption section("section", "La pestaña (0-5) que se enseña.", "n");
+    QCommandLineOption object("object", "El objeto de esa pestaña que se elige.", "n");
     QCommandLineOption lang("lang", "El idioma: es o en.", "idioma");
-    args.addOptions({ shot, section, lang });
+    args.addOptions({ shot, section, object, lang });
     args.addPositionalArgument("fichero", "Un fichero .gfx.");
     args.process(app);
 
@@ -68,6 +69,8 @@ int main(int argc, char **argv)
         return 1;
     if (args.isSet(section))
         w.showSection(Section(std::clamp(args.value(section).toInt(), 0, SECTIONS - 1)));
+    if (args.isSet(object))
+        w.selectObject(args.value(object).toInt());
     if (args.isSet(shot)) {
         QString path = args.value(shot);
         QTimer::singleShot(300, &w, [&w, path] {

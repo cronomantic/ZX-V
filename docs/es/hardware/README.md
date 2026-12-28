@@ -54,7 +54,7 @@ nada: el software de las dos Pico viene listo para copiarlo en ellas.
 | Qué es | Una placa de 120 × 100 mm con todo, pensada para una caja impresa en 3D | Las dos Pico y unos módulos, cableados a mano |
 | Qué se suelda | Solo las dos Pico, tres LED y la tira J5 para la carga remota (la pila va a presión en su portapilas) | Muchos cables; el HDMI y el enlace entre las Pico piden cables cortos y ordenados |
 | Conectores | HDMI, cuatro USB-A con un hub, microSD, jack de audio, USB-C para la corriente, reloj y Wi-Fi | Placas de conexión (*breakouts*) y módulos |
-| Estado | **Funciona**: pasa `boardtest`, usa la tarjeta microSD, guarda la hora con la pila, carga y se actualiza por J5 y por Wi-Fi, y el hub va con varios aparatos a la vez | Cada Pico probada por separado; el cableado de las dos juntas en una protoboard, **todavía no** (juntas funcionan en la placa) |
+| Estado | **Funciona**: pasa `boardtest`, usa la tarjeta microSD, guarda la hora con la pila, carga programas por J5 y por Wi-Fi, se actualiza por J5 o desde la tarjeta, y el hub va con varios aparatos a la vez | Cada Pico probada por separado; el cableado de las dos juntas en una protoboard, **todavía no** (juntas funcionan en la placa) |
 | Guía | [La placa](board.md) | [En una protoboard](protoboard.md) |
 
 Las dos llevan el mismo firmware y funcionan igual.
@@ -69,6 +69,8 @@ CPU cada imagen terminada, la manda a la pantalla por HDMI, y saca el sonido
 por el HDMI y por el jack de audio. Además lleva el pulsador del modo de vídeo
 y el LED del enlace. Se hablan por un bus de 8 bits y unos pocos cables más.
 Para tus programas solo hay una máquina: no notan que haya dos chips.
+
+![Las dos Pico: qué va conectado a cada una y lo que va de una a otra](../../images/hardware-picos-es.svg)
 
 ## Cómo se conecta
 
@@ -105,7 +107,9 @@ Unos auriculares necesitan un amplificador.
 Van a cualquiera de los cuatro puertos **USB-A** de la placa (dos delante y
 uno en cada lado; la revisión 1 tiene uno, delante). Para más aparatos, un hub
 USB (mejor si tiene alimentación propia). ZX-V entiende los teclados y ratones USB normales
-y la mayoría de los mandos.
+y la mayoría de los mandos. Con un mando y sin teclado, a los 3 segundos de
+encenderla abre sola el [menú de arranque](../basic/editor.md#el-menú-de-arranque),
+que se maneja con el mando (desde la 1.3.0).
 
 - **Ctrl+Alt+F1**, **F2** y **F3** eligen la distribución del teclado:
   española, británica o de EE. UU. La máquina la recuerda.

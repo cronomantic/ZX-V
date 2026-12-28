@@ -2,7 +2,7 @@
  * asmhello.S - Un programa nativo en ensamblador RISC-V, sin C.
  *
  * Limpia la pantalla, saluda en el idioma de la máquina (la variable del
- * sistema LANGUAGE) y mueve una estrella con el mando 1 (leyendo su
+ * sistema LANG) y mueve una estrella con el mando 1 (leyendo su
  * registro, JOY0) o con los cursores (la cola de teclas). Cualquier otra
  * tecla, o el fuego 1, vuelve al BASIC con 0: ha acabado bien.
  *
@@ -39,7 +39,7 @@ main:
     li a0, 7
     ZXV_CALL(ZXV_API_CLS)               # cls(7)
 
-    /* El idioma: la variable LANGUAGE es ZXV_LANG('e','s') = 'e' | 's' << 8
+    /* El idioma: la variable LANG es ZXV_LANG('e','s') = 'e' | 's' << 8
      * en castellano (ZXV_LANG no vale aquí: lleva conversiones de C). */
     li t1, ZXV_SV_LANG
     lw t1, 0(t1)

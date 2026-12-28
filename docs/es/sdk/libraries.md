@@ -25,8 +25,9 @@ mando con `zxv_input` y el récord con `zxv_save.h` en Estela, The Mine, The
 Keep, Route 128, Umbra y Street Justice (cada uno, en el `Makefile` del SDK,
 con las suyas); Gone Silent, el teclado y el mando también con `zxv_input`
 (sus dieciséis acciones), la partida guardada con `zxv_save.h` y sus textos
-con `zxv_texts.h`; las raíces y los ángulos de `zxv_math` en Estela, Street
-Justice y Gone Silent; y los conos del suelo de `graphics`, con
+con `zxv_texts.h`; las raíces y los ángulos de `zxv_math` en Estela, Umbra,
+Street Justice y Gone Silent; los datos comprimidos de `zxv_inflate` en
+Street Justice; y los conos del suelo de `graphics`, con
 `zxv_m7cam_project`.
 
 | Biblioteca | Cabecera | Ficheros que se añaden | Para qué |
@@ -47,9 +48,11 @@ Como no están en la ROM (la biblioteca va dentro de tu programa), su
 todas, la 0.11.0, menos la de textos, la 1.1.0. Todas funcionan con una ROM de la especificación 0.1,
 salvo los tonos intermedios de la de 3D, que usan
 [`zxv_gfx_pattern`](reference.md#figuras) (especificación 0.2: con una ROM
-anterior, esas caras salen del color claro, sin trama), y el fuego 4, L y R
-y los mandos 2 y 3 de la de entrada, que necesitan la 0.3 (con una ROM
-anterior se leen a 0).
+anterior, esas caras salen del color claro, sin trama), los textos que se
+cargan de un banco ([`zxv_texts_open`](#zxv_texts_open): los bancos son de
+la 0.2, y con una ROM anterior da `ZXV_E_ACCESS`), y el fuego 4, L y R y los
+mandos 2 y 3 de la de entrada, que necesitan la 0.3 (con una ROM anterior se
+leen a 0).
 
 En [ZX Basic](../zxbasic.md) están también: `zxvinput.bas`,
 `zxvsave.bas`, `zxvfade.bas`, `zxvfont.bas`, `zxvinflate.bas`, `zxvmath.bas`,
@@ -2011,7 +2014,7 @@ porque cambian de sitio según el teclado: la Ñ de un teclado español es
 
 | Parámetro | Valores | Qué es |
 |---|---|---|
-| `hid` | de 0 a 255 | El código HID. Fuera de ese rango, cuentan sus 8 bits bajos (−1 sale como «Tecla FF»). |
+| `hid` | de 0 a 255 | El código HID. Fuera de ese rango sale «Tecla» con sus 8 bits bajos en hexadecimal (−1, «Tecla FF»). |
 
 **Devuelve:** el nombre. Las letras, las cifras, las F, las del teclado
 numérico y las de «Tecla XX» van en un buffer que se sobrescribe en la
@@ -2675,7 +2678,7 @@ void zxv_font_rom(zxv_font *f, unsigned flags);
 ```
 
 La fuente de 8 × 8 de la máquina, con 112 caracteres: del 32 al 126 de
-ASCII, el 127 (©), y ¡ ¿ Á É Í Ñ Ó Ú Ü á é í ñ ó ú ü. Está en
+ASCII (en el 96, la `£`, como en el Spectrum), el 127 (©), y ¡ ¿ Á É Í Ñ Ó Ú Ü á é í ñ ó ú ü. Está en
 `lib/font_rom.c`, no se lee de la ROM.
 
 **Parámetros**
@@ -3047,7 +3050,8 @@ quedan en un 60 %. El código ocupa unos 2 KB, y los bancos, otros 2 si el
 juego no los usaba ya. En el emulador, sacar un párrafo de 289 bytes son
 unas 18.000 instrucciones (0,1 ms); partirlo en líneas, 0,7 ms; y
 **dibujarlo, 7 ms** (el 40 % de un frame): dibuja un texto largo una vez,
-no en cada frame.
+no en cada frame. Con pocos textos que se dibujan a menudo, se pueden
+[sacar todos al arrancar](#con-pocos-textos-sacarlos-todos-al-arrancar).
 
 **Otra fuente.** [`zxv_texts_wrap`](#zxv_texts_wrap) parte el texto con la
 medida de las letras que tú le digas, así que vale para una fuente dibujada
@@ -3090,7 +3094,7 @@ Una puerta da al norte.
 | `\n` | Un salto de línea justo ahí |
 | `{0}` a `{7}` | Un hueco, que se rellena al sacar el texto ([`zxv_texts_format`](#zxv_texts_format)). Se puede repetir, y cada idioma los pone en el orden que quiera |
 | `{objeto:...}` | Un estilo con nombre (hasta 15), el mismo en todos los idiomas: `TXT_STYLE_OBJETO`. El color lo pone el juego. No se puede meter un estilo dentro de otro, pero sí un hueco: `{persona:{0}}` |
-| `\{` `\}` `\[` `\#` `\\` | Esos caracteres, sin su significado |
+| `\{` `\}` `\[` `\]` `\#` `\\` | Esos caracteres, sin su significado |
 
 | Opción | Qué hace |
 |---|---|
@@ -3110,6 +3114,7 @@ Una puerta da al norte.
 | `TXT_SIZE` | Lo que ocupa el idioma más grande, entero: la memoria de [`zxv_texts_open`](#zxv_texts_open) |
 | `TXT_HEAD` | Lo que ocupan las tablas más grandes: la de [`zxv_texts_open_file`](#zxv_texts_open_file) |
 | `TXT_LONGEST` | Lo que mide el texto más largo de todos, con su 0 y sin contar lo que se ponga en los huecos: para el `char` de [`zxv_texts_get`](#zxv_texts_get) |
+| `TXT_RAW` | Lo que ocupan todos los textos del idioma que más ocupa, sin comprimir y uno tras otro, cada uno con su 0 y con un byte por hueco: para [sacarlos todos al arrancar](#con-pocos-textos-sacarlos-todos-al-arrancar). Desde la 1.3.0 |
 
 Los ficheros `.bin` ya van comprimidos: `elf2zxv.py --pack` los deja como
 están.
@@ -3337,7 +3342,9 @@ void hit(const zxv_texts *t, const char *who, int points, char *out, uint32_t ma
 }
 ```
 
-**Ver también:** [`zxv_texts_num`](#zxv_texts_num).
+**Ver también:** [`zxv_texts_num`](#zxv_texts_num); para dejar los huecos
+en el texto y rellenarlos después, [Con pocos textos: sacarlos todos al
+arrancar](#con-pocos-textos-sacarlos-todos-al-arrancar).
 
 ### `zxv_texts_num`
 
@@ -3587,6 +3594,51 @@ Cuántas líneas caben en un alto, con su separación: las de una página. En
 
 **Ejemplo:** ver [`zxv_texts_draw`](#zxv_texts_draw).
 
+### Con pocos textos: sacarlos todos al arrancar
+
+Sacar un texto cuesta poco, pero cuesta: si el juego tiene pocos textos y
+cortos, y los dibuja en cada frame (un marcador, un menú), puede sacarlos
+todos una vez, al arrancar, uno tras otro en una memoria suya, y usarlos
+después por un puntero. `TXT_RAW` es lo que ocupan así en el idioma que más
+ocupa: si los textos crecen, la memoria crece con ellos al compilar.
+
+```c
+#include "textos.h"
+#include "zxv_texts.h"
+
+static char all[TXT_RAW];               /* todos los textos, ya sacados */
+static const char *text[TXT_COUNT];     /* dónde está cada uno */
+
+/* Los saca todos: 0, o un error. */
+int unpack_texts(const zxv_texts *t)
+{
+    static const char *const holes[ZXV_TEXTS_HOLES] = {
+        "\x01", "\x02", "\x03", "\x04", "\x05", "\x06", "\x07", "\x08"
+    };
+    char *p = all;
+    for (int i = 0; i < TXT_COUNT; i++) {
+        int n = zxv_texts_format(t, i, p, (uint32_t)(all + sizeof all - p), holes, ZXV_TEXTS_HOLES);
+        if (n < 0)
+            return n;
+        text[i] = p;
+        p += n + 1;
+    }
+    return 0;
+}
+```
+
+- **Los huecos.** Con [`zxv_texts_get`](#zxv_texts_get) se quedarían vacíos
+  y ya no se sabría dónde iban. Aquí cada hueco lleva como argumento su
+  propio código, un byte del 1 (`{0}`) al 8 (`{7}`): sigue en el texto
+  sacado, y el juego lo cambia por lo que toque al dibujarlo. `TXT_RAW`
+  cuenta un byte por hueco.
+- **Los estilos** van como siempre, con sus bytes
+  (ver [`zxv_texts_plain`](#zxv_texts_plain)).
+- **La memoria del idioma comprimido** (la de `TXT_SIZE` o la de `TXT_HEAD`)
+  ya no hace falta después de sacarlos.
+
+**Desde:** SDK 1.3.0 (`TXT_RAW`).
+
 ### En ZX Basic: `zxvtexts.bas`
 
 Con [ZX Basic](../zxbasic.md), `textpack.py --bas` escribe también
@@ -3704,7 +3756,7 @@ doble buffer](graphics.md#las-páginas-y-el-doble-buffer).)
 
 Las dos primeras se cambian al compilar `lib/3d.c` con `-D`
 (`EXTRA_CFLAGS=-DZXV_3D_MAX_FACES=800`): con los valores de siempre, las
-tablas ocupan unos 23 KB; cada cara de más, unos 43 bytes, y cada vértice
+tablas ocupan unos 23 KB; cada cara de más, unos 48 bytes, y cada vértice
 de `ZXV_3D_CHUNK`, 16 (desde el SDK 1.0). Con un `ZXV_3D_CHUNK` menor, `obj2c.py --chunk` con el mismo número
 o menos. Además de
 las caras, hay sitio para 6 puntos por cara de media (las recortadas tienen
@@ -3861,7 +3913,9 @@ convexas y no cruzarse con el plano de otra (`obj2c.py --bsp` ya las parte),
 y el giro de la posición no puede deformar el modelo (sí escalarlo, igual en
 los tres ejes). Con un árbol que no vale (un hijo que no existe, una cara
 que no se alcanza o que sale dos veces), el modelo no vale (desde la 1.0;
-antes, se dibujaba como sin árbol). Cuesta poco: ver de qué lado de cada plano está la cámara, que es lo
+antes, se dibujaba como sin árbol). Y un modelo con más caras en total que
+`ZXV_3D_MAX_FACES` se dibuja sin el árbol, como los demás, sin dar error:
+para uno así de grande, sube ese valor al compilar. Cuesta poco: ver de qué lado de cada plano está la cámara, que es lo
 que ya se calcula para saber si una cara se ve.
 
 Una cara **se ve por delante si sus vértices van en el sentido del reloj

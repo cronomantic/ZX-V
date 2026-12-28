@@ -53,7 +53,7 @@ Everything is in the `sdk` folder of the repository.
 | `include/zxv_music.h`, `music/` | [Music and effects](#music-and-effects): the own `.zxm` format, PT3, TurboSound, PT2, STC, ASC, PSG and VGM modules, and AYFX effects |
 | `include/zxv_bank.h`, `zxvbank.c` | Data [banks](#banks): `zxv_bank_load` and `zxv_bank_size` |
 | `zxvbankcode.c` | Code banks: what the bridges and `zxv_bank_preload` do. `tools/zxvbanks.py` links it; there is no need to add it by hand |
-| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.2.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.3.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` and `DIR` for picolibc's `<dirent.h>` |
 | `lib/` and its headers | The [optional libraries](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` and `lib/font_rom.c`), `zxv_texts.h` (`lib/texts.c`, `lib/texts_bank.c` and `lib/texts_font.c`) and `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | The machine's sound, the same code that plays in the Pico ULA, in the emulator and in `zxv-tracker`: the two AY chips (`aysynth`), the twelve sample channels (`smpsynth`, with the ADPCM encoder `smp_adpcm_encode`) and the mix (`sndsynth`, with the registers of `sndregs.h`) |
@@ -76,6 +76,7 @@ Everything is in the `sdk` folder of the repository.
 | `tools/textpack.py` | Compresses the texts of a game, one file per language, for `zxv_texts.h` |
 | `tools/mkweb.py` | The web page of a single game (see [Publishing your game on the web](web.md)) |
 | `tools/gfx/` | `zxv-gfx`, the graphics editor for the PC |
+| `tools/common/` | What the tools with a window share: the dark and light theme |
 | `tools/tracker/` | `zxv-tracker`, the tracker for the PC: `.zxm` and PT3 music, and AYFX effects; it also opens MOD, S3M, XM and MIDI files |
 | `tools/music/` | `zxv-music`, the converter from PT3, TurboSound, MOD, S3M, XM and MIDI to the `.zxm` format (and to PT3) |
 | `tools/link/` | `zxv-link` and `zxv-link-gui` (with a window), remote loading: they send programs to the board through the J5 header and run them, and serve a folder on the PC as the `EXT:` drive |
@@ -298,7 +299,7 @@ headers longer than 72 bytes); 0.4, that of 0.13.0; 0.3, that of 0.12.0;
 1.x has.
 
 **The ZX-V version is not this.** `ZXV_RELEASE` (from `zxv_version.h`, for
-example `"1.2.0"`) is the version of the ZX-V programs (the ROM, the
+example `"1.3.0"`) is the version of the ZX-V programs (the ROM, the
 emulator and the firmware, which are released together) this SDK came out
 with. It is a fixed string compiled into your program: it does not say
 which ROM the machine has, and many ZX-V versions meet the same
@@ -325,7 +326,7 @@ if (zxv_api_version() >= 2)         /* specification 0.2 or later */
 | `ZXV_FRAME_HZ` | 60 | Frames per second (the VBLANKs) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Reference speed of the processor (Hz); the real one is in the system variable `ZXV_SV_CPU_HZ` |
 | `ZXV_SPEC_VERSION` | 0x10000 | Version of the specification of these headers (1.0) |
-| `ZXV_RELEASE` | `"1.2.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_RELEASE` | `"1.3.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Screen and text
 
@@ -499,7 +500,7 @@ The characters that are drawn:
 
 | Character | What comes out |
 |---|---|
-| ASCII 32 to 126 | The character |
+| ASCII 32 to 126 | The character (96 shows `£`, as on the Spectrum, not the backtick) |
 | `©` (0xA9) | `©` (also with 127) |
 | `á é í ó ú ü ñ`, `Á É Í Ó Ú Ü Ñ`, `¿`, `¡` | The letter, from the ROM's font |
 | `'\n'` or `'\r'` | Goes to the start of the next line. Each one is a new line: `"\r\n"` leaves a blank line |
@@ -996,8 +997,9 @@ not fit in the 96 KB) gives no error: the sample does not sound.
 - **`ZXV_SMP_ADPCM`**: IMA ADPCM, in independent blocks of 64 samples
   (`ZXV_SMP_ADPCM_BLOCK`) in 36 bytes (`ZXV_SMP_ADPCM_BYTES`): the first
   sample in 16 signed bits (bytes 0–1), the step index (byte 2, 0–88), a
-  zero byte and the other 63 in 4 bits, from byte 4, the even-numbered one
-  in the low 4 bits. It sounds like 16 bits and takes a little over half
+  zero byte and the other 63 in 4 bits, two per byte from byte 4, low 4
+  bits first (the second sample of the block, low in byte 4; the third,
+  high). It sounds like 16 bits and takes a little over half
   of 8 bits. Each sample is worked out from the one before, so a high note
   also decodes the ones it skips: an ADPCM channel goes **no higher than
   step 2.0** (`ZXV_SMP_ADPCM_MAX_STEP`, an octave above how it was
@@ -1017,7 +1019,7 @@ not fit in the 96 KB) gives no error: the sample does not sound.
   as it is written, with no sample: a signed 8-bit DAC, like the SpecDrum.
   With `zxv_ay_event`, each value sounds at its time.
 - **The volume of all of them** is the `ZXV_S_SMP_VOLUME` register (0–255,
-  255 at power-on; the ROM does not reset it between programs): one
+  255 at power-on and, since 1.3.0, each time a program returns to BASIC): one
   channel at full volume is as loud as one AY channel, and twelve at full
   volume saturate.
 
@@ -1312,7 +1314,7 @@ the sum, in integers, is `sample_hz × 65536 / 48000`.
 
 | Parameter | Values | What it is |
 |---|---|---|
-| `sample_hz` | up to 16,777,215 | The samples per second it was recorded at (or, for a waveform of `n` samples, `n ×` the frequency of the note). |
+| `sample_hz` | up to 12,287,999 (the step has 24 bits) | The samples per second it was recorded at (or, for a waveform of `n` samples, `n ×` the frequency of the note). |
 
 **Returns:** the step (8.16). 48000 gives 0x10000; 24000, 0x8000.
 
@@ -1348,6 +1350,49 @@ zxv_smp_play(2, 1, step * 2, 64, 128);      /* an octave higher */
 | `ZXV_SMP_KEY`, `_STOP`, `_NOINTERP`, `_DIRECT` | 0x01, 0x02, 0x04, 0x08 | The bits of `ZXV_SMP_CTRL` |
 | `ZXV_SMP_KEYON` | 37 | Number for the queues: starts together channels 0–7 of its value (bits 0–7) and those `ZXV_SMP_KEYON_HI` stored |
 | `ZXV_SMP_KEYON_HI` | 36 | Number for the queues: stores channels 8–11 (bits 0–3) for the next `ZXV_SMP_KEYON`, which has to come right after it |
+
+### Lowering the AY music
+
+A music module on the AYs sounds quite a lot louder than effects made with
+the sample channels: an AY channel at full volume is a square wave, whose
+average is the same as its peak, while a sample at full volume (an engine, a
+noise) averages a third or a quarter of its peak. The effects cannot go any
+higher (`ZXV_S_SMP_VOLUME` is already at its maximum) and the music cannot
+always go lower by itself: what sounds through the AY envelope has no
+volume.
+
+`ZXV_S_AY_ATTEN` (since 1.3.0) lowers the two AYs in the mix, envelope
+included, without touching the beeper or the sample channels:
+
+| Value | How much of the AYs is heard |
+|---|---|
+| 0 | All of it (at start-up): as always |
+| 128 | About half |
+| 191 | A quarter (64 out of 255) |
+| 255 | Nothing |
+
+In general (255 − value) / 255 is left. It is written like any register and
+applies from the next sample:
+
+```c
+*(volatile uint8_t *)ZXV_S_AY_ATTEN = 191;   /* the music, at a quarter */
+/* ... the game, with its effects on the sample channels ... */
+*(volatile uint8_t *)ZXV_S_AY_ATTEN = 0;     /* when leaving the game: in the menus, the music at full level */
+```
+
+In BASIC, `POKE 536872461,191` (the address is `0x2000060D`).
+
+- **It gives no errors.** On a machine with a version earlier than 1.3.0 it
+  does nothing: the music sounds at its usual level.
+- **The board needs firmware 1.3.0 or later on both Picos.** With the ULA
+  Pico not updated, nothing sounds while the register is not 0; with it at
+  0, everything sounds as always.
+- **There is no need to set it back when the program ends:** when a program
+  returns to BASIC, whether it ends well, with an error or with an
+  exception, the ROM leaves the five sound registers a program writes
+  (`ZXV_S_VOLUME`, `ZXV_S_AY_STEREO`, `ZXV_S_AFLAGS`, `ZXV_S_SMP_VOLUME` and
+  `ZXV_S_AY_ATTEN`) as at power-on, and so does `NEW`. In BASIC, between one
+  `RUN` and the next, they stay as they are.
 
 ## Music and effects
 
@@ -5012,6 +5057,7 @@ At `ZXV_INPUT_REGS` (`0x2000_0500`). The system writes them, except
 | `ZXV_I_KEY_TAIL` | 0x09 | 8 bits | How many the program has read (`zxv_key_get` advances it). If it equals `ZXV_I_KEY_HEAD`, the queue is empty; if not, the next key is at `ZXV_I_KEY_FIFO[TAIL mod 64]` |
 | `ZXV_I_KEYMAP` | 0x10 | 32 bytes | 256 bits, one per HID key code; 1 = pressed |
 | `ZXV_I_KEY_MODS` | 0x30 | 8 bits | Modifiers: bits 0–3 left Ctrl, Shift, Alt and GUI; bits 4–7, the same on the right |
+| `ZXV_I_KBD_INFO` | 0x31 | 8 bits | Bit 0 (`ZXV_KBD_NONE`): 1 = no keyboard is connected; 0 = there is one, or the machine does not know. At power-on it is 1 until the keyboard is recognised, a little later. A mouse or wireless receiver that presents itself as a keyboard counts as one. In the emulators, always 0 (except with `--no-keyboard`). Since 1.3.0; before, 0 |
 | `ZXV_I_JOY0` to `ZXV_I_JOY3` | 0x40, 0x42, 0x44, 0x46 | 16 bits each | The gamepads of players 1 to 4 (the `ZXV_JOY_*` bits, as `zxv_joy_read`; `JOY2` and `JOY3` since specification 0.3, before at 0) |
 | `ZXV_I_MOUSE_X`, `ZXV_I_MOUSE_Y` | 0x48, 0x4A | 16 bits signed each | Mouse movement counters, wrapping round (x to the right, y down) |
 | `ZXV_I_MOUSE_BTN` | 0x4C | 8 bits | Bits 0–2: left, right and middle button |
@@ -5065,6 +5111,7 @@ At `ZXV_SOUND_REGS` (`0x2000_0600`).
 | `ZXV_S_BEEP_HEAD` | 0x08 | 16 bits | program | Where the program writes in the timed queue (`ZXV_BEEP_QUEUE`) |
 | `ZXV_S_BEEP_TAIL` | 0x0A | 16 bits | system | Where the system reads |
 | `ZXV_S_SMP_VOLUME` | 0x0C | 8 bits | program | Volume of the sample channels, 0–255 (255 at start-up) |
+| `ZXV_S_AY_ATTEN` | 0x0D | 8 bits | program | How much the two AYs are lowered in the mix: 0, not at all (at start-up); 255, silent. See [Lowering the AY music](#lowering-the-ay-music). Since 1.3.0 |
 | `ZXV_S_AY_REGS` | 0x10 | 16 × 8 bits | system | Read-only copy of the registers of the first AY, as already applied |
 | `ZXV_S_AY2_REGS` | 0x20 | 16 × 8 bits | system | The same for the second AY |
 | `ZXV_S_SMP_REGS` | 0x40 | 96 × 8 bits | system | Read-only copy of the registers of the 12 sample channels (8 each, in the order of `ZXV_SMP_SLOT`...; `ZXV_SMP_CTRL` without `KEY` and `STOP`) |
@@ -5133,7 +5180,7 @@ unless stated otherwise.
 | `ZXV_SV_CPU_HZ` | 0x18 | Processor frequency (`ZXV_CPU_HZ_REF`, 144 MHz) |
 | `ZXV_SV_SYSFLAGS` | 0x1C | `ZXV_SYSF_LINK_BUSY` (bit 0): the visible page is being sent; `ZXV_SYSF_BREAK` (bit 1): the BREAK key is pressed |
 | `ZXV_SV_LANG` | 0x20 | The machine's language, `ZXV_LANG(a, b)` (use `zxv_lang_get` and `zxv_lang_set`) |
-| `ZXV_SV_EDITOR` | 0x24 | 1 while BASIC waits for a command (in the editor or with a report on the screen); 0 while it runs something, native programs too. Written by the ROM; the web games page looks at it to start them and restart them |
+| `ZXV_SV_EDITOR` | 0x24 | 1 while BASIC waits for a command (in the editor, with a report on the screen or in the boot menu); 0 while it runs something, native programs too. Written by the ROM; the web games page looks at it to start them and restart them |
 | `ZXV_SV_PREFS` | 0x28 | The machine's preferences, which the user changes and which are kept when it is switched off (see below). Changed by the ROM |
 | `ZXV_SV_PROG_FILE` | 0x2C | The file of the running `.zxv` program, kept open while it runs if it has [banks](#banks): its number + 1 (0 if not). Written by the loader. Since specification 0.2 |
 | `ZXV_SV_PROG_CRC` | 0x30 | The CRC of the running program's image, the one in its header (0 with no program). Written by the loader. Since specification 0.2 |
@@ -5143,7 +5190,8 @@ unless stated otherwise.
 | Constant | Value | What it is |
 |---|---|---|
 | `ZXV_PREF_NO_CLICK` | 0x01 | The keys of the BASIC editor (and of `INPUT`, of the EDIT menu and of the waits for a key) do not click. It is changed in the editor's EDIT menu. Programs that read the keyboard never click |
-| `ZXV_PREFS_MASK` | 0x0F | The bits that may have a meaning in a 1.x; the others are always 0. Bits 1–3 are reserved (0) |
+| `ZXV_PREF_BOOT_MENU` | 0x02 | When switched on, the machine starts in the boot menu and not in the editor. It is changed in that menu's options |
+| `ZXV_PREFS_MASK` | 0x0F | The bits that may have a meaning in a 1.x; the others are always 0. Bits 2 and 3 are reserved (0) |
 
 The ROM reads them from the platform on a cold start and passes them to
 it when they change; with an older firmware, they start at 0 every time
@@ -5180,7 +5228,7 @@ file number).
 | −20 | `ZXV_E_NOSYS` | The ROM does not have that function: an API number that is free (since specification 1.0; before, −1) |
 
 −1 to −63 are the ROM's; −64 to −127, those of the SDK libraries
-(`ZXV_SAVE_E_...`, `ZXV_INFLATE_E_...`). None changes its number in the 1.x,
+(`ZXV_SAVE_E_...`, `ZXV_INFLATE_E_...`, `ZXV_TEXTS_E_...`). None changes its number in the 1.x,
 and a new one takes the next free one in its range.
 
 If the card is taken out, or stops answering, while files or folders are
@@ -5353,6 +5401,8 @@ The stack is the system's: it starts near `ZXV_URAM_END` and grows down.
 
 ## The `.zxv` file format
 
+![Inside a .zxv program: the header, the loading screen, the image and the banks with their index and trailer](../../images/sdk-zxv-file-en.svg)
+
 A header of 72 bytes or more (in multiples of 4, up to `ZXV_HDR_SIZE_MAX`,
 4,096; what goes beyond 72 is skipped, since specification 1.0), followed by
 the loading screen, if there is one, and the
@@ -5467,6 +5517,8 @@ editors speak Spanish if the system is in Spanish (by `LC_ALL`,
 `LC_MESSAGES` or `LANG` or, on Windows, the user's language), and English
 otherwise; `obj2c.py`, `fontconv.py` and `zxv-music`, only Spanish.
 
+![The tools: what you start from, what converts it, what comes out and where it goes](../../images/sdk-tools-en.svg)
+
 ### `elf2zxv.py`
 
 ```sh
@@ -5486,8 +5538,8 @@ after it, the banks. The SDK's `Makefile` calls it by itself.
 | `--stack ADDRESS` | Stack top, in decimal or `0x...`; default 0, the system's stack. It must meet the rules of the [format](#the-zxv-file-format) or the program does not load |
 | `--screen SCREEN` | The loading screen: a PNG (256 × 192 or 512 × 384, or the whole frame with its border, 320 × 240 or 640 × 480, like `png2gfx.py --screen`) or a `.gfx` with a screen (the first one). The ROM puts it up before loading the program, which starts with it if it is in its mode |
 | `--bank NAME=FILE` | A data bank: the contents of `FILE`, which the program loads with `zxv_bank_load("NAME", ...)`. It can be repeated. The name, 1 to 15 ASCII characters with no spaces, not repeated |
-| `--pack` | Compresses each bank (deflate, level 9) if that makes it smaller |
-| `@FILE` | The arguments in `FILE`, as if they were in the command: separated by spaces, tabs or line breaks; between double quotes those that have any (`--bank "background=my things/background.bin"`); the `\` of paths, as they are. It can hold other `@FILE`s. For when the command does not fit in one line (on Windows, 32,767 characters: hundreds of banks). An argument that starts with `@` is always a file. Since 1.0 |
+| `--pack` | Compresses each bank (deflate, level 9) if that makes it smaller. Text banks from [`textpack.py`](#textpackpy), which are already compressed, are left as they are |
+| `@FILE` | The arguments in `FILE`, as if they were in the command: separated by spaces, tabs or line breaks; between double quotes those that have any (`--bank "background=my things/background.bin"`); the `\` of paths, as they are. It can hold other `@FILE`s (up to eight, one inside another). For when the command does not fit in one line (on Windows, 32,767 characters: hundreds of banks). An argument that starts with `@` is always a file. Since 1.0 |
 
 It writes `OUTPUT.zxv` and prints the load address, the entry point and
 the sizes of the image and the BSS, and of each bank. It takes the code
@@ -5723,13 +5775,15 @@ explained, with the touch controls and `game.json`, in
 | `--title TEXT` | The name on the cover and the tab (by default, the game's) |
 | `--id NAME` | The name of its card in the browser: letters, digits, `-` and `_`, up to 40 (by default, the game's). Changing it means starting with an empty card |
 | `--lang auto\|es\|en` | The language of the machine and the page (`auto`, the browser's, by default) |
+| `--start-en FILE` | For a game with a version in each language: the program that starts when the page is in English (one of the game's files, by its name). In Spanish, `GAME` starts |
+| `--title-en TEXT` | Its name when the page is in English |
 | `--border 0\|1\|2` | The border: full (0, the default), small or none |
 | `--fit aspect\|integer\|fill` | How the picture is scaled (also `proporcion`, `entera` and `llenar`); `aspect` by default |
 | `--touch PRESET\|JSON` | The touch controls: `joystick` (the default), `arrows`, `qaop` or `none`, or a JSON file or text |
 | `--zip FILE.zip` | Also, the page in a `.zip` (with `index.html` at the root) |
 | `--kit-url URL` | Does not copy the kit: the page uses the one at `URL` (relative to it, like `../kit/`). Only `index.html` and `game.js` go in the folder. Not compatible with `--zip` |
 
-`game.json` holds the same: `start`, `files`, `title`, `id`, `lang`,
+`game.json` holds the same: `start`, `start_en`, `files`, `title`, `title_en`, `id`, `lang`,
 `border`, `fit`, `touch`, `kit` and `kit_url`, with paths relative to it;
 the command-line options override its own. It writes in `OUTPUT` the kit
 (with its licences), `game.js` (the game, the `ROM:` files and the
@@ -5778,7 +5832,7 @@ Remote loading: they talk to the machine through the J5 header, with a
 3.3 V USB-serial adapter, or over the network if the Pico CPU is a Pico 2
 W. They send programs, run them, manage the files on the card, serve a
 folder on the PC as the `EXT:` drive and update the firmware.
-`zxv-link-gui` does the same with a window. How to use them is in
+`zxv-link-gui` does the same with a window ([its manual](../tools/link.md)). How to use them is in
 [Loading programs from the PC (J5)](../hardware/firmware.md#loading-programs-from-the-pc-j5)
 and [over Wi-Fi](../hardware/firmware.md#loading-programs-over-wi-fi-pico-2-w).
 
@@ -5821,11 +5875,11 @@ zxv-gfx [FILE.gfx]
 
 The graphics editor for the PC: sprites, tiles, maps, textures and
 screens in `.gfx` files. It is explained in
-[Graphics](graphics.md#the-graphics-editor-for-the-pc-zxv-gfx). With
+[its manual](../tools/gfx.md). With
 `--lang es` or `--lang en` it speaks that language (otherwise, the
 system's); `--help` and `--version`, the usual. For the tests,
-`--screenshot CAPTURE.png [--section N]` opens the file, saves the window
-(with tab N, 0 to 5) and exits.
+`--screenshot CAPTURE.png [--section N] [--object N]` opens the file, saves
+the window (with tab N, 0 to 5, and object N of that tab chosen) and exits.
 
 ### `zxv-tracker`
 
@@ -5839,7 +5893,7 @@ tracks, PT3 modules and AYFX effects (`.afb`); it also opens MOD, S3M, XM
 and MIDI files (a MIDI file, with its dialog; with nobody in front, with
 `--wav` or `--screenshot`, it converts it without asking, with its `.json`
 or the defaults). It is explained in the
-[guide](README.md#the-tracker-for-the-pc-zxv-tracker).
+[manual](../tools/tracker.md).
 
 | Option | Effect |
 |---|---|

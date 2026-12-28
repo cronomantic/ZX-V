@@ -486,6 +486,7 @@ static int32_t op_open(ext_server_t *x, int slot, uint32_t mode, const char *zpa
             return from_errno();
         x->files[slot].f = f;
         x->files[slot].writing = false;
+        x->opens++;
         event(x, "read", zpath);
         return 0;
     }

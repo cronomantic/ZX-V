@@ -15,6 +15,8 @@ else()
 endif()
 
 set(ZXV_GFX_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+# Lo que comparte con zxv-tracker: el tema (D269, D270).
+set(ZXV_TOOLS_COMMON ${ZXV_GFX_DIR}/../common)
 if(MSVC)
     add_compile_options(/utf-8)          # los textos, en UTF-8 como el código
 endif()
@@ -41,10 +43,11 @@ endif()
 
 set(CMAKE_AUTOMOC ON)
 add_executable(zxv-gfx WIN32 MACOSX_BUNDLE
-    main.cpp mainwindow.cpp mainwindow.h editor.cpp editor.h canvas.cpp canvas.h panels.cpp panels.h
+    main.cpp mainwindow.cpp mainwindow.h editor.cpp editor.h canvas.cpp canvas.h panels.cpp panels.h anim.cpp anim.h
+    ${ZXV_TOOLS_COMMON}/theme.cpp ${ZXV_TOOLS_COMMON}/theme.h
     png.cpp png.h importdialog.cpp importdialog.h mode7.cpp mode7.h)
 set_target_properties(zxv-gfx PROPERTIES AUTOMOC ON)
-target_include_directories(zxv-gfx PRIVATE ${ZXV_GFX_DIR} ${ZXV_GFX_DIR}/../../include)
+target_include_directories(zxv-gfx PRIVATE ${ZXV_GFX_DIR} ${ZXV_TOOLS_COMMON} ${ZXV_GFX_DIR}/../../include)
 target_link_libraries(zxv-gfx PRIVATE zxvgfxdoc Qt6::Widgets)
 # Con el emulador, junto a zxv (donde los buscan los paquetes).
 if(NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
@@ -73,11 +76,20 @@ target_include_directories(zxv_gfx_png_test PRIVATE ${ZXV_GFX_DIR})
 target_link_libraries(zxv_gfx_png_test PRIVATE zxvgfxdoc Qt6::Gui)
 # Los lienzos con el ratón de QTest.
 if(TARGET Qt6::Test)
-    add_executable(zxv_gfx_canvas_test tests/canvas_test.cpp canvas.cpp canvas.h editor.cpp editor.h png.cpp png.h)
+    add_executable(zxv_gfx_canvas_test tests/canvas_test.cpp canvas.cpp canvas.h editor.cpp editor.h png.cpp png.h
+        ${ZXV_TOOLS_COMMON}/theme.cpp ${ZXV_TOOLS_COMMON}/theme.h)
     set_target_properties(zxv_gfx_canvas_test PROPERTIES AUTOMOC ON)
-    target_include_directories(zxv_gfx_canvas_test PRIVATE ${ZXV_GFX_DIR})
+    target_include_directories(zxv_gfx_canvas_test PRIVATE ${ZXV_GFX_DIR} ${ZXV_TOOLS_COMMON})
     target_link_libraries(zxv_gfx_canvas_test PRIVATE zxvgfxdoc Qt6::Widgets Qt6::Test)
     add_test(NAME gfx-lienzo COMMAND zxv_gfx_canvas_test -platform offscreen)
+    # La ventana entera, manejada desde sus órdenes.
+    add_executable(zxv_gfx_mainwindow_test tests/mainwindow_test.cpp
+        mainwindow.cpp mainwindow.h editor.cpp editor.h canvas.cpp canvas.h panels.cpp panels.h anim.cpp anim.h
+        ${ZXV_TOOLS_COMMON}/theme.cpp ${ZXV_TOOLS_COMMON}/theme.h png.cpp png.h importdialog.cpp importdialog.h mode7.cpp mode7.h)
+    set_target_properties(zxv_gfx_mainwindow_test PROPERTIES AUTOMOC ON)
+    target_include_directories(zxv_gfx_mainwindow_test PRIVATE ${ZXV_GFX_DIR} ${ZXV_TOOLS_COMMON} ${ZXV_GFX_DIR}/../../include)
+    target_link_libraries(zxv_gfx_mainwindow_test PRIVATE zxvgfxdoc Qt6::Widgets Qt6::Test)
+    add_test(NAME gfx-ventana-uso COMMAND zxv_gfx_mainwindow_test -platform offscreen)
 endif()
 if(Python3_FOUND)
     add_test(NAME gfx-png

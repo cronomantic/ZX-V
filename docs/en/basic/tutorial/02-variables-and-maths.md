@@ -29,7 +29,9 @@ Rules for the names of number variables:
 - They start with a letter and can go on with letters and digits: `x`,
   `score`, `level2`.
 - Capitals and small letters are the same: `Score` and `SCORE` are the same
-  box. Spaces inside the name are ignored too.
+  box. Spaces inside the name are ignored too, as long as what follows is not
+  a BASIC word (`game over` is not valid, because `OVER` is a statement:
+  write `gameover`).
 - A name cannot be just a keyword: `LET print=1` is a mistake.
 - A variable must be given a value before you use it. Otherwise you get
   `2 Variable not found`, as you saw in chapter 1.

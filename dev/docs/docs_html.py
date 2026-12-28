@@ -40,6 +40,7 @@ REPO = 'https://github.com/cronomantic/ZX-V'
 WEB = 'https://zx-v.org/'
 SITE = {'en': WEB, 'es': WEB + 'es/'}     # la web del proyecto, en cada idioma
 EMULATOR = WEB + 'emulator/'             # la versión web (Pruébalo en el navegador)
+COLUMN = 800                            # el ancho del texto de una página (docs.css: main)
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANGS = ('en', 'es')
 NAME = {'en': 'English', 'es': 'Español'}
@@ -382,6 +383,21 @@ def convert(docs, src, pages, anchors, links):
         return '%s="%s"' % (attr, html.escape(url))
 
     body = re.sub(r'(href|src)="([^"]*)"', link, body)
+    # Los diagramas (los .svg de docs/images) y las capturas más anchas que
+    # la columna se encogen a su ancho: un clic los abre a su tamaño.
+    def wide(m):
+        img = html.unescape(m.group(1))
+        if not img.endswith('.svg'):
+            try:
+                with open(os.path.join(docs, posixpath.normpath(posixpath.join(here, img))), 'rb') as f:
+                    head = f.read(24)
+            except OSError:
+                return m.group(0)
+            if head[:8] != b'\x89PNG\r\n\x1a\n' or int.from_bytes(head[16:20], 'big') <= COLUMN:
+                return m.group(0)
+        return '<a href="%s">%s</a>' % (m.group(1), m.group(0))
+
+    body = re.sub(r'<img [^>]*?src="([^"]+)"[^>]*>', wide, body)
     # Un # al lado de cada título, para enlazar su sección.
     body = re.sub(r'<(h[2-4]) id="([^"]+)">(.*?)</\1>',
                   r'<\1 id="\2">\3<a class="ancla" href="#\2" aria-hidden="true">#</a></\1>', body)

@@ -176,6 +176,22 @@
         <translation>Quit</translation>
     </message>
     <message>
+        <source>&amp;Ver</source>
+        <translation>&amp;View</translation>
+    </message>
+    <message>
+        <source>&amp;Tema</source>
+        <translation>&amp;Theme</translation>
+    </message>
+    <message>
+        <source>&amp;Oscuro</source>
+        <translation>&amp;Dark</translation>
+    </message>
+    <message>
+        <source>&amp;Claro</source>
+        <translation>&amp;Light</translation>
+    </message>
+    <message>
         <source>%1 · Wi-Fi %2</source>
         <translation>%1 · Wi-Fi %2</translation>
     </message>
@@ -492,6 +508,10 @@ Update the firmware of both Picos? The machine restarts (anything unsaved in its
     <message>
         <source>Elige la máquina arriba: al elegirla, se conecta.</source>
         <translation>Choose the machine at the top: choosing it connects.</translation>
+    </message>
+    <message>
+        <source>Conectada: ejecuta un programa del PC o elige abajo lo que hay en la máquina.</source>
+        <translation>Connected: run a program from the PC or choose below from what is on the machine.</translation>
     </message>
     <message>
         <source>%1 · cable (J5)</source>

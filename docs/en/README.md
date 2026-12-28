@@ -41,16 +41,24 @@ BASIC or in C, and how to build the real machine.
 
 ## Tools for the PC
 
-They come with the emulator, for Windows and Linux:
+They come with the emulator, for Windows and Linux. **[The PC
+tools](tools/README.md)** tells which one is for what.
 
-- **[The graphics editor, `zxv-gfx`](sdk/graphics.md#the-graphics-editor-for-the-pc-zxv-gfx)** —
-  sprites, tiles, maps and textures for BASIC and C programs.
-- **[The tracker, `zxv-tracker`](sdk/README.md#the-tracker-for-the-pc-zxv-tracker)** —
+- **[The graphics editor, `zxv-gfx`](tools/gfx.md)** — sprites, tiles,
+  maps, textures and screens for BASIC and C programs. Its manual: the
+  first sprite step by step, the window, every menu and every key.
+- **[The tracker, `zxv-tracker`](tools/tracker.md)** —
   music for the two AY chips and the sample channels (`.zxm` songs and PT3
   modules) and AYFX sound effects for BASIC and C programs. It also opens
   MOD, S3M and XM modules, converted (for one with more than 12 channels, it
   asks which ones to keep), and MIDI files, choosing what each channel plays
   and what it sounds with.
+- **[The debugger of `zxv`](tools/debugger.md)** — for native programs: the
+  code, breakpoints and watchpoints, the registers, the memory and the video
+  and sound chips.
+- **[The BASIC debugger](tools/basic-debugger.md)** — stops a BASIC program
+  at a line or on an error, and shows the listing, the variables, the stack
+  of `GO SUB` and `PROC` and the expressions you watch.
 - **[The music converter, `zxv-music`](sdk/README.md#the-own-format-zxm-and-zxv-music)** —
   converts PT3, TurboSound, MOD, S3M, XM and MIDI to the own format, `.zxm`.
 - **[The listing checker, `zxv-check`](emulator.md#zxv-check-checking-listings)** —
@@ -58,7 +66,8 @@ They come with the emulator, for Windows and Linux:
   have errors, all at once.
 - **[Card images, `sdimg`](emulator.md#the-sd-card)** — creates and fills SD
   card images for the emulator from the command line.
-- **[Remote loading, `zxv-link` and `zxv-link-gui`](hardware/firmware.md#loading-programs-from-the-pc-j5)** —
+- **[Remote loading, `zxv-link-gui`](tools/link.md)** and, on the console,
+  [`zxv-link`](hardware/firmware.md#loading-programs-from-the-pc-j5) —
   they send programs from the PC to the board through the J5 header (or [over
   Wi-Fi](hardware/firmware.md#loading-programs-over-wi-fi-pico-2-w), with a
   Pico 2 W) and run them, show its card and ROM like an explorer (send,

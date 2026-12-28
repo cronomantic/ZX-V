@@ -151,7 +151,7 @@ heredado, y `SAVE "x.tap"` graba uno para llevar un programa a sus emuladores
 | `SAVE "x" DATA a()`, `SAVE "x" DATA a$()` | Una matriz de números o de caracteres en un `.zvd` (ver abajo; la extensión que se añade si no hay otra), o en un `.TAP` como el del Spectrum con esa extensión |
 | `LOAD "x" DATA b()`, `LOAD "x" DATA b$()` | Sin extensión, `x.zvd` y luego `x.tap`. Carga la matriz con el nombre `b` (sustituye a la variable que se llame así, como `DIM`; de un `.zvd`, se lee directamente en la nueva). El tipo debe coincidir |
 | `LOAD ""`, `LOAD "" SCREEN$`, `LOAD "" CODE`... | Lo siguiente de ese tipo en la **cinta puesta** (ver abajo) |
-| `VERIFY`, `MERGE` | Como en el Spectrum (`MERGE` no admite `DATA`) |
+| `VERIFY`, `MERGE` | Como en el Spectrum (`MERGE` solo admite un programa: con `DATA`, `CODE` o `SCREEN$`, `C`; D275) |
 | `SAVE "x" GRAPHICS`, `LOAD "x" GRAPHICS`, `VERIFY "x" GRAPHICS` | El almacén de gráficos (§9.8), en un fichero `.gfx` (la extensión que se añade si no hay otra) |
 | `CAT ["carpeta"]` | Lista la carpeta (la actual, sin nombre): primero la carpeta, luego cada fichero con su tamaño y las carpetas con `/` y `<DIR>`. Con comodines (`CAT "*.zvb"`, `CAT "juegos/nivel?.dat"`) o el nombre de un fichero, solo lo que encaja |
 | `CD "carpeta"` | Cambia de carpeta (`"/"` es la raíz de la unidad, `".."` la de arriba). `CD "ROM:"` entra en el disco ROM y `CD "SD:"` vuelve a la tarjeta |
@@ -305,7 +305,8 @@ El editor imita al del **Spectrum +2/128K**:
   *Actualizar firmware* (D96), *Wi-Fi* (D106), *Ir al menú de arranque* y
   *Arrancar con el menú/en el editor* (D237).
 - **El menú de arranque** (D237), como el del 128: con la preferencia
-  `ZXV_PREF_BOOT_MENU` (spec §7.11), el arranque en frío enseña un cuadro con
+  `ZXV_PREF_BOOT_MENU` (spec §7.11), o a los 3 segundos si hay un mando y
+  ningún teclado (D262), el arranque en frío enseña un cuadro con
   *Cargador* (un navegador de carpetas y programas que los lanza con `CD`,
   `LOAD` y `RUN`, y al que vuelven cuando acaban, con el informe),
   *ZX-V BASIC*, *Opciones* (fecha y hora, idioma, clic, arrancar con el menú

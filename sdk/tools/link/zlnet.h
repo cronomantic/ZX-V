@@ -11,7 +11,7 @@
  *     F  id del PC (8), versión del protocolo de la red del PC (u8, ZLN_VERSION)
  *     f  id de la máquina (8), arranque (8), emparejado con ese PC (u8),
  *        versión del protocolo de las tramas (u16), nombre (16, con ceros),
- *        firmware (texto: "ZX-V 1.2.0"), un 0 y la versión del protocolo de
+ *        firmware (texto: "ZX-V 1.3.0"), un 0 y la versión del protocolo de
  *        la red (u8, ZLN_VERSION). Sin el 0 y la versión, es la 1 (las
  *        primeras versiones de prueba). Con otra versión, el PC no habla con
  *        ella: dice que no son compatibles y cuál hay que actualizar.
@@ -49,11 +49,18 @@
  *   se puede repetir un paquete grabado). En un PC puede haber varios
  *   programas a la vez, cada uno con su puerto UDP, y sus paquetes se
  *   cruzan: la máquina recuerda los últimos y, por debajo, un suelo por PC.
- *   El del PC sale de su reloj, en ms << 10, con una vía al azar de cada
- *   programa en los bits 4 a 9 (así dos programas no dan el mismo en el
- *   mismo ms), y nunca baja para una máquina, aunque el reloj del PC se
- *   atrase: zxv-link apunta el último en el PC (netpc.c) y sigue por encima;
- *   el de la máquina empieza en cada arranque.
+ *   El del PC sale de su reloj (en 1/32 de ms desde 1970), con el puerto
+ *   UDP de cada programa en los 16 bits de abajo (así dos programas no dan
+ *   nunca el mismo: el puerto es de uno solo mientras está abierto), y nunca baja
+ *   para una máquina, aunque el reloj del PC se atrase: zxv-link apunta en el
+ *   PC (netpc.c) el último y una corrección del reloj que solo sube y que
+ *   usan todos sus programas, para seguir por encima y a la par (D274); el
+ *   de la máquina empieza en cada arranque. Para la máquina es un número
+ *   sin más: solo los compara. Hasta la 1.2.0 el del PC era ms << 10 con
+ *   una vía al azar de 6 bits, que dos programas compartían 1 vez de cada 64 (D273): los de
+ *   ahora son más altos, así que un programa de antes usado a la vez que
+ *   uno de ahora con la misma máquina se queda por debajo de su suelo y no
+ *   es oído.
  *   A cada programa, lo suyo: la respuesta, al puerto de la petición (la de
  *   ZL_RUN, al de su petición, aunque hablen otros mientras); lo que pide
  *   EXT:, al del último ZL_SERVE; el informe, a los que han dicho algo en

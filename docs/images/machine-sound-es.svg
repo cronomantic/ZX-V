@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 590" width="1160" height="590" role="img" aria-label="El sonido: de las fuentes a la salida">
+<defs><marker id="f0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d7d7"/></marker><marker id="f1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d7d700"/></marker><marker id="f2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d700"/></marker><marker id="f3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect x="0" y="0" width="1160" height="590" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">El sonido: de las fuentes a la salida</text>
+<rect x="30" y="100" width="260" height="88" rx="10" fill="#161b22" stroke="#00d7d7" stroke-width="1.5"/>
+<text x="46" y="128" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Dos chips AY</text>
+<text x="46" y="150" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">tres voces cada uno (A, B y C),</text>
+<text x="46" y="167" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">ruido y envolvente</text>
+<rect x="30" y="218" width="260" height="62" rx="10" fill="#161b22" stroke="#d7d700" stroke-width="1.5"/>
+<text x="46" y="246" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Beeper</text>
+<text x="46" y="268" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">encendido o apagado</text>
+<rect x="30" y="310" width="260" height="88" rx="10" fill="#161b22" stroke="#00d700" stroke-width="1.5"/>
+<text x="46" y="338" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">12 canales de muestras</text>
+<text x="46" y="360" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">sonidos grabados, cada uno con</text>
+<text x="46" y="377" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">su volumen y su panorama</text>
+<text x="46" y="420" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">memoria de sonido: 96 KB</text>
+<path d="M292 144 L322 144" stroke="#00d7d7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<rect x="326" y="131" width="130" height="26" rx="13" fill="none" stroke="#00d7d7" stroke-width="1.5"/>
+<text x="391.0" y="149" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#00d7d7" text-anchor="middle" font-weight="700">↓ AY_ATTEN</text>
+<path d="M458 144 L488 144" stroke="#00d7d7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<rect x="492" y="104" width="180" height="80" rx="10" fill="#21262d" stroke="#00d7d7" stroke-width="1.5"/>
+<text x="506" y="128" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#e6edf3">estéreo ABC:</text>
+<text x="506" y="144" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#e6edf3">A izquierda, C derecha,</text>
+<text x="506" y="160" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#e6edf3">B al centro</text>
+<path d="M674 144 H700 V226" stroke="#00d7d7" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<path d="M292 249 L652 249" stroke="#d7d700" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f1)"/>
+<text x="472" y="241" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#d7d700" text-anchor="middle">igual a los dos lados</text>
+<path d="M292 354 L322 354" stroke="#00d700" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f2)"/>
+<rect x="326" y="341" width="140" height="26" rx="13" fill="none" stroke="#00d700" stroke-width="1.5"/>
+<text x="396.0" y="359" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#00d700" text-anchor="middle" font-weight="700">× SMP_VOLUME</text>
+<path d="M468 354 H700 V274" stroke="#00d700" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f2)"/>
+<rect x="656" y="228" width="110" height="44" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="711.0" y="255.6" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Mezcla</text>
+<path d="M768 250 L796 250" stroke="#8b949e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f3)"/>
+<rect x="800" y="237" width="110" height="26" rx="13" fill="none" stroke="#e6edf3" stroke-width="1.5"/>
+<text x="855.0" y="255" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="700">× VOLUME</text>
+<path d="M912 250 L940 250" stroke="#8b949e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f3)"/>
+<rect x="944" y="210" width="186" height="80" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="960" y="238" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Salida</text>
+<text x="960" y="260" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">48 kHz, estéreo</text>
+<text x="855" y="290" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12" fill="#9aa4af" text-anchor="middle">filtro paso alto</text>
+<text x="855" y="306" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12" fill="#9aa4af" text-anchor="middle">de unos 3,7 Hz</text>
+<path d="M1037 292 V340" stroke="#8b949e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f3)"/>
+<path d="M1037 208 V160" stroke="#8b949e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f3)"/>
+<text x="1037" y="148" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3" text-anchor="middle">HDMI, con la imagen</text>
+<text x="1037" y="362" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3" text-anchor="middle">salida de línea (jack)</text>
+<circle cx="36" cy="473" r="3" fill="#d7d700"/>
+<text x="48" y="478" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">VOLUME vale 200 al encender; AY_ATTEN, 0 (los AY sin bajar), y SMP_VOLUME, 255.</text>
+<circle cx="36" cy="493" r="3" fill="#d7d700"/>
+<text x="48" y="498" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">AY_ATTEN baja solo los AY: sirve para poner su música por debajo de unos efectos hechos con muestras.</text>
+<circle cx="36" cy="513" r="3" fill="#d7d700"/>
+<text x="48" y="518" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Esos registros vuelven a sus valores cuando un programa nativo acaba y con NEW.</text>
+</svg>

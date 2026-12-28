@@ -411,6 +411,22 @@ and tone</translation>
         <translation>Lower octave</translation>
     </message>
     <message>
+        <source>&amp;Ver</source>
+        <translation>&amp;View</translation>
+    </message>
+    <message>
+        <source>&amp;Tema</source>
+        <translation>&amp;Theme</translation>
+    </message>
+    <message>
+        <source>&amp;Oscuro</source>
+        <translation>&amp;Dark</translation>
+    </message>
+    <message>
+        <source>&amp;Claro</source>
+        <translation>&amp;Light</translation>
+    </message>
+    <message>
         <source>A&amp;yuda</source>
         <translation>&amp;Help</translation>
     </message>
@@ -1218,7 +1234,7 @@ and tone</translation>
     </message>
     <message>
         <source>En las voces de los AY, o en las pistas de muestras: con un WAV tuyo, con una onda que hace el conversor o con el sonido de su programa en la SoundFont.</source>
-        <translation>On the AY voices, or on the sample tracks: with a WAV of your own, with a wave the converter makes or with its program's sound in the SoundFont.</translation>
+        <translation>On the AY voices, or on the sample tracks: with a WAV of your own, with a wave the converter makes or with its program&apos;s sound in the SoundFont.</translation>
     </message>
     <message>
         <source>Cuántas notas a la vez puede tocar (hasta 6 en el AY y 12 en las muestras): las de un acorde que no caben no suenan (se pierden las de en medio).</source>
@@ -1234,7 +1250,7 @@ and tone</translation>
     </message>
     <message>
         <source>Lo que no tenga WAV, de la batería de la SoundFont</source>
-        <translation>Whatever has no WAV, from the SoundFont's drums</translation>
+        <translation>Whatever has no WAV, from the SoundFont&apos;s drums</translation>
     </message>
     <message>
         <source>Kit de batería (%1)…</source>

@@ -189,7 +189,10 @@ A variable holds a value under a name.
 - **Numeric variables** have names made of letters and digits, starting with
   a letter: `x`, `score`, `level2`. Names can be long (up to 63 characters),
   upper and lower case are the same (`Score` and `SCORE` are one variable),
-  and spaces inside the name are ignored (`my score` is `myscore`). They do
+  and spaces inside the name are ignored (`my score` is `myscore`), unless
+  the word after the space is a Spectrum keyword, a ZX-V function or `ELSE`:
+  `game over` is not valid, because `OVER` is one (write it together,
+  `gameover`). They do
   not take accented letters or ñ (if you type them, they are written without
   the accent: `número` becomes `numero`).
 - **String variables** have a single letter followed by `$`: `a$`, `n$`.
@@ -200,7 +203,7 @@ A variable holds a value under a name.
   `LET time=1` are errors. ZX-V's own statements (`MODE`, `WHILE`,
   `SPRITE`...) are only recognised at the start of a statement, so they are
   fine as names (`LET mode=1`), so as not to break old programs. A keyword
-  inside a longer name is fine (`total`, `ink2`).
+  inside a longer name is fine (`total`, `ink2`), with no space before it.
 
 A variable is created the first time it is given a value (with `LET`,
 `INPUT`, `READ`, `FOR`, or as a parameter of a procedure). Reading a
@@ -963,8 +966,9 @@ not. If the stream is closed, it turns itself off.
 TRACE ON: RUN
 ```
 
-**See also:** the [BASIC debugger](../emulator.md#debugging), to stop a
-program at a line and look at its variables from VS Code;
+**See also:** the [BASIC debugger](../tools/basic-debugger.md), to stop a
+program at a line and look at its variables, in the emulator or from VS
+Code;
 [OPEN #](#open-close).
 
 **Since:** 0.2.0.
@@ -2159,7 +2163,7 @@ the next `DRAW`.
 | Parameter | Values | Meaning |
 |---|---|---|
 | `colours` | as in [`PLOT`](#plot) | Colours for this line only. |
-| `dx`, `dy` | -255 to 255 (mode 1: -511 to 511) | How far it moves. The end point must be on the screen. |
+| `dx`, `dy` | -255 to 255 (mode 1: -511 to 511; with a larger virtual field, up to its longer side minus one) | How far it moves. The end point must be on the screen. |
 | `angle` | any number, in radians; 0 if omitted | How much the arc turns. 0, or a full turn (`2*PI`), draws a straight line. |
 
 **Errors**
@@ -3567,7 +3571,7 @@ of `name.zxm`, `name.pt3`, `name.mod`, `name.s3m`, `name.xm`, `name.vgm` and
 
 - ZX-V's own format (`.zxm`, with both AY chips and the sample channels:
   the one
-  [`zxv-tracker`](../sdk/README.md#the-tracker-for-the-pc-zxv-tracker) or
+  [`zxv-tracker`](../tools/tracker.md) or
   [`zxv-music`](../sdk/README.md#the-own-format-zxm-and-zxv-music) saves);
 - a MOD, an S3M (Scream Tracker 3) or an XM (FastTracker 2), which it
   converts when loading and which play on the sample channels (up to 12: of
@@ -3802,7 +3806,9 @@ and each variable waits for a value.
   with `H STOP in INPUT`.
 
 While typing, the left and right cursor keys, Home, End, Backspace and
-Delete work. The cursor shows `L`, or `C` when Caps Lock is on. Whatever was
+Delete work. The cursor shows `L`, or `C` when the Spectrum's caps lock is on
+(`POKE 23658,8`; the keyboard's Caps Lock key gives capital letters but does
+not change the cursor). Whatever was
 pressed earlier for `INKEY$`, `IN` or `KEY` does not appear: the input starts
 empty.
 
@@ -3858,7 +3864,8 @@ A function: the key being pressed at this moment, as a one-character string,
 or `""` if there is none (or more than two at once). It does not wait. It
 reads the keyboard like the Spectrum's:
 
-- Letters come out in lower case (upper case with Shift or Caps Lock), digits
+- Letters come out in lower case (upper case with Shift or with the caps
+  lock of `POKE 23658,8`; the Caps Lock key does not count here), digits
   as digits and Enter as `CHR$ 13`.
 - The cursor keys give `CHR$ 8` (left), `CHR$ 9` (right), `CHR$ 10` (down)
   and `CHR$ 11` (up), and Backspace, `CHR$ 12`.
@@ -4079,7 +4086,8 @@ Kempston mouse).
 Programs and data are kept on the SD card. There is also a read-only drive,
 `ROM:`, with the examples that come with the machine, and the external
 drive, `EXT:`: a folder served by another device (through the board's J5
-header, or in the emulator with `--ext`), which is read and written like the
+header or, with a Pico 2 W, over Wi-Fi; in the emulator, with `--ext`), which
+is read and written like the
 card (see [The EXT: drive](../hardware/firmware.md#the-ext-drive)).
 
 Errors from the card (or from `ROM:` or `EXT:`) come from the firmware, and
@@ -4093,7 +4101,7 @@ give:
 
 | Report | When |
 |---|---|
-| `F Invalid file name` | The name is empty, over 255 characters or has a control character; a part of the path is over 63 characters, has `\ : * ? " < > \|` or ends in a space or a dot; or there are wildcards where they are not allowed. |
+| `F Invalid file name` | The name is empty, over 255 characters or has a control character or one that is not ASCII (an accented letter, an ñ); a part of the path is over 63 characters, has `\ : * ? " < > \|` or ends in a space or a dot; or there are wildcards where they are not allowed. |
 | `T File not found` | A folder of the path does not exist, or the file where it must exist. |
 | `U No SD card` | The path goes to the card and there is none in the slot (or it has been taken out). |
 | `O Invalid stream` | There are already 8 files open on that drive (with `OPEN #`) and another one has to be opened. |
@@ -4145,16 +4153,20 @@ Saves to the SD card (or to `EXT:`). An existing file is replaced.
   the format of ZX-V programs: both as they are in memory, with no limit but
   the memory. With `LINE`, the program starts by itself from that line when
   loaded, with its variables. With `LINE` and `SCREEN$`, it also carries the
-  screen you see as a **loading screen**: `LOAD` puts it up first, and the
+  program's screen (that of `SCREEN$`, below) as a **loading screen**: `LOAD`
+  puts it up first, and the
   program starts with it. With `PROTECT` at the end, it is saved
   **protected** (see [Protected programs](#protected-programs)).
 - `CODE`: `length` bytes of memory from address `start`, in a `.bin` file
   (just the bytes). The addresses are those of [`PEEK`](#peek-poke): below
   65536, the virtual Spectrum.
-- `SCREEN$`: the program's screen, as you see it (its mode, its border and
+- `SCREEN$`: the program's screen (its mode, its border and
   the colour of each pixel; if they are not the usual colours, also the
   colours it is shown with, see [`PALETTE`](#palette)), in a `.gfx` file with
-  a screen (which you can edit in `zxv-gfx`). With the extension `.scr`, the
+  a screen (which you can edit in `zxv-gfx`). It is always **page 0**, from
+  its top left corner: neither the page being shown nor the one being drawn
+  on ([PAGE, SCREEN](#page-screen)) counts, nor, with a larger field, where
+  the window is ([SCROLL](#scroll)). With the extension `.scr`, the
   Spectrum's one (`CODE 16384,6912`: the ink and paper shadow of each cell,
   without what is drawn with ZX-V's colours), in the format of its tools.
 - `DATA`: an array (numbers or characters), in a `.zvd` file, the format of
@@ -4250,8 +4262,9 @@ Loads from the SD card (or from `ROM:` or `EXT:`):
   `start` is needed: `LOAD "data" CODE 40000`; the `CODE` block of a `.tap`
   goes back without it to the address it was saved from.
 - `SCREEN$`: a screen (without an extension, `name.gfx` and then a block of
-  `name.tap`). The one in a `.gfx` goes up as it is, with its mode (if it is
-  not the current one, it changes as with `MODE`) and its border; if it
+  `name.tap`). The one in a `.gfx` goes up as it is on page 0, with its mode
+  (if it is not the current one, or there is a larger field, it changes as
+  with `MODE`) and its border; if it
   carries its colours, they go into table 0's palette, without `REMAP`
   changes, and that table becomes the one in use (as with `REMAP #0`).
   `SCREEN$()` does not recognise the text on it. A `.scr` or a `.tap` is a
@@ -4380,7 +4393,7 @@ editor's **Undo** option.
 | Report | When |
 |---|---|
 | `R Loading error` | The file is not valid or is not a program; the program is [protected](#protected-programs). |
-| `C Nonsense in BASIC` | `MERGE ... DATA`, `GRAPHICS`, `SCREEN$` (of a `.gfx`), `MUSIC`, `SFX` or `SAMPLE`, or a `.zvd`. |
+| `C Nonsense in BASIC` | `MERGE ... DATA`, `CODE`, `SCREEN$`, `GRAPHICS`, `MUSIC`, `SFX` or `SAMPLE`, or a `.zvd` (with `CODE` and with the Spectrum's `SCREEN$`, since 1.3.0: before, it loaded like `LOAD`). |
 | `4 Out of memory` | The lines do not fit. |
 | `G No room for line` | In a `.bas`, a line over 1024 characters, or one that does not fit in memory. |
 | (those of LOAD) | `T`... as in [LOAD](#load), and the [common ones](#files-and-the-sd-card). |
@@ -4663,7 +4676,8 @@ name). With wildcards, `to$` must be a folder and every file that matches is
 copied; if one fails, it stops there. To copy an example to the card:
 `COPY "ROM:hello.zxv" TO "hello.zxv"`.
 
-`COPY` alone sends the text on the program screen to the printer (the file
+`COPY` alone sends the text on the program screen (the upper part, without
+the bottom lines) to the printer (the file
 `printer.txt` on the card, see [LPRINT](#lprint-llist)): each cell that is
 not a known character comes out as `?`. In this form it gives no errors.
 
@@ -5535,12 +5549,13 @@ direct command.
 
 | Parameter | Values | What it is |
 |---|---|---|
-| `text$` | a string | Optional: what is searched for. |
+| `text$` | a string of up to 32 characters | Optional: what is searched for. |
 
 **Errors**
 
 | Report | When |
 |---|---|
+| `A Invalid argument` | `text$` has more than 32 characters (since 1.3.0; before, only the first 32 were searched for). |
 | `C Nonsense in BASIC` | Inside a program; `text$` is not a string. |
 
 **Example**
@@ -5599,7 +5614,9 @@ Deletes the program, the variables and the graphics store (with the loaded
 music, effects and sounds, which go quiet), closes the files and starts
 afresh: the colours, the border, the video mode, the UDGs and the streams go
 back to the usual ones, and the program's folder is forgotten. The inserted
-tape stays.
+tape stays. Since 1.3.0 it also resets the sound that has been changed with
+`POKE` (the master volume, that of the samples, the stereo and the
+attenuation of the AYs, and mute); `RUN` and `CLEAR` leave it alone.
 
 It can be undone: the **Undo** option of the EDIT menu (the Tab key) brings
 back the program lines (not its variables, nor the graphics). For that the

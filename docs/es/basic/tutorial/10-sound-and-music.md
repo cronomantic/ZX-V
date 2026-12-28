@@ -167,7 +167,7 @@ canales, así que pueden sonar doce sonidos a la vez, también con la música.
 
 Para la música de un juego se usa un *tracker*, un programa para componer
 como los que usaban los músicos del Spectrum. ZX-V trae uno para el PC,
-[`zxv-tracker`](../../sdk/README.md#el-tracker-para-el-pc-zxv-tracker),
+[`zxv-tracker`](../../tools/tracker.md),
 que guarda la canción en un fichero `.zxm` (o `.pt3`, si solo usa los AY)
 y los efectos de sonido en un `.afb`. El BASIC los toca **de fondo**, mientras el programa sigue:
 

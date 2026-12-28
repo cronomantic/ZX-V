@@ -83,6 +83,8 @@ table has its own **palette**, which says what colour each of the 16 numbers
 is, out of 65,536 (in BASIC, `PALETTE`). So each line of the screen can have
 16 colours of your choice, and the whole screen up to 64.
 
+![From the pixel in the page to the screen: the window, the line table, the remap and the palette](../images/machine-video-en.svg)
+
 ### Two pages
 
 The machine has **two video pages**, two complete screens in memory. One is
@@ -141,6 +143,8 @@ the border colour, the colour table, and which part of the page each line
 shows. This gives split screens (a scoreboard that stays still while the game
 scrolls), parallax (distant scenery moving slower), border stripes like those
 of old tape loaders, and water or road effects. In BASIC this is `RASTER`.
+
+![The virtual field of mode 0: the four page shapes and the window that moves over them](../images/machine-playfield-en.svg)
 
 ## Text and characters
 
@@ -202,6 +206,8 @@ example), and they can also play digitised sound through an AY chip (see the
 The sound comes out through HDMI with the picture and, on the real machine,
 also through an analogue line output.
 
+![Sound: the two AYs, the beeper and the sample channels, up to the output](../images/machine-sound-en.svg)
+
 ## Input devices
 
 - **Keyboard.** Any USB keyboard. You type as on a PC, with the keys of its
@@ -219,19 +225,22 @@ also through an analogue line output.
   programs written for the Spectrum, and BASIC can present a gamepad as keys
   (`JOY`).
 
-On the real machine, the keyboard, mouse and gamepads plug into a USB hub.
-Up to six USB devices and up to three hubs work at once.
+On the real machine, the keyboard, mouse and gamepads plug into the board's
+USB-A ports: four on revision 2, which has the hub on board, and one on
+revision 1, where you connect a USB hub. Up to six USB devices and up to
+three hubs work at once (the board's own hub counts as one).
 
 **USB devices can be plugged in and out with the machine on.** If the hub is
 left without power for a moment, the machine finds it again by itself and USB
-comes back within a few seconds. What can still happen, with a hub that has no
-power of its own, is that plugging or unplugging something that draws a lot of
-current (an Xbox controller, or the whole hub with what is on it) makes the
-board's voltage dip for an instant and the whole machine restarts (whatever you
-have not saved is lost). If that happens to you, connect it with the machine
-off: switching on with everything already plugged in works fine. On the board,
-a capacitor on the USB-A port prevents it (see
-[The board](hardware/board-rev1.md#a-capacitor-on-the-usb-a-port-recommended)).
+comes back within a few seconds. What can still happen on revision 1, with a
+hub that has no power of its own, is that plugging or unplugging something
+that draws a lot of current (an Xbox controller, or the whole hub with what is
+on it) makes the board's voltage dip for an instant and the whole machine
+restarts (whatever you have not saved is lost). If that happens to you,
+connect it with the machine off: switching on with everything already plugged
+in works fine. A capacitor on the USB-A port prevents it (see
+[revision 1](hardware/board-rev1.md#a-capacitor-on-the-usb-a-port-recommended));
+revision 2 already has it.
 
 **Ctrl+Alt+Del** is the emergency reset: whatever is running, even a program
 that has hung, the whole machine restarts, as if switched off and on, and
@@ -262,6 +271,8 @@ program that does not use a large virtual playfield can also use the other
 The ROM, with the BASIC, takes 512 KB, and the `ROM:` drive up to 2.5 MB;
 both are read-only and are not part of the RAM.
 
+![The memory map: flash and RAM, with their addresses and sizes](../images/machine-memory-en.svg)
+
 ## Storage and files
 
 ### The SD card and the `ROM:` and `EXT:` drives
@@ -274,8 +285,9 @@ The machine has three **drives**:
 - **`ROM:`**, a read-only disk built into the machine, with the examples. It
   cannot be written to: trying it gives `V Disk error (not allowed)`.
 - **`EXT:`**, the **external drive**: the files of a folder served by
-  another device (a PC, a Raspberry Pi, another ZX-V...), today through the
-  board's J5 header. It is read and written like the card, but only while
+  another device (a PC, a Raspberry Pi, another ZX-V...), through the
+  board's J5 header or, with a Pico 2 W as the CPU, over Wi-Fi. It is read
+  and written like the card, but only while
   there is a server: otherwise you get `V Disk error (no server for EXT:)`.
   See [The EXT: drive](hardware/firmware.md#the-ext-drive); in the emulator,
   a folder of your PC, with the `--ext` option or **File > EXT: drive** (see
@@ -290,6 +302,8 @@ enters the `ROM:` drive and `CD "SD:"` goes back to the card.
 File names can be up to 63 characters long, with unaccented letters, digits
 and symbols; capitals and small letters count as the same name. Folders are
 separated with `/`.
+
+![The three drives, SD:, ROM: and EXT:, and loading from the PC through J5 or over Wi-Fi](../images/machine-drives-en.svg)
 
 ### File types
 

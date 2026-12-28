@@ -62,9 +62,11 @@ if(WIN32)
     endif()
 endif()
 add_executable(zxv-link-gui WIN32 MACOSX_BUNDLE gui/main.cpp gui/window.cpp gui/window.h gui/worker.cpp gui/worker.h
-               gui/icons.cpp gui/icons.h ${_gui_res})
+               gui/icons.cpp gui/icons.h ${CMAKE_CURRENT_SOURCE_DIR}/../common/theme.cpp
+               ${CMAKE_CURRENT_SOURCE_DIR}/../common/theme.h ${_gui_res})
 set_target_properties(zxv-link-gui PROPERTIES AUTOMOC ON AUTORCC ON)
-target_include_directories(zxv-link-gui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/gui ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
+target_include_directories(zxv-link-gui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/gui ${CMAKE_CURRENT_SOURCE_DIR}/../common
+                           ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 target_compile_features(zxv-link-gui PRIVATE cxx_std_17)
 target_link_libraries(zxv-link-gui PRIVATE zxvlinkcore Qt6::Widgets)
 set_target_properties(zxv-link-gui PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
@@ -86,3 +88,14 @@ add_test(NAME link-ventana-en COMMAND zxv-link-gui -platform offscreen --lang en
 # Con un programa: el paso 3, con los ficheros de su carpeta.
 add_test(NAME link-ventana-programa COMMAND zxv-link-gui -platform offscreen --lang es --screenshot
          link-ventana-programa.png ${CMAKE_CURRENT_SOURCE_DIR}/../../../examples/basic/cascade/cascade.bas)
+# Con sus ajustes en una carpeta de la prueba (ZXV_HOME), no en los de quien
+# la pasa: ni los lee (su carpeta de EXT: salía en la captura) ni los toca.
+set_tests_properties(link-ventana link-ventana-en link-ventana-programa PROPERTIES
+                     ENVIRONMENT "ZXV_HOME=${CMAKE_CURRENT_BINARY_DIR}/link-ajustes")
+# El tema (D272): oscuro de salida y claro si los ajustes lo dicen.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_FOUND)
+    add_test(NAME link-ventana-tema
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/gui/theme_test.py $<TARGET_FILE:zxv-link-gui>
+                     ${CMAKE_CURRENT_BINARY_DIR}/link-tema)
+endif()

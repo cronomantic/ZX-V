@@ -68,6 +68,7 @@ typedef struct {
     unsigned last_len;
     uint8_t last[ZL_MAX_DATA];
     unsigned long requests;             /* las peticiones atendidas (si la máquina sigue leyendo) */
+    unsigned long opens;                /* los ficheros abiertos para leer (aunque ya estén cerrados) */
     /* Lo que ha hecho (para quien lo enseña): nombre y qué. */
     void *ctx;
     void (*on_event)(void *ctx, const char *what, const char *zpath);

@@ -539,8 +539,8 @@ static int pick(int channel)
     if (channel >= 0)
         return channel < 6 ? channel : -1;
     int mask = S.sfx_mask;
-    if (mask < 0)
-        mask = S.playing && S.song_ays != 3 ? 7 << 3 * (S.song_ays == 1) : 0x3F;
+    if (mask < 0)       /* los del AY que no usa la música; los seis si no usa ninguno, o los dos */
+        mask = S.playing && (S.song_ays == 1 || S.song_ays == 2) ? 7 << 3 * (S.song_ays == 1) : 0x3F;
     int best = -1;
     uint32_t age = 0;
     for (int i = 0; i < 6; i++) {

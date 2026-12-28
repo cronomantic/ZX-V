@@ -4,6 +4,7 @@
 #include "icons.h"
 
 #include <QApplication>
+#include <QIconEngine>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPalette>
@@ -24,21 +25,42 @@ static QColor paper()
     return QApplication::palette().color(QPalette::Base);
 }
 
-/* Un icono a varios tamaños, dibujado en una rejilla de 24 x 24. */
-static QIcon drawn(const std::function<void(QPainter &)> &draw)
+/* Un icono dibujado en una rejilla de 24 x 24. Se dibuja cada vez que hace
+ * falta, al tamaño que se pida y con los colores de la paleta de ese
+ * momento: al cambiar de tema (D272) cambian todos solos, también los que ya
+ * están puestos en un botón, en un menú o en una lista. */
+class DrawnEngine : public QIconEngine
 {
-    QIcon ic;
-    for (int s : { 16, 20, 24, 32, 48, 64 }) {
-        QPixmap pm(s, s);
+public:
+    explicit DrawnEngine(std::function<void(QPainter &)> draw) : draw_(std::move(draw)) {}
+    void paint(QPainter *p, const QRect &r, QIcon::Mode mode, QIcon::State) override
+    {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        if (mode == QIcon::Disabled)
+            p->setOpacity(p->opacity() * 0.4);  /* apagado, como lo que no se puede usar */
+        p->translate(r.topLeft());
+        p->scale(r.width() / 24.0, r.height() / 24.0);
+        draw_(*p);
+        p->restore();
+    }
+    QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
+    {
+        QPixmap pm(size);
         pm.fill(Qt::transparent);
         QPainter p(&pm);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.scale(s / 24.0, s / 24.0);
-        draw(p);
-        p.end();
-        ic.addPixmap(pm);
+        paint(&p, QRect(QPoint(0, 0), size), mode, state);
+        return pm;
     }
-    return ic;
+    QIconEngine *clone() const override { return new DrawnEngine(draw_); }
+
+private:
+    std::function<void(QPainter &)> draw_;
+};
+
+static QIcon drawn(const std::function<void(QPainter &)> &draw)
+{
+    return QIcon(new DrawnEngine(draw));
 }
 
 static QPen pen(const QColor &c, qreal w = 1.6)

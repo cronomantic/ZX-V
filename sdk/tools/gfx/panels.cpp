@@ -21,13 +21,14 @@
 
 #include "canvas.h"
 #include "png.h"
+#include "theme.h"
 
 static void drawChecker(QPainter &p, const QRect &r, int cell)
 {
-    p.fillRect(r, QColor(0xC0, 0xC0, 0xC0));
+    p.fillRect(r, themeColors().checkA);
     for (int y = r.top(); y <= r.bottom(); y += cell)
         for (int x = r.left() + ((y - r.top()) / cell & 1) * cell; x <= r.right(); x += 2 * cell)
-            p.fillRect(QRect(x, y, cell, cell) & r, QColor(0xE8, 0xE8, 0xE8));
+            p.fillRect(QRect(x, y, cell, cell) & r, themeColors().checkB);
 }
 
 QPixmap thumbnail(const QImage &img, int size, bool checker)
@@ -54,7 +55,7 @@ static QPixmap emptyIcon(int size)
     QPixmap pm(size, size);
     pm.fill(Qt::transparent);
     QPainter p(&pm);
-    p.setPen(QPen(QColor(0x90, 0x90, 0x90), 1, Qt::DashLine));
+    p.setPen(QPen(themeColors().emptyFrame, 1, Qt::DashLine));
     p.drawRect(2, 2, size - 5, size - 5);
     return pm;
 }
@@ -322,6 +323,22 @@ PropertiesPanel::PropertiesPanel(Editor *ed, QWidget *parent) : QWidget(parent),
     mapTile_->addItem(tr("de 16 x 16"), 16);
     fm->addRow(tr("Tiles"), mapTile_);
     fm->addRow(QString(), mapWrap_ = new QCheckBox(tr("Se repite")));
+    /* La guía de pantallas (D266): del editor, no del mapa. */
+    auto *guide = new QHBoxLayout;
+    guide->addWidget(guideW_ = spin(1, 32767), 1);
+    guide->addWidget(new QLabel(QStringLiteral("×")));
+    guide->addWidget(guideH_ = spin(1, 32767), 1);
+    fm->addRow(tr("Guía"), guide);
+    for (QSpinBox *g : { guideW_, guideH_ }) {
+        g->setToolTip(tr("Cada cuántas celdas va una línea de la guía de pantallas (Ver > Guía de pantallas). "
+                         "No va en el fichero: es para dibujar."));
+        connect(g, &QSpinBox::valueChanged, this, [this] {
+            if (updating_)
+                return;
+            ed_->setGuide(ed_->index(), QSize(guideW_->value(), guideH_->value()));
+            ed_->setGuides(true);       /* quien la cambia, la quiere ver */
+        });
+    }
     /* Texturas. */
     QFormLayout *fx = page();
     texSide_ = new QComboBox;
@@ -384,6 +401,7 @@ PropertiesPanel::PropertiesPanel(Editor *ed, QWidget *parent) : QWidget(parent),
     connect(delete_, &QPushButton::clicked, this, &PropertiesPanel::deleteObject);
     connect(ed_, &Editor::documentChanged, this, &PropertiesPanel::refresh);
     connect(ed_, &Editor::selectionChanged, this, &PropertiesPanel::refresh);
+    connect(ed_, &Editor::guidesChanged, this, &PropertiesPanel::refresh);
     refresh();
 }
 
@@ -426,6 +444,8 @@ void PropertiesPanel::refresh()
             mapH_->setValue(m.h);
             mapTile_->setCurrentIndex(m.tile == 16);
             mapWrap_->setChecked(m.wrap);
+            guideW_->setValue(ed_->guide(i).width());
+            guideH_->setValue(ed_->guide(i).height());
         }
         pages_->setCurrentIndex(exists ? 2 : 4);
         create_->setText(tr("Crear"));
@@ -670,15 +690,38 @@ PreviewPanel::PreviewPanel(Editor *ed, QWidget *parent) : QWidget(parent), ed_(e
             timer_->stop();
         update();
     };
+    /* Con el sprite en una animación (D265), las imágenes y lo que dura
+     * cada una son los de ella: aquí se ven y se cambian. */
+    auto sync = [this] {
+        const Animation *a = ed_->animation();
+        QSignalBlocker b1(frames_), b2(delay_);
+        frames_->setMaximum(a ? ed_->maxFrames(ed_->animationAt(ed_->index())) : 64);
+        if (a) {
+            frames_->setValue(a->count);
+            delay_->setValue(a->delay);
+        }
+        play_->setText(a ? tr("Animar: la animación entera") : tr("Animar: este sprite y los siguientes"));
+    };
+    auto store = [this] {
+        if (ed_->animation())
+            ed_->setAnimation(ed_->animationAt(ed_->index()), frames_->value(), delay_->value());
+    };
     connect(play_, &QCheckBox::toggled, this, restart);
+    connect(delay_, &QSpinBox::valueChanged, this, store);
+    connect(frames_, &QSpinBox::valueChanged, this, store);
     connect(delay_, &QSpinBox::valueChanged, this, restart);
     connect(frames_, &QSpinBox::valueChanged, this, restart);
+    connect(ed_, &Editor::animationsChanged, this, [sync, restart] {
+        sync();
+        restart();
+    });
     connect(scale_, &QSpinBox::valueChanged, this, QOverload<>::of(&QWidget::update));
     connect(mode7_, &QPushButton::clicked, this, &PreviewPanel::mode7Requested);
     connect(ed_, &Editor::documentChanged, this, QOverload<>::of(&QWidget::update));
-    connect(ed_, &Editor::selectionChanged, this, [this, restart] {
+    connect(ed_, &Editor::selectionChanged, this, [this, sync, restart] {
         controls_->setVisible(ed_->section() == Section::Sprites);
         mode7_->setVisible(ed_->section() == Section::Textures);
+        sync();
         restart();
     });
     controls_->setVisible(true);
@@ -697,7 +740,7 @@ void PreviewPanel::paintEvent(QPaintEvent *)
     QRect a = area();
     if (a.height() < 8)
         return;
-    p.fillRect(a, QColor(0x50, 0x50, 0x50));
+    p.fillRect(a, themeColors().back);
     p.setClipRect(a);
     const gfx::Document &doc = ed_->doc();
     int z = scale_->value(), i = ed_->index();
@@ -706,7 +749,9 @@ void PreviewPanel::paintEvent(QPaintEvent *)
     int reps = 1;
     switch (ed_->section()) {
     case Section::Sprites: {
-        int n = (i + (timer_->isActive() ? step_ : 0)) % gfx::SPRITES;
+        /* En marcha: desde el primero de la animación, o desde el elegido. */
+        const Animation *a = ed_->animation();
+        int n = timer_->isActive() ? ((a ? a->first : i) + step_) % gfx::SPRITES : i;
         if (!doc.sprites[n].empty())
             img = gfx::toQImage(doc.sprites[n], true);
         transp = true;
@@ -777,6 +822,10 @@ TilePicker::TilePicker(Editor *ed, QWidget *parent) : QWidget(parent), ed_(ed)
     flags_[2]->setToolTip(tr("El color 8 del tile deja ver lo de debajo"));
     flags_[3]->setToolTip(tr("La celda se dibuja delante de los sprites (prioridad)"));
     lay->addLayout(grid);
+    stamp_ = new QLabel;
+    stamp_->setWordWrap(true);
+    stamp_->hide();
+    lay->addWidget(stamp_);
     list_ = new QListWidget;
     list_->setViewMode(QListView::IconMode);
     list_->setIconSize(QSize(32, 32));
@@ -801,9 +850,19 @@ TilePicker::TilePicker(Editor *ed, QWidget *parent) : QWidget(parent), ed_(ed)
     connect(ed_, &Editor::selectionChanged, this, &TilePicker::rebuild);
     connect(ed_, &Editor::brushChanged, this, [this] {
         updating_ = true;
-        for (int k = 0; k < 4; k++)
-            flags_[k]->setChecked(ed_->mapFlags() & (gfx::CELL_FLIP_H << k));
-        list_->setCurrentRow(ed_->mapTile());
+        /* Con un sello, cada celda lleva su tile y sus atributos. */
+        bool stamp = ed_->hasStamp();
+        for (int k = 0; k < 4; k++) {
+            flags_[k]->setChecked(!stamp && (ed_->mapFlags() & (gfx::CELL_FLIP_H << k)));
+            flags_[k]->setEnabled(!stamp);
+        }
+        stamp_->setVisible(stamp);
+        if (stamp)
+            stamp_->setText(tr("Sello de %1 × %2 celdas. Esc, o elegir un tile, lo quita.").arg(ed_->stamp().w).arg(ed_->stamp().h));
+        if (stamp)
+            list_->setCurrentRow(-1);
+        else
+            list_->setCurrentRow(ed_->mapTile());
         updating_ = false;
     });
     rebuild();
@@ -822,8 +881,26 @@ void TilePicker::rebuild()
         for (size_t i = 0; i < set.size(); i++)
             list_->addItem(new QListWidgetItem(QString::number(i)));
     }
-    for (size_t i = 0; i < set.size(); i++)
-        list_->item(int(i))->setIcon(thumbnail(gfx::toQImage(set[i], false), 32, false));
-    list_->setCurrentRow(ed_->mapTile());
+    /* Los que no usa ningún mapa, tachados (D266); sin mapas de estos tiles
+     * (un juego que los dibuja él), no se tacha ninguno. */
+    std::vector<int> uses = ed_->tileUses(side);
+    bool anyMap = false;
+    for (const gfx::Map &other : ed_->doc().maps)
+        anyMap = anyMap || (!other.empty() && other.tile == side);
+    for (size_t i = 0; i < set.size(); i++) {
+        QPixmap icon = thumbnail(gfx::toQImage(set[i], false), 32, false);
+        if (anyMap && !uses[i]) {
+            QPainter p(&icon);
+            p.fillRect(icon.rect(), QColor(255, 255, 255, 110));
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setPen(QPen(QColor(0xD7, 0, 0), 2));
+            p.drawLine(2, 2, icon.width() - 3, icon.height() - 3);
+        }
+        list_->item(int(i))->setIcon(QIcon(icon));
+        list_->item(int(i))->setToolTip(uses[i] ? tr("Tile %1: en %n celda(s)", nullptr, uses[i]).arg(i)
+                                        : anyMap ? tr("Tile %1: no lo usa ningún mapa").arg(i)
+                                                 : tr("Tile %1").arg(i));
+    }
+    list_->setCurrentRow(ed_->hasStamp() ? -1 : ed_->mapTile());
     updating_ = false;
 }

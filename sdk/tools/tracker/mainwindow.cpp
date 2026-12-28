@@ -3,6 +3,7 @@
  */
 #include "mainwindow.h"
 
+#include <QActionGroup>
 #include <QApplication>
 #include <QCheckBox>
 #include <QCloseEvent>
@@ -89,6 +90,8 @@ static Module bankModule(const AyBank &b)
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ed_(new Editor(this)), settings_(makeSettings(this)), audio_(new Audio(&engine_))
 {
+    /* El tema (D270), antes de construir nada: oscuro, si no se ha elegido el claro. */
+    applyTheme(themeFromName(settings_->value("view/theme").toString()));
     setAcceptDrops(true);
     tabs_ = new QTabWidget;
     tabs_->addTab(buildPatternTab(), tr("Patrones"));
@@ -1553,6 +1556,19 @@ void MainWindow::buildActions()
     playMenu->addSeparator();
     playMenu->addActions({ octUp, octDown });
 
+    /* Ver: el tema (D270), el mismo de zxv-gfx. */
+    QMenu *view = menuBar()->addMenu(tr("&Ver"));
+    QMenu *themes = view->addMenu(tr("&Tema"));
+    themeDark_ = action(tr("&Oscuro"), QKeySequence(), [this] { setTheme(Theme::Dark); });
+    themeLight_ = action(tr("&Claro"), QKeySequence(), [this] { setTheme(Theme::Light); });
+    auto *themeGroup = new QActionGroup(this);
+    for (QAction *a : { themeDark_, themeLight_ }) {
+        a->setCheckable(true);
+        themeGroup->addAction(a);
+        themes->addAction(a);
+    }
+    (currentTheme() == Theme::Dark ? themeDark_ : themeLight_)->setChecked(true);
+
     QMenu *help = menuBar()->addMenu(tr("A&yuda"));
     help->addAction(action(tr("&Teclas"), QKeySequence(Qt::Key_F1), [this] { keysHelp(); }));
     help->addAction(action(tr("&Acerca de zxv-tracker"), QKeySequence(), [this] { about(); }));
@@ -2178,6 +2194,13 @@ void MainWindow::keysHelp()
            "Con mayúsculas, se selecciona. Supr borra, Insert mete una fila y Retroceso la quita. Un clic en el "
            "nombre de una pista la silencia.</p>"
            "<p><b>Tocar</b>: F5 la canción, F6 la posición, F7 desde el cursor; F8 o Esc paran.</p>"));
+}
+
+void MainWindow::setTheme(Theme t)
+{
+    applyTheme(t);
+    settings_->setValue("view/theme", themeName(t));
+    (t == Theme::Dark ? themeDark_ : themeLight_)->setChecked(true);
 }
 
 void MainWindow::about()

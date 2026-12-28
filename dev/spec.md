@@ -374,6 +374,7 @@ salida analógica de línea, en la placa.
 | `+0x08` | `BEEP_HEAD` | u16 | programa | Índice de escritura de la cola del beeper |
 | `+0x0A` | `BEEP_TAIL` | u16 | sistema | Índice de lectura de la cola del beeper |
 | `+0x0C` | `SMP_VOLUME` | u8 | programa | Volumen de los canales de muestras (0–255); la ROM lo pone a 255 al arrancar (5.6) |
+| `+0x0D` | `AY_ATTEN` | u8 | programa | Cuánto se bajan los dos AY en la mezcla: 0, nada; 255, callados (5.5). La ROM lo pone a 0 al arrancar (D267, desde la 1.3.0) |
 | `+0x10` | `AY_REGS` | 16 × u8 | sistema | Copia de solo lectura de los registros del AY ya aplicados |
 | `+0x20` | `AY2_REGS` | 16 × u8 | sistema | Lo mismo, del segundo AY |
 | `+0x40` | `SMP_REGS` | 96 × u8 | sistema | Copia de solo lectura de los registros de los 12 canales de muestras (5.6) |
@@ -452,6 +453,20 @@ saturar: basta con bajar `VOLUME` o el volumen de los canales.
 - Los niveles del AY siguen su DAC logarítmico.
 - `VOLUME` escala la mezcla final; con `VOLUME = 0` no suena nada. La ROM lo pone
   a 200, con estéreo ABC, al arrancar.
+- **Los cinco registros que escribe el programa** (`VOLUME`, `AY_STEREO`,
+  `AFLAGS`, `SMP_VOLUME` y `AY_ATTEN`) vuelven a sus valores de encender (200,
+  ABC, sin silencio, 255 y 0) cuando un programa nativo vuelve al BASIC o al
+  monitor, acabe como acabe (§9.2), y con `NEW`: el siguiente programa no
+  hereda lo que dejó el anterior (D271, desde la 1.3.0). En el BASIC, entre un
+  `RUN` y otro, se quedan como estén; y al volver un programa a otro que lo
+  lanzó con `zxv_exec`, también.
+- `AY_ATTEN` baja los dos AY antes de sumarlos con lo demás: cada canal queda
+  en (255 − `AY_ATTEN`) / 255 de su nivel, también cuando lo lleva la
+  envolvente, que no tiene volumen que el programa pueda bajar. El beeper y
+  los canales de muestras no cambian: sirve para poner la música de los AY
+  por debajo de unos efectos hechos con muestras. Vale 0 al arrancar, que es
+  como sonaba antes de existir (11.2); no va por las colas, así que se aplica
+  en la muestra siguiente a escribirlo.
 - Los canales de muestras (5.6) se suman con su panorama, por `SMP_VOLUME`:
   uno a tope, en un lado, va de punta a punta lo mismo que un canal del AY.
 - La salida pasa por un filtro paso alto de unos 3,7 Hz (coeficiente 1 − 2⁻¹¹ a
@@ -526,6 +541,7 @@ El sistema actualiza estos registros con la información de los dispositivos USB
 | `+0x09` | `KEY_TAIL` | u8 | Índice de lectura de la cola de teclas (programa) |
 | `+0x10` | `KEYMAP` | 32 × u8 | Mapa de 256 bits indexado por código de uso HID. 1 = pulsada |
 | `+0x30` | `KEY_MODS` | u8 | Modificadores HID (Ctrl, Shift, Alt, GUI, izquierda y derecha) |
+| `+0x31` | `KBD_INFO` | u8 | Bit 0: 1 = no hay ningún teclado conectado; 0 = lo hay, o la plataforma no lo sabe (D262, desde la 1.3.0). Al encender vale 1 hasta que se reconoce uno. Los demás bits, reservados |
 | `+0x40` | `JOY0` | u16 | Mando del jugador 1 (ver 6.3) |
 | `+0x42` | `JOY1` | u16 | Mando del jugador 2 |
 | `+0x44` | `JOY2` | u16 | El tercer mando (D122) |
@@ -1523,8 +1539,9 @@ de la pantalla de carga, si la hay, y de la imagen que se copia en
 - **Ejecución.** El punto de entrada se llama como `int entry(void)`, con la ABI
   ilp32. Para retornar debe conservar `s0`–`s11`, como pide la ABI.
 - **La vuelta al BASIC.** El programa ocupaba la memoria del BASIC, que
-  empieza de nuevo (el programa BASIC y sus variables se pierden). El informe
-  depende de cómo acabe:
+  empieza de nuevo (el programa BASIC y sus variables se pierden). Lo que
+  sonara se calla y los registros de sonido que escribe el programa vuelven a
+  sus valores de encender (§5.5). El informe depende de cómo acabe:
   - retorno de `entry`, o `exit_to_basic`, con **0**: `0 OK, 0:1`;
   - con otro código: `W Error en el código nativo (código), 0:1`
     (`W Native code error (código)` en inglés);

@@ -27,8 +27,9 @@ Aquí, lo que viaja.
 
 ## Las tramas
 
-Cada mensaje va en una trama: sus bytes en **COBS**, con un **cero** detrás.
-El que recibe se engancha solo en el cero siguiente aunque se pierda algo.
+Cada mensaje va en una trama: sus bytes en **COBS**, con un **cero** delante
+y otro detrás. El que recibe se engancha solo en el cero siguiente aunque se
+pierda algo, y no hace caso de las tramas vacías (dos ceros seguidos).
 Antes de COBS, en little endian:
 
 | Desplazamiento | Qué |
@@ -194,7 +195,7 @@ actualizando.
 
 Con una Pico 2 W en el zócalo de la CPU, la máquina se une a la red que se
 elige en **EDIT > Wi-Fi** y escucha en el **puerto UDP 5612**. Cada trama de
-arriba (en COBS, con su cero) va **entera en un paquete**; la máquina contesta
+arriba (en COBS, con sus ceros) va **entera en un paquete**; la máquina contesta
 al puerto del que le llegó. Todo lo que no sea buscar y emparejar va
 **firmado** con una clave que solo tienen la máquina y ese PC, así que nadie
 más de la red puede mandarle programas ni hacerse pasar por su servidor de
@@ -268,13 +269,21 @@ ejemplo `zxv-link serve` y `zxv-link log`), cada uno con su puerto UDP, sus
 paquetes pueden llegar desordenados: la máquina recuerda los 16 últimos
 contadores aceptados y, por debajo, un suelo por PC, y tira lo que no pasa
 del suelo. El de la máquina empieza en cada arranque; el del PC sale de su
-reloj, para que siga subiendo aunque se vuelva a abrir: `zxv-link` usa los
-milisegundos por 1024 con una vía al azar de cada programa en los bits 4 a 9,
-así que dos programas no dan el mismo contador en el mismo milisegundo. Y
-**nunca baja para una máquina**, aunque el reloj del PC se atrase: `zxv-link`
-apunta el último que ha usado con cada una (cada segundo, o cada 256 si el
-reloj se ha atrasado) y sigue por encima de lo apuntado; si el reloj está
-por detrás, de uno en uno.
+reloj, para que siga subiendo aunque se vuelva a abrir: `zxv-link` usa el
+reloj en treintaidosavos de milisegundo desde 1970, con el puerto UDP del
+programa en los 16 bits de abajo, así que dos programas no dan nunca el
+mismo contador (el puerto es de uno solo mientras está abierto). Y **nunca
+baja para una máquina**, aunque el reloj del PC se atrase: al reloj se le
+suma una corrección que solo sube y que comparten todos los programas del
+PC. `zxv-link` apunta, de cada máquina, el último contador que ha usado
+(cada segundo) y esa corrección; cada programa mira lo apuntado antes de
+mandar, y el primero que ve que el reloj se ha quedado por detrás sube la
+corrección para todos, que así siguen a la par. Para la máquina, el
+contador es un número sin más: solo los compara. (Hasta la 1.2.0 eran los
+milisegundos por 1024 con una vía al azar de cada programa en los bits 4 a
+9, que dos programas podían compartir; los de ahora son más altos, y por eso
+un `zxv-link` de entonces que se queda en marcha mientras se usa uno de la
+1.3.0 deja de recibir respuesta.)
 
 Si la máquina se ha reiniciado, el arranque ya no es el que tiene el PC: a un
 `D` bien firmado con el arranque de antes, la máquina contesta `b` con el
@@ -296,8 +305,8 @@ UDP):
 
 **En el PC,** `zxv-link` guarda su id y las claves de las máquinas en
 `zxv-link-net.txt` (en `%APPDATA%\ZX-V` en Windows y en `~/.config/ZX-V` en
-los demás), y el último contador de cada máquina, al lado, en
-`zxv-link-net-counters.txt`.
+los demás), y el último contador de cada máquina, con la corrección del
+reloj, al lado, en `zxv-link-net-counters.txt`.
 
 **La versión del protocolo de la red** va en `F` y en `f`; esta es la 2. Una
 máquina que no la dice en `f` tiene la 1 (las primeras de prueba). Con otra

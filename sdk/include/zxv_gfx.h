@@ -95,7 +95,8 @@ static inline void zxv_gfx_blit(const zxv_bitmap *src, int sx, int sy, int w, in
 { ZXV_API_FN(ZXV_API_GFX_BLIT, void (*)(const zxv_bitmap *, int, int, int, int, int, int, int))(src, sx, sy, w, h, x, y, flags); }
 /* Lo que ocupa un sprite preparado de w x h: lo que da zxv_spr_prepare con
  * buf NULL, y lo más que ocupará en cualquier 1.x (D221), así que sirve para
- * reservar su sitio: static uint8_t spr[ZXV_SPR_SIZE(16, 16)]. */
+ * reservar su sitio, alineado a 4:
+ * static uint32_t spr[ZXV_SPR_SIZE(16, 16) / 4]. */
 #define ZXV_SPR_SIZE(w, h)  (8u + (uint32_t)(h) * (((uint32_t)(w) + 7u) / 8u) * 8u)
 
 static inline uint32_t zxv_spr_prepare(const zxv_bitmap *src, int sx, int sy, int w, int h, void *buf)

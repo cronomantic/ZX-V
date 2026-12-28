@@ -178,6 +178,9 @@ static void info(void)
 
 static void run_pc(const char *file)
 {
+    /* Los ficheros abiertos hasta ahora, antes de teclear el LOAD: la
+     * máquina puede abrir el programa mientras lc_run_pc espera su respuesta. */
+    unsigned long opens = l.ext ? l.ext->opens : 0;
     ok(lc_run_pc(&l, file));
     fprintf(stderr, "%s\n", TR("Running it from the PC...", "Ejecutándolo desde el PC..."));
     const char *name = lc_base_name(file);
@@ -191,6 +194,10 @@ static void run_pc(const char *file)
             reqs = l.ext->requests;
             asked = t;
         }
+        /* Un programa pequeño se abre, se lee y se cierra entre dos miradas
+         * (lc_pump atiende varias peticiones seguidas): leído está. */
+        if (l.ext && l.ext->opens != opens)
+            seen = true;
         if (lc_ext_busy(&l)) {
             seen = true;
             closed = 0;

@@ -24,6 +24,7 @@
 #include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
+#include <QSettings>
 #include <QTimer>
 #include <QTranslator>
 
@@ -54,13 +55,21 @@ int main(int argc, char **argv)
     app.setApplicationName(QStringLiteral("zxv-link-gui"));
     app.setApplicationVersion(QStringLiteral(ZXV_RELEASE));
     app.setOrganizationName(QStringLiteral("ZX-V"));
+    /* Con ZXV_HOME (las pruebas), los ajustes en un .ini allí
+     * (ZX-V/zxv-link-gui.ini) y no en los del sistema, como en zxv-gfx y
+     * zxv-tracker. */
+    QByteArray home = qgetenv("ZXV_HOME");
+    if (!home.isEmpty())
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, QString::fromLocal8Bit(home));
 
     QCommandLineParser args;
     args.addHelpOption();
     args.addVersionOption();
     QCommandLineOption shot("screenshot", "Guarda la ventana en una imagen y acaba.", "fichero");
     QCommandLineOption lang("lang", "El idioma: es o en.", "idioma");
-    args.addOptions({ shot, lang });
+    QCommandLineOption port("port", "Con --screenshot: conecta antes con esa máquina (un puerto serie o una ZX-V de la red).",
+                            "puerto");
+    args.addOptions({ shot, lang, port });
     args.addPositionalArgument("programa", "Un programa, listo para ejecutarlo en la placa.");
     args.process(app);
 
@@ -78,7 +87,9 @@ int main(int argc, char **argv)
     if (!args.positionalArguments().isEmpty())
         w.setProgram(args.positionalArguments().first());
     w.show();
-    if (args.isSet(shot)) {
+    if (args.isSet(shot) && args.isSet(port)) {
+        w.shotConnected(args.value(port), args.value(shot));
+    } else if (args.isSet(shot)) {
         QString path = args.value(shot);
         QTimer::singleShot(300, &w, [&w, path] {
             QApplication::exit(w.grab().save(path) ? 0 : 1);

@@ -125,8 +125,8 @@ listado y vuelvas.
 
 **El listado se sangra solo:** lo que va dentro de un `FOR`, `WHILE`,
 `REPEAT`, `DEF PROC`, `SELECT CASE` o un [IF de bloque](reference.md#if-then-else)
-sale dos espacios más a la derecha por cada nivel, y `ELSE` y `CASE`, uno
-menos. Los espacios no se guardan (no ocupan memoria), así que no hace falta
+sale dos espacios más a la derecha por cada nivel (hasta doce), y `ELSE` y
+`CASE`, uno menos. Los espacios no se guardan (no ocupan memoria), así que no hace falta
 teclearlos: al guardar la línea, el editor la sangra. `LIST` y los `.bas` que
 graba `SAVE` salen igual.
 
@@ -220,7 +220,7 @@ como con `RENUM`. Al copiar, los números de línea que hay dentro de las
 líneas copiadas no cambian: siguen yendo a las mismas líneas de antes.
 
 Para **borrar** el bloque, pon el cursor en una de sus líneas y pulsa Supr: la
-línea de estado pregunta `¿Borrar 3 líneas? (S/N)`, y solo S las borra.
+línea de estado pregunta `¿Borrar 3 líneas? (S/N)`, y solo S (o Y) las borra.
 **Esc** quita la marca sin hacer nada.
 
 ## Buscar y sustituir: FIND y REPLACE
@@ -229,7 +229,7 @@ línea de estado pregunta `¿Borrar 3 líneas? (S/N)`, y solo S las borra.
   del programa donde aparece el texto, empezando por la que va detrás de la
   del cursor y dando la vuelta al llegar al final. El cursor se queda justo
   sobre el texto. No distingue mayúsculas de minúsculas: `FIND "print"`
-  encuentra los `PRINT`.
+  encuentra los `PRINT`. El texto puede tener hasta 32 caracteres.
 - **F3** busca otra vez lo mismo, desde el cursor. `FIND` sin texto también.
 - [`REPLACE "viejo", "nuevo"`](reference.md#replace) cambia el texto en todo
   el programa. Cada línea cambiada se comprueba como si la hubieras tecleado:
@@ -294,6 +294,15 @@ el menú EDIT, con **Arrancar con el menú**; la máquina lo recuerda al
 apagarla, como el clic. También se abre en cualquier momento con **Ir al menú
 de arranque**, en el mismo menú EDIT; el programa que tengas se queda en la
 memoria.
+
+**Si solo hay un mando**, sin ningún teclado, sale solo aunque no lo hayas
+elegido: la máquina real arranca en el editor y, a los 3 segundos de ver un
+mando y ningún teclado, abre el menú (desde la 1.3.0). Lo hace una vez por
+arranque, y nunca si ya se ha tecleado algo, también desde un PC. Algunos
+ratones y receptores inalámbricos se presentan también como teclado: con uno
+de ellos enchufado, la máquina se queda en el editor. Para que arranque
+siempre en el menú, elige **Arrancar con el menú** en sus
+[Opciones](#las-opciones), con el mismo mando.
 
 | Mando | Teclado | Qué hace |
 |---|---|---|
@@ -411,7 +420,7 @@ La línea que hay justo encima de la barra enseña:
 
 | Mensaje | Cuándo |
 |---|---|
-| `© 2026 Cronomantic  ZX-V` y la versión de la ROM (por ejemplo, `ZX-V 1.2.0`) | Al arrancar ZX-V, y después de `NEW` |
+| `© 2026 Cronomantic  ZX-V` y la versión de la ROM (por ejemplo, `ZX-V 1.3.0`) | Al arrancar ZX-V, y después de `NEW` |
 | `El reloj no tiene hora: EDIT > Fecha y hora` | En lugar del copyright al arrancar ZX-V, si el reloj no está en hora: ver [La fecha y la hora](#la-fecha-y-la-hora) |
 | Un error en rojo, como `C Sintaxis incorrecta` | Cuando una línea que querías guardar o ejecutar tiene un error |
 | `Programa renumerado`, `No se puede renumerar` | Tras la opción Renumerar |

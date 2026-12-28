@@ -2,6 +2,93 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en" sourcelanguage="es">
 <context>
+    <name>AnimStrip</name>
+    <message>
+        <source>Animación desde aquí</source>
+        <translation>Animation from here</translation>
+    </message>
+    <message>
+        <source>El fotograma anterior (,)</source>
+        <translation>Previous frame (,)</translation>
+    </message>
+    <message>
+        <source>El fotograma siguiente (.)</source>
+        <translation>Next frame (.)</translation>
+    </message>
+    <message>
+        <source>Ver</source>
+        <translation>Play</translation>
+    </message>
+    <message>
+        <source>Verla en marcha en el lienzo (Espacio); un clic en el lienzo la para</source>
+        <translation>Play it on the canvas (Space); a click on the canvas stops it</translation>
+    </message>
+    <message>
+        <source>Papel cebolla</source>
+        <translation>Onion skin</translation>
+    </message>
+    <message>
+        <source>El fotograma anterior, calcado en azul debajo del que dibujas (O)</source>
+        <translation>The previous frame, traced in blue under the one you are drawing (O)</translation>
+    </message>
+    <message>
+        <source>Duplicar</source>
+        <translation>Duplicate</translation>
+    </message>
+    <message>
+        <source>Copia este fotograma en el siguiente, para retocarlo (Ctrl+D)</source>
+        <translation>Copies this frame into the next one, to retouch it (Ctrl+D)</translation>
+    </message>
+    <message>
+        <source>Aquí no hay ningún sprite que duplicar.</source>
+        <translation>There is no sprite here to duplicate.</translation>
+    </message>
+    <message>
+        <source>No queda ningún sprite libre detrás de este.</source>
+        <translation>There is no free sprite left after this one.</translation>
+    </message>
+    <message>
+        <source>El sprite %1 está ocupado. Para duplicar este hay que abrir hueco: el sprite %1 pasa a ser el %2.</source>
+        <translation>Sprite %1 is in use. Duplicating this one means making room: sprite %1 becomes %2.</translation>
+    </message>
+    <message>
+        <source>El sprite %1 está ocupado. Para duplicar este hay que abrir hueco: los sprites del %1 al %2 pasan a ser del %3 al %4.</source>
+        <translation>Sprite %1 is in use. Duplicating this one means making room: sprites %1 to %2 become %3 to %4.</translation>
+    </message>
+    <message>
+        <source>Los programas que los usen por su número tendrán que cambiar.</source>
+        <translation>Programs that use them by number will have to change.</translation>
+    </message>
+    <message>
+        <source>Duplicar el fotograma</source>
+        <translation>Duplicate the frame</translation>
+    </message>
+    <message>
+        <source>Abrir hueco</source>
+        <translation>Make room</translation>
+    </message>
+    <message>
+        <source>Sin animación</source>
+        <translation>No animation</translation>
+    </message>
+    <message>
+        <source>Este sprite no está en ninguna animación.</source>
+        <translation>This sprite is not in any animation.</translation>
+    </message>
+    <message>
+        <source>Animación: sprites %1 a %2</source>
+        <translation>Animation: sprites %1 to %2</translation>
+    </message>
+    <message>
+        <source>Animación: sprite %1</source>
+        <translation>Animation: sprite %1</translation>
+    </message>
+    <message>
+        <source>Las imágenes y lo que dura cada una se cambian en la vista previa.</source>
+        <translation>The number of frames and how long each lasts are set in the preview.</translation>
+    </message>
+</context>
+<context>
     <name>Import</name>
     <message>
         <source>Un sprite es de 1 a %1 píxeles de lado.</source>
@@ -333,6 +420,33 @@
         <translation>X</translation>
     </message>
     <message>
+        <source>Cambiar el color &amp;izquierdo por el derecho</source>
+        <translation>Replace the &amp;left colour with the right one</translation>
+    </message>
+    <message>
+        <source>Ctrl+H</source>
+        <translation>Ctrl+H</translation>
+    </message>
+    <message>
+        <source>Los dos colores elegidos son el mismo.</source>
+        <translation>The two chosen colours are the same.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n píxel(es) del color %1 pasa(n) al %2.</source>
+        <translation>
+            <numerusform>%n pixel of colour %1 becomes %2.</numerusform>
+            <numerusform>%n pixels of colour %1 become %2.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No hay ningún píxel del color %1.</source>
+        <translation>There is no pixel of colour %1.</translation>
+    </message>
+    <message>
+        <source>Cambiar un tile por &amp;otro...</source>
+        <translation>Replace &amp;one tile with another...</translation>
+    </message>
+    <message>
         <source>Herramientas</source>
         <translation>Tools</translation>
     </message>
@@ -381,6 +495,38 @@
         <translation>%1 (%2)</translation>
     </message>
     <message>
+        <source> Pincel </source>
+        <translation> Brush </translation>
+    </message>
+    <message>
+        <source>El grosor del lápiz, de la línea y de las figuras vacías, en píxeles</source>
+        <translation>The thickness of the pen, the line and the empty shapes, in pixels</translation>
+    </message>
+    <message>
+        <source>Simetría de izquierda a derecha</source>
+        <translation>Left-right symmetry</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+    <message>
+        <source>Simetría de arriba abajo</source>
+        <translation>Top-bottom symmetry</translation>
+    </message>
+    <message>
+        <source>Shift+M</source>
+        <translation>Shift+M</translation>
+    </message>
+    <message>
+        <source>Lo que pintas a un lado se pinta espejado al otro (M)</source>
+        <translation>What you paint on one side is painted mirrored on the other (M)</translation>
+    </message>
+    <message>
+        <source>Lo que pintas arriba se pinta espejado abajo (Mayús+M)</source>
+        <translation>What you paint at the top is painted mirrored at the bottom (Shift+M)</translation>
+    </message>
+    <message>
         <source>&amp;Ver</source>
         <translation>&amp;View</translation>
     </message>
@@ -409,6 +555,42 @@
         <translation>G</translation>
     </message>
     <message>
+        <source>&amp;Tema</source>
+        <translation>&amp;Theme</translation>
+    </message>
+    <message>
+        <source>&amp;Oscuro</source>
+        <translation>&amp;Dark</translation>
+    </message>
+    <message>
+        <source>&amp;Claro</source>
+        <translation>&amp;Light</translation>
+    </message>
+    <message>
+        <source>Imagen de re&amp;ferencia...</source>
+        <translation>Re&amp;ference image...</translation>
+    </message>
+    <message>
+        <source>&amp;Ver la imagen de referencia</source>
+        <translation>&amp;Show the reference image</translation>
+    </message>
+    <message>
+        <source>T</source>
+        <translation>T</translation>
+    </message>
+    <message>
+        <source>&amp;Quitar la imagen de referencia</source>
+        <translation>&amp;Remove the reference image</translation>
+    </message>
+    <message>
+        <source>&amp;Guía de pantallas</source>
+        <translation>&amp;Screen guide</translation>
+    </message>
+    <message>
+        <source>Shift+G</source>
+        <translation>Shift+G</translation>
+    </message>
+    <message>
         <source>Marcar las celdas de &amp;delante</source>
         <translation>Mark the cells in &amp;front</translation>
     </message>
@@ -421,12 +603,68 @@
         <translation>Ctrl+7</translation>
     </message>
     <message>
+        <source>A&amp;nimación</source>
+        <translation>A&amp;nimation</translation>
+    </message>
+    <message>
+        <source>Fotograma &amp;anterior</source>
+        <translation>&amp;Previous frame</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>Fotograma &amp;siguiente</source>
+        <translation>&amp;Next frame</translation>
+    </message>
+    <message>
+        <source>.</source>
+        <translation>.</translation>
+    </message>
+    <message>
+        <source>&amp;Verla en marcha</source>
+        <translation>P&amp;lay it</translation>
+    </message>
+    <message>
+        <source>&amp;Papel cebolla</source>
+        <translation>&amp;Onion skin</translation>
+    </message>
+    <message>
+        <source>O</source>
+        <translation>O</translation>
+    </message>
+    <message>
+        <source>Calcar &amp;también el siguiente</source>
+        <translation>Trace the next frame &amp;too</translation>
+    </message>
+    <message>
+        <source>&amp;Duplicar el fotograma</source>
+        <translation>&amp;Duplicate the frame</translation>
+    </message>
+    <message>
+        <source>Ctrl+D</source>
+        <translation>Ctrl+D</translation>
+    </message>
+    <message>
+        <source>Animación &amp;desde este sprite</source>
+        <translation>Animation &amp;from this sprite</translation>
+    </message>
+    <message>
+        <source>&amp;Quitar la animación</source>
+        <translation>&amp;Remove the animation</translation>
+    </message>
+    <message>
         <source>A&amp;yuda</source>
         <translation>&amp;Help</translation>
     </message>
     <message>
         <source>&amp;Acerca de zxv-gfx</source>
         <translation>&amp;About zxv-gfx</translation>
+    </message>
+    <message>
+        <source>Coger un tile, o un trozo arrastrando</source>
+        <translation>Pick a tile, or a block by dragging</translation>
     </message>
     <message>
         <source>Sin nombre</source>
@@ -439,6 +677,14 @@
     <message>
         <source>En la máquina, unos %1 KB</source>
         <translation>On the machine, about %1 KB</translation>
+    </message>
+    <message>
+        <source>Imagen de referencia</source>
+        <translation>Reference image</translation>
+    </message>
+    <message>
+        <source>%1 no es una imagen que se pueda leer.</source>
+        <translation>%1 is not an image that can be read.</translation>
     </message>
     <message>
         <source>Abrir</source>
@@ -554,6 +800,57 @@
     <message>
         <source>No hay una imagen para pegar.</source>
         <translation>There is no image to paste.</translation>
+    </message>
+    <message>
+        <source>Cortadas %1 x %2 celdas</source>
+        <translation>Cut %1 x %2 cells</translation>
+    </message>
+    <message>
+        <source>Copiadas %1 x %2 celdas</source>
+        <translation>Copied %1 x %2 cells</translation>
+    </message>
+    <message>
+        <source>En un mapa se pegan celdas copiadas de un mapa.</source>
+        <translation>Only cells copied from a map can be pasted into a map.</translation>
+    </message>
+    <message>
+        <source>Lo copiado es de un mapa con tiles de %1 y este los tiene de %2: no se puede pegar aquí.</source>
+        <translation>The copied cells come from a map with %1 pixel tiles and this one has %2 pixel tiles: they cannot be pasted here.</translation>
+    </message>
+    <message>
+        <source>Cambiar un tile por otro</source>
+        <translation>Replace one tile with another</translation>
+    </message>
+    <message>
+        <source>El tile</source>
+        <translation>Tile</translation>
+    </message>
+    <message>
+        <source>por el</source>
+        <translation>with</translation>
+    </message>
+    <message>
+        <source>En este mapa</source>
+        <translation>In this map</translation>
+    </message>
+    <message>
+        <source>En todos los mapas con tiles de %1</source>
+        <translation>In every map with %1 pixel tiles</translation>
+    </message>
+    <message>
+        <source>Cada celda conserva sus espejos y sus otros atributos.</source>
+        <translation>Each cell keeps its mirroring and its other attributes.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n celda(s) cambiada(s) del tile %1 al %2.</source>
+        <translation>
+            <numerusform>%n cell changed from tile %1 to %2.</numerusform>
+            <numerusform>%n cells changed from tile %1 to %2.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Ninguna celda usa el tile %1.</source>
+        <translation>No cell uses tile %1.</translation>
     </message>
     <message>
         <source>Acerca de zxv-gfx</source>
@@ -700,6 +997,10 @@
         <source>Ver como suelo del modo 7...</source>
         <translation>View as a mode 7 floor...</translation>
     </message>
+    <message>
+        <source>Animar: la animación entera</source>
+        <translation>Animate: the whole animation</translation>
+    </message>
 </context>
 <context>
     <name>PropertiesPanel</name>
@@ -734,6 +1035,14 @@
     <message>
         <source>Lado</source>
         <translation>Side</translation>
+    </message>
+    <message>
+        <source>Guía</source>
+        <translation>Guide</translation>
+    </message>
+    <message>
+        <source>Cada cuántas celdas va una línea de la guía de pantallas (Ver &gt; Guía de pantallas). No va en el fichero: es para dibujar.</source>
+        <translation>How many cells apart the lines of the screen guide are (View &gt; Screen guide). It is not stored in the file: it is a drawing aid.</translation>
     </message>
     <message>
         <source>Color de fuera</source>
@@ -849,6 +1158,25 @@
     <message>
         <source>La celda se dibuja delante de los sprites (prioridad)</source>
         <translation>The cell is drawn in front of the sprites (priority)</translation>
+    </message>
+    <message>
+        <source>Sello de %1 × %2 celdas. Esc, o elegir un tile, lo quita.</source>
+        <translation>Stamp of %1 × %2 cells. Esc, or choosing a tile, removes it.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Tile %1: en %n celda(s)</source>
+        <translation>
+            <numerusform>Tile %1: in %n cell</numerusform>
+            <numerusform>Tile %1: in %n cells</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Tile %1: no lo usa ningún mapa</source>
+        <translation>Tile %1: not used by any map</translation>
+    </message>
+    <message>
+        <source>Tile %1</source>
+        <translation>Tile %1</translation>
     </message>
 </context>
 </TS>

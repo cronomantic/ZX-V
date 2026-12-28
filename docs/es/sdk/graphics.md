@@ -151,6 +151,8 @@ página de dibujo (`zxv_set_page(0); zxv_gfx_draw_page(0);`).
 vídeo funcionan igual: los escribes cuando quieras y se aplican en el
 siguiente VBLANK.
 
+![El doble buffer, frame a frame: el programa dibuja en la página oculta y el sistema enseña la visible en el frame siguiente](../../images/sdk-frame-es.svg)
+
 ## Dibujar en memoria
 
 Un **bitmap** (`zxv_bitmap`) describe una imagen en memoria, con el mismo
@@ -837,6 +839,7 @@ python3 sdk/tools/ttf2gfx.py "THE KEEP" CinzelDecorative-Black.ttf --height 32 -
 
 Eso escribe `logo.c` y `logo.h` con el bitmap `title_logo` (y
 `TITLE_LOGO_W`, `TITLE_LOGO_H`), y dice lo que mide y los colores que usa.
+El fichero y el dibujo pueden llamarse igual (`--c logo.c logo`).
 En el juego se dibuja así:
 
 ```c
@@ -906,43 +909,15 @@ repartir: mira la licencia de cada una.
 ## El editor de gráficos para el PC: `zxv-gfx`
 
 Para dibujar en el PC, los paquetes del emulador traen **`zxv-gfx`**, un
-editor de los mismos ficheros `.gfx` para Windows y Linux (en la AppImage,
-`./ZX-V-*.AppImage zxv-gfx`). Es software libre con la licencia MIT: su
-código está en [`sdk/tools/gfx`](../../../sdk/tools/gfx), y se compila solo
-con Qt 6 (`cmake -S sdk/tools/gfx -B build-gfx`). Habla español o inglés,
-el del sistema (o el que se le pida: `zxv-gfx --lang en`).
+editor de los mismos ficheros `.gfx` para Windows y Linux: sprites, tiles,
+mapas, texturas y pantallas, con animaciones, simetría, sellos para los
+mapas, una imagen de referencia para calcar, y la importación de imágenes
+PNG, que da lo mismo que `png2gfx.py`.
 
 ![zxv-gfx con el nivel del juego de plataformas de los ejemplos](../../images/sdk-gfx-editor-es.png)
 
-- **Una pestaña por clase de objeto** (sprites, tiles de 8 y de 16, mapas,
-  texturas y pantallas) y, a la izquierda, sus miniaturas; doble clic en un hueco vacío
-  lo crea. A la derecha, la paleta, las propiedades (el tamaño, la
-  repetición, el color de fuera, si el 8 de una textura es transparente…) y una vista previa: los sprites animados
-  con los siguientes, los tiles repetidos 3 × 3 para ver si casan, y las
-  texturas también como suelo del modo 7 (Ver > La textura en el modo 7).
-- **Para dibujar:** lápiz, línea, caja, elipse (vacías o llenas), rellenar,
-  coger un color y seleccionar. Lo seleccionado se mueve arrastrándolo, se
-  espeja, se gira y se desplaza; Enter lo deja y Esc lo devuelve a su sitio.
-  El botón izquierdo pinta con un color y el derecho con otro (X los cambia).
-- **Los mapas** se pintan con el tile elegido en el panel *Tiles para pintar*
-  y sus atributos (los dos espejos, transparente y delante); el botón
-  derecho pone el 0. Doble clic en un tile del panel lo abre para editarlo.
-- **Las pantallas** pueden tener sus propios colores: doble clic en un color
-  de la paleta lo cambia por cualquier otro, y la pantalla pasa a llevar su
-  paleta.
-- **Copiar y pegar** con el portapapeles del sistema: lo copiado se pega en
-  otros programas como imagen, y una imagen de otro programa se pega con los
-  colores de ZX-V (el más cercano a cada píxel).
-- **Importar una imagen** (Archivo > Importar, o arrastrándola a la ventana):
-  un sprite, una hoja de sprites, tiles, un nivel entero (los tiles,
-  aprovechando los repetidos y, si se quiere, los espejados, y el mapa), una
-  textura o una pantalla. Da lo mismo que `png2gfx.py` con las mismas
-  órdenes.
-  **Exportar como PNG** guarda el objeto, el juego de tiles o el mapa
-  dibujado.
-- **Deshacer y rehacer** sin límite, zoom con Ctrl y la rueda, y el botón
-  central para arrastrar la vista. La barra de estado dice lo que ocuparía
-  todo en la máquina.
+Tiene su manual: **[El editor de gráficos: `zxv-gfx`](../tools/gfx.md)**,
+con el primer sprite paso a paso, la ventana, cada menú y cada tecla.
 
 ## El editor de gráficos de la máquina: `gfxedit`
 

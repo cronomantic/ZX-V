@@ -55,7 +55,7 @@ software for both Picos comes ready to copy onto them.
 | What it is | A 120 × 100 mm board with everything on it, made for a 3D-printed case | The two Picos and modules wired by hand |
 | Soldering | Only the two Picos, three LEDs and the J5 header for remote loading (the coin cell clips into its holder) | Many wires; HDMI and the link between the Picos need short, tidy wiring |
 | Connectors | HDMI, four USB-A ports with a hub, microSD, audio jack, USB-C for power, real-time clock and Wi-Fi | Breakout boards and modules |
-| Status | **Works**: it passes `boardtest`, uses the microSD card, keeps the time with the coin cell, loads and updates through J5 and over Wi-Fi, and the hub works with several devices at once | Each Pico tested on its own; the wiring of the two together on a protoboard, **not yet** (together they work on the board) |
+| Status | **Works**: it passes `boardtest`, uses the microSD card, keeps the time with the coin cell, loads programs through J5 and over Wi-Fi, updates through J5 or from the card, and the hub works with several devices at once | Each Pico tested on its own; the wiring of the two together on a protoboard, **not yet** (together they work on the board) |
 | Guide | [The board](board.md) | [On a protoboard](protoboard.md) |
 
 Both run the same firmware and behave the same.
@@ -71,6 +71,8 @@ HDMI, and plays the sound both on the HDMI and on the audio jack. It also
 carries the video mode button and the link LED. They talk over an 8-bit bus and
 a few extra wires. For your programs there is only one machine: they cannot
 tell that there are two chips.
+
+![The two Picos: what is connected to each one and what goes between them](../../images/hardware-picos-en.svg)
 
 ## Connecting it
 
@@ -108,7 +110,9 @@ need an amplifier.
 Plug them into any of the board's four **USB-A** ports (two at the front and
 one on each side; revision 1 has one, at the front). For more devices, use a
 USB hub (a powered hub is best). ZX-V understands ordinary USB keyboards,
-mice and most gamepads.
+mice and most gamepads. With a gamepad and no keyboard, 3 seconds after
+switching on it opens the [start-up menu](../basic/editor.md#the-start-up-menu)
+by itself, which works with the gamepad (since 1.3.0).
 
 - **Ctrl+Alt+F1**, **F2** and **F3** choose the keyboard layout: Spanish,
   British or US. The machine remembers it.

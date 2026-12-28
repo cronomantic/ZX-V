@@ -13,12 +13,12 @@ other way round. It comes in several forms:
 | **`zxv-cli`** | No window at all: runs as fast as it can, for scripts, tests and screenshots |
 | **The web version** | The same machine in a web browser |
 | **`sdimg`** | A small tool to create and fill SD card images |
-| **`zxv-gfx`** | The graphics editor: sprites, tiles, maps, textures and screens in `.gfx` files (see the [SDK graphics guide](sdk/graphics.md#the-graphics-editor-for-the-pc-zxv-gfx)) |
+| **`zxv-gfx`** | The graphics editor: sprites, tiles, maps, textures and screens in `.gfx` files (see [its manual](tools/gfx.md)) |
 | **`zxv-check`** | Checks BASIC listings without the machine (see [below](#zxv-check-checking-listings)) and converts Spectrum programs (see [Converting Spectrum programs](#converting-spectrum-programs)) |
-| **`zxv-tracker`** | The tracker: music for the two AY chips and the sample channels (`.zxm` songs and PT3 modules) and AYFX effects, the ones the SDK music library plays (see the [SDK guide](sdk/README.md#the-tracker-for-the-pc-zxv-tracker)) |
+| **`zxv-tracker`** | The tracker: music for the two AY chips and the sample channels (`.zxm` songs and PT3 modules) and AYFX effects, the ones the SDK music library plays (see [its manual](tools/tracker.md)) |
 | **`zxv-music`** | Converts PT3, TurboSound, MOD, S3M, XM and MIDI to the own music format, `.zxm`, and to PT3 what only uses the AY chips (see the [SDK guide](sdk/README.md#the-own-format-zxm-and-zxv-music)) |
 | **`zxv-link`** | Sends programs from the PC to the real machine and runs them, through the board's J5 header with a USB-serial adapter (or over Wi-Fi, with a Pico 2 W), and serves a folder as its `EXT:` drive (see [The firmware](hardware/firmware.md#loading-programs-from-the-pc-j5)) |
-| **`zxv-link-gui`** | The same as `zxv-link`, with a window: the machine (by cable or Wi-Fi, and pairing it), running a file from the PC straight into memory, and the card, the ROM and `EXT:` like an explorer (run, send, fetch, folders, rename, delete); with the machine's report |
+| **`zxv-link-gui`** | The same as `zxv-link`, with a window: the machine (by cable or Wi-Fi, and pairing it), running a file from the PC straight into memory, and the card, the ROM and `EXT:` like an explorer (run, send, fetch, folders, rename, delete); with the machine's report (see [its manual](tools/link.md)) |
 
 The Windows and Linux packages contain `zxv`, `zxv-sdl`, `zxv-cli`, `sdimg`, `zxv-check`, `zxv-gfx`, `zxv-tracker`, `zxv-music`, `zxv-link` and `zxv-link-gui`,
 plus the examples (the `examples` folder) and the `ROM:` drive
@@ -148,7 +148,7 @@ Alt on its own does not open the menu bar.
 | Alt+W | Record video, or stop |
 | Alt+Enter | Full screen |
 | Alt+D | The debugger |
-| Alt+B | [The BASIC debugger](#the-basic-debugger) (in `zxv-sdl` and the web version, Alt+B changes the border) |
+| Alt+B | [The BASIC debugger](tools/basic-debugger.md) (in `zxv-sdl` and the web version, Alt+B changes the border) |
 | Alt+N, Alt+F | One instruction; to the end of the frame |
 | Alt+Q | Quit |
 
@@ -280,6 +280,14 @@ sdimg mkdir card.img /games          # create a folder
 sdimg ls card.img /                  # list a folder, with dates
 ```
 
+| Command | What it does |
+|---|---|
+| `new IMAGE MEGABYTES [fat\|fat32\|exfat]` | Creates an empty image of that size. Without the format, it picks the one that suits the size |
+| `put IMAGE FILE PATH` | Copies a file from the PC into the image. It creates the folders of the path that are missing |
+| `get IMAGE PATH FILE` | Copies a file from the image to the PC |
+| `mkdir IMAGE PATH` | Creates a folder, and those before it if they are missing |
+| `ls IMAGE [PATH]` | Lists a folder (without the path, the root): the name, the size and the date |
+
 `sdimg` speaks your system's language; `--lang en` or `--lang es` before the
 command changes it.
 
@@ -289,7 +297,7 @@ sits next to the emulator. If it is missing, `ROM:` is empty.
 ### The EXT: drive
 
 **The `EXT:` drive** is the folder that, on the real machine, another device
-serves through the J5 header (see [The EXT:
+serves through the J5 header or over Wi-Fi (see [The EXT:
 drive](hardware/firmware.md#the-ext-drive)). In the emulator the emulator
 itself serves it; in `zxv`, from **File > EXT: drive**:
 
@@ -444,6 +452,7 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--lang XX` | The machine's language, `en` or `es`, for this session only. In `zxv-sdl` and `zxv-cli` it is also the language of the emulator's messages |
 | `--no-click` | No click on the editor's keys (it can also be turned off in its EDIT menu) |
 | `--boot-menu` | Starts in the [start-up menu](basic/editor.md#the-start-up-menu) (it can also be turned on in its EDIT menu) |
+| `--no-keyboard` | The machine sees no keyboard, like a board without one: with a gamepad, the [start-up menu](basic/editor.md#the-start-up-menu) comes up by itself. Keys still get through (since 1.3.0) |
 | `--scale N` | Window size, 1 to 4 (`zxv`, `zxv-sdl`) |
 | `--border SIZE` | The border: `full` (`completo`, 640 × 480), `small` (`pequeño`) or `none` (`ninguno`) (`zxv`, `zxv-sdl`) |
 | `--no-sound` | No sound (`zxv`, `zxv-sdl`) |
@@ -460,12 +469,24 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--wav F.wav` | Record the sound to a WAV file |
 | `--video F.webm` | Record the screen with its border and the sound to a WebM video, from the start (in `zxv-cli`, until `--frames`). Since 1.0 |
 | `--strict` | Strict mode: warn about anything the real machine would not allow |
-| `--version` | Print the ZX-V version (`ZX-V 1.2.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
+| `--version` | Print the ZX-V version (`ZX-V 1.3.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
 
-The rest (`--rom`, `--elf`, `--load`, `--gdb`, `--basic-debug`, `--debug`,
-`--profile`, `--symbols`, `--panel`, `--test`, `--fail-on-warning`) are for programmers:
-`zxv-cli --help` explains them, and the [SDK guide](sdk/README.md#debugging)
-tells how to debug.
+The rest are for programmers (the [SDK guide](sdk/README.md#debugging)
+tells how to debug):
+
+| Option | What it does |
+|---|---|
+| `--gdb PORT` | GDB server on `127.0.0.1:PORT`: the machine waits stopped for GDB to connect |
+| `--basic-debug PORT` | The BASIC debugger on `127.0.0.1:PORT`, for the VS Code extension |
+| `--debug` | Starts stopped at the [console debugger](tools/debugger.md#without-a-window-zxv-cli---debug) (`zxv-cli`) |
+| `--panel VIEW` | A debug panel over the picture: `cpu`, `vram`, `sound` (`sonido`) or `lines` (`lineas`). In `zxv-cli` it shows in the screenshot |
+| `--profile F.txt` | A sampling profile: on each line, an address, its samples and, after `<`, the call stack |
+| `--symbols F.elf` | The program's ELF: with `--profile`, the code bank of each sample |
+| `--fail-on-warning` | Exits with code 4 if strict mode warned about something |
+| `--test` | Test mode: a program can end the emulator with an exit code and write to the console |
+| `--rom FILE` | Another ROM, raw (loaded at `10040000`); without it, the one built into the emulator |
+| `--elf FILE` | Loads an ELF program and starts at its entry point |
+| `--load FILE@ADDR` | Loads a raw binary at address `ADDR` (in hexadecimal) |
 
 ### `zxv-cli`: the machine without a window
 
@@ -692,8 +713,8 @@ pointer over the picture. The machine's language changes when you reset it.
 The border and the scaling are remembered, and Save the image (Alt+S) saves
 what you see, with that border.
 
-**What it does not have:** card images (`.img`), the GDB server and the
-debugger windows; in Firefox and Safari, the `EXT:` drive with a folder on
+**What it does not have:** card images (`.img`), video recording, the GDB
+server and the debugger windows; in Firefox and Safari, the `EXT:` drive with a folder on
 the PC. The debug panel (Alt+D) is there.
 
 ### Putting it on your website
@@ -720,7 +741,7 @@ The emulator is also a complete development environment for native programs:
 
 - in `zxv`, the **debugger** window (Alt+D): disassembly, breakpoints, watches,
   registers, memory, stack, the video and sound chips, and the symbols of your
-  program;
+  program ([its manual](tools/debugger.md));
 - in `zxv-sdl` and the web version, a **debug panel** drawn over the picture;
 - in `zxv-cli`, a console debugger (`--debug`);
 - a **GDB server** (`--gdb PORT`, or Debug > GDB server... in `zxv`) to debug C
@@ -733,31 +754,19 @@ The emulator is also a complete development environment for native programs:
   machine.
 
 All of this is explained in the [SDK guide](sdk/README.md), except the BASIC
-debugger, which is described below.
+debugger, which has [its own manual](tools/basic-debugger.md).
 
 ### The BASIC debugger
 
-With the BASIC debugger window open (Debug > BASIC..., Alt+B), a ROM BASIC
-program stops wherever you tell it to:
+With its window open (Debug > BASIC..., Alt+B), a ROM BASIC program stops at
+the line or the statement you say, or when it raises an error, and shows the
+listing, the variables, the stack of `GO SUB` and `PROC` and the expressions
+you watch. You go on statement by statement (F11, F10, Shift+F11) and
+continue with F5. It has its own manual, with a first use step by step:
+**[The BASIC debugger](tools/basic-debugger.md)**.
 
-- **The listing** of the program, the one in the machine, with the statement
-  about to run highlighted. Click in the margin to set or clear a
-  **breakpoint** on that line; Ctrl+click a statement for one on that
-  statement (statements are separated by `:`, `THEN` and `ELSE`).
-- **Continue** (F5), **stop** (Shift+F5) and the steps: **step into** (F11,
-  the next statement, even inside a `GO SUB` or a `PROC`), **step over** (F10,
-  without going in) and **step out** (Shift+F11, until leaving the current
-  `GO SUB` or `PROC`).
-- **Stop on errors**, before `ON ERROR` or the report, or only on those that
-  `ON ERROR` does not catch.
-- Around it, **the variables** (arrays open to show their elements), **the
-  stack** of `GO SUB` and `PROC` (a click takes you to the line) and the
-  expressions you **watch**: they are evaluated at every stop by the
-  interpreter itself, so `PEEK`, `FN`, `SCREEN$`... all work.
-
-When you close the window, the program carries on without stopping. The VS
-Code extension debugs the same thing from the editor, in its panel or in an
-emulator with `--basic-debug`; while it is connected, the window steps
-aside. It also debugs BASIC on the board, through the J5 header (see
-[Loading programs from the PC](hardware/firmware.md#loading-programs-from-the-pc-j5)).
+The VS Code extension debugs the same thing from the editor, in its panel, in
+an emulator with `--basic-debug` or on the board, through the J5 header or
+over Wi-Fi (see [Loading programs from the
+PC](hardware/firmware.md#loading-programs-from-the-pc-j5)).
 

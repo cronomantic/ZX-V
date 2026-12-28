@@ -8,24 +8,30 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QCloseEvent>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDockWidget>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFormLayout>
 #include <QImageReader>
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPainter>
+#include <QRadioButton>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
+#include <QSpinBox>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTabBar>
 #include <QToolBar>
 #include <QVBoxLayout>
 
+#include "anim.h"
 #include "canvas.h"
 #include "importdialog.h"
 #include "mode7.h"
@@ -36,6 +42,8 @@
 /* Lo que se copia, con sus colores de ZX-V tal cual (también va como
  * imagen, para pegarlo en otros programas). */
 static const char *const CLIP_MIME = "application/x-zxv-gfx-image";
+/* Un trozo de mapa, como lo da cellsToBytes(). */
+static const char *const CELLS_MIME = "application/x-zxv-gfx-cells";
 
 static QSettings *makeSettings(QObject *parent)
 {
@@ -49,15 +57,19 @@ static QSettings *makeSettings(QObject *parent)
 /* Los iconos de las herramientas, dibujados aquí. */
 static QIcon toolIcon(Tool t)
 {
-    QPixmap pm(24, 24);
+    /* Al doble de puntos (la barra los enseña más grandes que antes) y con
+     * el trazo del color del tema (D269). */
+    const QColor ink = themeColors().icon;
+    QPixmap pm(48, 48);
     pm.fill(Qt::transparent);
     QPainter p(&pm);
     p.setRenderHint(QPainter::Antialiasing);
-    QPen pen(QColor(0x20, 0x20, 0x20), 2);
+    p.scale(2, 2);
+    QPen pen(ink, 2);
     p.setPen(pen);
     switch (t) {
     case Tool::Pen:
-        p.setPen(QPen(QColor(0x20, 0x20, 0x20), 3, Qt::SolidLine, Qt::RoundCap));
+        p.setPen(QPen(ink, 3, Qt::SolidLine, Qt::RoundCap));
         p.drawLine(6, 18, 18, 6);
         p.setPen(QPen(QColor(0xD7, 0, 0), 3, Qt::SolidLine, Qt::RoundCap));
         p.drawPoint(6, 18);
@@ -74,19 +86,43 @@ static QIcon toolIcon(Tool t)
         break;
     case Tool::Pick:
         p.drawLine(5, 19, 14, 10);
-        p.setBrush(QColor(0x20, 0x20, 0x20));
+        p.setBrush(ink);
         p.drawEllipse(13, 4, 7, 7);
         break;
     case Tool::Select:
-        p.setPen(QPen(QColor(0x20, 0x20, 0x20), 1.5, Qt::DashLine));
+        p.setPen(QPen(ink, 1.5, Qt::DashLine));
         p.drawRect(4, 5, 16, 14);
         break;
     }
     return QIcon(pm);
 }
 
+/* El icono de una simetría: el eje y una flecha a cada lado. */
+static QIcon symmetryIcon(bool leftRight)
+{
+    QPixmap pm(48, 48);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.scale(2, 2);
+    if (!leftRight) {                   /* la de arriba abajo, la misma girada */
+        p.translate(12, 12);
+        p.rotate(90);
+        p.translate(-12, -12);
+    }
+    p.setPen(QPen(QColor(0x00, 0xA0, 0xE0), 2, Qt::DashLine));
+    p.drawLine(12, 3, 12, 21);
+    p.setPen(Qt::NoPen);
+    p.setBrush(themeColors().icon);
+    p.drawPolygon(QPolygon({ QPoint(9, 12), QPoint(3, 7), QPoint(3, 17) }));
+    p.drawPolygon(QPolygon({ QPoint(15, 12), QPoint(21, 7), QPoint(21, 17) }));
+    return QIcon(pm);
+}
+
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ed_(new Editor(this)), settings_(makeSettings(this))
 {
+    /* El tema, antes de construir nada: los iconos se dibujan con su color. */
+    applyTheme(themeFromName(settings_->value("view/theme").toString()));
     setAcceptDrops(true);
     auto *central = new QWidget;
     auto *lay = new QVBoxLayout(central);
@@ -114,6 +150,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ed_(new Editor(th
     stack_->addWidget(pixelArea_ = area(pixel_));
     stack_->addWidget(mapArea_ = area(map_));
     lay->addWidget(stack_, 1);
+    lay->addWidget(strip_ = new AnimStrip(ed_));
+    connect(strip_, &AnimStrip::message, this, &MainWindow::message);
     setCentralWidget(central);
 
     hover_ = new QLabel;
@@ -142,6 +180,34 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ed_(new Editor(th
             pixel_->fit();
     });
 
+    /* El papel cebolla y la guía de pantallas se recuerdan; las animaciones
+     * y la medida de la guía de cada mapa, por fichero. */
+    ed_->setOnion(settings_->value("view/onion").toBool(), settings_->value("view/onionNext").toBool());
+    ed_->setGuides(settings_->value("view/guides").toBool());
+    guides_->setChecked(ed_->guides());
+    ed_->setShowReference(settings_->value("view/reference", true).toBool());
+    connect(ed_, &Editor::viewChanged, this, [this] {
+        settings_->setValue("view/onion", ed_->onion());
+        settings_->setValue("view/onionNext", ed_->onionNext());
+        settings_->setValue("view/guides", ed_->guides());
+        settings_->setValue("view/reference", ed_->showReference());
+        guides_->setChecked(ed_->guides());
+        updateDrawing();
+        updateAnimation();
+    });
+    connect(ed_, &Editor::guidesChanged, this, &MainWindow::storeGuides);
+    connect(ed_, &Editor::referencesChanged, this, [this] {
+        storeReferences();
+        updateDrawing();
+    });
+    connect(ed_, &Editor::selectionChanged, this, &MainWindow::updateDrawing);
+    connect(ed_, &Editor::animationsChanged, this, [this] {
+        storeAnimations();
+        updateAnimation();
+    });
+    connect(ed_, &Editor::selectionChanged, this, &MainWindow::updateAnimation);
+    connect(ed_, &Editor::documentChanged, this, &MainWindow::updateAnimation);
+
     restoreGeometry(settings_->value("window/geometry").toByteArray());
     restoreState(settings_->value("window/state").toByteArray());
     if (!settings_->contains("window/geometry"))
@@ -149,6 +215,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ed_(new Editor(th
     rebuildRecent();
     updateSection();
     updateState();
+    updateAnimation();
 }
 
 MainWindow::~MainWindow() = default;
@@ -215,27 +282,48 @@ void MainWindow::buildActions()
     QMenu *edit = menuBar()->addMenu(tr("&Editar"));
     edit->addAction(undo_ = action(tr("&Deshacer"), QKeySequence::Undo, [this] {
         pixel_->commit();
+        map_->commit();
         ed_->undo();
     }));
     edit->addAction(redo_ = action(tr("&Rehacer"), QKeySequence::Redo, [this] {
         pixel_->commit();
+        map_->commit();
         ed_->redo();
     }));
     edit->addSeparator();
-    edit->addAction(cut_ = action(tr("Cor&tar"), QKeySequence::Cut, [this] { copy(true); }));
-    edit->addAction(copy_ = action(tr("&Copiar"), QKeySequence::Copy, [this] { copy(false); }));
-    edit->addAction(paste_ = action(tr("&Pegar"), QKeySequence::Paste, [this] { pasteClipboard(); }));
-    edit->addAction(erase_ = action(tr("&Vaciar"), QKeySequence::Delete, [this] { pixel_->erase(); }));
+    /* En los mapas, lo mismo con celdas (D266). */
+    edit->addAction(cut_ = action(tr("Cor&tar"), QKeySequence::Cut, [this] { maps() ? copyCells(true) : copy(true); }));
+    edit->addAction(copy_ = action(tr("&Copiar"), QKeySequence::Copy, [this] { maps() ? copyCells(false) : copy(false); }));
+    edit->addAction(paste_ = action(tr("&Pegar"), QKeySequence::Paste, [this] { maps() ? pasteCells() : pasteClipboard(); }));
+    edit->addAction(erase_ = action(tr("&Vaciar"), QKeySequence::Delete, [this] { maps() ? map_->erase() : pixel_->erase(); }));
     edit->addSeparator();
-    edit->addAction(selectAll_ = action(tr("Seleccionar &todo"), QKeySequence::SelectAll, [this] { pixel_->selectAll(); }));
-    edit->addAction(action(tr("Dejarlo &aquí"), QKeySequence(Qt::Key_Return), [this] { pixel_->commit(); }));
+    edit->addAction(selectAll_ = action(tr("Seleccionar &todo"), QKeySequence::SelectAll, [this] {
+        if (maps()) {
+            ed_->setTool(Tool::Select);
+            map_->selectAll();
+        } else {
+            pixel_->selectAll();
+        }
+    }));
+    edit->addAction(action(tr("Dejarlo &aquí"), QKeySequence(Qt::Key_Return), [this] { maps() ? map_->commit() : pixel_->commit(); }));
     edit->addAction(action(tr("Quitar la selección"), QKeySequence(Qt::Key_Escape), [this] {
-        pixel_->discard();
-        pixel_->clearSelection();
+        if (!maps()) {
+            pixel_->discard();
+            pixel_->clearSelection();
+        } else if (map_->hasSelection()) {
+            map_->discard();
+            map_->clearSelection();
+        } else {
+            ed_->clearStamp();          /* sin selección: el sello vuelve a ser un tile */
+        }
     }));
     edit->addSeparator();
-    QAction *fh = action(tr("Espejo &horizontal"), QKeySequence(tr("H")), [this] { transform(gfx::flippedH); });
-    QAction *fv = action(tr("Espejo v&ertical"), QKeySequence(tr("V")), [this] { transform(gfx::flippedV); });
+    QAction *fh = action(tr("Espejo &horizontal"), QKeySequence(tr("H")), [this] {
+        maps() ? map_->flip(true) : transform(gfx::flippedH);
+    });
+    QAction *fv = action(tr("Espejo v&ertical"), QKeySequence(tr("V")), [this] {
+        maps() ? map_->flip(false) : transform(gfx::flippedV);
+    });
     QAction *rr = action(tr("Girar a la de&recha"), QKeySequence(tr("]")), [this] { transform(gfx::rotatedRight); });
     QAction *rl = action(tr("Girar a la i&zquierda"), QKeySequence(tr("[")), [this] { transform(gfx::rotatedLeft); });
     edit->addActions({ fh, fv, rr, rl });
@@ -255,11 +343,25 @@ void MainWindow::buildActions()
         ed_->setColor(0, ed_->color(1));
         ed_->setColor(1, a);
     }));
-    imageOnly_ = { cut_, copy_, paste_, erase_, selectAll_, fh, fv, rr, rl, sl, sr, su, sd };
+    /* Cambiar un color por otro (D268): el del botón izquierdo, por el del derecho. */
+    edit->addAction(replaceColor_ = action(tr("Cambiar el color &izquierdo por el derecho"), QKeySequence(tr("Ctrl+H")), [this] {
+        int from = ed_->color(0), to = ed_->color(1);
+        if (from == to) {
+            message(tr("Los dos colores elegidos son el mismo."));
+            return;
+        }
+        int n = pixel_->replaceColor(from, to);
+        message(n ? tr("%n píxel(es) del color %1 pasa(n) al %2.", nullptr, n).arg(from).arg(to)
+                  : tr("No hay ningún píxel del color %1.").arg(from));
+    }));
+    edit->addSeparator();
+    edit->addAction(replaceTile_ = action(tr("Cambiar un tile por &otro..."), QKeySequence(), [this] { replaceTileDialog(); }));
+    imageOnly_ = { rr, rl, sl, sr, su, sd };
 
     /* Las herramientas. */
     QToolBar *bar = addToolBar(tr("Herramientas"));
     bar->setObjectName("tools");
+    bar->setIconSize(QSize(28, 28));
     tools_ = new QActionGroup(this);
     struct ToolDef { Tool t; const char *name; const char *key; };
     static const ToolDef defs[] = {
@@ -286,6 +388,33 @@ void MainWindow::buildActions()
             if (a->data().toInt() == int(ed_->tool()))
                 a->setChecked(true);
     });
+    /* El dibujo (D268): el pincel y la simetría, en la barra. */
+    bar->addSeparator();
+    auto *brushLabel = new QLabel(tr(" Pincel "));
+    bar->addWidget(brushLabel);
+    brush_ = new QSpinBox;
+    brush_->setRange(1, Editor::MAX_BRUSH);
+    brush_->setToolTip(tr("El grosor del lápiz, de la línea y de las figuras vacías, en píxeles"));
+    brush_->setFocusPolicy(Qt::ClickFocus);     /* que no se quede con las teclas de las herramientas */
+    bar->addWidget(brush_);
+    connect(brush_, &QSpinBox::valueChanged, this, [this](int n) { ed_->setBrush(n); });
+    symH_ = action(tr("Simetría de izquierda a derecha"), QKeySequence(tr("M")), [this] {
+        ed_->setSymmetry(ed_->symmetry() ^ Editor::SYM_H);
+    });
+    symV_ = action(tr("Simetría de arriba abajo"), QKeySequence(tr("Shift+M")), [this] {
+        ed_->setSymmetry(ed_->symmetry() ^ Editor::SYM_V);
+    });
+    symH_->setIcon(symmetryIcon(true));
+    symV_->setIcon(symmetryIcon(false));
+    symH_->setToolTip(tr("Lo que pintas a un lado se pinta espejado al otro (M)"));
+    symV_->setToolTip(tr("Lo que pintas arriba se pinta espejado abajo (Mayús+M)"));
+    toolsMenu->addSeparator();
+    for (QAction *a : { symH_, symV_ }) {
+        a->setCheckable(true);
+        bar->addAction(a);
+        toolsMenu->addAction(a);
+    }
+    connect(ed_, &Editor::drawingChanged, this, &MainWindow::updateDrawing);
 
     /* Ver. */
     QMenu *view = menuBar()->addMenu(tr("&Ver"));
@@ -302,6 +431,26 @@ void MainWindow::buildActions()
     grid_->setCheckable(true);
     grid_->setChecked(true);
     view->addAction(grid_);
+    QMenu *themes = view->addMenu(tr("&Tema"));
+    themeDark_ = action(tr("&Oscuro"), QKeySequence(), [this] { setTheme(Theme::Dark); });
+    themeLight_ = action(tr("&Claro"), QKeySequence(), [this] { setTheme(Theme::Light); });
+    auto *themeGroup = new QActionGroup(this);
+    for (QAction *a : { themeDark_, themeLight_ }) {
+        a->setCheckable(true);
+        themeGroup->addAction(a);
+        themes->addAction(a);
+    }
+    (currentTheme() == Theme::Dark ? themeDark_ : themeLight_)->setChecked(true);
+    refSet_ = action(tr("Imagen de re&ferencia..."), QKeySequence(), [this] { chooseReference(); });
+    refShow_ = action(tr("&Ver la imagen de referencia"), QKeySequence(tr("T")), [this] { ed_->setShowReference(refShow_->isChecked()); });
+    refShow_->setCheckable(true);
+    refClear_ = action(tr("&Quitar la imagen de referencia"), QKeySequence(), [this] { ed_->setReference(QString()); });
+    view->addSeparator();
+    view->addActions({ refSet_, refShow_, refClear_ });
+    view->addSeparator();
+    guides_ = action(tr("&Guía de pantallas"), QKeySequence(tr("Shift+G")), [this] { ed_->setGuides(guides_->isChecked()); });
+    guides_->setCheckable(true);
+    view->addAction(guides_);
     front_ = action(tr("Marcar las celdas de &delante"), QKeySequence(), [this] { map_->setShowFront(front_->isChecked()); });
     front_->setCheckable(true);
     front_->setChecked(true);
@@ -314,6 +463,36 @@ void MainWindow::buildActions()
     view->addSeparator();
     for (QDockWidget *d : { objectsDock_, paletteDock_, propsDock_, previewDock_, tilesDock_ })
         view->addAction(d->toggleViewAction());
+
+    /* La animación (D265): lo de la tira de debajo del lienzo, con sus teclas. */
+    QMenu *anim = menuBar()->addMenu(tr("A&nimación"));
+    QAction *prevFrame = action(tr("Fotograma &anterior"), QKeySequence(tr(",")), [this] { ed_->stepFrame(-1); });
+    QAction *nextFrame = action(tr("Fotograma &siguiente"), QKeySequence(tr(".")), [this] { ed_->stepFrame(1); });
+    play_ = action(tr("&Verla en marcha"), QKeySequence(Qt::Key_Space), [this] { strip_->setPlaying(play_->isChecked()); });
+    play_->setCheckable(true);
+    onion_ = action(tr("&Papel cebolla"), QKeySequence(tr("O")), [this] { ed_->setOnion(onion_->isChecked(), ed_->onionNext()); });
+    onion_->setCheckable(true);
+    onionNext_ = action(tr("Calcar &también el siguiente"), QKeySequence(), [this] {
+        ed_->setOnion(ed_->onion(), onionNext_->isChecked());
+    });
+    onionNext_->setCheckable(true);
+    duplicate_ = action(tr("&Duplicar el fotograma"), QKeySequence(tr("Ctrl+D")), [this] { strip_->duplicate(); });
+    newAnim_ = action(tr("Animación &desde este sprite"), QKeySequence(), [this] { ed_->addAnimation(ed_->index()); });
+    removeAnim_ = action(tr("&Quitar la animación"), QKeySequence(), [this] {
+        ed_->removeAnimation(ed_->animationAt(ed_->index()));
+    });
+    spritesOnly_ = { prevFrame, nextFrame, play_, onion_, onionNext_, duplicate_, newAnim_, removeAnim_ };
+    anim->addAction(prevFrame);
+    anim->addAction(nextFrame);
+    anim->addAction(play_);
+    anim->addSeparator();
+    anim->addAction(onion_);
+    anim->addAction(onionNext_);
+    anim->addSeparator();
+    anim->addAction(duplicate_);
+    anim->addSeparator();
+    anim->addAction(newAnim_);
+    anim->addAction(removeAnim_);
 
     bar->addSeparator();
     bar->addAction(undo_);
@@ -328,7 +507,15 @@ void MainWindow::buildActions()
 void MainWindow::showSection(Section s)
 {
     pixel_->commit();
+    map_->commit();
     ed_->select(s, ed_->index(s));
+}
+
+void MainWindow::selectObject(int index)
+{
+    pixel_->commit();
+    map_->commit();
+    ed_->select(index);
 }
 
 void MainWindow::updateSection()
@@ -340,15 +527,26 @@ void MainWindow::updateSection()
         tabs_->setCurrentIndex(int(s));
     }
     stack_->setCurrentWidget(maps ? mapArea_ : pixelArea_);
+    strip_->setVisible(s == Section::Sprites);
     tilesDock_->setVisible(maps);
     paletteDock_->setVisible(!maps);
     for (QAction *a : imageOnly_)
         a->setEnabled(!maps);
+    for (QAction *a : { guides_, front_, replaceTile_ })
+        a->setEnabled(maps);
+    updateDrawing();
     mode7_->setEnabled(s == Section::Textures);
-    /* En los mapas: lápiz, caja (llena), rellenar y coger. */
+    /* En los mapas: lápiz, caja (llena), rellenar, coger y seleccionar. */
     for (QAction *a : tools_->actions()) {
         Tool t = Tool(a->data().toInt());
-        a->setEnabled(!maps || t == Tool::Pen || t == Tool::FilledRect || t == Tool::Fill || t == Tool::Pick);
+        a->setEnabled(!maps || t == Tool::Pen || t == Tool::FilledRect || t == Tool::Fill || t == Tool::Pick ||
+                      t == Tool::Select);
+        /* «Coger» coge un color o, en los mapas, un tile o un trozo. */
+        if (t == Tool::Pick) {
+            QString name = maps ? tr("Coger un tile, o un trozo arrastrando") : tr("Coger un color");
+            a->setText(name);
+            a->setToolTip(tr("%1 (%2)").arg(name, a->shortcut().toString(QKeySequence::NativeText)));
+        }
     }
     if (maps && !tools_->checkedAction()->isEnabled())
         ed_->setTool(Tool::Pen);
@@ -372,6 +570,132 @@ void MainWindow::message(const QString &text)
     statusBar()->showMessage(text, 5000);
 }
 
+/* --- Las animaciones ---------------------------------------------------------------- */
+
+/* La clave de un fichero en los ajustes: su ruta, sin las barras (que en
+ * QSettings separan grupos). */
+static QString animationsKey(const QString &path)
+{
+    QString key = QDir::fromNativeSeparators(path);
+    return QStringLiteral("animations/") + key.replace(QLatin1Char('/'), QLatin1Char('|'));
+}
+
+static QString referencesKey(const QString &path)
+{
+    QString key = QDir::fromNativeSeparators(path);
+    return QStringLiteral("references/") + key.replace(QLatin1Char('/'), QLatin1Char('|'));
+}
+
+void MainWindow::storeReferences()
+{
+    if (ed_->path().isEmpty())
+        return;                         /* sin nombre: se guardan al guardarlo */
+    QStringList list = ed_->referencesList();
+    if (list.isEmpty())
+        settings_->remove(referencesKey(ed_->path()));
+    else
+        settings_->setValue(referencesKey(ed_->path()), list);
+}
+
+/* El tema (D269): a toda la aplicación; los iconos y las miniaturas, que
+ * llevan sus colores, se rehacen. */
+void MainWindow::setTheme(Theme t)
+{
+    applyTheme(t);
+    settings_->setValue("view/theme", themeName(t));
+    (t == Theme::Dark ? themeDark_ : themeLight_)->setChecked(true);
+    for (QAction *a : tools_->actions())
+        a->setIcon(toolIcon(Tool(a->data().toInt())));
+    symH_->setIcon(symmetryIcon(true));
+    symV_->setIcon(symmetryIcon(false));
+    strip_->retheme();
+    emit ed_->documentChanged();        /* las listas y los paneles, a pintarse otra vez */
+    pixel_->update();
+    map_->update();
+}
+
+/* El pincel, la simetría y la imagen de referencia: lo que vale en cada
+ * pestaña (en los mapas, nada) y cómo están. */
+void MainWindow::updateDrawing()
+{
+    bool maps = ed_->section() == Section::Maps;
+    {
+        QSignalBlocker b(brush_);
+        brush_->setValue(ed_->brush());
+    }
+    brush_->setEnabled(!maps);
+    symH_->setChecked(ed_->symmetry() & Editor::SYM_H);
+    symV_->setChecked(ed_->symmetry() & Editor::SYM_V);
+    refShow_->setChecked(ed_->showReference());
+    for (QAction *a : { symH_, symV_, replaceColor_, refSet_, refShow_ })
+        a->setEnabled(!maps);
+    refClear_->setEnabled(!maps && !ed_->reference().isEmpty());
+}
+
+void MainWindow::chooseReference()
+{
+    /* Las mismas imágenes que se pueden importar, y desde la misma carpeta. */
+    QStringList filters;
+    for (const QByteArray &f : QImageReader::supportedImageFormats())
+        filters << "*." + QString::fromLatin1(f);
+    QString dir = ed_->reference().isEmpty() ? settings_->value("files/imageDir").toString()
+                                             : QFileInfo(ed_->reference()).absolutePath();
+    QString path = QFileDialog::getOpenFileName(this, tr("Imagen de referencia"), dir, tr("Imágenes (%1)").arg(filters.join(' ')));
+    if (path.isEmpty())
+        return;
+    settings_->setValue("files/imageDir", QFileInfo(path).absolutePath());
+    if (QImageReader(path).size().isEmpty() && QImage(path).isNull()) {
+        message(tr("%1 no es una imagen que se pueda leer.").arg(QDir::toNativeSeparators(path)));
+        return;
+    }
+    ed_->setReference(QFileInfo(path).absoluteFilePath());
+    ed_->setShowReference(true);
+}
+
+static QString guidesKey(const QString &path)
+{
+    QString key = QDir::fromNativeSeparators(path);
+    return QStringLiteral("guides/") + key.replace(QLatin1Char('/'), QLatin1Char('|'));
+}
+
+void MainWindow::storeGuides()
+{
+    if (ed_->path().isEmpty())
+        return;                         /* sin nombre: se guardan al guardarlo */
+    QString text = ed_->guidesText();
+    if (text.isEmpty())
+        settings_->remove(guidesKey(ed_->path()));
+    else
+        settings_->setValue(guidesKey(ed_->path()), text);
+}
+
+void MainWindow::storeAnimations()
+{
+    if (ed_->path().isEmpty())
+        return;                         /* sin nombre: se guardan al guardarlo */
+    QString text = ed_->animationsText();
+    if (text.isEmpty())
+        settings_->remove(animationsKey(ed_->path()));
+    else
+        settings_->setValue(animationsKey(ed_->path()), text);
+}
+
+void MainWindow::updateAnimation()
+{
+    bool sprites = ed_->section() == Section::Sprites;
+    const Animation *a = ed_->animation();
+    for (QAction *act : spritesOnly_)
+        act->setEnabled(sprites);
+    play_->setEnabled(a && a->count > 1);
+    play_->setChecked(strip_->playing());
+    onion_->setChecked(ed_->onion());
+    onionNext_->setChecked(ed_->onionNext());
+    onionNext_->setEnabled(sprites && ed_->onion());
+    duplicate_->setEnabled(sprites && ed_->image());
+    newAnim_->setEnabled(sprites && !a && ed_->image());
+    removeAnim_->setEnabled(a != nullptr);
+}
+
 /* --- Ficheros ----------------------------------------------------------------------- */
 
 bool MainWindow::open(const QString &path)
@@ -391,7 +715,16 @@ bool MainWindow::open(const QString &path)
         QMessageBox::warning(this, tr("Abrir"), tr("%1: %2.").arg(QFileInfo(path).fileName(), why));
         return false;
     }
-    ed_->setDocument(doc, QFileInfo(path).absoluteFilePath());
+    /* Sus animaciones se leen antes: al poner el documento se vacían, y eso
+     * las borraría de los ajustes. */
+    QString abs = QFileInfo(path).absoluteFilePath();
+    std::vector<Animation> anims = Editor::animationsFromText(settings_->value(animationsKey(abs)).toString());
+    QString guides = settings_->value(guidesKey(abs)).toString();
+    QStringList references = settings_->value(referencesKey(abs)).toStringList();
+    ed_->setDocument(doc, abs);
+    ed_->setAnimations(anims);
+    ed_->setGuidesText(guides);
+    ed_->setReferencesList(references);
     addRecent(ed_->path());
     /* En cada pestaña, su primer objeto; y se empieza por la primera que
      * tenga algo. */
@@ -422,6 +755,7 @@ bool MainWindow::open(const QString &path)
 bool MainWindow::save(const QString &path)
 {
     pixel_->commit();
+    map_->commit();
     std::vector<uint8_t> data = ed_->doc().save();
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly) || f.write(reinterpret_cast<const char *>(data.data()), qint64(data.size())) != qint64(data.size()) ||
@@ -430,6 +764,9 @@ bool MainWindow::save(const QString &path)
         return false;
     }
     ed_->setSaved(QFileInfo(path).absoluteFilePath());
+    storeAnimations();                  /* con su nombre nuevo, si lo ha cambiado */
+    storeGuides();
+    storeReferences();
     addRecent(ed_->path());
     message(tr("Guardado %1 (%2 bytes)").arg(QDir::toNativeSeparators(path)).arg(data.size()));
     return true;
@@ -450,6 +787,7 @@ bool MainWindow::saveAs()
 bool MainWindow::maybeSave()
 {
     pixel_->commit();
+    map_->commit();
     if (!ed_->modified())
         return true;
     auto r = QMessageBox::question(this, tr("Cambios sin guardar"), tr("¿Guardar los cambios?"),
@@ -502,6 +840,7 @@ void MainWindow::importImage(const QString &path)
         return;
     }
     pixel_->commit();
+    map_->commit();
     ImportDialog dlg(ed_, img, QFileInfo(path).fileName(), this);
     if (dlg.exec() != QDialog::Accepted)
         return;
@@ -526,6 +865,7 @@ void MainWindow::importDialog()
 void MainWindow::exportImage()
 {
     pixel_->commit();
+    map_->commit();
     const gfx::Document &doc = ed_->doc();
     int i = ed_->index();
     QImage img;
@@ -640,6 +980,85 @@ void MainWindow::pasteClipboard()
         return;
     }
     pixel_->paste(img);
+}
+
+/* --- Los mapas: copiar y pegar celdas, cambiar un tile ---------------------------------- */
+
+void MainWindow::copyCells(bool cut)
+{
+    gfx::Map *m = ed_->map();
+    Cells c = map_->selected();
+    if (!m || c.empty())
+        return;
+    auto *mime = new QMimeData;
+    mime->setData(CELLS_MIME, cellsToBytes(c, m->tile));
+    /* Para otros programas, dibujado. */
+    QImage img(c.w * m->tile, c.h * m->tile, QImage::Format_ARGB32);
+    img.fill(Qt::transparent);
+    {
+        QPainter p(&img);
+        for (int y = 0; y < c.h; y++)
+            for (int x = 0; x < c.w; x++)
+                p.drawImage(x * m->tile, y * m->tile, tileImage(ed_->doc(), m->tile, c.at(x, y)));
+    }
+    mime->setImageData(img);
+    QApplication::clipboard()->setMimeData(mime);
+    if (cut)
+        map_->erase();
+    message(cut ? tr("Cortadas %1 x %2 celdas").arg(c.w).arg(c.h) : tr("Copiadas %1 x %2 celdas").arg(c.w).arg(c.h));
+}
+
+void MainWindow::pasteCells()
+{
+    gfx::Map *m = ed_->map();
+    if (!m)
+        return;
+    const QMimeData *mime = QApplication::clipboard()->mimeData();
+    if (!mime || !mime->hasFormat(CELLS_MIME)) {
+        message(tr("En un mapa se pegan celdas copiadas de un mapa."));
+        return;
+    }
+    int side = 0;
+    Cells c = cellsFromBytes(mime->data(CELLS_MIME), &side);
+    if (c.empty())
+        return;
+    if (side != m->tile) {
+        message(tr("Lo copiado es de un mapa con tiles de %1 y este los tiene de %2: no se puede pegar aquí.")
+                    .arg(side).arg(m->tile));
+        return;
+    }
+    map_->paste(c);
+}
+
+void MainWindow::replaceTileDialog()
+{
+    gfx::Map *m = ed_->map();
+    if (!m)
+        return;
+    map_->commit();
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Cambiar un tile por otro"));
+    auto *form = new QFormLayout(&dlg);
+    auto *from = new QSpinBox, *to = new QSpinBox;
+    for (QSpinBox *s : { from, to })
+        s->setRange(0, gfx::CELL_TILE);
+    from->setValue(ed_->mapTile());
+    form->addRow(tr("El tile"), from);
+    form->addRow(tr("por el"), to);
+    auto *here = new QRadioButton(tr("En este mapa")), *all = new QRadioButton(tr("En todos los mapas con tiles de %1").arg(m->tile));
+    here->setChecked(true);
+    form->addRow(here);
+    form->addRow(all);
+    form->addRow(new QLabel(tr("Cada celda conserva sus espejos y sus otros atributos.")));
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+    int n = ed_->replaceTile(from->value(), to->value(), all->isChecked());
+    message(n ? tr("%n celda(s) cambiada(s) del tile %1 al %2.", nullptr, n).arg(from->value()).arg(to->value())
+              : tr("Ninguna celda usa el tile %1.").arg(from->value()));
 }
 
 void MainWindow::transform(gfx::Image (*fn)(const gfx::Image &))

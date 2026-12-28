@@ -193,7 +193,10 @@ Una variable guarda un valor con un nombre.
   por una letra: `x`, `puntos`, `nivel2`. Los nombres pueden ser largos (hasta
   63 caracteres), no se distinguen mayúsculas y minúsculas (`Puntos` y
   `PUNTOS` son la misma) y se ignoran los espacios de dentro (`mis puntos` es
-  `mispuntos`). No admiten letras con tilde ni la ñ (si las tecleas, se
+  `mispuntos`), salvo que la palabra de detrás del espacio sea una palabra
+  clave del Spectrum, una función de ZX-V o `ELSE`: `game over` no vale,
+  porque `OVER` lo es (escríbelo junto, `gameover`). No admiten letras con
+  tilde ni la ñ (si las tecleas, se
   escriben sin la tilde: `número` queda `numero`).
 - Las **variables de cadena** son una sola letra seguida de `$`: `a$`, `n$`.
   Hay 26.
@@ -204,7 +207,7 @@ Una variable guarda un valor con un nombre.
   ZX-V (`MODE`, `WHILE`, `SPRITE`...) solo se reconocen al principio de una
   orden, así que sí valen como nombres (`LET mode=1`), para no romper
   programas antiguos. Una palabra clave dentro de un nombre más largo no
-  molesta (`total`, `ink2`).
+  molesta (`total`, `ink2`), si va sin espacio delante.
 
 Una variable se crea la primera vez que recibe un valor (con `LET`, `INPUT`,
 `READ`, `FOR`, o como parámetro de un procedimiento). Leer una variable que
@@ -974,8 +977,9 @@ parte. `NEW` lo apaga, `RUN` no. Si el stream se cierra, se apaga solo.
 TRACE ON: RUN
 ```
 
-**Ver también:** el [depurador del BASIC](../emulator.md#depuración), para
-parar un programa en una línea y mirar sus variables desde VS Code;
+**Ver también:** el [depurador del BASIC](../tools/basic-debugger.md), para
+parar un programa en una línea y mirar sus variables, en el emulador o
+desde VS Code;
 [OPEN #](#open-close).
 
 **Desde:** 0.2.0.
@@ -2174,7 +2178,7 @@ siguiente `DRAW`.
 | Parámetro | Valores | Qué es |
 |---|---|---|
 | `colores` | como en [`PLOT`](#plot) | Colores solo para esta línea. |
-| `dx`, `dy` | de -255 a 255 (modo 1: de -511 a 511) | Cuánto se mueve. El punto de llegada tiene que caer en la pantalla. |
+| `dx`, `dy` | de -255 a 255 (modo 1: de -511 a 511; con un campo virtual más grande, hasta su lado mayor menos uno) | Cuánto se mueve. El punto de llegada tiene que caer en la pantalla. |
 | `ángulo` | cualquier número, en radianes; 0 si no se pone | Cuánto gira el arco. 0, o una vuelta entera (`2*PI`), dibujan una recta. |
 
 **Errores**
@@ -3588,7 +3592,7 @@ encontrar `nombre.pt3`. Puede ser:
 
 - del formato propio de ZX-V (`.zxm`, con los dos chips AY y los canales de
   muestras: el que guarda
-  [`zxv-tracker`](../sdk/README.md#el-tracker-para-el-pc-zxv-tracker) o
+  [`zxv-tracker`](../tools/tracker.md) o
   [`zxv-music`](../sdk/README.md#el-formato-propio-zxm-y-zxv-music));
 - un MOD, un S3M (Scream Tracker 3) o un XM (FastTracker 2), que convierte
   al cargarlos y suenan en los canales de muestras (hasta 12: de los que
@@ -3826,7 +3830,8 @@ espera un valor.
 
 Mientras se teclea funcionan los cursores izquierda y derecha, Inicio, Fin,
 Retroceso y Supr. El cursor enseña una `L`, o una `C` si está activado el
-bloqueo de mayúsculas. Lo que se pulsó antes para `INKEY$`, `IN` o `KEY` no
+bloqueo de mayúsculas del Spectrum (`POKE 23658,8`; la tecla Bloq Mayús del
+teclado pone las letras en mayúsculas, pero no cambia el cursor). Lo que se pulsó antes para `INKEY$`, `IN` o `KEY` no
 aparece: la entrada empieza vacía.
 
 Los textos del programa no pueden llevar tildes, eñes ni `¿`, y lo que se
@@ -3882,7 +3887,7 @@ carácter, o `""` si no hay ninguna (o hay más de dos a la vez). No espera.
 Lee el teclado como el del Spectrum:
 
 - Las letras salen en minúscula (en mayúscula con Mayúsculas o con el bloqueo
-  de mayúsculas), las cifras como cifras y Enter como `CHR$ 13`.
+  de `POKE 23658,8`; la tecla Bloq Mayús no cuenta aquí), las cifras como cifras y Enter como `CHR$ 13`.
 - Los cursores dan `CHR$ 8` (izquierda), `CHR$ 9` (derecha), `CHR$ 10`
   (abajo) y `CHR$ 11` (arriba), y Retroceso, `CHR$ 12`.
 - La tecla Mayúsculas hace de CAPS SHIFT y Ctrl, de SYMBOL SHIFT: los signos
@@ -4101,7 +4106,8 @@ ratón Kempston).
 Los programas y los datos se guardan en la tarjeta SD. Hay además una unidad
 de solo lectura, `ROM:`, con los ejemplos que trae la máquina, y la unidad
 externa, `EXT:`: una carpeta que sirve otro equipo (por la tira J5 de la
-placa, o en el emulador con `--ext`), en la que se lee y se escribe como en
+placa o, con una Pico 2 W, por Wi-Fi; en el emulador, con `--ext`), en la que
+se lee y se escribe como en
 la tarjeta (ver [La unidad EXT:](../hardware/firmware.md#la-unidad-ext)).
 
 Los errores de la tarjeta (o de `ROM:` o `EXT:`) los da el firmware, y el
@@ -4114,7 +4120,7 @@ ficheros puede dar:
 
 | Informe | Cuándo |
 |---|---|
-| `F Nombre de fichero no válido` | El nombre está vacío, pasa de 255 caracteres o lleva un carácter de control; una parte de la ruta pasa de 63 caracteres, lleva `\ : * ? " < > \|` o acaba en espacio o en punto; o hay comodines donde no valen. |
+| `F Nombre de fichero no válido` | El nombre está vacío, pasa de 255 caracteres o lleva un carácter de control o que no es ASCII (una letra con tilde, una eñe); una parte de la ruta pasa de 63 caracteres, lleva `\ : * ? " < > \|` o acaba en espacio o en punto; o hay comodines donde no valen. |
 | `T Fichero no encontrado` | No existe una carpeta de la ruta, o el fichero donde tiene que existir. |
 | `U No hay tarjeta SD` | La ruta va a la tarjeta y no hay ninguna en la ranura (o se ha sacado). |
 | `O Canal no válido` | Ya hay 8 ficheros abiertos en esa unidad (con `OPEN #`) y hace falta abrir otro. |
@@ -4165,16 +4171,20 @@ Graba en la tarjeta SD (o en `EXT:`). Si el fichero ya existe, se sustituye.
   el formato de los programas de ZX-V: los dos tal como están en la memoria,
   sin más límite que la memoria. Con `LINE`, el programa arranca solo desde
   esa línea al cargarlo, con sus variables. Con `LINE` y `SCREEN$`, lleva
-  además la pantalla que se ve como **pantalla de carga**: `LOAD` la pone
+  además la pantalla del programa (la de `SCREEN$`, abajo) como **pantalla
+  de carga**: `LOAD` la pone
   antes que nada, y el programa empieza con ella. Con `PROTECT` al final, se
   graba **protegido** (ver [Programas protegidos](#programas-protegidos)).
 - `CODE`: `longitud` bytes de la memoria desde la dirección `inicio`, en un
   fichero `.bin` (los bytes sin más). Las direcciones son las de
   [`PEEK`](#peek-poke): por debajo de 65536, el Spectrum virtual.
-- `SCREEN$`: la pantalla del programa, tal como se ve (su modo, su borde y el
+- `SCREEN$`: la pantalla del programa (su modo, su borde y el
   color de cada píxel; si no son los colores de siempre, también los colores
   con que se ve, ver [`PALETTE`](#palette)), en un fichero `.gfx` con una
-  pantalla (que se edita en `zxv-gfx`). Con la extensión `.scr`, la del
+  pantalla (que se edita en `zxv-gfx`). Es siempre la **página 0**, desde su
+  esquina de arriba a la izquierda: no cuentan la página que se enseña ni
+  aquella en la que se dibuja ([PAGE, SCREEN](#page-screen)) ni, con un campo
+  más grande, por dónde va la ventana ([SCROLL](#scroll)). Con la extensión `.scr`, la del
   Spectrum (`CODE 16384,6912`: la sombra de tinta y papel de cada celda, sin
   lo que se dibuja con los colores de ZX-V), en el formato de sus
   herramientas.
@@ -4273,8 +4283,9 @@ Carga de la tarjeta SD (o de `ROM:` o `EXT:`):
   hace falta `inicio`: `LOAD "datos" CODE 40000`; el bloque `CODE` de un
   `.tap` vuelve sin ella a la dirección desde la que se grabó.
 - `SCREEN$`: una pantalla (sin extensión, `nombre.gfx` y luego un bloque de
-  `nombre.tap`). La de un `.gfx` se pone tal cual, con su modo (si no es el
-  de ahora, cambia como con `MODE`) y su borde; si trae sus colores, se
+  `nombre.tap`). La de un `.gfx` se pone tal cual en la página 0, con su modo
+  (si no es el de ahora, o hay un campo más grande, cambia como con `MODE`)
+  y su borde; si trae sus colores, se
   ponen en la paleta de la tabla 0, sin cambios de `REMAP`, y esa tabla pasa
   a ser la que se usa (como con `REMAP #0`). `SCREEN$()` no reconoce el texto
   que lleve. Un `.scr` o un `.tap` es una pantalla del Spectrum, que se ve
@@ -4403,7 +4414,7 @@ aunque se grabara con `LINE`, y se puede deshacer con la opción
 | Informe | Cuándo |
 |---|---|
 | `R Error al cargar` | El fichero no es válido o no es un programa; el programa está [protegido](#programas-protegidos). |
-| `C Sintaxis incorrecta` | `MERGE ... DATA`, `GRAPHICS`, `SCREEN$` (de un `.gfx`), `MUSIC`, `SFX` o `SAMPLE`, o un `.zvd`. |
+| `C Sintaxis incorrecta` | `MERGE ... DATA`, `CODE`, `SCREEN$`, `GRAPHICS`, `MUSIC`, `SFX` o `SAMPLE`, o un `.zvd` (con `CODE` y con el `SCREEN$` del Spectrum, desde la 1.3.0: antes cargaba como `LOAD`). |
 | `4 Sin memoria` | Las líneas no caben. |
 | `G No cabe la línea` | En un `.bas`, una línea de más de 1024 caracteres, o que no cabe en la memoria. |
 | (los de LOAD) | `T`... como en [LOAD](#load), y los [comunes](#ficheros-y-la-tarjeta-sd). |
@@ -4688,7 +4699,8 @@ nombre). Con comodines, `a$` tiene que ser una carpeta y se copian todos los
 ficheros que encajan; si uno falla, se para ahí. Para copiar un ejemplo a la
 tarjeta: `COPY "ROM:hello.zxv" TO "hello.zxv"`.
 
-`COPY` sin nada manda el texto de la pantalla del programa a la impresora (el
+`COPY` sin nada manda el texto de la pantalla del programa (la parte de
+arriba, sin las líneas de abajo) a la impresora (el
 fichero `printer.txt` de la tarjeta, ver [LPRINT](#lprint-llist)): cada
 celda que no es un carácter conocido sale como `?`. Así no da errores.
 
@@ -5569,12 +5581,13 @@ que la última vez, como la tecla F3. Si no está, la línea de estado dice
 
 | Parámetro | Valores | Qué es |
 |---|---|---|
-| `texto$` | una cadena | Opcional: lo que se busca. |
+| `texto$` | una cadena de hasta 32 caracteres | Opcional: lo que se busca. |
 
 **Errores**
 
 | Informe | Cuándo |
 |---|---|
+| `A Argumento no válido` | `texto$` tiene más de 32 caracteres (desde la 1.3.0; antes se buscaban solo los 32 primeros). |
 | `C Sintaxis incorrecta` | Dentro de un programa; `texto$` no es una cadena. |
 
 **Ejemplo**
@@ -5633,7 +5646,9 @@ Borra el programa, las variables y el almacén de gráficos (con la música,
 los efectos y los sonidos cargados, que se callan), cierra los ficheros y
 empieza de cero: los colores, el borde, el modo de vídeo, los UDG y los
 streams vuelven a los de siempre, y se olvida la carpeta del programa. La
-cinta puesta se queda.
+cinta puesta se queda. Desde la 1.3.0 repone también el sonido que se haya
+cambiado con `POKE` (el volumen general, el de las muestras, el estéreo y la
+atenuación de los AY, y el silencio); `RUN` y `CLEAR` no lo tocan.
 
 Se puede deshacer: la opción **Deshacer** del menú EDIT (la tecla Tab) trae
 de vuelta las líneas del programa (no sus variables, ni los gráficos). Para

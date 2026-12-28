@@ -165,7 +165,7 @@ too. `SAMPLE STOP` stops them all.
 
 The music for a game is made with a *tracker*, a program for composing like
 the ones Spectrum musicians used. ZX-V comes with one for the PC,
-[`zxv-tracker`](../../sdk/README.md#the-tracker-for-the-pc-zxv-tracker),
+[`zxv-tracker`](../../tools/tracker.md),
 which saves the song in a `.zxm` file (or a `.pt3`, if it only uses the AY
 chips) and the sound effects in an `.afb`.
 BASIC plays them **in the background**, while the program goes on:

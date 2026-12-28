@@ -66,7 +66,9 @@ game with its files:
 python3 sdk/tools/mkweb.py cascade-web cascade.bas cascade.gfx cascade.pt3 cascade.afb --kit play --title Cascade
 ```
 
-They all go to the root of the `ROM:` drive of the page's machine, and the
+They all go to the root of the `ROM:` drive of the page's machine (it holds
+2,600,960 bytes in all, as on the machine: with more, `mkweb.py` gives an
+error), and the
 page loads the program from there. A BASIC listing finds its files with
 `LOAD "cascade" GRAPHICS`, without writing `ROM:` (the BASIC looks for them
 in the folder the program was loaded from). What the game saves (a high

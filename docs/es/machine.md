@@ -85,6 +85,8 @@ tabla tiene su **paleta**, que dice qué color es cada uno de los 16 números,
 de entre 65.536 (en el BASIC, `PALETTE`). Así, cada línea de la pantalla
 puede tener 16 colores a tu gusto, y la pantalla entera hasta 64.
 
+![Del píxel de la página a la pantalla: la ventana, la tabla por línea, el remapeo y la paleta](../images/machine-video-es.svg)
+
 ### Dos páginas
 
 La máquina tiene **dos páginas de vídeo**, dos pantallas completas en memoria.
@@ -145,6 +147,8 @@ página enseña cada línea. Así salen las pantallas partidas (un marcador quie
 mientras el juego se desplaza), el parallax (el fondo lejano moviéndose más
 despacio), las franjas en el borde como las de las cargas de cinta, y efectos
 de agua o de carretera. En el BASIC es `RASTER`.
+
+![El campo virtual del modo 0: las cuatro formas de la página y la ventana que se mueve por ella](../images/machine-playfield-es.svg)
 
 ## El texto y los caracteres
 
@@ -207,6 +211,8 @@ Los programas nativos tocan los canales de muestras con las funciones de
 El sonido sale por HDMI con la imagen y, en la máquina real, también por una
 salida analógica de línea.
 
+![El sonido: los dos AY, el beeper y los canales de muestras, hasta la salida](../images/machine-sound-es.svg)
+
 ## Los dispositivos de entrada
 
 - **Teclado.** Cualquier teclado USB. Se teclea como en un PC, con las teclas
@@ -225,18 +231,21 @@ salida analógica de línea.
   escritos para el Spectrum, y el BASIC puede presentar un mando como teclas
   (`JOY`).
 
-En la máquina real, el teclado, el ratón y los mandos se conectan a un hub USB.
-Caben hasta seis aparatos USB a la vez y hasta tres hubs.
+En la máquina real, el teclado, el ratón y los mandos van a los puertos USB-A
+de la placa: cuatro en la revisión 2, que lleva el hub dentro, y uno en la
+revisión 1, a la que se le conecta un hub USB. Caben hasta seis aparatos USB
+a la vez y hasta tres hubs (el de la placa cuenta como uno).
 
 **Los aparatos USB se pueden enchufar y quitar con la máquina encendida.** Si
 el hub se queda un momento sin tensión, la máquina lo vuelve a buscar sola y el
-USB vuelve en unos segundos. Lo que sí puede pasar, con un hub sin
-alimentación propia, es que enchufar o quitar algo que tira mucha corriente
-(un mando de Xbox, o el hub entero con lo suyo) baje un instante la tensión de
-la placa y la máquina se reinicie entera (se pierde lo que no hayas guardado).
-Si te pasa, conecta eso con la máquina apagada: encendiéndola con todo ya
-puesto, va bien. En la placa, un condensador en el USB-A lo evita (ver
-[La placa](hardware/board-rev1.md#un-condensador-en-el-usb-a-recomendado)).
+USB vuelve en unos segundos. Lo que sí puede pasar en la revisión 1, con un
+hub sin alimentación propia, es que enchufar o quitar algo que tira mucha
+corriente (un mando de Xbox, o el hub entero con lo suyo) baje un instante la
+tensión de la placa y la máquina se reinicie entera (se pierde lo que no hayas
+guardado). Si te pasa, conecta eso con la máquina apagada: encendiéndola con
+todo ya puesto, va bien. Un condensador en el USB-A lo evita (ver
+[la revisión 1](hardware/board-rev1.md#un-condensador-en-el-usb-a-recomendado));
+la revisión 2 ya lo lleva.
 
 **Ctrl+Alt+Supr** es el reset de emergencia: esté en marcha lo que esté,
 incluso un programa colgado, la máquina se reinicia entera, como al
@@ -268,6 +277,8 @@ también los otros 72 KB de cada página.
 La ROM, con el BASIC, ocupa 512 KB, y la unidad `ROM:` hasta 2,5 MB; las dos
 son de solo lectura y no forman parte de la RAM.
 
+![El mapa de memoria: la flash y la RAM, con sus direcciones y tamaños](../images/machine-memory-es.svg)
+
 ## El almacenamiento y los ficheros
 
 ### La tarjeta SD y las unidades `ROM:` y `EXT:`
@@ -281,8 +292,9 @@ La máquina tiene tres **unidades**:
   ejemplos. No se puede escribir en él: si se intenta, sale
   `V Error de disco (no se puede)`.
 - **`EXT:`**, la **unidad externa**: los ficheros de una carpeta que sirve
-  otro equipo (un PC, una Raspberry Pi, otra ZX-V...), hoy por la tira J5 de
-  la placa. Se lee y se escribe como la tarjeta, pero solo mientras hay un
+  otro equipo (un PC, una Raspberry Pi, otra ZX-V...), por la tira J5 de la
+  placa o, con una Pico 2 W en la CPU, por Wi-Fi. Se lee y se escribe como
+  la tarjeta, pero solo mientras hay un
   servidor: si no, sale `V Error de disco (EXT: sin servidor)`. Ver [La
   unidad EXT:](hardware/firmware.md#la-unidad-ext); en el emulador, una
   carpeta de tu PC, con la opción `--ext` o **Archivo > Unidad EXT:** (ver
@@ -298,6 +310,8 @@ la tarjeta.
 Los nombres de fichero pueden tener hasta 63 caracteres, con letras sin
 tildes, cifras y signos; las mayúsculas y las minúsculas cuentan como el mismo
 nombre. Las carpetas se separan con `/`.
+
+![Las tres unidades, SD:, ROM: y EXT:, y la carga desde el PC por J5 o por Wi-Fi](../images/machine-drives-es.svg)
 
 ### Los tipos de fichero
 

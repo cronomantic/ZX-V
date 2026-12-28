@@ -42,7 +42,9 @@ Pico ULA sola ya da imagen.
 Las dos Pico usan **los mismos números de pin para el enlace** (GP4 con GP4,
 GP26 con GP26...), así es más fácil de cablear. Los pines físicos se cuentan
 alrededor de la Pico como siempre: el pin 1 (GP0) y el 40 (VBUS) están en el
-extremo del micro-USB. Estos son todos los que usa ZX-V:
+extremo del micro-USB. Estos son todos los que usa ZX-V (los que dicen «en
+la placa» los usa el mismo firmware en la placa: en la protoboard déjalos
+sin conectar):
 
 | Pin | GPIO | Pico CPU | Pico ULA |
 |---|---|---|---|
@@ -58,13 +60,14 @@ extremo del micro-USB. Estos son todos los que usa ZX-V:
 | 21 | GP16 | Reloj: SDA | HDMI D2+ |
 | 22 | GP17 | Reloj: SCL | HDMI D2− |
 | 24 | GP18 | Canal de vuelta (entrada) | HDMI D1+ |
-| 25 | GP19 | — | HDMI D1− |
+| 25 | GP19 | — (en la placa, el rescate de la ULA por SWD: SWCLK) | HDMI D1− |
 | 26 | GP20 | Línea del sonido (salida) | Canal de vuelta (salida) |
-| 27 | GP21 | — | Línea del sonido (entrada) |
-| 29 | GP22 | LED de la tarjeta | — |
+| 27 | GP21 | — (en la placa, el contacto de detección de la tarjeta) | Línea del sonido (entrada) |
+| 29 | GP22 | LED de la tarjeta | — (en la placa, el HPD del HDMI: si hay monitor) |
 | 30 | RUN | Reinicio (opcional) | Reinicio (opcional) |
 | 31 | GP26 | Enlace: CLK (salida) | Enlace: CLK (entrada) |
 | 32 | GP27 | Enlace: VBLANK (entrada) | Enlace: VBLANK (salida) |
+| 34 | GP28 | — (en la placa, el rescate de la ULA por SWD: SWDIO) | — |
 | 36 | 3V3 | 3,3 V para la tarjeta y el reloj | — |
 | 39 | VSYS | Entrada de 5 V, por un diodo (con una fuente para todo) | Entrada de 5 V, por un diodo (con una fuente para todo) |
 | 40 | VBUS | 5 V para el USB-A (ver [La alimentación](#la-alimentación)) | — |
@@ -251,8 +254,9 @@ luego un PCF8563, y usa el que encuentre.
 ## Paso a paso
 
 1. **La Pico ULA sola.** Cablea el HDMI y el audio, y cárgale la prueba
-   `zxv_ula.uf2` ([El firmware](firmware.md#programas-de-prueba)). Tienen que
-   verse unas demos y oírse una música, por la pantalla y por el jack. Pon el
+   `zxv_ula.uf2`, de `zxv-uf2-test.zip`
+   ([El firmware](firmware.md#programas-de-prueba)). Tienen que verse
+   unas demos y oírse una música, por la pantalla y por el jack. Pon el
    pulsador del modo y el LED, y prueba los modos.
 2. **Las dos Pico.** Cablea el enlace, carga `zxv_cpu.uf2` en la Pico CPU y
    `zxv_ula_link.uf2` en la Pico ULA. En la pantalla debería salir el BASIC.

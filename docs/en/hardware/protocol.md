@@ -27,8 +27,9 @@ travels.
 
 ## The frames
 
-Each message goes in a frame: its bytes in **COBS**, followed by a **zero**.
-The receiver picks up again by itself at the next zero even if something is
+Each message goes in a frame: its bytes in **COBS**, with a **zero** before
+and another after. The receiver ignores empty frames (two zeros in a row)
+and picks up again by itself at the next zero even if something is
 lost. Before COBS, in little endian:
 
 | Offset | What |
@@ -194,7 +195,7 @@ it is already updating.
 
 With a Pico 2 W in the CPU socket, the machine joins the network chosen in
 **EDIT > Wi-Fi** and listens on **UDP port 5612**. Each frame above (in COBS,
-with its zero) goes **whole in one packet**; the machine answers to the port
+with its zeros) goes **whole in one packet**; the machine answers to the port
 it came from. Everything except finding and pairing is **signed** with a key
 that only the machine and that PC have, so nobody else on the network can
 send it programs or pose as its `EXT:` server. It is not encrypted: what
@@ -268,12 +269,20 @@ serve` and `zxv-link log`), each with its own UDP port, their packets may
 arrive out of order: the machine remembers the last 16 counters it accepted
 and, below them, a floor per PC, and drops whatever is not above the floor.
 The machine's starts at each boot; the PC's comes from its clock, so it keeps
-going up when it is opened again: `zxv-link` uses milliseconds times 1024
-with a random lane per program in bits 4 to 9, so two programs don't produce
-the same counter in the same millisecond. And it **never goes down for a
-machine**, even if the PC's clock goes back: `zxv-link` writes down the last
-one it used with each (every second, or every 256 if the clock has gone
-back) and carries on above it; while the clock is behind, one by one.
+going up when it is opened again: `zxv-link` uses the clock in thirty-seconds
+of a millisecond since 1970, with the program's UDP port in the low 16 bits,
+so two programs never produce the same counter (a port belongs to one
+program while it is open). And it **never goes down for a machine**, even if
+the PC's clock goes back: a correction that only grows, shared by all the
+programs of the PC, is added to the clock. `zxv-link` writes down, for each
+machine, the last counter it used (every second) and that correction; each
+program looks at what is written down before sending, and the first one
+that sees the clock has fallen behind raises the correction for all of
+them, so they stay level. To the machine the counter is just a number: it
+only compares them. (Up to 1.2.0 it was milliseconds times 1024 with a
+random lane per program in bits 4 to 9, which two programs could share;
+today's counters are higher, which is why a `zxv-link` from then that stays
+running while one from 1.3.0 is used stops getting answers.)
 
 If the machine has restarted, the boot is no longer the one the PC has: to a
 well-signed `D` with the old boot, the machine answers `b` with the new one
@@ -294,8 +303,8 @@ one. A recorded `b` is useless: it no longer answers any of those.
 
 **On the PC,** `zxv-link` keeps its id and the machines' keys in
 `zxv-link-net.txt` (in `%APPDATA%\ZX-V` on Windows and `~/.config/ZX-V`
-elsewhere), and the last counter for each machine next to it, in
-`zxv-link-net-counters.txt`.
+elsewhere), and the last counter for each machine, with the clock
+correction, next to it, in `zxv-link-net-counters.txt`.
 
 **The network protocol version** goes in `F` and `f`; this is version 2. A
 machine that doesn't give it in `f` has version 1 (the first test builds).

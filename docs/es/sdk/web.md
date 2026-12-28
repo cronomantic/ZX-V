@@ -67,7 +67,9 @@ los niveles. Un juego en BASIC con sus ficheros:
 python3 sdk/tools/mkweb.py cascade-web cascade.bas cascade.gfx cascade.pt3 cascade.afb --kit play --title Cascade
 ```
 
-Todos van a la unidad `ROM:` de la máquina de la página, en su raíz, y la
+Todos van a la unidad `ROM:` de la máquina de la página, en su raíz (caben
+2.600.960 bytes entre todos, como en la máquina: con más, `mkweb.py` da un
+error), y la
 página carga el programa de ahí. Un listado en BASIC encuentra sus ficheros
 con `LOAD "cascade" GRAPHICS`, sin escribir `ROM:` (el BASIC los busca en la
 carpeta de la que se cargó el programa). Lo que el juego graba (un récord,
