@@ -62,9 +62,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -138,7 +147,7 @@ hardware, y al revés. Viene en varias formas:</p>
 </tr>
 <tr>
 <td><strong><code>zxv-gfx</code></strong></td>
-<td>El editor de gráficos: sprites, tiles, mapas, texturas y pantallas en ficheros <code>.gfx</code> (ver la <a href="sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">guía de gráficos del SDK</a>)</td>
+<td>El editor de gráficos: sprites, tiles, mapas, texturas y pantallas en ficheros <code>.gfx</code> (ver <a href="tools/gfx.html">su manual</a>)</td>
 </tr>
 <tr>
 <td><strong><code>zxv-check</code></strong></td>
@@ -146,7 +155,7 @@ hardware, y al revés. Viene en varias formas:</p>
 </tr>
 <tr>
 <td><strong><code>zxv-tracker</code></strong></td>
-<td>El tracker: música para los dos AY y los canales de muestras (canciones <code>.zxm</code> y módulos PT3) y efectos AYFX, los que toca la biblioteca de música del SDK (ver la <a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">guía del SDK</a>)</td>
+<td>El tracker: música para los dos AY y los canales de muestras (canciones <code>.zxm</code> y módulos PT3) y efectos AYFX, los que toca la biblioteca de música del SDK (ver <a href="tools/tracker.html">su manual</a>)</td>
 </tr>
 <tr>
 <td><strong><code>zxv-music</code></strong></td>
@@ -158,7 +167,7 @@ hardware, y al revés. Viene en varias formas:</p>
 </tr>
 <tr>
 <td><strong><code>zxv-link-gui</code></strong></td>
-<td>Lo mismo que <code>zxv-link</code>, con ventana: la máquina (por cable o por Wi-Fi, y emparejarla), ejecutar un fichero del PC directo a la memoria, y la tarjeta, la ROM y <code>EXT:</code> como un explorador (ejecutar, mandar, traer, carpetas, renombrar, borrar); con el informe de la máquina</td>
+<td>Lo mismo que <code>zxv-link</code>, con ventana: la máquina (por cable o por Wi-Fi, y emparejarla), ejecutar un fichero del PC directo a la memoria, y la tarjeta, la ROM y <code>EXT:</code> como un explorador (ejecutar, mandar, traer, carpetas, renombrar, borrar); con el informe de la máquina (ver <a href="tools/link.html">su manual</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -427,7 +436,7 @@ tecla Alt sola no abre la barra de menús.</p>
 </tr>
 <tr>
 <td>Alt+B</td>
-<td><a href="#el-depurador-del-basic">El depurador del BASIC</a> (en <code>zxv-sdl</code> y en la versión web, Alt+B cambia el borde)</td>
+<td><a href="tools/basic-debugger.html">El depurador del BASIC</a> (en <code>zxv-sdl</code> y en la versión web, Alt+B cambia el borde)</td>
 </tr>
 <tr>
 <td>Alt+N, Alt+F</td>
@@ -625,13 +634,43 @@ sdimg get tarjeta.img /juego.zvb juego.zvb   # copia un fichero de la imagen
 sdimg mkdir tarjeta.img /juegos           # crea una carpeta
 sdimg ls tarjeta.img /                    # lista una carpeta, con las fechas
 </code></pre>
+<table>
+<thead>
+<tr>
+<th>Orden</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new IMAGEN MEGAS [fat\|fat32\|exfat]</code></td>
+<td>Crea una imagen vacía de ese tamaño. Sin el formato, elige el que corresponde al tamaño</td>
+</tr>
+<tr>
+<td><code>put IMAGEN FICHERO RUTA</code></td>
+<td>Copia un fichero del PC a la imagen. Crea las carpetas de la ruta que falten</td>
+</tr>
+<tr>
+<td><code>get IMAGEN RUTA FICHERO</code></td>
+<td>Copia un fichero de la imagen al PC</td>
+</tr>
+<tr>
+<td><code>mkdir IMAGEN RUTA</code></td>
+<td>Crea una carpeta, y las de antes si faltan</td>
+</tr>
+<tr>
+<td><code>ls IMAGEN [RUTA]</code></td>
+<td>Lista una carpeta (sin la ruta, la raíz): el nombre, el tamaño y la fecha</td>
+</tr>
+</tbody>
+</table>
 <p><code>sdimg</code> habla el idioma de tu sistema; <code>--lang en</code> o <code>--lang es</code> delante de la
 orden lo cambia.</p>
 <p><strong>La unidad <code>ROM:</code></strong>, con los ejemplos de serie, es el fichero <code>romdisk.bin</code> que
 está junto al emulador. Si falta, <code>ROM:</code> está vacía.</p>
 <h3 id="la-unidad-ext">La unidad EXT:<a class="ancla" href="#la-unidad-ext" aria-hidden="true">#</a></h3>
 <p><strong>La unidad <code>EXT:</code></strong> es la carpeta que en la máquina real sirve otro equipo
-por la tira J5 (ver <a href="hardware/firmware.html#la-unidad-ext">La unidad EXT:</a>).
+por la tira J5 o por Wi-Fi (ver <a href="hardware/firmware.html#la-unidad-ext">La unidad EXT:</a>).
 En el emulador la sirve el propio emulador; en <code>zxv</code>, desde <strong>Archivo &gt;
 Unidad EXT:</strong>:</p>
 <ul>
@@ -866,6 +905,10 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 <td>Arranca en el <a href="basic/editor.html#el-menú-de-arranque">menú de arranque</a> (también se pone en su menú EDIT)</td>
 </tr>
 <tr>
+<td><code>--no-keyboard</code></td>
+<td>La máquina cree que no hay ningún teclado, como una placa sin él: con un mando, sale solo el <a href="basic/editor.html#el-menú-de-arranque">menú de arranque</a>. Las teclas siguen llegando (desde la 1.3.0)</td>
+</tr>
+<tr>
 <td><code>--scale N</code></td>
 <td>Tamaño de la ventana, de 1 a 4 (<code>zxv</code>, <code>zxv-sdl</code>)</td>
 </tr>
@@ -931,14 +974,66 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Escribe la versión de ZX-V (<code>ZX-V 1.2.0</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
+<td>Escribe la versión de ZX-V (<code>ZX-V 1.3.0</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Las demás (<code>--rom</code>, <code>--elf</code>, <code>--load</code>, <code>--gdb</code>, <code>--basic-debug</code>, <code>--debug</code>,
-<code>--profile</code>, <code>--symbols</code>, <code>--panel</code>, <code>--test</code>, <code>--fail-on-warning</code>) son para programadores:
-<code>zxv-cli --help</code> las explica, y la <a href="sdk/index.html#depurar">guía del SDK</a>
-cuenta cómo depurar.</p>
+<p>Las demás son para programadores (la <a href="sdk/index.html#depurar">guía del SDK</a>
+cuenta cómo depurar):</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--gdb PUERTO</code></td>
+<td>Servidor GDB en <code>127.0.0.1:PUERTO</code>: la máquina espera parada a que GDB se conecte</td>
+</tr>
+<tr>
+<td><code>--basic-debug PUERTO</code></td>
+<td>El depurador del BASIC en <code>127.0.0.1:PUERTO</code>, para la extensión de VS Code</td>
+</tr>
+<tr>
+<td><code>--debug</code></td>
+<td>Empieza parado en el <a href="tools/debugger.html#sin-ventana-zxv-cli---debug">depurador de consola</a> (<code>zxv-cli</code>)</td>
+</tr>
+<tr>
+<td><code>--panel VISTA</code></td>
+<td>Un panel de depuración sobre la imagen: <code>cpu</code>, <code>vram</code>, <code>sonido</code> (<code>sound</code>) o <code>lineas</code> (<code>lines</code>). En <code>zxv-cli</code> sale en la captura</td>
+</tr>
+<tr>
+<td><code>--profile F.txt</code></td>
+<td>Un perfil por muestreo: en cada línea, una dirección, sus muestras y, tras <code>&lt;</code>, la pila de llamadas</td>
+</tr>
+<tr>
+<td><code>--symbols F.elf</code></td>
+<td>El ELF del programa: con <code>--profile</code>, el banco de código de cada muestra</td>
+</tr>
+<tr>
+<td><code>--fail-on-warning</code></td>
+<td>Termina con el código 4 si el modo estricto ha avisado de algo</td>
+</tr>
+<tr>
+<td><code>--test</code></td>
+<td>El modo de pruebas: un programa puede terminar el emulador con un código de salida y escribir en la consola</td>
+</tr>
+<tr>
+<td><code>--rom FICHERO</code></td>
+<td>Otra ROM, en bruto (se carga en <code>10040000</code>); sin ella, la que lleva el emulador</td>
+</tr>
+<tr>
+<td><code>--elf FICHERO</code></td>
+<td>Carga un programa ELF y empieza en su punto de entrada</td>
+</tr>
+<tr>
+<td><code>--load FICHERO@DIR</code></td>
+<td>Carga un binario en bruto en la dirección <code>DIR</code> (en hexadecimal)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="zxv-cli-la-máquina-sin-ventana"><code>zxv-cli</code>: la máquina sin ventana<a class="ancla" href="#zxv-cli-la-máquina-sin-ventana" aria-hidden="true">#</a></h3>
 <p><code>zxv-cli</code> no tiene ventana, ni salida de sonido, ni teclado: va tan rápido como
 puede, teclea lo que le digas y guarda lo que le pidas. Sirve para guiones,
@@ -1183,8 +1278,8 @@ en múltiplos enteros o llenándolo), el modo estricto, la CPU sin límite de
 velocidad y ocultar el puntero sobre la imagen. El idioma de la máquina cambia
 al reiniciarla. El borde y el escalado se recuerdan, y Guardar la imagen
 (Alt+S) guarda lo que se ve, con ese borde.</p>
-<p><strong>Lo que no tiene:</strong> las imágenes de tarjeta (<code>.img</code>), el servidor GDB y las
-ventanas del depurador; en Firefox y Safari, la unidad <code>EXT:</code> con una carpeta
+<p><strong>Lo que no tiene:</strong> las imágenes de tarjeta (<code>.img</code>), grabar vídeo, el
+servidor GDB y las ventanas del depurador; en Firefox y Safari, la unidad <code>EXT:</code> con una carpeta
 del PC. El panel de depuración (Alt+D) sí está.</p>
 <h3 id="ponerla-en-tu-web">Ponerla en tu web<a class="ancla" href="#ponerla-en-tu-web" aria-hidden="true">#</a></h3>
 <p>El contenido de <code>zxv-web.zip</code> se puede subir tal cual a cualquier servidor web
@@ -1207,7 +1302,7 @@ nativos:</p>
 <ul>
 <li>en <code>zxv</code>, la ventana del <strong>depurador</strong> (Alt+D): desensamblado, puntos de
   ruptura, vigilancias, registros, memoria, pila, los chips de vídeo y de
-  sonido, y los símbolos de tu programa;</li>
+  sonido, y los símbolos de tu programa (<a href="tools/debugger.html">su manual</a>);</li>
 <li>en <code>zxv-sdl</code> y en la versión web, un <strong>panel de depuración</strong> dibujado sobre
   la imagen;</li>
 <li>en <code>zxv-cli</code>, un depurador de consola (<code>--debug</code>);</li>
@@ -1220,30 +1315,17 @@ nativos:</p>
 <li>el <strong>modo estricto</strong>, que avisa de lo que fallaría en la máquina real.</li>
 </ul>
 <p>Todo esto se explica en la <a href="sdk/index.html">guía del SDK</a>, salvo el depurador
-del BASIC, que va aquí abajo.</p>
+del BASIC, que tiene <a href="tools/basic-debugger.html">su manual</a>.</p>
 <h3 id="el-depurador-del-basic">El depurador del BASIC<a class="ancla" href="#el-depurador-del-basic" aria-hidden="true">#</a></h3>
-<p>Con la ventana del depurador del BASIC abierta (Depurar &gt; El BASIC..., Alt+B),
-un programa del BASIC de la ROM se para donde le digas:</p>
-<ul>
-<li><strong>El listado</strong> del programa, el que tienes en la máquina, con la sentencia
-  que va a ejecutarse resaltada. Un clic en el margen pone o quita un <strong>punto
-  de ruptura</strong> en esa línea; Ctrl+clic en una sentencia, en esa sentencia (las
-  separan <code>:</code>, <code>THEN</code> y <code>ELSE</code>).</li>
-<li><strong>Seguir</strong> (F5), <strong>parar</strong> (Mayús+F5) y los pasos: <strong>paso a paso</strong> (F11, la
-  sentencia siguiente, aunque entre en un <code>GO SUB</code> o un <code>PROC</code>), <strong>por encima</strong>
-  (F10, sin entrar) y <strong>salir</strong> (Mayús+F11, hasta salir del <code>GO SUB</code> o del
-  <code>PROC</code> en curso).</li>
-<li><strong>Parar en los errores</strong>, antes de <code>ON ERROR</code> o del informe, o solo en los
-  que no recoge <code>ON ERROR</code>.</li>
-<li>Alrededor, <strong>las variables</strong> (las matrices se abren para ver sus
-  elementos), <strong>la pila</strong> de <code>GO SUB</code> y <code>PROC</code> (un clic lleva a la línea) y
-  las expresiones que <strong>vigilas</strong>: se evalúan en cada parada con el propio
-  intérprete, así que valen <code>PEEK</code>, <code>FN</code>, <code>SCREEN$</code>...</li>
-</ul>
-<p>Al cerrar la ventana, el programa sigue sin pararse en nada. La extensión de
-VS Code depura lo mismo desde el editor, en su panel o en un emulador con
-<code>--basic-debug</code>; mientras está conectada, la ventana se aparta. También
-depura el BASIC en la placa, por la tira J5 (ver <a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">Cargar programas desde el
+<p>Con su ventana abierta (Depurar &gt; El BASIC..., Alt+B), un programa del BASIC
+de la ROM se para en la línea o en la sentencia que le digas, o cuando da un
+error, y enseña el listado, las variables, la pila de <code>GO SUB</code> y <code>PROC</code> y las
+expresiones que vigilas. Se avanza sentencia a sentencia (F11, F10,
+Mayús+F11) y se sigue con F5. Tiene su manual, con un primer uso paso a paso:
+<strong><a href="tools/basic-debugger.html">El depurador del BASIC</a></strong>.</p>
+<p>La extensión de VS Code depura lo mismo desde el editor, en su panel, en un
+emulador con <code>--basic-debug</code> o en la placa, por la tira J5 o por Wi-Fi (ver
+<a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">Cargar programas desde el
 PC</a>).</p>
 <nav class="pasos"><a class="anterior" href="getting-started.html"><small>Anterior</small>← Primeros pasos</a><a class="siguiente" href="machine.html"><small>Siguiente</small>La máquina →</a></nav>
 <footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>

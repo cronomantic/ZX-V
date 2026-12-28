@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El tracker: zxv-tracker · ZX-V</title>
+<meta name="description" content="zxv-tracker es el programa del PC para hacer la música y los efectos de sonido de un juego de ZX-V. Guarda:">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="El tracker: zxv-tracker · ZX-V">
+<meta property="og:description" content="zxv-tracker es el programa del PC para hacer la música y los efectos de sonido de un juego de ZX-V. Guarda:">
+<meta property="og:url" content="https://zx-v.org/docs/es/tools/tracker.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Índice" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentación</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/es/">Web</a>
+<a class="ir" href="../../en/tools/tracker.html" hreflang="en" lang="en">English</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Pruébalo en el navegador</a>
+</header>
+<div class="marco">
+<aside>
+<p>Para empezar</p>
+<ul>
+<li><a href="../getting-started.html">Primeros pasos</a>
+</li>
+<li><a href="../emulator.html">El emulador</a>
+</li>
+<li><a href="../machine.html">La máquina</a>
+</li>
+</ul>
+<p>Programar en BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Aprende BASIC</a>
+</li>
+<li><a href="../basic/editor.html">El editor</a>
+</li>
+<li><a href="../basic/reference.html">Referencia del BASIC</a>
+</li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
+</ul>
+<p>Programar en C</p>
+<ul>
+<li><a href="../sdk/index.html">Programas nativos (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Gráficos</a>
+</li>
+<li><a href="../sdk/libraries.html">Las bibliotecas del SDK</a>
+</li>
+<li><a href="../sdk/reference.html">Referencia de la API</a>
+</li>
+</ul>
+<p>Herramientas para el PC</p>
+<ul>
+<li><a href="index.html">Las herramientas del
+PC</a>
+</li>
+<li><a href="gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tracker.html" class="aqui">El tracker, <code>zxv-tracker</code></a>
+<ul>
+</ul>
+</li>
+<li><a href="debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="basic-debugger.html">El depurador del BASIC</a>
+</li>
+<li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#la-unidad-ext">unidad <code>EXT:</code></a>
+</li>
+<li><a href="../sdk/web.html">Publicar tu juego en la web</a>
+</li>
+</ul>
+<p>Compilar BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>La máquina real</p>
+<ul>
+<li><a href="../hardware/index.html">Construir el hardware</a>
+</li>
+<li><a href="../hardware/board.html">La placa</a>
+</li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
+<li><a href="../hardware/firmware.html">El firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">En una protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">El protocolo</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="el-tracker-zxv-tracker">El tracker: <code>zxv-tracker</code></h1>
+<p><code>zxv-tracker</code> es el programa del PC para hacer la música y los efectos de
+sonido de un juego de ZX-V. Guarda:</p>
+<ul>
+<li>canciones <strong><code>.zxm</code></strong>, el <a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">formato propio</a>:
+  los dos chips AY (seis voces) y hasta 12 pistas de muestras;</li>
+<li>módulos <strong>PT3</strong>, los de Vortex Tracker y los reproductores del Spectrum,
+  si la canción solo usa los AY;</li>
+<li>bancos de efectos <strong>AYFX</strong> (<code>.afb</code>).</li>
+</ul>
+<p>Suena con el mismo código que la máquina (el sintetizador de la ULA, con sus
+AY y sus canales de muestras): lo que se oye es lo que sonará. Las canciones
+y los efectos los tocan el BASIC, con <a href="../basic/reference.html#music"><code>MUSIC</code></a>
+y <a href="../basic/reference.html#sfx"><code>SFX</code></a>, y los programas en C, con la
+<a href="../sdk/index.html#música-y-efectos-de-los-trackers">biblioteca de música</a>.</p>
+<p>Viene con el emulador, para Windows y Linux (en la AppImage,
+<code>./ZX-V-*.AppImage zxv-tracker</code>). Habla español o inglés, el del sistema, y
+tiene dos temas, oscuro y claro (desde la 1.3.0). Es software libre con la
+licencia MIT: su código está en <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/tools/tracker"><code>sdk/tools/tracker</code></a>,
+y el del sonido de la máquina, en <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/sound"><code>sdk/sound</code></a> (el mismo
+que compilan la Pico ULA y el emulador). Se compila solo con Qt 6 y SDL2
+(<code>cmake -S sdk/tools/tracker -B build-tracker</code>).</p>
+<p>Si ya tienes la música en otro formato (MOD, S3M, XM, MIDI), puedes
+convertirla sin abrir el tracker, con
+<a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music"><code>zxv-music</code></a>.</p>
+<h2 id="tu-primera-canción-paso-a-paso">Tu primera canción, paso a paso<a class="ancla" href="#tu-primera-canción-paso-a-paso" aria-hidden="true">#</a></h2>
+<p>De abrir el programa a oír tu música en la máquina:</p>
+<ol>
+<li><strong>Abre <code>zxv-tracker</code>.</strong> Empieza con una canción vacía con un AY, en la
+   pestaña <strong>Patrones</strong>, con el cursor en la fila 00 del canal A.</li>
+<li><strong>Pon el Paso en 4</strong>, en la barra de arriba: es lo que baja el cursor
+   cada vez que escribes una nota.</li>
+<li><strong>Teclea Z X C V B N M Q.</strong> Las letras hacen de piano: do, re, mi, fa,
+   sol, la, si y el do siguiente. Cada nota suena al escribirla, lleva el
+   instrumento 1 (que en una canción nueva es una nota plana) y deja el
+   cursor cuatro filas más abajo.</li>
+<li><strong>Pulsa 1:</strong> pone un silencio (<code>R--</code>), para que la última nota no se
+   quede sonando.</li>
+<li><strong>Pulsa F5</strong> para oír la canción desde el principio; al llegar al final
+   vuelve a empezar. <strong>F8</strong> o <strong>Esc</strong> la paran.</li>
+<li><strong>Guárdala</strong> (<em>Archivo &gt; Guardar como</em>) como <code>escala.zxm</code> en la carpeta
+   que hace de tarjeta del emulador: <code>Documentos/ZX-V</code>, si no la has
+   cambiado.</li>
+<li><strong>Tócala en la máquina.</strong> Abre el emulador y teclea este programa:</li>
+</ol>
+<p><code>10 LOAD "escala" MUSIC
+   20 MUSIC PLAY
+   30 PRINT "Suena la escala"
+   40 PAUSE 0</code></p>
+<p><code>LOAD … MUSIC</code> trae la canción y <code>MUSIC PLAY</code> la pone a sonar de fondo:
+   el programa sigue mientras suena.</p>
+<p><img alt="La escala del ejemplo en el patrón: una nota cada cuatro filas en el canal A" src="../../images/tools-tracker-first-es.png" /></p>
+<p>A partir de aquí: más notas en los canales B y C, otros instrumentos
+(pestaña <strong>Instrumentos AY</strong>, con sus plantillas), más posiciones para
+alargar la canción y, si quieres sonidos grabados, pistas de muestras.</p>
+<h2 id="la-ventana">La ventana<a class="ancla" href="#la-ventana" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-tracker-window-es.png"><img alt="La ventana de zxv-tracker con la escala del ejemplo, y los números de la tabla" src="../../images/tools-tracker-window-es.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Nº</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Los menús</strong> (<a href="#los-menús">Los menús</a>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>La barra:</strong> tocar la canción, la posición o desde el cursor, parar y seguir lo que suena; y lo que llevan las notas que escribes: la octava, el paso y los instrumentos</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Las pestañas:</strong> los patrones, los instrumentos AY, los ornamentos, las muestras, los instrumentos de muestras y los efectos AYFX</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Canción:</strong> el título, el autor, la velocidad, el tempo y cuántos AY y pistas de muestras usa</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Posiciones:</strong> el orden de la canción; en cada posición, qué patrón toca cada AY y cada pista</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Las pistas:</strong> el nombre de cada una. Un clic en un nombre la silencia</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>El patrón:</strong> las filas de la posición, con la del cursor en el centro. Aquí se escribe la música</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>La barra de estado:</strong> dónde está el cursor (o lo que suena) y lo que ocupa la canción</td>
+</tr>
+</tbody>
+</table>
+<h2 id="los-patrones">Los patrones<a class="ancla" href="#los-patrones" aria-hidden="true">#</a></h2>
+<p>Una canción es una lista de <strong>posiciones</strong>, y cada posición dice qué
+<strong>patrón</strong> toca cada AY y cada pista de muestras durante sus filas. Un mismo
+patrón puede sonar en varias posiciones.</p>
+<p><strong>Las pistas de un AY</strong>, como en Vortex Tracker. Cada fila tiene, primero,
+el periodo de la envolvente (<code>Env.</code>) y el del ruido (<code>Ru</code>), que son de todo
+el chip; y, en cada canal (A, B y C):</p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Qué es</th>
+<th>Cómo se escribe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La nota</td>
+<td><code>C-4</code>, <code>D#4</code>…; <code>R--</code> es el silencio</td>
+<td>Con el teclado como un piano</td>
+</tr>
+<tr>
+<td>El instrumento</td>
+<td>El instrumento AY que la toca</td>
+<td>1-9 y A-V</td>
+</tr>
+<tr>
+<td>La envolvente</td>
+<td>Su forma (1-E), o F sin ella</td>
+<td>En hexadecimal</td>
+</tr>
+<tr>
+<td>El ornamento</td>
+<td>Del 0 al F</td>
+<td>En hexadecimal</td>
+</tr>
+<tr>
+<td>El volumen</td>
+<td>Del 1 al F</td>
+<td>En hexadecimal</td>
+</tr>
+<tr>
+<td>El efecto</td>
+<td>1 y 2, el tono baja y sube; 3, portamento; 4 y 5, la posición en el instrumento y en el ornamento; 6, vibrato; 9 y A, la envolvente baja y sube; B, el tempo</td>
+<td>El número y su parámetro, en hexadecimal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Las pistas de muestras</strong>, a la derecha de las de los AY (M1, M2…): la
+nota (<code>===</code> suelta la nota), el instrumento (01-80), el volumen (00-40) y
+dos efectos, con la letra y el parámetro del MOD, el S3M y el XM.</p>
+<ul>
+<li><strong>Las notas</strong> se escriben con dos filas del teclado: <code>Z S X D C V G B H N
+  J M</code> es una octava (las teclas de la fila de arriba hacen de teclas
+  negras) y <code>Q 2 W 3 E R 5 T 6 Y 7 U</code>, la siguiente. Suenan al escribirlas.
+  <code>1</code> o <code>A</code> ponen el silencio.</li>
+<li><strong>La octava</strong> de lo que escribes está en la barra, y se cambia con <code>*</code> y
+  <code>/</code> del teclado numérico. El <strong>paso</strong> es lo que baja el cursor tras cada
+  nota (0: no se mueve).</li>
+<li><strong>Seleccionar:</strong> con Mayúsculas y las flechas, o con Mayúsculas y un clic.
+  Lo seleccionado se copia, se corta, se pega y se transpone (Ctrl+↑ y
+  Ctrl+↓, un semitono; con Mayúsculas, una octava). Sin nada seleccionado,
+  se transpone la pista.</li>
+<li><strong>Supr</strong> borra, <strong>Insert</strong> mete una fila y <strong>Retroceso</strong> la quita.</li>
+<li><strong>Silenciar una pista:</strong> un clic en su nombre, en la cabecera.</li>
+<li><strong>Deshacer y rehacer</strong> no tienen límite práctico.</li>
+</ul>
+<h3 id="la-canción-y-las-posiciones">La canción y las posiciones<a class="ancla" href="#la-canción-y-las-posiciones" aria-hidden="true">#</a></h3>
+<p>En el panel <strong>Canción</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Título, Autor</td>
+<td>Van en el fichero</td>
+</tr>
+<tr>
+<td>Velocidad</td>
+<td>Los pasos por fila, de 1 a 255: más, más lento (el «tempo» de Vortex Tracker). De salida, 3</td>
+</tr>
+<tr>
+<td>Tempo</td>
+<td>Los pasos por segundo, de 32 a 255: 125 son 50, como en un PT3 (que no tiene otro)</td>
+</tr>
+<tr>
+<td>AY</td>
+<td>Los AY que usa la canción: ninguno, uno o los dos (un TurboSound: seis voces)</td>
+</tr>
+<tr>
+<td>Pistas de muestras</td>
+<td>De 0 a 12. Con ellas, la canción solo se guarda en <code>.zxm</code></td>
+</tr>
+<tr>
+<td>AY 1 / AY 2</td>
+<td>Con dos AY: el AY cuya tabla y versión se ven, y cuyos instrumentos y ornamentos se editan</td>
+</tr>
+<tr>
+<td>Tabla, Versión</td>
+<td>La tabla de notas y la versión de Pro Tracker 3 (Vortex Tracker usa la tabla 2 y la 3.6)</td>
+</tr>
+</tbody>
+</table>
+<p>En el panel <strong>Posiciones</strong>, la lista del orden y, debajo:</p>
+<table>
+<thead>
+<tr>
+<th>Botón o campo</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>+</strong></td>
+<td>Añade una posición detrás, con los mismos patrones</td>
+</tr>
+<tr>
+<td><strong>-</strong></td>
+<td>Quita la posición</td>
+</tr>
+<tr>
+<td><strong>Copia</strong></td>
+<td>Hace una copia del patrón de la pista del cursor en un patrón libre, y lo pone en esta posición: para variar un trozo sin tocar el original</td>
+</tr>
+<tr>
+<td><strong>L</strong></td>
+<td>La canción vuelve a esta posición al acabar</td>
+</tr>
+<tr>
+<td>Patrón</td>
+<td>El patrón de la pista del cursor en esta posición (<code>--</code>, ninguno)</td>
+</tr>
+<tr>
+<td>Filas</td>
+<td>Las filas de la posición, de 1 a 256</td>
+</tr>
+</tbody>
+</table>
+<p>Caben 256 posiciones, 85 patrones por AY y 256 para las pistas de muestras.</p>
+<h2 id="los-instrumentos-ay-y-los-ornamentos">Los instrumentos AY y los ornamentos<a class="ancla" href="#los-instrumentos-ay-y-los-ornamentos" aria-hidden="true">#</a></h2>
+<p>Un <strong>instrumento AY</strong> dice cómo suena una nota paso a paso (cada paso, 1/50
+de segundo): hasta 64 líneas, con la <strong>vuelta</strong>, la línea a la que vuelve al
+acabar. Hay 31, del 1 al V.</p>
+<p><a href="../../images/sdk-tracker-ins-es.png"><img alt="Los instrumentos AY: los pasos de un instrumento, cómo suena una nota y el piano" src="../../images/sdk-tracker-ins-es.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T, N, E</td>
+<td>Si en ese paso suenan el tono, el ruido y la envolvente (espacio o un clic los cambia)</td>
+</tr>
+<tr>
+<td>Tono</td>
+<td>El desplazamiento del tono (<code>^</code> lo acumula de paso en paso)</td>
+</tr>
+<tr>
+<td>R/E</td>
+<td>El del ruido o, sin ruido, el de la envolvente</td>
+</tr>
+<tr>
+<td>Vol</td>
+<td>El volumen (<code>+</code> o <code>-</code> lo deslizan); se pinta arrastrando el ratón por su barra</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Plantilla…</strong> empieza de un instrumento hecho: nota plana, ataque y
+  caída, pulsación, bombo o caja. Se puede deshacer.</li>
+<li>Debajo de las líneas, una gráfica de cómo suena una nota, y un <strong>piano</strong>
+  para oírlo (también con el teclado).</li>
+<li><strong>Insert</strong> y <strong>Supr</strong> añaden y quitan líneas.</li>
+</ul>
+<p>Un <strong>ornamento</strong> es lo que se suma a la nota en cada paso, en semitonos (<code>+</code>
+o <code>-</code> cambian el signo): un arpegio, un trino. Hay 16, hasta 64 líneas cada
+uno, con su vuelta. En su pestaña suena con el instrumento elegido en la
+barra.</p>
+<h2 id="las-muestras-y-sus-instrumentos">Las muestras y sus instrumentos<a class="ancla" href="#las-muestras-y-sus-instrumentos" aria-hidden="true">#</a></h2>
+<p>Las pistas de muestras tocan sonidos grabados. Hacen falta dos cosas: la
+<strong>muestra</strong> (la grabación) y un <strong>instrumento de muestras</strong> que diga qué
+muestra suena con cada nota.</p>
+<p><strong>Pestaña Muestras:</strong></p>
+<ul>
+<li><strong>Importar WAV…</strong> trae una muestra de un WAV (de 8 o 16 bits, mono o
+  estéreo, con su bucle si lo trae), afinada para que un C-4 suene a la
+  altura de la grabación, y hace un instrumento que la toca en todas las
+  notas. Si la canción no tenía pistas de muestras, pone una.</li>
+<li>Se ve la onda, y el bucle se pone con el ratón.</li>
+<li>Una barra dice lo que ocupan las muestras de los <strong>96 KB</strong> de la memoria
+  de sonido. Si una no cabe, al importarla se pasa a ADPCM y, si hace
+  falta, a la mitad de muestras.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Campo o botón</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Formato</td>
+<td>8 bits (suena como se grabó) o ADPCM (ocupa algo más de la mitad)</td>
+</tr>
+<tr>
+<td>Nota rel.</td>
+<td>Los semitonos que se suben a todas las notas</td>
+</tr>
+<tr>
+<td>Afinación</td>
+<td>En 1/128 de semitono</td>
+</tr>
+<tr>
+<td>Volumen</td>
+<td>De 0 a 64</td>
+</tr>
+<tr>
+<td>Panorama</td>
+<td>Su panorama (0 a la izquierda, 128 en el centro, 255 a la derecha); sin marcar, el de la pista</td>
+</tr>
+<tr>
+<td>Bucle desde</td>
+<td>Se repite mientras suena la nota, desde esa muestra hasta el final</td>
+</tr>
+<tr>
+<td><strong>A la mitad</strong></td>
+<td>La mitad de muestras: ocupa la mitad y suena a la misma altura, con menos agudos</td>
+</tr>
+<tr>
+<td><strong>Quitar</strong></td>
+<td>Quita la muestra; las notas de los instrumentos que la tenían se quedan sin ella</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pestaña Instrumentos de muestras</strong>, como en FastTracker 2. Hay hasta 128,
+y su número es el de la columna del instrumento en el patrón:</p>
+<ul>
+<li><strong>El mapa de notas:</strong> qué muestra suena con cada una de las 96 notas. Se
+  elige la muestra y se pinta con el ratón sobre las notas; <strong>En todas las
+  notas</strong> la pone en las 96.</li>
+<li><strong>Las envolventes de volumen y de panorama:</strong> hasta 12 puntos. Un clic
+  añade un punto, arrastrarlo lo mueve y el botón derecho lo quita. Cada
+  una tiene <strong>Puesta</strong>, <strong>Sostener en el punto</strong> (mientras no se suelte la
+  nota, se para ahí) y <strong>Bucle del punto</strong> (al llegar al segundo, vuelve al
+  primero).</li>
+<li><strong>Desvanecer:</strong> lo que baja el volumen en cada paso al soltar la nota (0,
+  no baja; 4095, se calla en seguida).</li>
+<li><strong>Vibrato</strong> automático: la onda (seno, sierra o cuadrada), el barrido (los
+  pasos que tarda en llegar a su profundidad), la profundidad y la
+  velocidad.</li>
+<li><strong>Nuevo</strong>, <strong>Copia</strong> y <strong>Quitar</strong>, para la lista de instrumentos.</li>
+</ul>
+<h2 id="los-efectos-ayfx">Los efectos AYFX<a class="ancla" href="#los-efectos-ayfx" aria-hidden="true">#</a></h2>
+<p>La pestaña <strong>Efectos AYFX</strong> edita un banco de efectos de sonido (<code>.afb</code>),
+aparte de la canción: tiene sus propios botones de <strong>Nuevo</strong>, <strong>Abrir…</strong>,
+<strong>Guardar</strong> y <strong>Guardar como…</strong>. A la izquierda, los efectos del banco, con
+su número (el que usa <code>SFX n</code>); doble clic cambia el nombre.</p>
+<p>Cada efecto es una lista de frames, uno por cada 1/50 de segundo:</p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T, N</td>
+<td>Si suenan el tono y el ruido (espacio o un clic)</td>
+</tr>
+<tr>
+<td>Tono</td>
+<td>El periodo del tono</td>
+</tr>
+<tr>
+<td>Ru</td>
+<td>El periodo del ruido</td>
+</tr>
+<tr>
+<td>Vol</td>
+<td>El volumen; se pinta arrastrando el ratón</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Tocar (Intro)</strong> lo hace sonar.</li>
+<li><strong>Insert</strong> y <strong>Supr</strong> añaden y quitan frames.</li>
+<li>Los botones de debajo de la lista hacen un efecto nuevo o una <strong>copia</strong>,
+  lo <strong>quitan</strong> y lo <strong>suben</strong> o lo <strong>bajan</strong> un puesto (su número cambia).</li>
+<li><strong>Importar .afx…</strong> y <strong>Exportar .afx…</strong>, para efectos sueltos.</li>
+</ul>
+<p>En BASIC, <code>LOAD "efectos" SFX</code> carga el banco y <code>SFX 0</code> toca el primero.</p>
+<h2 id="abrir-canciones-de-otros-programas">Abrir canciones de otros programas<a class="ancla" href="#abrir-canciones-de-otros-programas" aria-hidden="true">#</a></h2>
+<p><em>Archivo &gt; Abrir</em> (o arrastrar el fichero a la ventana) abre, además de los
+<code>.zxm</code>:</p>
+<ul>
+<li><strong>PT3</strong>, de Vortex Tracker y de Pro Tracker 3, y los TurboSound: leídos y
+  guardados otra vez suenan igual. Si algo no se ha podido pasar (dos
+  efectos en la misma fila, por ejemplo), lo avisa al abrirlo.</li>
+<li><strong>MOD, S3M y XM</strong>, convertidos (como hace <code>zxv-music</code>). De uno con más de
+  12 canales con notas, pregunta cuáles van, con los que más notas tocan ya
+  marcados.</li>
+<li><strong>MIDI</strong> (<code>.mid</code>), con un diálogo: una fila por canal, con sus notas y
+  cuántas toca a la vez, en la que se elige:<ul>
+<li>con qué suena: las voces de los AY, o las pistas de muestras con un
+  WAV, con una onda (seno, sierra o triangular) o con el sonido de su
+  programa en una SoundFont;</li>
+<li>cuántas voces tiene (o ninguna), su instrumento del AY (por la familia
+  de su programa, o una plantilla), si va una octava arriba o abajo y si
+  es la batería;</li>
+<li>y, para toda la canción, el kit de la batería (un WAV para el bombo,
+  los toms, la caja, los charles y los platos, o lo que falte, de la
+  SoundFont), la SoundFont, la rejilla, si va al tempo de un PT3 y
+  cuánta memoria de sonido se deja para <code>SAMPLE</code>.</li>
+</ul>
+</li>
+</ul>
+<p>El diálogo dice lo que sale (las voces y las pistas que usa, lo que ocupan
+  las muestras, las notas que no caben, la velocidad y el tempo) y
+  <strong>Escuchar</strong> lo toca antes de convertirlo. Lo elegido se guarda junto al
+  MIDI, en <code>cancion.mid.json</code>: la próxima vez empieza con eso, y <code>zxv-music</code>
+  también lo usa.</p>
+<p>Lo convertido hay que guardarlo como <code>.zxm</code>.</p>
+<h2 id="guardar-y-exportar">Guardar y exportar<a class="ancla" href="#guardar-y-exportar" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Guardar</strong> deja la canción en su formato: un PT3 sigue siendo PT3
+  mientras solo use los AY y quepa (85 patrones, el tempo de 50 pasos por
+  segundo); si ya no cabe, ofrece guardarlo como <code>.zxm</code>.</li>
+<li><strong>Guardar como…</strong> deja elegir entre <code>.zxm</code> y PT3.</li>
+<li><strong>Exportar como WAV…</strong> graba la canción una vez, como suena.</li>
+<li>La barra de estado dice lo que ocupa la canción en su formato.</li>
+</ul>
+<h2 id="los-menús">Los menús<a class="ancla" href="#los-menús" aria-hidden="true">#</a></h2>
+<p><strong>Archivo</strong></p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nuevo</td>
+<td>Ctrl+N</td>
+<td>Empieza una canción vacía</td>
+</tr>
+<tr>
+<td>Abrir...</td>
+<td>Ctrl+O</td>
+<td>Abre una canción (<code>.zxm</code>, PT3, MOD, S3M, XM o MIDI)</td>
+</tr>
+<tr>
+<td>Abrir reciente</td>
+<td></td>
+<td>Las últimas que has abierto</td>
+</tr>
+<tr>
+<td>Guardar, Guardar como...</td>
+<td>Ctrl+S, Ctrl+Mayús+S</td>
+<td><a href="#guardar-y-exportar">Guardar y exportar</a></td>
+</tr>
+<tr>
+<td>Exportar como WAV...</td>
+<td></td>
+<td>Graba la canción en un WAV</td>
+</tr>
+<tr>
+<td>Salir</td>
+<td>Ctrl+Q (en Linux)</td>
+<td>Cierra el programa; si hay cambios sin guardar, pregunta</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Editar</strong> (en los patrones)</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deshacer, Rehacer</td>
+<td>Ctrl+Z, Ctrl+Y (o Ctrl+Mayús+Z)</td>
+<td></td>
+</tr>
+<tr>
+<td>Cortar, Copiar, Pegar</td>
+<td>Ctrl+X, Ctrl+C, Ctrl+V</td>
+<td>Lo seleccionado</td>
+</tr>
+<tr>
+<td>Seleccionar todo</td>
+<td>Ctrl+A</td>
+<td></td>
+</tr>
+<tr>
+<td>Subir un semitono, Bajar un semitono</td>
+<td>Ctrl+↑, Ctrl+↓</td>
+<td>Transpone lo seleccionado, o la pista</td>
+</tr>
+<tr>
+<td>Subir una octava, Bajar una octava</td>
+<td>Ctrl+Mayús+↑, Ctrl+Mayús+↓</td>
+<td></td>
+</tr>
+<tr>
+<td>Insertar una fila</td>
+<td>Insert</td>
+<td></td>
+</tr>
+<tr>
+<td>Quitar la fila</td>
+<td>Retroceso</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tocar</strong></p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La canción</td>
+<td>F5</td>
+<td>Desde el principio</td>
+</tr>
+<tr>
+<td>La posición</td>
+<td>F6</td>
+<td>Solo la posición del cursor, una y otra vez</td>
+</tr>
+<tr>
+<td>Desde el cursor</td>
+<td>F7</td>
+<td></td>
+</tr>
+<tr>
+<td>Parar</td>
+<td>F8 (o Esc)</td>
+<td></td>
+</tr>
+<tr>
+<td>Seguir lo que suena</td>
+<td>Bloq Despl</td>
+<td>El cursor va con lo que suena</td>
+</tr>
+<tr>
+<td>Octava más alta, Octava más baja</td>
+<td><code>*</code> y <code>/</code> del teclado numérico</td>
+<td>La de las notas que se escriben</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ver &gt; Tema:</strong> oscuro o claro; lo recuerda.</p>
+<p><strong>Ayuda &gt; Teclas</strong> (F1) enseña un resumen de las teclas, y <strong>Acerca de
+zxv-tracker</strong>, la versión.</p>
+<h2 id="la-barra">La barra<a class="ancla" href="#la-barra" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Octava</td>
+<td>La de las notas que se escriben, de 1 a 8</td>
+</tr>
+<tr>
+<td>Paso</td>
+<td>Las filas que baja el cursor al escribir, de 0 a 16</td>
+</tr>
+<tr>
+<td>Instr. AY</td>
+<td>El instrumento de las notas que se escriben en los AY (y el que se edita en su pestaña)</td>
+</tr>
+<tr>
+<td>Ornamento</td>
+<td>El ornamento que se edita, y el que se oye en su pestaña</td>
+</tr>
+<tr>
+<td>Instr. muestras</td>
+<td>El instrumento de las notas que se escriben en las pistas de muestras</td>
+</tr>
+</tbody>
+</table>
+<h2 id="todas-las-teclas">Todas las teclas<a class="ancla" href="#todas-las-teclas" aria-hidden="true">#</a></h2>
+<p>En los patrones:</p>
+<table>
+<thead>
+<tr>
+<th>Teclas</th>
+<th>Qué hacen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Z S X D C V G B H N J M · Q 2 W 3 E R 5 T 6 Y 7 U</td>
+<td>Las notas, en la columna de la nota: dos octavas desde la elegida</td>
+</tr>
+<tr>
+<td>1 o A</td>
+<td>El silencio (<code>R--</code> en los AY; <code>===</code>, soltar la nota, en las pistas de muestras)</td>
+</tr>
+<tr>
+<td>0-9 y A-F</td>
+<td>Lo demás, en hexadecimal (el instrumento AY, de 1 a 9 y de A a V); el efecto de una pista de muestras, con su letra</td>
+</tr>
+<tr>
+<td>* y / del teclado numérico</td>
+<td>Una octava más alta o más baja</td>
+</tr>
+<tr>
+<td>Flechas, Re Pág, Av Pág, Inicio y Fin</td>
+<td>Moverse</td>
+</tr>
+<tr>
+<td>Tab, Mayús+Tab</td>
+<td>A la pista siguiente o a la anterior</td>
+</tr>
+<tr>
+<td>Mayúsculas y las flechas</td>
+<td>Seleccionar</td>
+</tr>
+<tr>
+<td>Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A</td>
+<td>Copiar, cortar, pegar y seleccionar todo</td>
+</tr>
+<tr>
+<td>Ctrl+↑ y Ctrl+↓ (con Mayúsculas, una octava)</td>
+<td>Transponer lo seleccionado, o la pista</td>
+</tr>
+<tr>
+<td>Supr · Insert · Retroceso</td>
+<td>Borrar · meter una fila · quitarla</td>
+</tr>
+<tr>
+<td>F5 · F6 · F7 · F8 o Esc</td>
+<td>Tocar la canción · la posición · desde el cursor · parar</td>
+</tr>
+<tr>
+<td>Bloq Despl</td>
+<td>Seguir lo que suena</td>
+</tr>
+<tr>
+<td>Ctrl+Z · Ctrl+Y</td>
+<td>Deshacer · rehacer</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>El resumen de las teclas</td>
+</tr>
+<tr>
+<td>Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Mayús+S</td>
+<td>Nuevo, abrir, guardar y guardar como</td>
+</tr>
+</tbody>
+</table>
+<p>En los instrumentos AY, los ornamentos y los efectos:</p>
+<table>
+<thead>
+<tr>
+<th>Teclas</th>
+<th>Qué hacen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flechas, Re Pág, Av Pág, Inicio y Fin</td>
+<td>Moverse</td>
+</tr>
+<tr>
+<td>Espacio (o un clic)</td>
+<td>Cambia los interruptores T, N y E</td>
+</tr>
+<tr>
+<td>Insert, Supr</td>
+<td>Mete y quita una línea</td>
+</tr>
+<tr>
+<td>Las del piano</td>
+<td>Tocan el instrumento o el ornamento</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Toca el efecto</td>
+</tr>
+</tbody>
+</table>
+<p>Con el ratón: el volumen se pinta arrastrando por su barra; en las
+envolventes de los instrumentos de muestras, un clic añade un punto,
+arrastrarlo lo mueve y el botón derecho lo quita.</p>
+<h2 id="desde-la-línea-de-órdenes">Desde la línea de órdenes<a class="ancla" href="#desde-la-línea-de-órdenes" aria-hidden="true">#</a></h2>
+<pre><code>zxv-tracker [FICHERO.zxm | .pt3 | .mod | .s3m | .xm | .mid | .afb]
+zxv-tracker --wav SALIDA.wav FICHERO
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--wav SALIDA.wav</code></td>
+<td>Toca la canción una vez a un WAV, sin ventana, y acaba</td>
+</tr>
+<tr>
+<td><code>--channels LISTA</code></td>
+<td>De un MOD, un S3M o un XM de más de 12 canales, los que van (<code>1,2,5-9</code>, desde 1, hasta 12), sin preguntar</td>
+</tr>
+<tr>
+<td><code>--lang es\|en</code></td>
+<td>El idioma (por defecto, el del sistema)</td>
+</tr>
+<tr>
+<td><code>--screenshot CAPTURA.png [--tab N]</code></td>
+<td>Para guiones y pruebas: abre, guarda la ventana (con la pestaña N, de 0 a 5) y acaba</td>
+</tr>
+</tbody>
+</table>
+<p>Un MIDI, sin nadie delante (con <code>--wav</code> o <code>--screenshot</code>), se convierte sin
+preguntar, con su <code>.json</code> o con lo de por defecto.</p>
+<nav class="pasos"><a class="anterior" href="gfx.html"><small>Anterior</small>← El editor de gráficos, <code>zxv-gfx</code></a><a class="siguiente" href="debugger.html"><small>Siguiente</small>El depurador de <code>zxv</code> →</a></nav>
+<footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-label="Las tres unidades y la carga desde el PC">
+<defs><marker id="f0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d7d700"/></marker></defs>
+<rect x="0" y="0" width="1120" height="620" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">Las tres unidades y la carga desde el PC</text>
+<rect x="30" y="96" width="330" height="370" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="50" y="130" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="24" fill="#e6edf3" font-weight="700">ZX-V</text>
+<rect x="50" y="150" width="290" height="88" rx="10" fill="#21262d" stroke="#00d700" stroke-width="2"/>
+<text x="66" y="180" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#00d700" font-weight="700">SD:</text>
+<text x="66" y="204" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">la tarjeta microSD:</text>
+<text x="66" y="221" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">se lee y se escribe</text>
+<rect x="50" y="252" width="290" height="88" rx="10" fill="#21262d" stroke="#00d7d7" stroke-width="2"/>
+<text x="66" y="282" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#00d7d7" font-weight="700">ROM:</text>
+<text x="66" y="306" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">dentro de la máquina, solo lectura:</text>
+<text x="66" y="323" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">los programas que trae</text>
+<rect x="50" y="354" width="290" height="88" rx="10" fill="#21262d" stroke="#d7d700" stroke-width="2"/>
+<text x="66" y="384" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#d7d700" font-weight="700">EXT:</text>
+<text x="66" y="408" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">una carpeta de otro equipo:</text>
+<text x="66" y="425" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">se lee y se escribe</text>
+<rect x="820" y="196" width="270" height="270" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="840" y="232" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="24" fill="#e6edf3" font-weight="700">PC</text>
+<text x="840" y="264" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#00d7d7">zxv-link</text>
+<text x="840" y="282" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#00d7d7">zxv-link-gui</text>
+<text x="840" y="300" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#00d7d7">VS Code</text>
+<rect x="840" y="366" width="230" height="78" rx="10" fill="#21262d" stroke="#d7d700" stroke-width="2"/>
+<text x="856" y="412" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="15" fill="#e6edf3">una carpeta</text>
+<path d="M342 384 H470 V300 H818" stroke="#d7d700" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)" marker-start="url(#f0)"/>
+<text x="486" y="280" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">Cable: la tira UART (J5)</text>
+<text x="486" y="320" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">con un adaptador USB-serie de 3,3 V</text>
+<path d="M342 414 H818" stroke="#d7d700" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 7" marker-end="url(#f0)" marker-start="url(#f0)"/>
+<text x="486" y="404" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">Wi-Fi: con una Pico 2 W</text>
+<text x="486" y="436" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">emparejada una vez con el PC</text>
+<text x="440" y="116" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#d7d700" font-weight="700">Por los dos:</text>
+<circle cx="446" cy="135" r="3" fill="#d7d700"/>
+<text x="458" y="140" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3">mandar programas y ejecutarlos</text>
+<circle cx="446" cy="155" r="3" fill="#d7d700"/>
+<text x="458" y="160" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3">servir la carpeta como EXT:</text>
+<circle cx="446" cy="175" r="3" fill="#d7d700"/>
+<text x="458" y="180" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3">ver el informe de la máquina</text>
+<circle cx="446" cy="195" r="3" fill="#d7d700"/>
+<text x="458" y="200" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3">depurar el BASIC en la placa</text>
+<text x="820" y="116" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#d7d700" font-weight="700">Solo por el cable:</text>
+<circle cx="826" cy="135" r="3" fill="#d7d700"/>
+<text x="838" y="140" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3">actualizar el firmware</text>
+<circle cx="36" cy="513" r="3" fill="#d7d700"/>
+<text x="48" y="518" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">EXT: es una sola unidad sea cual sea el enlace; si hay servidor por los dos, gana el cable.</text>
+<circle cx="36" cy="533" r="3" fill="#d7d700"/>
+<text x="48" y="538" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Sin servidor, lo de EXT: da un error enseguida: nada se queda colgado.</text>
+<circle cx="36" cy="553" r="3" fill="#d7d700"/>
+<text x="48" y="558" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">En el emulador, una carpeta del PC hace de tarjeta, y otra, de EXT: (opción --ext).</text>
+</svg>

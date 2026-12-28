@@ -60,9 +60,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -127,8 +136,9 @@ Aquí, lo que viaja.</p>
   servidor de <code>EXT:</code> por cada camino a la vez, la máquina usa el del cable.</li>
 </ul>
 <h2 id="las-tramas">Las tramas<a class="ancla" href="#las-tramas" aria-hidden="true">#</a></h2>
-<p>Cada mensaje va en una trama: sus bytes en <strong>COBS</strong>, con un <strong>cero</strong> detrás.
-El que recibe se engancha solo en el cero siguiente aunque se pierda algo.
+<p>Cada mensaje va en una trama: sus bytes en <strong>COBS</strong>, con un <strong>cero</strong> delante
+y otro detrás. El que recibe se engancha solo en el cero siguiente aunque se
+pierda algo, y no hace caso de las tramas vacías (dos ceros seguidos).
 Antes de COBS, en little endian:</p>
 <table>
 <thead>
@@ -464,7 +474,7 @@ actualizando.</p>
 <h2 id="por-la-red-wi-fi">Por la red (Wi-Fi)<a class="ancla" href="#por-la-red-wi-fi" aria-hidden="true">#</a></h2>
 <p>Con una Pico 2 W en el zócalo de la CPU, la máquina se une a la red que se
 elige en <strong>EDIT &gt; Wi-Fi</strong> y escucha en el <strong>puerto UDP 5612</strong>. Cada trama de
-arriba (en COBS, con su cero) va <strong>entera en un paquete</strong>; la máquina contesta
+arriba (en COBS, con sus ceros) va <strong>entera en un paquete</strong>; la máquina contesta
 al puerto del que le llegó. Todo lo que no sea buscar y emparejar va
 <strong>firmado</strong> con una clave que solo tienen la máquina y ese PC, así que nadie
 más de la red puede mandarle programas ni hacerse pasar por su servidor de
@@ -584,13 +594,21 @@ ejemplo <code>zxv-link serve</code> y <code>zxv-link log</code>), cada uno con s
 paquetes pueden llegar desordenados: la máquina recuerda los 16 últimos
 contadores aceptados y, por debajo, un suelo por PC, y tira lo que no pasa
 del suelo. El de la máquina empieza en cada arranque; el del PC sale de su
-reloj, para que siga subiendo aunque se vuelva a abrir: <code>zxv-link</code> usa los
-milisegundos por 1024 con una vía al azar de cada programa en los bits 4 a 9,
-así que dos programas no dan el mismo contador en el mismo milisegundo. Y
-<strong>nunca baja para una máquina</strong>, aunque el reloj del PC se atrase: <code>zxv-link</code>
-apunta el último que ha usado con cada una (cada segundo, o cada 256 si el
-reloj se ha atrasado) y sigue por encima de lo apuntado; si el reloj está
-por detrás, de uno en uno.</p>
+reloj, para que siga subiendo aunque se vuelva a abrir: <code>zxv-link</code> usa el
+reloj en treintaidosavos de milisegundo desde 1970, con el puerto UDP del
+programa en los 16 bits de abajo, así que dos programas no dan nunca el
+mismo contador (el puerto es de uno solo mientras está abierto). Y <strong>nunca
+baja para una máquina</strong>, aunque el reloj del PC se atrase: al reloj se le
+suma una corrección que solo sube y que comparten todos los programas del
+PC. <code>zxv-link</code> apunta, de cada máquina, el último contador que ha usado
+(cada segundo) y esa corrección; cada programa mira lo apuntado antes de
+mandar, y el primero que ve que el reloj se ha quedado por detrás sube la
+corrección para todos, que así siguen a la par. Para la máquina, el
+contador es un número sin más: solo los compara. (Hasta la 1.2.0 eran los
+milisegundos por 1024 con una vía al azar de cada programa en los bits 4 a
+9, que dos programas podían compartir; los de ahora son más altos, y por eso
+un <code>zxv-link</code> de entonces que se queda en marcha mientras se usa uno de la
+1.3.0 deja de recibir respuesta.)</p>
 <p>Si la máquina se ha reiniciado, el arranque ya no es el que tiene el PC: a un
 <code>D</code> bien firmado con el arranque de antes, la máquina contesta <code>b</code> con el
 nuevo y el contador de ese <code>D</code>. El PC solo lo cree si contesta a uno de sus
@@ -610,8 +628,8 @@ UDP):</p>
 </ul>
 <p><strong>En el PC,</strong> <code>zxv-link</code> guarda su id y las claves de las máquinas en
 <code>zxv-link-net.txt</code> (en <code>%APPDATA%\ZX-V</code> en Windows y en <code>~/.config/ZX-V</code> en
-los demás), y el último contador de cada máquina, al lado, en
-<code>zxv-link-net-counters.txt</code>.</p>
+los demás), y el último contador de cada máquina, con la corrección del
+reloj, al lado, en <code>zxv-link-net-counters.txt</code>.</p>
 <p><strong>La versión del protocolo de la red</strong> va en <code>F</code> y en <code>f</code>; esta es la 2. Una
 máquina que no la dice en <code>f</code> tiene la 1 (las primeras de prueba). Con otra
 versión, <code>zxv-link</code> no habla con la máquina: dice que no son compatibles y

@@ -62,9 +62,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -288,7 +297,10 @@ too.</p>
 <li><strong>Numeric variables</strong> have names made of letters and digits, starting with
   a letter: <code>x</code>, <code>score</code>, <code>level2</code>. Names can be long (up to 63 characters),
   upper and lower case are the same (<code>Score</code> and <code>SCORE</code> are one variable),
-  and spaces inside the name are ignored (<code>my score</code> is <code>myscore</code>). They do
+  and spaces inside the name are ignored (<code>my score</code> is <code>myscore</code>), unless
+  the word after the space is a Spectrum keyword, a ZX-V function or <code>ELSE</code>:
+  <code>game over</code> is not valid, because <code>OVER</code> is one (write it together,
+  <code>gameover</code>). They do
   not take accented letters or ñ (if you type them, they are written without
   the accent: <code>número</code> becomes <code>numero</code>).</li>
 <li><strong>String variables</strong> have a single letter followed by <code>$</code>: <code>a$</code>, <code>n$</code>.
@@ -299,7 +311,7 @@ too.</p>
   <code>LET time=1</code> are errors. ZX-V's own statements (<code>MODE</code>, <code>WHILE</code>,
   <code>SPRITE</code>...) are only recognised at the start of a statement, so they are
   fine as names (<code>LET mode=1</code>), so as not to break old programs. A keyword
-  inside a longer name is fine (<code>total</code>, <code>ink2</code>).</li>
+  inside a longer name is fine (<code>total</code>, <code>ink2</code>), with no space before it.</li>
 </ul>
 <p>A variable is created the first time it is given a value (with <code>LET</code>,
 <code>INPUT</code>, <code>READ</code>, <code>FOR</code>, or as a parameter of a procedure). Reading a
@@ -1423,8 +1435,9 @@ not. If the stream is closed, it turns itself off.</p>
 <p><strong>Example</strong></p>
 <pre><code>TRACE ON: RUN
 </code></pre>
-<p><strong>See also:</strong> the <a href="../emulator.html#debugging">BASIC debugger</a>, to stop a
-program at a line and look at its variables from VS Code;
+<p><strong>See also:</strong> the <a href="../tools/basic-debugger.html">BASIC debugger</a>, to stop a
+program at a line and look at its variables, in the emulator or from VS
+Code;
 <a href="#open-close">OPEN #</a>.</p>
 <p><strong>Since:</strong> 0.2.0.</p>
 <h3 id="rem">REM<a class="ancla" href="#rem" aria-hidden="true">#</a></h3>
@@ -3093,7 +3106,7 @@ the next <code>DRAW</code>.</p>
 </tr>
 <tr>
 <td><code>dx</code>, <code>dy</code></td>
-<td>-255 to 255 (mode 1: -511 to 511)</td>
+<td>-255 to 255 (mode 1: -511 to 511; with a larger virtual field, up to its longer side minus one)</td>
 <td>How far it moves. The end point must be on the screen.</td>
 </tr>
 <tr>
@@ -5396,7 +5409,7 @@ of <code>name.zxm</code>, <code>name.pt3</code>, <code>name.mod</code>, <code>na
 <ul>
 <li>ZX-V's own format (<code>.zxm</code>, with both AY chips and the sample channels:
   the one
-  <a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker"><code>zxv-tracker</code></a> or
+  <a href="../tools/tracker.html"><code>zxv-tracker</code></a> or
   <a href="../sdk/index.html#the-own-format-zxm-and-zxv-music"><code>zxv-music</code></a> saves);</li>
 <li>a MOD, an S3M (Scream Tracker 3) or an XM (FastTracker 2), which it
   converts when loading and which play on the sample channels (up to 12: of
@@ -5725,7 +5738,9 @@ and each variable waits for a value.</p>
   with <code>H STOP in INPUT</code>.</li>
 </ul>
 <p>While typing, the left and right cursor keys, Home, End, Backspace and
-Delete work. The cursor shows <code>L</code>, or <code>C</code> when Caps Lock is on. Whatever was
+Delete work. The cursor shows <code>L</code>, or <code>C</code> when the Spectrum's caps lock is on
+(<code>POKE 23658,8</code>; the keyboard's Caps Lock key gives capital letters but does
+not change the cursor). Whatever was
 pressed earlier for <code>INKEY$</code>, <code>IN</code> or <code>KEY</code> does not appear: the input starts
 empty.</p>
 <p>The program's texts cannot hold accented letters, <code>ñ</code> or <code>¿</code>, and neither can
@@ -5820,7 +5835,8 @@ INKEY$ #stream
 or <code>""</code> if there is none (or more than two at once). It does not wait. It
 reads the keyboard like the Spectrum's:</p>
 <ul>
-<li>Letters come out in lower case (upper case with Shift or Caps Lock), digits
+<li>Letters come out in lower case (upper case with Shift or with the caps
+  lock of <code>POKE 23658,8</code>; the Caps Lock key does not count here), digits
   as digits and Enter as <code>CHR$ 13</code>.</li>
 <li>The cursor keys give <code>CHR$ 8</code> (left), <code>CHR$ 9</code> (right), <code>CHR$ 10</code> (down)
   and <code>CHR$ 11</code> (up), and Backspace, <code>CHR$ 12</code>.</li>
@@ -6241,7 +6257,8 @@ Kempston mouse).</p>
 <p>Programs and data are kept on the SD card. There is also a read-only drive,
 <code>ROM:</code>, with the examples that come with the machine, and the external
 drive, <code>EXT:</code>: a folder served by another device (through the board's J5
-header, or in the emulator with <code>--ext</code>), which is read and written like the
+header or, with a Pico 2 W, over Wi-Fi; in the emulator, with <code>--ext</code>), which
+is read and written like the
 card (see <a href="../hardware/firmware.html#the-ext-drive">The EXT: drive</a>).</p>
 <p>Errors from the card (or from <code>ROM:</code> or <code>EXT:</code>) come from the firmware, and
 BASIC turns them into reports: a file that does not exist gives <code>T</code>, a name
@@ -6260,7 +6277,7 @@ give:</p>
 <tbody>
 <tr>
 <td><code>F Invalid file name</code></td>
-<td>The name is empty, over 255 characters or has a control character; a part of the path is over 63 characters, has <code>\ : * ? " &lt; &gt; \|</code> or ends in a space or a dot; or there are wildcards where they are not allowed.</td>
+<td>The name is empty, over 255 characters or has a control character or one that is not ASCII (an accented letter, an ñ); a part of the path is over 63 characters, has <code>\ : * ? " &lt; &gt; \|</code> or ends in a space or a dot; or there are wildcards where they are not allowed.</td>
 </tr>
 <tr>
 <td><code>T File not found</code></td>
@@ -6328,16 +6345,20 @@ SAVE name$ GRAPHICS
   the format of ZX-V programs: both as they are in memory, with no limit but
   the memory. With <code>LINE</code>, the program starts by itself from that line when
   loaded, with its variables. With <code>LINE</code> and <code>SCREEN$</code>, it also carries the
-  screen you see as a <strong>loading screen</strong>: <code>LOAD</code> puts it up first, and the
+  program's screen (that of <code>SCREEN$</code>, below) as a <strong>loading screen</strong>: <code>LOAD</code>
+  puts it up first, and the
   program starts with it. With <code>PROTECT</code> at the end, it is saved
   <strong>protected</strong> (see <a href="#protected-programs">Protected programs</a>).</li>
 <li><code>CODE</code>: <code>length</code> bytes of memory from address <code>start</code>, in a <code>.bin</code> file
   (just the bytes). The addresses are those of <a href="#peek-poke"><code>PEEK</code></a>: below
   65536, the virtual Spectrum.</li>
-<li><code>SCREEN$</code>: the program's screen, as you see it (its mode, its border and
+<li><code>SCREEN$</code>: the program's screen (its mode, its border and
   the colour of each pixel; if they are not the usual colours, also the
   colours it is shown with, see <a href="#palette"><code>PALETTE</code></a>), in a <code>.gfx</code> file with
-  a screen (which you can edit in <code>zxv-gfx</code>). With the extension <code>.scr</code>, the
+  a screen (which you can edit in <code>zxv-gfx</code>). It is always <strong>page 0</strong>, from
+  its top left corner: neither the page being shown nor the one being drawn
+  on (<a href="#page-screen">PAGE, SCREEN</a>) counts, nor, with a larger field, where
+  the window is (<a href="#scroll">SCROLL</a>). With the extension <code>.scr</code>, the
   Spectrum's one (<code>CODE 16384,6912</code>: the ink and paper shadow of each cell,
   without what is drawn with ZX-V's colours), in the format of its tools.</li>
 <li><code>DATA</code>: an array (numbers or characters), in a <code>.zvd</code> file, the format of
@@ -6479,8 +6500,9 @@ LOAD name$ SAMPLE n
   <code>start</code> is needed: <code>LOAD "data" CODE 40000</code>; the <code>CODE</code> block of a <code>.tap</code>
   goes back without it to the address it was saved from.</li>
 <li><code>SCREEN$</code>: a screen (without an extension, <code>name.gfx</code> and then a block of
-  <code>name.tap</code>). The one in a <code>.gfx</code> goes up as it is, with its mode (if it is
-  not the current one, it changes as with <code>MODE</code>) and its border; if it
+  <code>name.tap</code>). The one in a <code>.gfx</code> goes up as it is on page 0, with its mode
+  (if it is not the current one, or there is a larger field, it changes as
+  with <code>MODE</code>) and its border; if it
   carries its colours, they go into table 0's palette, without <code>REMAP</code>
   changes, and that table becomes the one in use (as with <code>REMAP #0</code>).
   <code>SCREEN$()</code> does not recognise the text on it. A <code>.scr</code> or a <code>.tap</code> is a
@@ -6681,7 +6703,7 @@ editor's <strong>Undo</strong> option.</p>
 </tr>
 <tr>
 <td><code>C Nonsense in BASIC</code></td>
-<td><code>MERGE ... DATA</code>, <code>GRAPHICS</code>, <code>SCREEN$</code> (of a <code>.gfx</code>), <code>MUSIC</code>, <code>SFX</code> or <code>SAMPLE</code>, or a <code>.zvd</code>.</td>
+<td><code>MERGE ... DATA</code>, <code>CODE</code>, <code>SCREEN$</code>, <code>GRAPHICS</code>, <code>MUSIC</code>, <code>SFX</code> or <code>SAMPLE</code>, or a <code>.zvd</code> (with <code>CODE</code> and with the Spectrum's <code>SCREEN$</code>, since 1.3.0: before, it loaded like <code>LOAD</code>).</td>
 </tr>
 <tr>
 <td><code>4 Out of memory</code></td>
@@ -7067,7 +7089,8 @@ exists, it is replaced; if it is a folder, the copy goes inside with the same
 name). With wildcards, <code>to$</code> must be a folder and every file that matches is
 copied; if one fails, it stops there. To copy an example to the card:
 <code>COPY "ROM:hello.zxv" TO "hello.zxv"</code>.</p>
-<p><code>COPY</code> alone sends the text on the program screen to the printer (the file
+<p><code>COPY</code> alone sends the text on the program screen (the upper part, without
+the bottom lines) to the printer (the file
 <code>printer.txt</code> on the card, see <a href="#lprint-llist">LPRINT</a>): each cell that is
 not a known character comes out as <code>?</code>. In this form it gives no errors.</p>
 <p><strong>Parameters</strong></p>
@@ -8274,7 +8297,7 @@ direct command.</p>
 <tbody>
 <tr>
 <td><code>text$</code></td>
-<td>a string</td>
+<td>a string of up to 32 characters</td>
 <td>Optional: what is searched for.</td>
 </tr>
 </tbody>
@@ -8288,6 +8311,10 @@ direct command.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>A Invalid argument</code></td>
+<td><code>text$</code> has more than 32 characters (since 1.3.0; before, only the first 32 were searched for).</td>
+</tr>
 <tr>
 <td><code>C Nonsense in BASIC</code></td>
 <td>Inside a program; <code>text$</code> is not a string.</td>
@@ -8360,7 +8387,9 @@ unchanged. Only as a direct command; it can be undone.</p>
 music, effects and sounds, which go quiet), closes the files and starts
 afresh: the colours, the border, the video mode, the UDGs and the streams go
 back to the usual ones, and the program's folder is forgotten. The inserted
-tape stays.</p>
+tape stays. Since 1.3.0 it also resets the sound that has been changed with
+<code>POKE</code> (the master volume, that of the samples, the stereo and the
+attenuation of the AYs, and mute); <code>RUN</code> and <code>CLEAR</code> leave it alone.</p>
 <p>It can be undone: the <strong>Undo</strong> option of the EDIT menu (the Tab key) brings
 back the program lines (not its variables, nor the graphics). For that the
 editor keeps a copy of the program in free memory: if the program is so big

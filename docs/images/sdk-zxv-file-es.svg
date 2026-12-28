@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 676" width="1060" height="676" role="img" aria-label="Un programa .zxv por dentro">
+<defs><marker id="f0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d7d700"/></marker></defs>
+<rect x="0" y="0" width="1060" height="676" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">Un programa .zxv por dentro</text>
+<text x="190" y="104" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">principio del fichero</text>
+<rect x="190" y="114" width="300" height="70" rx="10" fill="#161b22" stroke="#00d7d7" stroke-width="2"/>
+<text x="206" y="142" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Cabecera</text>
+<text x="476" y="142" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#00d7d7" text-anchor="end">72 bytes</text>
+<text x="518" y="138" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">la firma ZXV1, dónde se carga y por dónde empieza,</text>
+<text x="518" y="155" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">los tamaños, la pila, el modo de vídeo,</text>
+<text x="518" y="172" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">el CRC-32 de la imagen y el nombre</text>
+<rect x="190" y="190" width="300" height="60" rx="10" fill="#161b22" stroke="#00d7d7" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="206" y="218" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Pantalla de carga</text>
+<text x="476" y="218" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#00d7d7" text-anchor="end">si la lleva</text>
+<text x="518" y="214" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">se ve mientras carga: 24 KB en el modo 0</text>
+<text x="518" y="231" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">y 96 KB en el modo 1, con su paleta si la trae</text>
+<rect x="190" y="256" width="300" height="76" rx="10" fill="#161b22" stroke="#00d700" stroke-width="2"/>
+<text x="206" y="284" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Imagen</text>
+<text x="518" y="280" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">el código y los datos: se copia a la RAM de usuario</text>
+<text x="518" y="297" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">(0x2003_4000) y, detrás, el BSS se pone a cero</text>
+<rect x="190" y="338" width="300" height="92" rx="10" fill="#161b22" stroke="#d7d700" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="206" y="366" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Bancos</text>
+<text x="476" y="366" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#d7d700" text-anchor="end">si los lleva</text>
+<text x="518" y="362" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">datos o código que no están siempre en la memoria:</text>
+<text x="518" y="379" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">se cargan cuando hacen falta; cada uno, tal cual</text>
+<text x="518" y="396" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">o comprimido</text>
+<rect x="190" y="436" width="300" height="60" rx="10" fill="#161b22" stroke="#d7d700" stroke-width="2"/>
+<text x="206" y="464" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Índice</text>
+<text x="476" y="464" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#d7d700" text-anchor="end">16 + 48 por banco</text>
+<text x="518" y="460" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">de cada banco: su nombre, dónde está</text>
+<text x="518" y="477" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">y lo que ocupa</text>
+<rect x="190" y="502" width="300" height="48" rx="10" fill="#161b22" stroke="#d7d700" stroke-width="2"/>
+<text x="206" y="530" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="16" fill="#e6edf3" font-weight="700">Cierre</text>
+<text x="476" y="530" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#d7d700" text-anchor="end">16 bytes</text>
+<text x="518" y="526" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">la firma ZXVBANK1 y dónde está el índice</text>
+<text x="190" y="568" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">final del fichero</text>
+<rect x="206" y="382" width="54" height="34" rx="4" fill="#21262d" stroke="#d7d700" stroke-width="1"/>
+<text x="233" y="404" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#d7d700" text-anchor="middle">1</text>
+<rect x="268" y="382" width="54" height="34" rx="4" fill="#21262d" stroke="#d7d700" stroke-width="1"/>
+<text x="295" y="404" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#d7d700" text-anchor="middle">2</text>
+<rect x="330" y="382" width="54" height="34" rx="4" fill="#21262d" stroke="#d7d700" stroke-width="1"/>
+<text x="357" y="404" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#d7d700" text-anchor="middle">…</text>
+<path d="M186 526 h-26 V466 h24" stroke="#d7d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<path d="M186 454 h-46 V398 h44" stroke="#d7d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<text x="132" y="470" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12" fill="#d7d700" text-anchor="end">dice dónde</text>
+<path d="M178 118 h-10 V328 h10" stroke="#00d7d7" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="156" y="217.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#00d7d7" text-anchor="end">lo que mira</text>
+<text x="156" y="233.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#00d7d7" text-anchor="end">el cargador</text>
+<text x="156" y="356" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#d7d700" text-anchor="end">lo que lee</text>
+<text x="156" y="372" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#d7d700" text-anchor="end">el programa</text>
+<circle cx="36" cy="607" r="3" fill="#d7d700"/>
+<text x="48" y="612" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">El cargador lo comprueba todo antes de tocar la memoria: si algo no vale, lo que había sigue ahí.</text>
+<circle cx="36" cy="627" r="3" fill="#d7d700"/>
+<text x="48" y="632" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Con bancos, el fichero se queda abierto mientras el programa está en marcha.</text>
+</svg>

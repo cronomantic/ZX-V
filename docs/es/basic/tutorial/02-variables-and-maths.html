@@ -76,9 +76,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="../../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="../../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="../../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -86,7 +93,9 @@
 </li>
 <li><a href="../../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="../../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -140,7 +149,9 @@ variable cambie: sumar puntos, perder vidas, mover cosas.</p>
 <li>Empiezan por una letra y pueden seguir con letras y cifras: <code>x</code>, <code>puntos</code>,
   <code>nivel2</code>.</li>
 <li>Da igual mayúsculas que minúsculas: <code>Puntos</code> y <code>PUNTOS</code> son la misma caja.
-  Los espacios dentro del nombre tampoco cuentan.</li>
+  Los espacios dentro del nombre tampoco cuentan, si lo que va detrás no es
+  una palabra del BASIC (<code>game over</code> no vale, porque <code>OVER</code> es una orden:
+  escribe <code>gameover</code>).</li>
 <li>Sin tildes ni eñes: <code>numero</code>, no <code>número</code> (si tecleas <code>número</code>, el
   editor escribe <code>numero</code>).</li>
 <li>Un nombre no puede ser justo una palabra clave: <code>LET print=1</code> es un error.</li>

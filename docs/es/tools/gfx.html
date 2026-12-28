@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El editor de gráficos: zxv-gfx · ZX-V</title>
+<meta name="description" content="zxv-gfx es el programa del PC para dibujar los gráficos de un juego de ZX-V: sprites, tiles, mapas hechos con esos tiles, texturas para el modo 7 y…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="El editor de gráficos: zxv-gfx · ZX-V">
+<meta property="og:description" content="zxv-gfx es el programa del PC para dibujar los gráficos de un juego de ZX-V: sprites, tiles, mapas hechos con esos tiles, texturas para el modo 7 y…">
+<meta property="og:url" content="https://zx-v.org/docs/es/tools/gfx.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Índice" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentación</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/es/">Web</a>
+<a class="ir" href="../../en/tools/gfx.html" hreflang="en" lang="en">English</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Pruébalo en el navegador</a>
+</header>
+<div class="marco">
+<aside>
+<p>Para empezar</p>
+<ul>
+<li><a href="../getting-started.html">Primeros pasos</a>
+</li>
+<li><a href="../emulator.html">El emulador</a>
+</li>
+<li><a href="../machine.html">La máquina</a>
+</li>
+</ul>
+<p>Programar en BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Aprende BASIC</a>
+</li>
+<li><a href="../basic/editor.html">El editor</a>
+</li>
+<li><a href="../basic/reference.html">Referencia del BASIC</a>
+</li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
+</ul>
+<p>Programar en C</p>
+<ul>
+<li><a href="../sdk/index.html">Programas nativos (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Gráficos</a>
+</li>
+<li><a href="../sdk/libraries.html">Las bibliotecas del SDK</a>
+</li>
+<li><a href="../sdk/reference.html">Referencia de la API</a>
+</li>
+</ul>
+<p>Herramientas para el PC</p>
+<ul>
+<li><a href="index.html">Las herramientas del
+PC</a>
+</li>
+<li><a href="gfx.html" class="aqui">El editor de gráficos, <code>zxv-gfx</code></a>
+<ul>
+</ul>
+</li>
+<li><a href="tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="basic-debugger.html">El depurador del BASIC</a>
+</li>
+<li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#la-unidad-ext">unidad <code>EXT:</code></a>
+</li>
+<li><a href="../sdk/web.html">Publicar tu juego en la web</a>
+</li>
+</ul>
+<p>Compilar BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>La máquina real</p>
+<ul>
+<li><a href="../hardware/index.html">Construir el hardware</a>
+</li>
+<li><a href="../hardware/board.html">La placa</a>
+</li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
+<li><a href="../hardware/firmware.html">El firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">En una protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">El protocolo</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="el-editor-de-gráficos-zxv-gfx">El editor de gráficos: <code>zxv-gfx</code></h1>
+<p><code>zxv-gfx</code> es el programa del PC para dibujar los gráficos de un juego de
+ZX-V: sprites, tiles, mapas hechos con esos tiles, texturas para el modo 7 y
+pantallas completas. Lo guarda todo en un fichero <code>.gfx</code>, que el BASIC carga
+con <code>LOAD "nombre" GRAPHICS</code> y un programa en C lee con <code>zxv_gfxfile.h</code>.</p>
+<p>Viene con el emulador, para Windows y Linux (en la AppImage,
+<code>./ZX-V-*.AppImage zxv-gfx</code>). Habla español o inglés, el del sistema, y tiene
+dos temas, oscuro y claro (desde la 1.3.0). Es software libre con la licencia
+MIT: su código está en <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/tools/gfx"><code>sdk/tools/gfx</code></a> y se compila
+solo con Qt 6 (<code>cmake -S sdk/tools/gfx -B build-gfx</code>).</p>
+<p>Si prefieres no salir de la máquina, hay otro editor más sencillo dentro de
+ella: <a href="../sdk/graphics.html#el-editor-de-gráficos-de-la-máquina-gfxedit"><code>gfxedit</code></a>.
+Y si ya tienes los dibujos en PNG, puedes convertirlos sin abrir el editor,
+con <a href="../sdk/graphics.html#imágenes-desde-ficheros-png-png2gfxpy"><code>png2gfx.py</code></a>.</p>
+<h2 id="tu-primer-sprite-paso-a-paso">Tu primer sprite, paso a paso<a class="ancla" href="#tu-primer-sprite-paso-a-paso" aria-hidden="true">#</a></h2>
+<p>De abrir el programa a ver tu dibujo en la máquina:</p>
+<ol>
+<li><strong>Abre <code>zxv-gfx</code>.</strong> Empieza con un fichero vacío, en la pestaña
+   <strong>Sprites</strong>.</li>
+<li><strong>Crea el sprite 0:</strong> doble clic en el primer hueco del panel <em>Objetos</em>
+   (o el botón <strong>Crear</strong> de <em>Propiedades</em>). Sale de 16 × 16, vacío. En
+   <em>Propiedades</em> puedes cambiarle el ancho y el alto.</li>
+<li><strong>Elige dos colores</strong> en el panel <em>Paleta</em>: con el botón izquierdo del
+   ratón, el color con el que pinta ese botón; con el derecho, el del otro.
+   El color 8, el de los cuadros grises, es el <strong>transparente</strong>: por él se ve
+   lo que haya debajo del sprite.</li>
+<li><strong>Dibuja</strong> en el lienzo con el lápiz (tecla P). Con la rueda del ratón y
+   Ctrl acercas y alejas; la tecla G pone y quita la rejilla. Si te
+   equivocas, Ctrl+Z.</li>
+<li><strong>Guárdalo</strong> (Ctrl+S) como <code>nave.gfx</code> en la carpeta que hace de tarjeta
+   del emulador: <code>Documentos/ZX-V</code>, si no la has cambiado.</li>
+<li><strong>Cárgalo en la máquina.</strong> Abre el emulador y teclea este programa:</li>
+</ol>
+<p><code>10 LOAD "nave" GRAPHICS
+   20 BORDER 0: PAPER 0: INK 7: CLS
+   30 SPRITE 0,40,88
+   40 SPRITE 0,120,64,0,"",64,64</code></p>
+<p><code>LOAD … GRAPHICS</code> trae todos los gráficos del fichero. La línea 30 pinta
+   el sprite 0 a su tamaño y la 40, ampliado a 64 × 64.</p>
+<p><img alt="La nave del ejemplo en la máquina: a su tamaño y ampliada" src="../../images/tools-gfx-first-es.png" /></p>
+<p>En un programa en C el camino es el mismo: metes el <code>.gfx</code> en el programa (o
+lo lees de la tarjeta) y sacas de él cada sprite con <code>zxv_gfxfile_sprite</code>. Lo
+cuenta <a href="../sdk/graphics.html#leer-un-fichero-gfx-en-c">Leer un fichero <code>.gfx</code> en C</a>.</p>
+<p>A partir de aquí, lo mismo vale para las otras clases de gráficos: cada
+pestaña tiene sus objetos, que se crean con un doble clic en su hueco, y
+<a href="../basic/reference.html#sprite"><code>SPRITE</code></a>, <a href="../basic/reference.html#tile"><code>TILE</code></a>,
+<a href="../basic/reference.html#map"><code>MAP</code></a> y <a href="../basic/reference.html#texture"><code>TEXTURE</code></a>
+los usan por su número.</p>
+<h2 id="la-ventana">La ventana<a class="ancla" href="#la-ventana" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-gfx-window-es.png"><img alt="La ventana de zxv-gfx con los sprites del ejemplo Estela, y los números de la tabla" src="../../images/tools-gfx-window-es.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Nº</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Los menús.</strong> Todo lo que hace el programa está en ellos, con su tecla (<a href="#los-menús">Los menús</a>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Las herramientas de dibujo:</strong> lápiz, línea, caja, caja llena, elipse, elipse llena, rellenar, coger un color y seleccionar</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>El pincel y la simetría</strong>, y, a su derecha, deshacer y rehacer</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Objetos:</strong> las miniaturas de los objetos de la pestaña, con su número. Un hueco de trazos es un objeto que no existe: doble clic lo crea</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Las pestañas:</strong> una por clase de objeto (<a href="#las-clases-de-objetos">Las clases de objetos</a>)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>El lienzo:</strong> el objeto elegido, ampliado. Aquí se dibuja</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Paleta:</strong> los 16 colores y los dos elegidos, el del botón izquierdo y el del derecho</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Propiedades:</strong> el tamaño del objeto y lo que es propio de su clase, y los botones de crearlo y borrarlo</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Vista previa:</strong> el objeto a su tamaño, animado o repetido</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>La tira de animación</strong> (solo en los sprites): los fotogramas de la animación y sus botones</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>La barra de estado:</strong> el aumento del lienzo y lo que ocuparían todos los gráficos en la máquina</td>
+</tr>
+</tbody>
+</table>
+<p>Los paneles (4, 7, 8 y 9) se pueden mover, soltar de la ventana y cerrar; en
+el menú <strong>Ver</strong> se vuelven a abrir. Con el botón central del ratón se
+arrastra la vista del lienzo.</p>
+<h2 id="las-clases-de-objetos">Las clases de objetos<a class="ancla" href="#las-clases-de-objetos" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Pestaña</th>
+<th>Cuántos</th>
+<th>Tamaño</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sprites</strong></td>
+<td>256 (del 0 al 255)</td>
+<td>De 1 × 1 a 1024 × 1024</td>
+<td>Todo lo que se mueve. El color 8 es transparente</td>
+</tr>
+<tr>
+<td><strong>Tiles de 8</strong></td>
+<td>Hasta 4096</td>
+<td>8 × 8</td>
+<td>Las piezas con las que se hacen los mapas</td>
+</tr>
+<tr>
+<td><strong>Tiles de 16</strong></td>
+<td>Hasta 4096</td>
+<td>16 × 16</td>
+<td>Lo mismo, con piezas más grandes</td>
+</tr>
+<tr>
+<td><strong>Mapas</strong></td>
+<td>16</td>
+<td>En celdas, las que quieras</td>
+<td>Un escenario: en cada celda, un tile y sus atributos</td>
+</tr>
+<tr>
+<td><strong>Texturas</strong></td>
+<td>4</td>
+<td>Cuadradas, de 2 a 256 de lado (2, 4, 8…)</td>
+<td>El suelo del modo 7</td>
+</tr>
+<tr>
+<td><strong>Pantallas</strong></td>
+<td>256</td>
+<td>La pantalla del modo 0 o la del 1</td>
+<td>Una imagen completa: una portada, una pantalla de carga</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Los <strong>sprites, mapas, texturas y pantallas</strong> tienen número fijo: borrar uno
+  deja su hueco vacío y los demás siguen con el suyo.</li>
+<li>Los <strong>tiles</strong> van seguidos. <strong>Añadir un tile</strong> pone uno al final. <strong>Quitar
+  este tile</strong> baja un número a todos los de detrás; los mapas siguen
+  enseñando los mismos tiles, y las celdas que tenían el que se quita pasan
+  al tile 0.</li>
+<li>Un <strong>mapa</strong> usa los tiles de 8 o los de 16; se elige en <em>Propiedades</em>.</li>
+</ul>
+<h2 id="dibujar">Dibujar<a class="ancla" href="#dibujar" aria-hidden="true">#</a></h2>
+<p>Las herramientas están en la barra y en el menú <strong>Herramientas</strong>. El botón
+izquierdo del ratón pinta con un color y el derecho con el otro; <strong>X</strong> los
+cambia entre sí.</p>
+<table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lápiz</td>
+<td>P</td>
+<td>Pinta al arrastrar. Con Mayús y un clic, una recta desde donde acabó el trazo anterior</td>
+</tr>
+<tr>
+<td>Línea</td>
+<td>L</td>
+<td>Una recta. Con Mayús, horizontal, vertical o a 45 grados</td>
+</tr>
+<tr>
+<td>Caja y caja llena</td>
+<td>R, Mayús+R</td>
+<td>Un rectángulo. Con Mayús, un cuadrado</td>
+</tr>
+<tr>
+<td>Elipse y elipse llena</td>
+<td>E, Mayús+E</td>
+<td>Una elipse. Con Mayús, un círculo</td>
+</tr>
+<tr>
+<td>Rellenar</td>
+<td>F</td>
+<td>Cambia el color de la zona del mismo color que tocas</td>
+</tr>
+<tr>
+<td>Coger un color</td>
+<td>K</td>
+<td>Coge el color del píxel que tocas, para el botón con el que lo tocas</td>
+</tr>
+<tr>
+<td>Seleccionar y mover</td>
+<td>S</td>
+<td>Marca un rectángulo; arrastrándolo se mueve</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>El pincel</strong> (desde la 1.3.0), en la barra: de 1 a 8 píxeles de lado, para
+  el lápiz, la línea y las figuras vacías. Con más de uno se ve bajo el
+  puntero lo que va a pintar.</li>
+<li><strong>La simetría</strong> (desde la 1.3.0; M, de izquierda a derecha, y Mayús+M, de
+  arriba abajo; las dos a la vez, en cuatro): lo que pintas a un lado del
+  eje, que pasa por el centro de la imagen, se pinta espejado al otro. Vale
+  para el lápiz, las figuras y el relleno: para una nave, una cara o un tile
+  que tiene que casar consigo mismo.</li>
+<li><strong>Lo seleccionado</strong> se mueve arrastrándolo, se copia, se corta, se vacía,
+  se espeja (H y V) y se gira (<code>[</code> y <code>]</code>). <strong>Enter</strong> lo deja donde está y
+  <strong>Esc</strong> lo devuelve a su sitio. Sin nada seleccionado, espejar, girar y
+  mover valen para la imagen entera.</li>
+<li><strong>Mover</strong> (Ctrl y los cursores) desplaza la imagen un píxel: lo que sale
+  por un lado entra por el otro. Para ver cómo casa un tile con sus vecinos.</li>
+<li><strong>Cambiar un color por otro</strong> (Ctrl+H, desde la 1.3.0): todos los píxeles
+  del color del botón izquierdo pasan al del derecho, en la imagen o, si hay
+  algo seleccionado, solo en ello.</li>
+<li><strong>Una imagen de referencia</strong> (<em>Ver &gt; Imagen de referencia</em>, desde la
+  1.3.0): una imagen cualquiera, un PNG por ejemplo, que se ve encima del
+  objeto, tenue y ajustada a su tamaño, para calcarla. <strong>T</strong> la enseña y la
+  esconde. Cada objeto puede tener la suya.</li>
+<li><strong>Copiar y pegar</strong> usan el portapapeles del sistema: lo copiado se pega en
+  otros programas como imagen, y una imagen de otro programa se pega con los
+  colores de ZX-V, el más cercano a cada píxel.</li>
+<li><strong>Deshacer y rehacer</strong> no tienen límite.</li>
+</ul>
+<h2 id="los-mapas">Los mapas<a class="ancla" href="#los-mapas" aria-hidden="true">#</a></h2>
+<p>Un mapa se pinta con tiles. Con un mapa abierto sale otro panel, <strong>Tiles
+para pintar</strong>, con el juego de tiles del mapa: un clic elige el tile, y
+debajo están sus atributos (espejado en horizontal, en vertical, con el
+color 8 transparente, y delante de los sprites). El botón izquierdo pone el
+tile elegido y el derecho, el tile 0. Doble clic en un tile del panel lo
+abre para dibujarlo.</p>
+<p>Desde la 1.3.0:</p>
+<ul>
+<li><strong>El sello.</strong> Con <strong>Coger</strong> (K), un clic coge el tile de una celda y,
+  arrastrando, un trozo del mapa: una puerta de 2 × 3, una sala entera. El
+  lápiz, la caja y el relleno pintan con él, repitiéndolo, y antes de pintar
+  se ve bajo el puntero lo que se va a poner. El botón derecho sigue
+  borrando una sola celda. Esc, o elegir un tile en el panel, quita el
+  sello.</li>
+<li><strong>Seleccionar un trozo</strong> (S) para moverlo arrastrando, copiarlo, cortarlo,
+  pegarlo (también en otro mapa con tiles del mismo tamaño), vaciarlo o
+  espejarlo: las celdas cambian de sitio y cada una pasa a pintarse
+  espejada. Con <em>Seleccionar todo</em> y arrastrando se mueve el mapa entero,
+  por ejemplo para hacer sitio por la izquierda o por arriba después de
+  agrandarlo.</li>
+<li><strong>La guía de pantallas</strong> (Mayús+G): una línea cada tantas celdas, para ver
+  dónde acaba cada pantalla. De salida es la pantalla de la máquina (32 × 24
+  celdas con tiles de 8 y 16 × 12 con tiles de 16); cada mapa puede tener la
+  suya, en <em>Propiedades</em>: 16 × 11 para un juego por salas con una fila de
+  marcador, por ejemplo.</li>
+<li><strong>Los tiles que no usa ningún mapa</strong> salen tachados en el panel, y
+  <em>Editar &gt; Cambiar un tile por otro</em> lo cambia en el mapa, o en todos los
+  que tienen tiles de ese tamaño, sin tocar los atributos de cada celda.</li>
+<li><em>Ver &gt; Marcar las celdas de delante</em> señala en el lienzo las que se pintan
+  por encima de los sprites.</li>
+</ul>
+<h2 id="las-animaciones">Las animaciones<a class="ancla" href="#las-animaciones" aria-hidden="true">#</a></h2>
+<p>Una animación es un grupo de sprites seguidos (desde la 1.3.0). Se marca con
+<strong>Animación desde aquí</strong>, en la tira de debajo del lienzo, y la tira enseña
+entonces sus fotogramas.</p>
+<ul>
+<li>Con un clic en la tira, o con <code>,</code> y <code>.</code>, se pasa de un fotograma a otro.</li>
+<li><strong>Ver</strong> (Espacio) la pone en marcha en el lienzo; un clic la para.</li>
+<li><strong>El papel cebolla</strong> (O) calca en azul, debajo del fotograma que dibujas,
+  el anterior; y el siguiente, en rojo, si lo pides en el menú <em>Animación</em>.</li>
+<li><strong>Duplicar</strong> (Ctrl+D) copia el fotograma en el sprite siguiente, para
+  retocarlo. Si ese sprite ya existe, pregunta antes de abrir hueco, porque
+  los sprites de detrás cambian de número y un programa que los use tendría
+  que cambiar.</li>
+<li>Cuántas imágenes tiene y lo que dura cada una se ponen en <em>Vista previa</em>.</li>
+</ul>
+<p>Las animaciones son del editor: las recuerda para cada fichero, pero no van
+en el <code>.gfx</code> ni la máquina sabe nada de ellas. Tu programa sigue enseñando
+en cada momento el sprite que quiere.</p>
+<h2 id="las-texturas-y-las-pantallas">Las texturas y las pantallas<a class="ancla" href="#las-texturas-y-las-pantallas" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Una textura</strong> es el suelo del <a href="../sdk/graphics.html#modo-7">modo 7</a>. En
+  <em>Propiedades</em> están su lado, si se repite, el color de fuera (el que se ve
+  más allá de su borde si no se repite) y si el color 8 es transparente.
+  <em>Ver &gt; La textura en el modo 7</em> (Ctrl+7) la enseña como suelo: los
+  cursores, o el ratón arrastrando, mueven y giran la vista, y RePág, AvPág
+  o la rueda suben y bajan la cámara.</li>
+<li><strong>Una pantalla</strong> es una imagen completa del modo 0 (256 × 192) o del modo 1
+  (512 × 384), con su borde. El modo se elige al crearla y ya no cambia.
+  Puede tener <strong>sus propios colores</strong>: doble clic en un color de la paleta
+  lo cambia por cualquier otro, y la pantalla pasa a llevar su paleta. El
+  botón <strong>Colores de siempre</strong> se la quita. El BASIC la pone en pantalla con
+  <a href="../basic/reference.html#load"><code>LOAD "nombre" SCREEN$</code></a>, y un programa en C
+  puede llevarla como <a href="../sdk/reference.html#la-pantalla-de-carga">pantalla de carga</a>.</li>
+</ul>
+<h2 id="importar-y-exportar">Importar y exportar<a class="ancla" href="#importar-y-exportar" aria-hidden="true">#</a></h2>
+<p><strong>Archivo &gt; Importar una imagen</strong> (Ctrl+I, o arrastrando la imagen a la
+ventana) convierte un PNG, con los colores de ZX-V más cercanos a los suyos.
+(Arrastrar un <code>.gfx</code> a la ventana lo abre.) El cuadro pregunta qué es:</p>
+<table>
+<thead>
+<tr>
+<th>Lo que es</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un sprite</td>
+<td>La imagen entera, en el sprite que digas</td>
+</tr>
+<tr>
+<td>Una hoja de sprites</td>
+<td>La corta en sprites del tamaño que digas, desde el número que digas</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td>La corta en tiles de 8 o de 16</td>
+</tr>
+<tr>
+<td>Un nivel: tiles y el mapa</td>
+<td>La corta en tiles, aprovecha los repetidos (y, si lo marcas, los espejados) y hace el mapa que la dibuja</td>
+</tr>
+<tr>
+<td>Una textura</td>
+<td>La imagen, como textura; puede repetirse</td>
+</tr>
+<tr>
+<td>Una pantalla</td>
+<td>La imagen, como pantalla: de 256 × 192 es del modo 0 y de 512 × 384, del 1; de 320 × 240 o 640 × 480, la pantalla con su borde. El borde, el de la imagen o el color que digas. Guarda sus colores, 16 como mucho, con su paleta</td>
+</tr>
+</tbody>
+</table>
+<p>Con <strong>El color del píxel de arriba a la izquierda también es transparente</strong>,
+ese color pasa a ser el 8: para dibujos hechos sobre un fondo liso. Sale lo
+mismo que con <a href="../sdk/graphics.html#imágenes-desde-ficheros-png-png2gfxpy"><code>png2gfx.py</code></a>
+y las mismas órdenes.</p>
+<p><strong>Archivo &gt; Exportar como PNG</strong> (Ctrl+E) guarda el objeto, el juego de tiles
+o el mapa dibujado.</p>
+<h2 id="los-menús">Los menús<a class="ancla" href="#los-menús" aria-hidden="true">#</a></h2>
+<p><strong>Archivo</strong></p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nuevo</td>
+<td>Ctrl+N</td>
+<td>Empieza un fichero vacío</td>
+</tr>
+<tr>
+<td>Abrir...</td>
+<td>Ctrl+O</td>
+<td>Abre un <code>.gfx</code></td>
+</tr>
+<tr>
+<td>Abrir reciente</td>
+<td></td>
+<td>Los últimos que has abierto</td>
+</tr>
+<tr>
+<td>Guardar, Guardar como...</td>
+<td>Ctrl+S, Ctrl+Mayús+S</td>
+<td>Guarda el <code>.gfx</code></td>
+</tr>
+<tr>
+<td>Importar una imagen...</td>
+<td>Ctrl+I</td>
+<td><a href="#importar-y-exportar">Importar y exportar</a></td>
+</tr>
+<tr>
+<td>Exportar como PNG...</td>
+<td>Ctrl+E</td>
+<td>Guarda lo que ves como imagen</td>
+</tr>
+<tr>
+<td>Salir</td>
+<td>Ctrl+Q (en Linux)</td>
+<td>Cierra el programa; si hay cambios sin guardar, pregunta</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Editar</strong></p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deshacer, Rehacer</td>
+<td>Ctrl+Z, Ctrl+Y (o Ctrl+Mayús+Z)</td>
+<td>Sin límite</td>
+</tr>
+<tr>
+<td>Cortar, Copiar, Pegar</td>
+<td>Ctrl+X, Ctrl+C, Ctrl+V</td>
+<td>Con el portapapeles del sistema; en un mapa, celdas</td>
+</tr>
+<tr>
+<td>Vaciar</td>
+<td>Supr</td>
+<td>Borra lo seleccionado, o la imagen entera</td>
+</tr>
+<tr>
+<td>Seleccionar todo</td>
+<td>Ctrl+A</td>
+<td></td>
+</tr>
+<tr>
+<td>Dejarlo aquí</td>
+<td>Enter</td>
+<td>Fija lo que se estaba moviendo o pegando</td>
+</tr>
+<tr>
+<td>Quitar la selección</td>
+<td>Esc</td>
+<td>Lo devuelve a su sitio; en un mapa, quita también el sello</td>
+</tr>
+<tr>
+<td>Espejo horizontal, Espejo vertical</td>
+<td>H, V</td>
+<td>De lo seleccionado o de la imagen</td>
+</tr>
+<tr>
+<td>Girar a la derecha, Girar a la izquierda</td>
+<td><code>]</code>, <code>[</code></td>
+<td>Un cuarto de vuelta (no en los mapas)</td>
+</tr>
+<tr>
+<td>Mover</td>
+<td>Ctrl+cursores</td>
+<td>Desplaza la imagen un píxel, dando la vuelta</td>
+</tr>
+<tr>
+<td>Cambiar los dos colores</td>
+<td>X</td>
+<td>El del botón izquierdo por el del derecho</td>
+</tr>
+<tr>
+<td>Cambiar el color izquierdo por el derecho</td>
+<td>Ctrl+H</td>
+<td>En la imagen o en lo seleccionado</td>
+</tr>
+<tr>
+<td>Cambiar un tile por otro...</td>
+<td></td>
+<td>En un mapa, o en todos los de ese tamaño de tile</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Herramientas:</strong> las de <a href="#dibujar">Dibujar</a>, y las dos simetrías.</p>
+<p><strong>Ver</strong></p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acercar, Alejar</td>
+<td>Ctrl++, Ctrl+-</td>
+<td>También con Ctrl y la rueda: de 1 a 64 aumentos</td>
+</tr>
+<tr>
+<td>Verlo entero</td>
+<td>Ctrl+0</td>
+<td>El aumento con el que cabe en el lienzo</td>
+</tr>
+<tr>
+<td>Rejilla</td>
+<td>G</td>
+<td>Las líneas entre píxeles (o entre celdas)</td>
+</tr>
+<tr>
+<td>Tema</td>
+<td></td>
+<td>Oscuro o claro; lo recuerda</td>
+</tr>
+<tr>
+<td>Imagen de referencia..., Ver la imagen de referencia, Quitar la imagen de referencia</td>
+<td>T (verla)</td>
+<td><a href="#dibujar">Dibujar</a></td>
+</tr>
+<tr>
+<td>Objetos, Paleta, Propiedades, Vista previa, Tiles para pintar</td>
+<td></td>
+<td>Abre o cierra cada panel</td>
+</tr>
+<tr>
+<td>Guía de pantallas</td>
+<td>Mayús+G</td>
+<td>En los mapas</td>
+</tr>
+<tr>
+<td>Marcar las celdas de delante</td>
+<td></td>
+<td>En los mapas</td>
+</tr>
+<tr>
+<td>La textura en el modo 7...</td>
+<td>Ctrl+7</td>
+<td>En las texturas</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Animación</strong></p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fotograma anterior, Fotograma siguiente</td>
+<td><code>,</code>, <code>.</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Verla en marcha</td>
+<td>Espacio</td>
+<td></td>
+</tr>
+<tr>
+<td>Papel cebolla</td>
+<td>O</td>
+<td>Calca el fotograma anterior</td>
+</tr>
+<tr>
+<td>Calcar también el siguiente</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Duplicar el fotograma</td>
+<td>Ctrl+D</td>
+<td>En el sprite siguiente</td>
+</tr>
+<tr>
+<td>Animación desde este sprite</td>
+<td></td>
+<td>Empieza una animación en el sprite elegido</td>
+</tr>
+<tr>
+<td>Quitar la animación</td>
+<td></td>
+<td>Los sprites se quedan</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ayuda &gt; Acerca de zxv-gfx</strong> dice la versión.</p>
+<h2 id="los-paneles">Los paneles<a class="ancla" href="#los-paneles" aria-hidden="true">#</a></h2>
+<p><strong>Paleta.</strong> Los 16 colores. Clic con el botón izquierdo: el color de ese
+botón; con el derecho, el del otro. Debajo se ven los dos elegidos. En una
+pantalla, doble clic en un color lo cambia.</p>
+<p><strong>Propiedades</strong>, según la pestaña:</p>
+<table>
+<thead>
+<tr>
+<th>Pestaña</th>
+<th>Lo que tiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sprites</td>
+<td>Ancho y alto, de 1 a 1024</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td>Cuántos hay; <strong>Añadir un tile</strong> y <strong>Quitar este tile</strong></td>
+</tr>
+<tr>
+<td>Mapas</td>
+<td>Ancho y alto en celdas, si usa tiles de 8 o de 16, <strong>Se repite</strong> y la guía de pantallas</td>
+</tr>
+<tr>
+<td>Texturas</td>
+<td>El lado, <strong>Se repite</strong>, <strong>Color de fuera</strong> y <strong>El 8 es transparente</strong></td>
+</tr>
+<tr>
+<td>Pantallas</td>
+<td>El modo y el borde; <strong>Colores de siempre</strong></td>
+</tr>
+</tbody>
+</table>
+<p>En todas, <strong>Crear</strong> hace el objeto del hueco elegido y <strong>Borrar</strong> lo quita.</p>
+<p><strong>Vista previa.</strong> El objeto a su tamaño, con el <strong>Aumento</strong> que le pongas
+(de 1 a 8). Los sprites se pueden <strong>animar</strong>: el elegido y los siguientes, o
+la animación entera, con cuántas <strong>imágenes</strong> (de 1 a 64) y lo que dura
+<strong>cada una</strong>, en sesentavos de segundo (de 1 a 60). Los tiles salen
+repetidos 3 × 3, para ver si casan, y las texturas, 2 × 2. Las texturas
+tienen además el botón <strong>Ver como suelo del modo 7</strong>.</p>
+<p><strong>Tiles para pintar</strong> sale con los mapas: <a href="#los-mapas">Los mapas</a>.</p>
+<h2 id="todas-las-teclas">Todas las teclas<a class="ancla" href="#todas-las-teclas" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P, L, R, E, F, K, S</td>
+<td>Lápiz, línea, caja, elipse, rellenar, coger un color (en un mapa, el sello) y seleccionar</td>
+</tr>
+<tr>
+<td>Mayús+R, Mayús+E</td>
+<td>Caja llena y elipse llena</td>
+</tr>
+<tr>
+<td>Mayús, al dibujar</td>
+<td>Rectas a 45 grados, cuadrados y círculos; con el lápiz, une con el trazo anterior</td>
+</tr>
+<tr>
+<td>M, Mayús+M</td>
+<td>Simetría de izquierda a derecha y de arriba abajo</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Cambia entre sí los dos colores</td>
+</tr>
+<tr>
+<td>H, V</td>
+<td>Espejo horizontal y vertical</td>
+</tr>
+<tr>
+<td><code>[</code>, <code>]</code></td>
+<td>Girar a la izquierda y a la derecha</td>
+</tr>
+<tr>
+<td>Ctrl+cursores</td>
+<td>Mover la imagen</td>
+</tr>
+<tr>
+<td>Ctrl+H</td>
+<td>Cambiar el color izquierdo por el derecho</td>
+</tr>
+<tr>
+<td>Enter, Esc</td>
+<td>Dejar lo seleccionado donde está, o devolverlo a su sitio</td>
+</tr>
+<tr>
+<td>Supr</td>
+<td>Vaciar</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Seleccionar todo</td>
+</tr>
+<tr>
+<td>Ctrl+X, Ctrl+C, Ctrl+V</td>
+<td>Cortar, copiar y pegar</td>
+</tr>
+<tr>
+<td>Ctrl+Z, Ctrl+Y (o Ctrl+Mayús+Z)</td>
+<td>Deshacer y rehacer</td>
+</tr>
+<tr>
+<td>G, Mayús+G</td>
+<td>La rejilla y la guía de pantallas</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Ver o esconder la imagen de referencia</td>
+</tr>
+<tr>
+<td>Ctrl++, Ctrl+-, Ctrl+0</td>
+<td>Acercar, alejar y verlo entero</td>
+</tr>
+<tr>
+<td>Ctrl+7</td>
+<td>La textura en el modo 7</td>
+</tr>
+<tr>
+<td><code>,</code>, <code>.</code></td>
+<td>Fotograma anterior y siguiente</td>
+</tr>
+<tr>
+<td>Espacio</td>
+<td>Ver la animación en marcha</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Papel cebolla</td>
+</tr>
+<tr>
+<td>Ctrl+D</td>
+<td>Duplicar el fotograma</td>
+</tr>
+<tr>
+<td>Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Mayús+S</td>
+<td>Nuevo, abrir, guardar y guardar como</td>
+</tr>
+<tr>
+<td>Ctrl+I, Ctrl+E</td>
+<td>Importar una imagen y exportar como PNG</td>
+</tr>
+</tbody>
+</table>
+<p>Con el ratón: la rueda con Ctrl acerca y aleja, y el botón central arrastra
+la vista.</p>
+<h2 id="lo-que-va-en-el-fichero-y-lo-que-no">Lo que va en el fichero y lo que no<a class="ancla" href="#lo-que-va-en-el-fichero-y-lo-que-no" aria-hidden="true">#</a></h2>
+<p>En el <code>.gfx</code> van los gráficos, y nada más: es lo que carga la máquina. Lo
+que es del editor lo recuerda él en este PC, para cada fichero: las
+animaciones, la guía de pantallas de cada mapa y la imagen de referencia de
+cada objeto. Si llevas el <code>.gfx</code> a otro PC, los gráficos van enteros, pero
+eso otro hay que ponerlo de nuevo.</p>
+<p>La barra de estado dice lo que ocuparían todos los gráficos del fichero en
+la memoria de la máquina, para saber si caben.</p>
+<h2 id="desde-la-línea-de-órdenes">Desde la línea de órdenes<a class="ancla" href="#desde-la-línea-de-órdenes" aria-hidden="true">#</a></h2>
+<pre><code>zxv-gfx [FICHERO.gfx]
+</code></pre>
+<p>Abre ese fichero. Con <code>--lang es</code> o <code>--lang en</code> habla ese idioma (si no, el
+del sistema); <code>--help</code> y <code>--version</code>, lo de siempre.</p>
+<p>Para guiones y pruebas, <code>--screenshot CAPTURA.png [--section N] [--object N]</code>
+abre el fichero, guarda la ventana (con la pestaña N, de 0 a 5, y el objeto
+N de esa pestaña elegido) y acaba. Así están hechas las capturas de esta
+página.</p>
+<nav class="pasos"><a class="anterior" href="index.html"><small>Anterior</small>← Las herramientas del
+PC</a><a class="siguiente" href="tracker.html"><small>Siguiente</small>El tracker, <code>zxv-tracker</code> →</a></nav>
+<footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

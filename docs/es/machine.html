@@ -62,9 +62,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -284,6 +293,7 @@ puede usar una distinta.</p>
 tabla tiene su <strong>paleta</strong>, que dice qué color es cada uno de los 16 números,
 de entre 65.536 (en el BASIC, <code>PALETTE</code>). Así, cada línea de la pantalla
 puede tener 16 colores a tu gusto, y la pantalla entera hasta 64.</p>
+<p><a href="../images/machine-video-es.svg"><img alt="Del píxel de la página a la pantalla: la ventana, la tabla por línea, el remapeo y la paleta" src="../images/machine-video-es.svg" /></a></p>
 <h3 id="dos-páginas">Dos páginas<a class="ancla" href="#dos-páginas" aria-hidden="true">#</a></h3>
 <p>La máquina tiene <strong>dos páginas de vídeo</strong>, dos pantallas completas en memoria.
 Una se ve mientras en la otra se puede dibujar, y pasar de una a otra es
@@ -359,6 +369,7 @@ página enseña cada línea. Así salen las pantallas partidas (un marcador quie
 mientras el juego se desplaza), el parallax (el fondo lejano moviéndose más
 despacio), las franjas en el borde como las de las cargas de cinta, y efectos
 de agua o de carretera. En el BASIC es <code>RASTER</code>.</p>
+<p><a href="../images/machine-playfield-es.svg"><img alt="El campo virtual del modo 0: las cuatro formas de la página y la ventana que se mueve por ella" src="../images/machine-playfield-es.svg" /></a></p>
 <h2 id="el-texto-y-los-caracteres">El texto y los caracteres<a class="ancla" href="#el-texto-y-los-caracteres" aria-hidden="true">#</a></h2>
 <p>El texto se escribe en caracteres de 8 × 8 píxeles: 32 × 24 en el modo 0 y
 64 × 48 en el modo 1. En el modo 0, el BASIC se reserva las dos filas de abajo
@@ -411,6 +422,7 @@ BASIC.</p>
 (ver el ejemplo <code>digital</code>).</p>
 <p>El sonido sale por HDMI con la imagen y, en la máquina real, también por una
 salida analógica de línea.</p>
+<p><a href="../images/machine-sound-es.svg"><img alt="El sonido: los dos AY, el beeper y los canales de muestras, hasta la salida" src="../images/machine-sound-es.svg" /></a></p>
 <h2 id="los-dispositivos-de-entrada">Los dispositivos de entrada<a class="ancla" href="#los-dispositivos-de-entrada" aria-hidden="true">#</a></h2>
 <ul>
 <li><strong>Teclado.</strong> Cualquier teclado USB. Se teclea como en un PC, con las teclas
@@ -429,17 +441,20 @@ salida analógica de línea.</p>
   escritos para el Spectrum, y el BASIC puede presentar un mando como teclas
   (<code>JOY</code>).</li>
 </ul>
-<p>En la máquina real, el teclado, el ratón y los mandos se conectan a un hub USB.
-Caben hasta seis aparatos USB a la vez y hasta tres hubs.</p>
+<p>En la máquina real, el teclado, el ratón y los mandos van a los puertos USB-A
+de la placa: cuatro en la revisión 2, que lleva el hub dentro, y uno en la
+revisión 1, a la que se le conecta un hub USB. Caben hasta seis aparatos USB
+a la vez y hasta tres hubs (el de la placa cuenta como uno).</p>
 <p><strong>Los aparatos USB se pueden enchufar y quitar con la máquina encendida.</strong> Si
 el hub se queda un momento sin tensión, la máquina lo vuelve a buscar sola y el
-USB vuelve en unos segundos. Lo que sí puede pasar, con un hub sin
-alimentación propia, es que enchufar o quitar algo que tira mucha corriente
-(un mando de Xbox, o el hub entero con lo suyo) baje un instante la tensión de
-la placa y la máquina se reinicie entera (se pierde lo que no hayas guardado).
-Si te pasa, conecta eso con la máquina apagada: encendiéndola con todo ya
-puesto, va bien. En la placa, un condensador en el USB-A lo evita (ver
-<a href="hardware/board-rev1.html#un-condensador-en-el-usb-a-recomendado">La placa</a>).</p>
+USB vuelve en unos segundos. Lo que sí puede pasar en la revisión 1, con un
+hub sin alimentación propia, es que enchufar o quitar algo que tira mucha
+corriente (un mando de Xbox, o el hub entero con lo suyo) baje un instante la
+tensión de la placa y la máquina se reinicie entera (se pierde lo que no hayas
+guardado). Si te pasa, conecta eso con la máquina apagada: encendiéndola con
+todo ya puesto, va bien. Un condensador en el USB-A lo evita (ver
+<a href="hardware/board-rev1.html#un-condensador-en-el-usb-a-recomendado">la revisión 1</a>);
+la revisión 2 ya lo lleva.</p>
 <p><strong>Ctrl+Alt+Supr</strong> es el reset de emergencia: esté en marcha lo que esté,
 incluso un programa colgado, la máquina se reinicia entera, como al
 encenderla, y vuelve al BASIC. La memoria se borra, así que el programa BASIC
@@ -484,6 +499,7 @@ pantalla, así que un programa que no use un campo virtual grande puede usar
 también los otros 72 KB de cada página.</p>
 <p>La ROM, con el BASIC, ocupa 512 KB, y la unidad <code>ROM:</code> hasta 2,5 MB; las dos
 son de solo lectura y no forman parte de la RAM.</p>
+<p><a href="../images/machine-memory-es.svg"><img alt="El mapa de memoria: la flash y la RAM, con sus direcciones y tamaños" src="../images/machine-memory-es.svg" /></a></p>
 <h2 id="el-almacenamiento-y-los-ficheros">El almacenamiento y los ficheros<a class="ancla" href="#el-almacenamiento-y-los-ficheros" aria-hidden="true">#</a></h2>
 <h3 id="la-tarjeta-sd-y-las-unidades-rom-y-ext">La tarjeta SD y las unidades <code>ROM:</code> y <code>EXT:</code><a class="ancla" href="#la-tarjeta-sd-y-las-unidades-rom-y-ext" aria-hidden="true">#</a></h3>
 <p>La máquina tiene tres <strong>unidades</strong>:</p>
@@ -495,8 +511,9 @@ son de solo lectura y no forman parte de la RAM.</p>
   ejemplos. No se puede escribir en él: si se intenta, sale
   <code>V Error de disco (no se puede)</code>.</li>
 <li><strong><code>EXT:</code></strong>, la <strong>unidad externa</strong>: los ficheros de una carpeta que sirve
-  otro equipo (un PC, una Raspberry Pi, otra ZX-V...), hoy por la tira J5 de
-  la placa. Se lee y se escribe como la tarjeta, pero solo mientras hay un
+  otro equipo (un PC, una Raspberry Pi, otra ZX-V...), por la tira J5 de la
+  placa o, con una Pico 2 W en la CPU, por Wi-Fi. Se lee y se escribe como
+  la tarjeta, pero solo mientras hay un
   servidor: si no, sale <code>V Error de disco (EXT: sin servidor)</code>. Ver <a href="hardware/firmware.html#la-unidad-ext">La
   unidad EXT:</a>; en el emulador, una
   carpeta de tu PC, con la opción <code>--ext</code> o <strong>Archivo &gt; Unidad EXT:</strong> (ver
@@ -511,6 +528,7 @@ la tarjeta.</p>
 <p>Los nombres de fichero pueden tener hasta 63 caracteres, con letras sin
 tildes, cifras y signos; las mayúsculas y las minúsculas cuentan como el mismo
 nombre. Las carpetas se separan con <code>/</code>.</p>
+<p><a href="../images/machine-drives-es.svg"><img alt="Las tres unidades, SD:, ROM: y EXT:, y la carga desde el PC por J5 o por Wi-Fi" src="../images/machine-drives-es.svg" /></a></p>
 <h3 id="los-tipos-de-fichero">Los tipos de fichero<a class="ancla" href="#los-tipos-de-fichero" aria-hidden="true">#</a></h3>
 <table>
 <thead>

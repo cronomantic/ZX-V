@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote loading: zxv-link-gui · ZX-V</title>
+<meta name="description" content="zxv-link-gui is the PC program for working with the real machine without taking the card out: running on the board a program that is on the PC, browsing and…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Remote loading: zxv-link-gui · ZX-V">
+<meta property="og:description" content="zxv-link-gui is the PC program for working with the real machine without taking the card out: running on the board a program that is on the PC, browsing and…">
+<meta property="og:url" content="https://zx-v.org/docs/en/tools/link.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Contents" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentation</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/">Website</a>
+<a class="ir" href="../../es/tools/link.html" hreflang="es" lang="es">Español</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Try it in your browser</a>
+</header>
+<div class="marco">
+<aside>
+<p>Start here</p>
+<ul>
+<li><a href="../getting-started.html">Getting started</a>
+</li>
+<li><a href="../emulator.html">The emulator</a>
+</li>
+<li><a href="../machine.html">The machine</a>
+</li>
+</ul>
+<p>Programming in BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Learn BASIC</a>
+</li>
+<li><a href="../basic/editor.html">The editor</a>
+</li>
+<li><a href="../basic/reference.html">BASIC reference</a>
+</li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
+</ul>
+<p>Programming in C</p>
+<ul>
+<li><a href="../sdk/index.html">Native programs (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Graphics</a>
+</li>
+<li><a href="../sdk/libraries.html">The SDK libraries</a>
+</li>
+<li><a href="../sdk/reference.html">API reference</a>
+</li>
+</ul>
+<p>Tools for the PC</p>
+<ul>
+<li><a href="index.html">The PC
+tools</a>
+</li>
+<li><a href="gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="basic-debugger.html">The BASIC debugger</a>
+</li>
+<li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
+</li>
+<li><a href="link.html" class="aqui">Remote loading, <code>zxv-link-gui</code></a>
+<ul>
+</ul>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#the-ext-drive"><code>EXT:</code> drive</a>
+</li>
+<li><a href="../sdk/web.html">Publishing your game on the web</a>
+</li>
+</ul>
+<p>Compiling BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>The real machine</p>
+<ul>
+<li><a href="../hardware/index.html">Build the hardware</a>
+</li>
+<li><a href="../hardware/board.html">The board</a>
+</li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
+<li><a href="../hardware/firmware.html">The firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">On a protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">The protocol</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="remote-loading-zxv-link-gui">Remote loading: <code>zxv-link-gui</code></h1>
+<p><code>zxv-link-gui</code> is the PC program for working with the <strong>real machine</strong>
+without taking the card out: running on the board a program that is on the
+PC, browsing and changing what is on its card, serving it a PC folder as one
+more drive and updating its firmware.</p>
+<p>It talks to the board in one of two ways:</p>
+<ul>
+<li><strong>by cable</strong>, with a 3.3 V USB-serial adapter on the <code>UART</code> header (J5):
+  <a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">how to connect it</a>;</li>
+<li><strong>over Wi-Fi</strong>, if the CPU Pico is a Pico 2 W:
+  <a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">how to set it up</a>.</li>
+</ul>
+<p>It comes with the emulator, for Windows and Linux (in the AppImage,
+<code>./ZX-V-*.AppImage zxv-link-gui</code>). It speaks Spanish or English, the
+system's language, and has two themes, dark and light (since 1.3.0). The
+same can be done from the console, for scripts, with
+<a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>, and
+from VS Code with the <a href="https://github.com/cronomantic/zxv-vscode">ZX-V extension</a>.</p>
+<h2 id="your-first-program-on-the-board-step-by-step">Your first program on the board, step by step<a class="ancla" href="#your-first-program-on-the-board-step-by-step" aria-hidden="true">#</a></h2>
+<ol>
+<li><strong>Connect the board to the PC:</strong> the adapter on J5 (ground to ground, TX
+   and RX crossed, <code>VCC</code> not connected), or the machine's Wi-Fi turned on.</li>
+<li><strong>Turn the machine on</strong> and leave it in BASIC.</li>
+<li><strong>Open <code>zxv-link-gui</code>.</strong> Under <strong>Machine</strong> are the adapters
+   (<code>COM5 · cable (J5)</code>) and the ZX-V machines on the network
+   (<code>ZX-V-1A2B · Wi-Fi</code>).</li>
+<li><strong>Choose yours:</strong> choosing it connects, and below it says which firmware
+   it has and whether BASIC is waiting for a command. One on the network,
+   the first time, asks to be <a href="#connecting">paired</a>.</li>
+<li><strong>Drag a program from the PC onto the window</strong> (a <code>.bas</code>, a <code>.zxv</code>), or
+   pick it with <strong>Choose…</strong></li>
+<li><strong>Press Run.</strong> The machine reads it from the PC and runs it: it is not
+   copied to the card.</li>
+</ol>
+<p>Change the program on the PC and press <strong>Run</strong> again: if the previous one is
+still running, it asks before restarting the machine.</p>
+<p>To leave it on the card, drag it to the list under <strong>On the machine</strong>, with
+the <strong>Card</strong> drive chosen.</p>
+<h2 id="the-window">The window<a class="ancla" href="#the-window" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-link-window-en.png"><img alt="The zxv-link-gui window connected to the machine by cable, showing its ROM disk, and the numbers of the table" src="../../images/tools-link-window-en.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>The menus:</strong> Machine and View</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Machine:</strong> the list of adapters and of ZX-V machines on the network, the search-again button and <strong>Connect</strong> or <strong>Disconnect</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>The state:</strong> not connected, or connected, with the machine's firmware</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Run a file from the PC, straight into memory</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>The drives</strong> of the machine: the card, the ROM and <code>EXT:</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>What is done with what is chosen:</strong> run, send, fetch, new folder, rename and delete</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>The folder</strong> you are in, with the button to go up to its parent and, on the right, the one to read it again</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>The list</strong> of what is in that folder</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>How it is going</strong>, whatever is being done; while it lasts, <strong>Stop</strong> appears here</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Machine report</strong>, folded: a click opens it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="connecting">Connecting<a class="ancla" href="#connecting" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>By cable:</strong> choose the adapter under <strong>Machine</strong>. It is the one that
+  appears when you plug it in (<code>COM5</code> on Windows, <code>/dev/ttyUSB0</code> on Linux).
+  On Linux you have to be in the <code>dialout</code> group.</li>
+<li><strong>Over Wi-Fi:</strong> choose the ZX-V on the network. The first time it has to
+  be <strong>paired</strong> with this PC: until then it accepts nothing from it. With
+  <strong>Pair…</strong>, open <em>EDIT &gt; Wi-Fi &gt; Pair a PC</em> on the machine and, when it is
+  waiting for a PC, accept here. Both show the same six-digit code: check
+  that it matches and accept on the machine (Enter). If it does not match,
+  reject it there.</li>
+<li>The button with the arrows <strong>searches again</strong> for the adapters and the
+  ZX-V machines on the network (it takes a second and a half).</li>
+<li><strong>Disconnect</strong> releases the port, to use it with another program (such as
+  the VS Code extension).</li>
+<li>Next time you open it, it connects by itself to the last machine, if it is
+  there.</li>
+</ul>
+<h2 id="running-a-file-from-the-pc">Running a file from the PC<a class="ancla" href="#running-a-file-from-the-pc" aria-hidden="true">#</a></h2>
+<p>Choose the program (<code>.zxv</code>, <code>.bas</code>, <code>.zvb</code>, <code>.tap</code>) with <strong>Choose…</strong>, by
+dragging it onto the window or from the list of recent ones, and <strong>Run</strong>.</p>
+<ul>
+<li>The machine reads it from the PC and runs it: <strong>it is not copied to the
+  card</strong>.</li>
+<li>If the program loads other files (graphics, music…), they must be on the
+  machine: it is meant for simple programs, such as a test <code>.bas</code>. For a
+  game with its files, use <a href="#the-ext-drive">the <code>EXT:</code> drive</a> or send it all
+  to the card.</li>
+<li>If a program is running, it asks first: the whole machine restarts, as
+  with Ctrl+Alt+Del, and whatever is unsaved in its memory is lost.</li>
+</ul>
+<h2 id="the-machines-file-browser">The machine's file browser<a class="ancla" href="#the-machines-file-browser" aria-hidden="true">#</a></h2>
+<p><strong>On the machine</strong> is a file browser with three drives:</p>
+<table>
+<thead>
+<tr>
+<th>Drive</th>
+<th>What it is</th>
+<th>What can be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Card</strong></td>
+<td>The machine's SD card (<code>SD:</code>)</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td><strong>ROM (read only)</strong></td>
+<td>The machine's ROM disk</td>
+<td>Run and fetch; not change</td>
+</tr>
+<tr>
+<td><strong>EXT: (PC folder)</strong></td>
+<td>The folder of this PC the machine sees as <code>EXT:</code> while it is connected</td>
+<td>Everything; what is deleted goes to the PC's recycle bin</td>
+</tr>
+</tbody>
+</table>
+<p>A double-click (or Enter) on a folder goes into it; on a program, it runs
+it, going into its folder first so that it finds its files.</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Run</strong></td>
+<td>Enter</td>
+<td>Runs the chosen program on the machine</td>
+</tr>
+<tr>
+<td><strong>Send…</strong></td>
+<td></td>
+<td>Sends files from the PC to this folder. Also by dragging them to the list</td>
+</tr>
+<tr>
+<td><strong>Fetch…</strong></td>
+<td></td>
+<td>Copies what is chosen to a folder on the PC (folders are not fetched: go in and choose its files)</td>
+</tr>
+<tr>
+<td><strong>New folder…</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Rename…</strong></td>
+<td>F2</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Delete</strong></td>
+<td>Del</td>
+<td>Folders, with everything inside them</td>
+</tr>
+<tr>
+<td>The up arrow</td>
+<td>Backspace</td>
+<td>The parent folder</td>
+</tr>
+<tr>
+<td>Reread</td>
+<td>F5</td>
+<td>Reads the folder again</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Replacing and deleting ask first.</strong> There is no recycle bin on the card:
+  what is deleted cannot be recovered.</li>
+<li><strong>A file arrives whole or does not arrive.</strong> The board writes it aside and
+  only at the end, with everything checked, gives it its name: if something
+  cuts it short (<strong>Stop</strong>, the adapter unplugged, the board turned off), the
+  one that was there with that name stays as it was.</li>
+<li>What is already the same on the machine is not sent again.</li>
+<li><strong>Names</strong> on the machine: 1 to 63 letters without accents, without
+  <code>\ / : * ? " &lt; &gt; |</code> and not ending in a dot or a space.</li>
+</ul>
+<h3 id="the-ext-drive">The EXT: drive<a class="ancla" href="#the-ext-drive" aria-hidden="true">#</a></h3>
+<p>With <strong>EXT: (PC folder)</strong> chosen there is a <strong>Folder…</strong> button, which
+chooses the PC folder the machine sees as the <code>EXT:</code> drive. While the
+program is connected, the machine reads and writes in it as on its card:
+<code>LOAD "EXT:game"</code> loads from your working folder, without copying anything.
+Choose a folder made for it, because the machine can write in it. See
+<a href="../hardware/firmware.html#the-ext-drive">The EXT: drive</a>.</p>
+<h2 id="updating-the-firmware">Updating the firmware<a class="ancla" href="#updating-the-firmware" aria-hidden="true">#</a></h2>
+<p><em>Machine &gt; Update firmware…</em> asks for a <code>zxv-update.bin</code>, tells its version
+and the machine's and, if you accept, updates both Picos without a card.</p>
+<ul>
+<li>Only <strong>by cable</strong>: on restarting to update, the machine only listens to
+  J5. It cannot be done over the network (do it with the adapter, or from
+  the card with <em>EDIT &gt; Update firmware</em>).</li>
+<li>The machine restarts (whatever is unsaved in its memory is lost) and it
+  takes two or three minutes. Do not turn it off or unplug the adapter, and
+  do not close the program: the machine reads the file from this PC.</li>
+</ul>
+<p>The details are in <a href="../hardware/firmware.html#updating">Updating</a>.</p>
+<h2 id="the-machine-report">The machine report<a class="ancla" href="#the-machine-report" aria-hidden="true">#</a></h2>
+<p>At the bottom, folded. It is what the machine tells every 5 seconds: the
+link between the two Picos, the sound, the card, USB, the clock and Wi-Fi.
+It is for seeing what happens when something is not working; <strong>Clear</strong>
+empties it. What each line says is in
+<a href="../hardware/firmware.html#the-report">The report</a>.</p>
+<h2 id="the-menus-and-the-keys">The menus and the keys<a class="ancla" href="#the-menus-and-the-keys" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Menu</th>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Machine</strong></td>
+<td>Search again</td>
+<td>Searches again for the adapters and the ZX-V machines on the network</td>
+</tr>
+<tr>
+<td></td>
+<td>Pair...</td>
+<td>Pairs this PC with the chosen ZX-V on the network</td>
+</tr>
+<tr>
+<td></td>
+<td>Update firmware...</td>
+<td><a href="#updating-the-firmware">Updating the firmware</a></td>
+</tr>
+<tr>
+<td></td>
+<td>Quit</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>View</strong></td>
+<td>Theme</td>
+<td>Dark or light; it remembers it</td>
+</tr>
+</tbody>
+</table>
+<p>The keys are those of the file browser: Enter, F2, Del, Backspace and F5.</p>
+<p>The program remembers the last machine, the recent programs, the <code>EXT:</code>
+folder and the theme.</p>
+<h2 id="from-the-command-line">From the command line<a class="ancla" href="#from-the-command-line" aria-hidden="true">#</a></h2>
+<pre><code>zxv-link-gui [PROGRAM]
+</code></pre>
+<p>With a program after it, it leaves it ready to run on the board. With
+<code>--lang es</code> or <code>--lang en</code> it speaks that language (otherwise, the
+system's); <code>--help</code> and <code>--version</code>, the usual. For scripts and tests,
+<code>--screenshot CAPTURE.png</code> saves the window and exits, without connecting to
+any machine; with <code>--port PORT</code> (a serial port or a ZX-V on the network), it
+connects to it first and waits for it to show its folder.</p>
+<p>To do it all without a window, <a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>.</p>
+<nav class="pasos"><a class="anterior" href="basic-debugger.html"><small>Previous</small>← The BASIC debugger</a><a class="siguiente" href="../sdk/web.html"><small>Next</small>Publishing your game on the web →</a></nav>
+<footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

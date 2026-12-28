@@ -62,9 +62,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -124,8 +133,9 @@ Mine, The Keep, Route 128, Umbra and Street Justice (each one, in the SDK
 <code>Makefile</code>, with its own); Gone Silent, the keyboard and gamepad also with
 <code>zxv_input</code> (its sixteen actions), the saved game with <code>zxv_save.h</code> and its
 texts with <code>zxv_texts.h</code>; the square roots and angles of <code>zxv_math</code> in
-Estela, Street Justice and Gone Silent; and the floor cones of <code>graphics</code>,
-with <code>zxv_m7cam_project</code>.</p>
+Estela, Umbra, Street Justice and Gone Silent; the compressed data of
+<code>zxv_inflate</code> in Street Justice; and the floor cones of <code>graphics</code>, with
+<code>zxv_m7cam_project</code>.</p>
 <table>
 <thead>
 <tr>
@@ -204,8 +214,10 @@ them, 0.11.0, except the one for texts, 1.1.0. All of them work with a ROM of sp
 the in-between shades of the 3D one, which use
 <a href="reference.html#shapes"><code>zxv_gfx_pattern</code></a> (specification 0.2: with an
 older ROM, those faces come out in the light colour, with no pattern),
-and fire 4, L and R and gamepads 2 and 3 of the input one, which need 0.3
-(with an older ROM they read 0).</p>
+texts loaded from a bank (<a href="#zxv_texts_open"><code>zxv_texts_open</code></a>: banks are
+from 0.2, and with an older ROM it gives <code>ZXV_E_ACCESS</code>), and fire 4, L and
+R and gamepads 2 and 3 of the input one, which need 0.3 (with an older ROM
+they read 0).</p>
 <p>In <a href="../zxbasic.html">ZX Basic</a> they are too: <code>zxvinput.bas</code>,
 <code>zxvsave.bas</code>, <code>zxvfade.bas</code>, <code>zxvfont.bas</code>, <code>zxvinflate.bas</code>, <code>zxvmath.bas</code>,
 <code>zxvmapmove.bas</code>, <code>zxvm7.bas</code>, <code>zxvtexts.bas</code> and <code>zxv3d.bas</code>, with the same C.</p>
@@ -2461,7 +2473,7 @@ move around depending on the keyboard: the Ñ of a Spanish keyboard is
 <tr>
 <td><code>hid</code></td>
 <td>0 to 255</td>
-<td>The HID code. Outside that range, its bottom 8 bits count (−1 comes out as "Key FF").</td>
+<td>The HID code. Outside that range it comes out as "Key" with its bottom 8 bits in hexadecimal (−1, "Key FF").</td>
 </tr>
 </tbody>
 </table>
@@ -3379,7 +3391,7 @@ sheet or the table must go on existing.</p>
 <h3 id="zxv_font_rom"><code>zxv_font_rom</code><a class="ancla" href="#zxv_font_rom" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">void zxv_font_rom(zxv_font *f, unsigned flags);
 </code></pre>
-<p>The machine's 8 × 8 font, with 112 characters: ASCII 32 to 126, 127 (©),
+<p>The machine's 8 × 8 font, with 112 characters: ASCII 32 to 126 (96 is <code>£</code>, as on the Spectrum), 127 (©),
 and ¡ ¿ Á É Í Ñ Ó Ú Ü á é í ñ ó ú ü. It is in <code>lib/font_rom.c</code>; it is not
 read from the ROM.</p>
 <p><strong>Parameters</strong></p>
@@ -3924,7 +3936,8 @@ go down to 60%. The code takes about 2 KB, and the banks, another 2 if the
 game did not use them already. In the emulator, taking out a paragraph of 289
 bytes is about 18,000 instructions (0.1 ms); wrapping it, 0.7 ms; and
 <strong>drawing it, 7 ms</strong> (40% of a frame): draw a long text once, not on every
-frame.</p>
+frame. With few texts that are drawn often, you can <a href="#with-few-texts-all-of-them-out-at-start-up">take them all out at
+start-up</a>.</p>
 <p><strong>Another font.</strong> <a href="#zxv_texts_wrap"><code>zxv_texts_wrap</code></a> wraps the text with the
 width of the letters you tell it, so it also works for a font the game draws
 by itself.</p>
@@ -3981,7 +3994,7 @@ A door leads north.
 <td>A style with a name (up to 15), the same in every language: <code>TXT_STYLE_THING</code>. The game gives it its colour. A style cannot go inside another, but a hole can: <code>{person:{0}}</code></td>
 </tr>
 <tr>
-<td><code>\{</code> <code>\}</code> <code>\[</code> <code>\#</code> <code>\\</code></td>
+<td><code>\{</code> <code>\}</code> <code>\[</code> <code>\]</code> <code>\#</code> <code>\\</code></td>
 <td>Those characters, without their meaning</td>
 </tr>
 </tbody>
@@ -4048,6 +4061,10 @@ A door leads north.
 <tr>
 <td><code>TXT_LONGEST</code></td>
 <td>The length of the longest text of all, with its 0 and without what goes in the holes: for the <code>char</code> of <a href="#zxv_texts_get"><code>zxv_texts_get</code></a></td>
+</tr>
+<tr>
+<td><code>TXT_RAW</code></td>
+<td>What all the texts of the language that takes the most take, uncompressed and one after another, each with its 0 and one byte per hole: to <a href="#with-few-texts-all-of-them-out-at-start-up">take them all out at start-up</a>. Since 1.3.0</td>
 </tr>
 </tbody>
 </table>
@@ -4352,7 +4369,9 @@ void hit(const zxv_texts *t, const char *who, int points, char *out, uint32_t ma
     zxv_texts_format(t, TXT_HIT, out, max, args, 2);        /* &quot;Ana loses 12 points.&quot; */
 }
 </code></pre>
-<p><strong>See also:</strong> <a href="#zxv_texts_num"><code>zxv_texts_num</code></a>.</p>
+<p><strong>See also:</strong> <a href="#zxv_texts_num"><code>zxv_texts_num</code></a>; to leave the holes in the
+text and fill them in later, <a href="#with-few-texts-all-of-them-out-at-start-up">With few texts: all of them out at
+start-up</a>.</p>
 <h3 id="zxv_texts_num"><code>zxv_texts_num</code><a class="ancla" href="#zxv_texts_num" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">const char *zxv_texts_num(char *buf, int32_t v);
 </code></pre>
@@ -4641,6 +4660,48 @@ int text_box(const zxv_font *font, const char *s, int n)
 <p><strong>Returns:</strong> the lines that fit, or 1 if none does.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example:</strong> see <a href="#zxv_texts_draw"><code>zxv_texts_draw</code></a>.</p>
+<h3 id="with-few-texts-all-of-them-out-at-start-up">With few texts: all of them out at start-up<a class="ancla" href="#with-few-texts-all-of-them-out-at-start-up" aria-hidden="true">#</a></h3>
+<p>Taking a text out costs little, but it costs: if the game has few, short
+texts and draws them on every frame (a scoreboard, a menu), it can take them
+all out once, at start-up, one after another into a memory of its own, and
+use them afterwards through a pointer. <code>TXT_RAW</code> is what they take that way
+in the language that takes the most: if the texts grow, the memory grows
+with them at build time.</p>
+<pre><code class="language-c">#include &quot;textos.h&quot;
+#include &quot;zxv_texts.h&quot;
+
+static char all[TXT_RAW];               /* all the texts, already out */
+static const char *text[TXT_COUNT];     /* where each one is */
+
+/* Takes them all out: 0, or an error. */
+int unpack_texts(const zxv_texts *t)
+{
+    static const char *const holes[ZXV_TEXTS_HOLES] = {
+        &quot;\x01&quot;, &quot;\x02&quot;, &quot;\x03&quot;, &quot;\x04&quot;, &quot;\x05&quot;, &quot;\x06&quot;, &quot;\x07&quot;, &quot;\x08&quot;
+    };
+    char *p = all;
+    for (int i = 0; i &lt; TXT_COUNT; i++) {
+        int n = zxv_texts_format(t, i, p, (uint32_t)(all + sizeof all - p), holes, ZXV_TEXTS_HOLES);
+        if (n &lt; 0)
+            return n;
+        text[i] = p;
+        p += n + 1;
+    }
+    return 0;
+}
+</code></pre>
+<ul>
+<li><strong>The holes.</strong> With <a href="#zxv_texts_get"><code>zxv_texts_get</code></a> they would be left
+  empty, and nobody would know where they were. Here each hole gets its own
+  code as its argument, one byte from 1 (<code>{0}</code>) to 8 (<code>{7}</code>): it stays in
+  the text, and the game replaces it when it draws the text. <code>TXT_RAW</code>
+  counts one byte per hole.</li>
+<li><strong>The styles</strong> go as usual, with their bytes
+  (see <a href="#zxv_texts_plain"><code>zxv_texts_plain</code></a>).</li>
+<li><strong>The memory of the compressed language</strong> (that of <code>TXT_SIZE</code> or that of
+  <code>TXT_HEAD</code>) is no longer needed once they are out.</li>
+</ul>
+<p><strong>Since:</strong> SDK 1.3.0 (<code>TXT_RAW</code>).</p>
 <h3 id="in-zx-basic-zxvtextsbas">In ZX Basic: <code>zxvtexts.bas</code><a class="ancla" href="#in-zx-basic-zxvtextsbas" aria-hidden="true">#</a></h3>
 <p>With <a href="../zxbasic.html">ZX Basic</a>, <code>textpack.py --bas</code> also writes <code>OUTPUT.bas</code>,
 with the same names in lower case (<code>txt_kitchen</code>, <code>txt_signature</code>...), and the
@@ -4762,7 +4823,7 @@ buffering</a>.)</p>
 </table>
 <p>The first two are changed when compiling <code>lib/3d.c</code> with <code>-D</code>
 (<code>EXTRA_CFLAGS=-DZXV_3D_MAX_FACES=800</code>): with the usual values, the
-tables take about 23 KB; each extra face, about 43 bytes, and each vertex
+tables take about 23 KB; each extra face, about 48 bytes, and each vertex
 of <code>ZXV_3D_CHUNK</code>, 16 (since SDK 1.0).
 With a smaller <code>ZXV_3D_CHUNK</code>, <code>obj2c.py --chunk</code> with the same number or
 less. Besides the faces, there is room for 6 points per face on average
@@ -4993,7 +5054,10 @@ not cross the plane of another (<code>obj2c.py --bsp</code> already splits them)
 the rotation of the position must not distort the model (it may scale it,
 the same on the three axes). With a tree that is not valid (a child that
 does not exist, a face that is not reached or comes up twice), the model is
-not valid (since 1.0; before, it was drawn as without a tree). It costs
+not valid (since 1.0; before, it was drawn as without a tree). And a model
+with more faces in total than <code>ZXV_3D_MAX_FACES</code> is drawn without the tree,
+like the others, with no error: for one that large, raise that value when
+compiling. It costs
 little: finding which side of
 each plane the camera is on, which is what is already worked out to know
 whether a face is seen.</p>

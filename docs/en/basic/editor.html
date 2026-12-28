@@ -62,9 +62,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -257,8 +266,8 @@ it, and press Enter.</p>
 the listing and come back.</p>
 <p><strong>The listing indents itself:</strong> whatever is inside a <code>FOR</code>, <code>WHILE</code>,
 <code>REPEAT</code>, <code>DEF PROC</code>, <code>SELECT CASE</code> or a <a href="reference.html#if-then-else">block IF</a>
-shows two spaces further right for each level, and <code>ELSE</code> and <code>CASE</code> one level
-less. The spaces are not stored (they take no memory), so there is no need to
+shows two spaces further right for each level (up to twelve), and <code>ELSE</code> and
+<code>CASE</code> one level less. The spaces are not stored (they take no memory), so there is no need to
 type them: when the line is stored, the editor indents it. <code>LIST</code> and the
 <code>.bas</code> files written by <code>SAVE</code> look the same.</p>
 <h3 id="inserting-lines">Inserting lines<a class="ancla" href="#inserting-lines" aria-hidden="true">#</a></h3>
@@ -356,14 +365,15 @@ free numbers for all of them, the program is first renumbered in tens, as with
 <code>RENUM</code>. When copying, the line numbers inside the copied lines do not change:
 they still point to the same lines as before.</p>
 <p>To <strong>delete</strong> the block, put the cursor on one of its lines and press Delete:
-the status line asks <code>Delete 3 lines? (Y/N)</code>, and only Y deletes them.
+the status line asks <code>Delete 3 lines? (Y/N)</code>, and only Y (or S) deletes them.
 <strong>Esc</strong> unmarks the block without doing anything.</p>
 <h2 id="find-and-replace-find-and-replace">Find and replace: FIND and REPLACE<a class="ancla" href="#find-and-replace-find-and-replace" aria-hidden="true">#</a></h2>
 <ul>
 <li><a href="reference.html#find"><code>FIND "text"</code></a> moves the cursor to the next program line
   where the text appears, starting with the line after the cursor and going
   round to the start at the end. The cursor lands right on the text. Upper and
-  lower case are the same: <code>FIND "print"</code> finds the <code>PRINT</code>s.</li>
+  lower case are the same: <code>FIND "print"</code> finds the <code>PRINT</code>s. The text can
+  have up to 32 characters.</li>
 <li><strong>F3</strong> finds the same text again, from the cursor. So does <code>FIND</code> on its
   own.</li>
 <li><a href="reference.html#replace"><code>REPLACE "old", "new"</code></a> changes the text in the whole
@@ -464,6 +474,14 @@ Ctrl+Alt+Del) if you choose <strong>Start with the menu</strong> in the EDIT men
 machine remembers it when switched off, like the key click. You can also
 open it at any time with <strong>Go to start-up menu</strong>, in the same EDIT menu; your
 program stays in memory.</p>
+<p><strong>With only a gamepad</strong>, and no keyboard, it comes up by itself even if you
+have not chosen it: the real machine starts in the editor and, after 3
+seconds of seeing a gamepad and no keyboard, opens the menu (since 1.3.0). It
+does so once per start-up, and never if something has already been typed, also
+from a PC. Some mice and wireless receivers also present themselves as a
+keyboard: with one of them plugged in, the machine stays in the editor. To
+always start in the menu, choose <strong>Start with the menu</strong> in its
+<a href="#the-options">Options</a>, with the same gamepad.</p>
 <table>
 <thead>
 <tr>
@@ -643,7 +661,7 @@ editor goes back to mode 1.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>© 2026 Cronomantic  ZX-V</code> and the ROM version (for example, <code>ZX-V 1.2.0</code>)</td>
+<td><code>© 2026 Cronomantic  ZX-V</code> and the ROM version (for example, <code>ZX-V 1.3.0</code>)</td>
 <td>When ZX-V starts, and after <code>NEW</code></td>
 </tr>
 <tr>

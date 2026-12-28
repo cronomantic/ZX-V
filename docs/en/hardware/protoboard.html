@@ -60,9 +60,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -211,7 +220,9 @@ step</a>): the ULA Pico alone already shows a picture.</p>
 <p>Both Picos use <strong>the same pin numbers for the link</strong> (GP4 to GP4, GP26 to
 GP26...), which makes the wiring easier. Physical pin numbers are counted
 round the Pico as usual: pin 1 (GP0) and pin 40 (VBUS) are at the micro-USB
-end. Here are all the pins ZX-V uses:</p>
+end. Here are all the pins ZX-V uses (those marked "on the board" are used
+by the same firmware on the board: on the protoboard, leave them
+unconnected):</p>
 <table>
 <thead>
 <tr>
@@ -297,7 +308,7 @@ end. Here are all the pins ZX-V uses:</p>
 <tr>
 <td>25</td>
 <td>GP19</td>
-<td>—</td>
+<td>— (on the board, the SWD rescue of the ULA: SWCLK)</td>
 <td>HDMI D1−</td>
 </tr>
 <tr>
@@ -309,14 +320,14 @@ end. Here are all the pins ZX-V uses:</p>
 <tr>
 <td>27</td>
 <td>GP21</td>
-<td>—</td>
+<td>— (on the board, the card-detect contact)</td>
 <td>Sound line (in)</td>
 </tr>
 <tr>
 <td>29</td>
 <td>GP22</td>
 <td>SD card LED</td>
-<td>—</td>
+<td>— (on the board, the HDMI HPD: whether there is a monitor)</td>
 </tr>
 <tr>
 <td>30</td>
@@ -335,6 +346,12 @@ end. Here are all the pins ZX-V uses:</p>
 <td>GP27</td>
 <td>Link VBLANK (in)</td>
 <td>Link VBLANK (out)</td>
+</tr>
+<tr>
+<td>34</td>
+<td>GP28</td>
+<td>— (on the board, the SWD rescue of the ULA: SWDIO)</td>
+<td>—</td>
 </tr>
 <tr>
 <td>36</td>
@@ -714,9 +731,10 @@ PCF8563, and uses the one it finds.</p>
 <h2 id="building-it-step-by-step">Building it step by step<a class="ancla" href="#building-it-step-by-step" aria-hidden="true">#</a></h2>
 <ol>
 <li><strong>The ULA Pico alone.</strong> Wire the HDMI and the audio, and flash the
-   <code>zxv_ula.uf2</code> test (<a href="firmware.html#test-programs">The firmware</a>). You should
-   see some demos and hear music, on the screen and on the jack. Add the mode
-   button and the LED, and try the modes.</li>
+   <code>zxv_ula.uf2</code> test, from <code>zxv-uf2-test.zip</code>
+   (<a href="firmware.html#test-programs">The firmware</a>). You should see some demos
+   and hear music, on the screen and on the jack. Add the mode button and the
+   LED, and try the modes.</li>
 <li><strong>The two Picos.</strong> Wire the link, flash <code>zxv_cpu.uf2</code> on the CPU Pico and
    <code>zxv_ula_link.uf2</code> on the ULA Pico. The BASIC should appear on the screen.
    Every 5 seconds the CPU Pico writes a report through the remote loading pins (GP12 and GP13):

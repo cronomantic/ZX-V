@@ -62,9 +62,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -563,7 +572,7 @@ in <code>zxv</code>): it warns about almost every broken rule.</p>
 <h3 id="two-ways-to-write-c">Two ways to write C<a class="ancla" href="#two-ways-to-write-c" aria-hidden="true">#</a></h3>
 <p><strong>Without the standard C library</strong> (the usual way, and the one the
 examples use): you link <code>zxvlib.c</code>, which only provides <code>memcpy</code>, <code>memset</code>,
-<code>memmove</code> and <code>memcmp</code> (the compiler may call them by itself to copy
+<code>memmove</code> and <code>memcmp</code>, plus <code>zxv_stack_unused</code> (the compiler may call them by itself to copy
 structures). You have the headers that come with the compiler
 (<code>&lt;stdint.h&gt;</code>, <code>&lt;stddef.h&gt;</code>, <code>&lt;stdbool.h&gt;</code>, <code>&lt;stdarg.h&gt;</code>...) and the ZX-V
 headers:</p>
@@ -919,9 +928,9 @@ int main(void)
   few milliseconds later, in order. You never wait for the chip.</li>
 <li>The <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/hello/hello.c"><code>hello</code></a> example uses an envelope
   (registers 11–13) for a note that fades away by itself.</li>
-<li>Estela's <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/estela/sound.c"><code>sound.c</code></a> is a
-  complete music and effects engine: music on the first AY, effects on the
-  second.</li>
+<li>Estela's <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/estela/sound.c"><code>sound.c</code></a> makes its own
+  effects and digitised voices with the second AY; it leaves the first one
+  to the music, which the SDK library plays.</li>
 </ul>
 <h3 id="the-beeper">The beeper<a class="ancla" href="#the-beeper" aria-hidden="true">#</a></h3>
 <p>There are two ways to move the speaker:</p>
@@ -1011,8 +1020,11 @@ example plays a sine wave at 8 kHz; Estela uses it for its explosions. The
 queue holds 256 writes: 32 ms of sound at 8 kHz.</p>
 <h3 id="volume-and-stereo">Volume and stereo<a class="ancla" href="#volume-and-stereo" aria-hidden="true">#</a></h3>
 <p>The master volume (<code>ZXV_S_VOLUME</code>), the AY stereo (<code>ZXV_S_AY_STEREO</code>: mono,
-ABC or ACB), the volume of the sample channels (<code>ZXV_S_SMP_VOLUME</code>) and
-muting everything (<code>ZXV_S_AFLAGS</code>) are registers: their values are in
+ABC or ACB), the volume of the sample channels (<code>ZXV_S_SMP_VOLUME</code>), how
+much the AYs are lowered (<code>ZXV_S_AY_ATTEN</code>, since 1.3.0: to put the music
+below the effects, see
+<a href="reference.html#lowering-the-ay-music">Lowering the AY music</a>) and muting
+everything (<code>ZXV_S_AFLAGS</code>) are registers: their values are in
 <a href="reference.html#sound-registers">Sound registers</a>.</p>
 <p>Many channels at full volume at once can distort: lower <code>ZXV_S_VOLUME</code> or
 the channel volumes.</p>
@@ -1134,143 +1146,17 @@ players of the others. The
 it walks the card, plays modules and effect banks and shows the registers
 of both AY chips.</p>
 <h4 id="the-tracker-for-the-pc-zxv-tracker">The tracker for the PC: <code>zxv-tracker</code><a class="ancla" href="#the-tracker-for-the-pc-zxv-tracker" aria-hidden="true">#</a></h4>
-<p>To make the music, the emulator packages come with <strong><code>zxv-tracker</code></strong>, a
-tracker for Windows and Linux (in the AppImage,
-<code>./ZX-V-*.AppImage zxv-tracker</code>). It saves <strong><code>.zxm</code></strong> songs, with the
-two AY chips and up to 12 sample tracks (the <a href="#the-own-format-zxm-and-zxv-music">own format</a>);
-<strong>PT3</strong> modules, the ones Vortex Tracker and the Spectrum players use, when
-they only use the AY chips; and <strong>AYFX</strong> effect banks. That is everything
-this library plays. It sounds with the same code as the machine (the ULA's
-synthesizer, with its AY chips and its sample channels), so what you hear
-is what will play. It is free software under the MIT licence: its code is
-in <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/tools/tracker"><code>sdk/tools/tracker</code></a>, and that of the
-machine's sound in <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/sound"><code>sdk/sound</code></a> (the same the Pico ULA
-and the emulator build). It builds on its own with Qt 6 and SDL2 (<code>cmake -S sdk/tools/tracker -B build-tracker</code>). It
-speaks Spanish or English, the system's language (or the one you ask for:
-<code>zxv-tracker --lang es</code>).</p>
-<p><img alt="zxv-tracker with a demo song: one AY and four sample tracks" src="../../images/sdk-tracker-en.png" /></p>
-<ul>
-<li><strong>Patterns:</strong> on the left, the AY tracks, as in Vortex Tracker; on the
-  right, the sample tracks. Each AY has, per row, the envelope period, the
-  noise and, in each channel, the note, instrument, envelope shape,
-  ornament, volume and an effect (1 and 2 the tone slides down and up,
-  3 portamento, 4 and 5 the position in the instrument and in the ornament,
-  6 vibrato, 9 and A the envelope, B the tempo). Each sample track has the
-  note, the instrument (01-80), the volume (00-40) and two effects, with the
-  MOD, S3M and XM letter and parameter. Notes are typed with the keyboard as
-  a piano (Z S X D C... and Q 2 W 3 E...) and play as you type them; the
-  rest, in hexadecimal. Select with Shift, copy, paste and transpose; undo
-  has no practical limit. Clicking a track's name mutes it.</li>
-<li><strong>The song and positions:</strong> the title, author, speed and tempo; how many
-  AY chips it uses (none, one or two, a TurboSound: six voices) and how many
-  sample tracks. Each position says how many rows it has and which pattern
-  each AY and each sample track plays.</li>
-<li><strong>AY instruments</strong> (tone, noise and envelope at each step, their offsets
-  and the volume, with a graph of how a note sounds and templates to start
-  from: flat note, kick, snare...) and <strong>ornaments</strong>, with a piano to hear
-  them.</li>
-<li><strong>Samples:</strong> imported from a WAV (8 or 16 bits, mono or stereo, with its
-  loop if it has one), tuned so that a C-4 plays at the recording's pitch.
-  You see the waveform and set the loop with the mouse; each one goes in
-  8 bits or in ADPCM (a little over half the size), and a bar shows how much
-  of the 96 KB of sound memory they take. If they don't fit, importing turns
-  them into ADPCM and, if needed, halves their samples.</li>
-<li><strong>Sample instruments</strong>, as in FastTracker 2: which sample each note plays
-  (painted with the mouse), the volume and panning envelopes (up to 12
-  points you drag, with their sustain point and their loop), the fadeout
-  when the note is released and the auto-vibrato.</li>
-<li><strong>AYFX effects</strong>, in their own tab: a bank with names, the frames of each
-  effect (tone, noise, their periods and the volume), importing and
-  exporting <code>.afx</code>.</li>
-<li><strong>Play</strong> the song (F5), the position (F6) or from the cursor (F7), with
-  the cursor following what plays and any tracks muted; and <strong>export</strong> the
-  song to WAV.</li>
-</ul>
-<p><img alt="Sample instruments: the note map and the envelopes" src="../../images/sdk-tracker-ins-en.png" /></p>
-<p>It also opens Vortex Tracker and Pro Tracker 3 PT3 files (read and saved
-again they sound the same) and, converted, MOD, S3M and XM files (like
-<a href="#the-own-format-zxm-and-zxv-music"><code>zxv-music</code></a>); for one with more than
-12 channels with notes, it asks which ones to keep, with the busiest ones
-already ticked. And <strong>MIDI</strong> files (<code>.mid</code>), with a dialog: one row per channel, with
-its notes and how many it plays at once, where you choose what it sounds
-with (the AY voices, or the sample tracks with a WAV, a wave: sine, saw or
-triangle, or its program's sound in a SoundFont), how many voices it gets
-(or none), its AY instrument (by its
-program's family, or a template), whether it goes an octave up or down and
-whether it is the drums; plus the drum kit (a WAV for the kick, toms, snare,
-hi-hats and cymbals, or whatever is missing, from the SoundFont), the
-SoundFont, the grid, whether it goes at a PT3 tempo and how much
-sound memory is left for <code>SAMPLE</code>. It shows what comes out (the voices and
-tracks it uses, how much the samples take, the notes that don't fit, the
-speed and the tempo)
-and <strong>Listen</strong> plays it before converting it. What you choose is saved next
-to the MIDI file, in <code>song.mid.json</code>: next time it starts from that, and
-<a href="#the-own-format-zxm-and-zxv-music"><code>zxv-music</code></a> uses it too. If something could not
-be carried over (two effects in the same row of a PT3, for example), it
-warns when opening it. Saving keeps the song in its format: a PT3 stays a
-PT3 while it only uses the AY chips, and if it no longer fits, it offers to
-save it as <code>.zxm</code>. The songs and effects are played by C programs, with
-this library, and by BASIC, with <a href="../basic/reference.html#music"><code>MUSIC</code> and <code>SFX</code></a>.</p>
-<p>The pattern keys (in the program, Help &gt; Keys):</p>
-<table>
-<thead>
-<tr>
-<th>Keys</th>
-<th>What they do</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Z S X D C V G B H N J M · Q 2 W 3 E R 5 T 6 Y 7 U</td>
-<td>Notes, in the note column: two octaves from the chosen one</td>
-</tr>
-<tr>
-<td>1 or A</td>
-<td>A note off (<code>R--</code> on the AY chips; <code>===</code>, release the note, on the sample tracks)</td>
-</tr>
-<tr>
-<td>0-9 and A-F</td>
-<td>The rest, in hexadecimal (the AY instrument, 1 to 9 and A to V); a sample track's effect, with its letter</td>
-</tr>
-<tr>
-<td>* and / on the numeric keypad</td>
-<td>One octave higher or lower</td>
-</tr>
-<tr>
-<td>Arrows, Page Up, Page Down, Home and End · Tab</td>
-<td>Move · to the next track</td>
-</tr>
-<tr>
-<td>Shift and the arrows · Ctrl+C, Ctrl+X, Ctrl+V</td>
-<td>Select · copy, cut and paste</td>
-</tr>
-<tr>
-<td>Ctrl+↑ and Ctrl+↓ (with Shift, an octave)</td>
-<td>Transpose the selection, or the track</td>
-</tr>
-<tr>
-<td>Delete · Insert · Backspace</td>
-<td>Clear · insert a row · remove it</td>
-</tr>
-<tr>
-<td>F5 · F6 · F7 · F8 or Esc</td>
-<td>Play the song · the position · from the cursor · stop</td>
-</tr>
-<tr>
-<td>Scroll Lock</td>
-<td>Follow what plays</td>
-</tr>
-<tr>
-<td>Ctrl+Z · Ctrl+Y</td>
-<td>Undo · redo</td>
-</tr>
-</tbody>
-</table>
-<p>In AY instruments, ornaments and effects, space or a click flips the
-switches (T, N, E), Insert and Delete add and remove lines, and the volume
-is painted by dragging the mouse along its bar; Enter plays the effect. In
-the sample instruments' envelopes, a click adds a point, dragging moves it
-and the right button removes it.</p>
+<p>To make the music, the emulator packages bring <strong><code>zxv-tracker</code></strong>, a tracker
+for Windows and Linux. It saves <strong><code>.zxm</code></strong> songs, with the two AY chips and
+up to 12 sample tracks (the <a href="#the-own-format-zxm-and-zxv-music">own format</a>);
+<strong>PT3</strong> modules, if they only use the AY chips; and <strong>AYFX</strong> effect banks.
+That is everything this library plays. It sounds with the same code as the
+machine, so what you hear is what will play. It also opens MOD, S3M and XM
+modules and MIDI files, converted.</p>
+<p><a href="../../images/sdk-tracker-en.png"><img alt="zxv-tracker with the title music of Estela, a PT3 module: the three channels of one AY" src="../../images/sdk-tracker-en.png" /></a></p>
+<p>It has its manual: <strong><a href="../tools/tracker.html">The tracker: <code>zxv-tracker</code></a></strong>,
+with the first song step by step, the window, every tab, every menu and
+every key.</p>
 <h4 id="the-own-format-zxm-and-zxv-music">The own format (<code>.zxm</code>) and <code>zxv-music</code><a class="ancla" href="#the-own-format-zxm-and-zxv-music" aria-hidden="true">#</a></h4>
 <p><strong><code>.zxm</code></strong> is ZX-V's music format: a song with up to six tracks of the two
 AY chips and twelve of the sample channels, with a single tempo, which the
@@ -2125,7 +2011,7 @@ one program.</p>
 macros with C type casts (<code>ZXV_LANG</code>, <code>ZXV_RGB</code>...): write the value
 instead. The <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmhello/asmhello.S"><code>asmhello</code></a>
 example is a whole program in assembly: it greets you in the machine's
-language (the <code>LANGUAGE</code> variable) and moves a star with the gamepad (its
+language (the <code>LANG</code> system variable) and moves a star with the gamepad (its
 register, <code>JOY0</code>) or the cursor keys.</p>
 <p>Because the table is in RAM, a program can replace an entry with its own
 function to intercept a system routine, as people did with the Spectrum's
@@ -2151,13 +2037,14 @@ quick tests.</p>
 <p>The desktop emulator <code>zxv</code> has a full debugger (Alt+D): disassembly,
 breakpoints, registers, memory, the video pages and the sound chips. When
 you open a <code>.zxv</code> file, it also loads the symbols of the <code>.elf</code> file next
-to it, so you see your functions by name. See
-<a href="../emulator.html">The emulator</a>.</p>
+to it, so you see your functions by name. It has its manual:
+<a href="../tools/debugger.html">The debugger of <code>zxv</code></a>.</p>
 <p>Without a window, <code>zxv-cli --debug</code> starts stopped at a console debugger:
 <code>b ADDRESS</code> sets a breakpoint, <code>c</code> continues, <code>s</code> executes one instruction,
-<code>r</code> shows the registers, <code>d</code> disassembles, <code>x</code> dumps memory. Every program
-starts at <code>20034000</code>, so <code>b 20034000</code> and <code>c</code> stop at its first
-instruction after you <code>LOAD</code> it.</p>
+<code>r</code> shows the registers, <code>d</code> disassembles, <code>x</code> dumps memory (all its
+commands are in <a href="../tools/debugger.html#without-a-window-zxv-cli---debug">the manual</a>).
+Every program starts at <code>20034000</code>, so <code>b 20034000</code> and <code>c</code> stop at its
+first instruction after you <code>LOAD</code> it.</p>
 <h3 id="gdb">GDB<a class="ancla" href="#gdb" aria-hidden="true">#</a></h3>
 <p>The emulator can be a GDB server. Start it with <code>--gdb 1234</code> (or from the
 Debug menu in <code>zxv</code>); the machine waits, stopped, until GDB connects:</p>
@@ -2346,7 +2233,8 @@ too.</p>
   points or lines on a video page, write them into it with
   <a href="reference.html#drawing-on-the-page-zxv_pageh"><code>zxv_page.h</code></a>, without
   calling the ROM: a point, about 20 cycles instead of 100; an 8-pixel line,
-  about 235 instead of 380.</li>
+  about 235 instead of 380 (measured with <code>-O2</code> and with the loop that goes
+  through them; the table above, with <code>-Os</code>, gives 75 and 310 for the ROM).</li>
 <li><strong><code>-Os</code> or <code>-O2</code>.</strong> The SDK compiles with <code>-Os</code> (the smallest code). What
   runs every frame can be quite a bit faster with <code>-O2</code> (in the table,
   <code>(int64_t)a * b</code>, nearly twice as fast; <code>zxv_atan2</code>, 20 %), at the cost

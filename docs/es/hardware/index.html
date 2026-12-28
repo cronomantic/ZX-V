@@ -60,9 +60,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -177,7 +186,7 @@ lee con calma <a href="board.html">La placa</a>.</p>
 </tr>
 <tr>
 <td>Estado</td>
-<td><strong>Funciona</strong>: pasa <code>boardtest</code>, usa la tarjeta microSD, guarda la hora con la pila, carga y se actualiza por J5 y por Wi-Fi, y el hub va con varios aparatos a la vez</td>
+<td><strong>Funciona</strong>: pasa <code>boardtest</code>, usa la tarjeta microSD, guarda la hora con la pila, carga programas por J5 y por Wi-Fi, se actualiza por J5 o desde la tarjeta, y el hub va con varios aparatos a la vez</td>
 <td>Cada Pico probada por separado; el cableado de las dos juntas en una protoboard, <strong>todavía no</strong> (juntas funcionan en la placa)</td>
 </tr>
 <tr>
@@ -197,6 +206,7 @@ CPU cada imagen terminada, la manda a la pantalla por HDMI, y saca el sonido
 por el HDMI y por el jack de audio. Además lleva el pulsador del modo de vídeo
 y el LED del enlace. Se hablan por un bus de 8 bits y unos pocos cables más.
 Para tus programas solo hay una máquina: no notan que haya dos chips.</p>
+<p><a href="../../images/hardware-picos-es.svg"><img alt="Las dos Pico: qué va conectado a cada una y lo que va de una a otra" src="../../images/hardware-picos-es.svg" /></a></p>
 <h2 id="cómo-se-conecta">Cómo se conecta<a class="ancla" href="#cómo-se-conecta" aria-hidden="true">#</a></h2>
 <h3 id="la-pantalla-hdmi">La pantalla (HDMI)<a class="ancla" href="#la-pantalla-hdmi" aria-hidden="true">#</a></h3>
 <p>Enchufa cualquier tele o monitor HDMI al conector <strong>HDMI</strong>. La imagen es
@@ -246,7 +256,9 @@ Unos auriculares necesitan un amplificador.</p>
 <p>Van a cualquiera de los cuatro puertos <strong>USB-A</strong> de la placa (dos delante y
 uno en cada lado; la revisión 1 tiene uno, delante). Para más aparatos, un hub
 USB (mejor si tiene alimentación propia). ZX-V entiende los teclados y ratones USB normales
-y la mayoría de los mandos.</p>
+y la mayoría de los mandos. Con un mando y sin teclado, a los 3 segundos de
+encenderla abre sola el <a href="../basic/editor.html#el-menú-de-arranque">menú de arranque</a>,
+que se maneja con el mando (desde la 1.3.0).</p>
 <ul>
 <li><strong>Ctrl+Alt+F1</strong>, <strong>F2</strong> y <strong>F3</strong> eligen la distribución del teclado:
   española, británica o de EE. UU. La máquina la recuerda.</li>

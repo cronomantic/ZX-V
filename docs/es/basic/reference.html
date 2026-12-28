@@ -62,9 +62,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -292,7 +301,10 @@ de caracteres</a>), así que <code>"B"&lt;"a"</code> es cierto, y
   por una letra: <code>x</code>, <code>puntos</code>, <code>nivel2</code>. Los nombres pueden ser largos (hasta
   63 caracteres), no se distinguen mayúsculas y minúsculas (<code>Puntos</code> y
   <code>PUNTOS</code> son la misma) y se ignoran los espacios de dentro (<code>mis puntos</code> es
-  <code>mispuntos</code>). No admiten letras con tilde ni la ñ (si las tecleas, se
+  <code>mispuntos</code>), salvo que la palabra de detrás del espacio sea una palabra
+  clave del Spectrum, una función de ZX-V o <code>ELSE</code>: <code>game over</code> no vale,
+  porque <code>OVER</code> lo es (escríbelo junto, <code>gameover</code>). No admiten letras con
+  tilde ni la ñ (si las tecleas, se
   escriben sin la tilde: <code>número</code> queda <code>numero</code>).</li>
 <li>Las <strong>variables de cadena</strong> son una sola letra seguida de <code>$</code>: <code>a$</code>, <code>n$</code>.
   Hay 26.</li>
@@ -303,7 +315,7 @@ de caracteres</a>), así que <code>"B"&lt;"a"</code> es cierto, y
   ZX-V (<code>MODE</code>, <code>WHILE</code>, <code>SPRITE</code>...) solo se reconocen al principio de una
   orden, así que sí valen como nombres (<code>LET mode=1</code>), para no romper
   programas antiguos. Una palabra clave dentro de un nombre más largo no
-  molesta (<code>total</code>, <code>ink2</code>).</li>
+  molesta (<code>total</code>, <code>ink2</code>), si va sin espacio delante.</li>
 </ul>
 <p>Una variable se crea la primera vez que recibe un valor (con <code>LET</code>, <code>INPUT</code>,
 <code>READ</code>, <code>FOR</code>, o como parámetro de un procedimiento). Leer una variable que
@@ -1434,8 +1446,9 @@ parte. <code>NEW</code> lo apaga, <code>RUN</code> no. Si el stream se cierra, s
 <p><strong>Ejemplo</strong></p>
 <pre><code>TRACE ON: RUN
 </code></pre>
-<p><strong>Ver también:</strong> el <a href="../emulator.html#depuración">depurador del BASIC</a>, para
-parar un programa en una línea y mirar sus variables desde VS Code;
+<p><strong>Ver también:</strong> el <a href="../tools/basic-debugger.html">depurador del BASIC</a>, para
+parar un programa en una línea y mirar sus variables, en el emulador o
+desde VS Code;
 <a href="#open-close">OPEN #</a>.</p>
 <p><strong>Desde:</strong> 0.2.0.</p>
 <h3 id="rem">REM<a class="ancla" href="#rem" aria-hidden="true">#</a></h3>
@@ -3108,7 +3121,7 @@ siguiente <code>DRAW</code>.</p>
 </tr>
 <tr>
 <td><code>dx</code>, <code>dy</code></td>
-<td>de -255 a 255 (modo 1: de -511 a 511)</td>
+<td>de -255 a 255 (modo 1: de -511 a 511; con un campo virtual más grande, hasta su lado mayor menos uno)</td>
 <td>Cuánto se mueve. El punto de llegada tiene que caer en la pantalla.</td>
 </tr>
 <tr>
@@ -5417,7 +5430,7 @@ encontrar <code>nombre.pt3</code>. Puede ser:</p>
 <ul>
 <li>del formato propio de ZX-V (<code>.zxm</code>, con los dos chips AY y los canales de
   muestras: el que guarda
-  <a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker"><code>zxv-tracker</code></a> o
+  <a href="../tools/tracker.html"><code>zxv-tracker</code></a> o
   <a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music"><code>zxv-music</code></a>);</li>
 <li>un MOD, un S3M (Scream Tracker 3) o un XM (FastTracker 2), que convierte
   al cargarlos y suenan en los canales de muestras (hasta 12: de los que
@@ -5749,7 +5762,8 @@ espera un valor.</p>
 </ul>
 <p>Mientras se teclea funcionan los cursores izquierda y derecha, Inicio, Fin,
 Retroceso y Supr. El cursor enseña una <code>L</code>, o una <code>C</code> si está activado el
-bloqueo de mayúsculas. Lo que se pulsó antes para <code>INKEY$</code>, <code>IN</code> o <code>KEY</code> no
+bloqueo de mayúsculas del Spectrum (<code>POKE 23658,8</code>; la tecla Bloq Mayús del
+teclado pone las letras en mayúsculas, pero no cambia el cursor). Lo que se pulsó antes para <code>INKEY$</code>, <code>IN</code> o <code>KEY</code> no
 aparece: la entrada empieza vacía.</p>
 <p>Los textos del programa no pueden llevar tildes, eñes ni <code>¿</code>, y lo que se
 teclea en el <code>INPUT</code> tampoco: las letras pierden la tilde, así que <code>Peña</code>
@@ -5844,7 +5858,7 @@ carácter, o <code>""</code> si no hay ninguna (o hay más de dos a la vez). No 
 Lee el teclado como el del Spectrum:</p>
 <ul>
 <li>Las letras salen en minúscula (en mayúscula con Mayúsculas o con el bloqueo
-  de mayúsculas), las cifras como cifras y Enter como <code>CHR$ 13</code>.</li>
+  de <code>POKE 23658,8</code>; la tecla Bloq Mayús no cuenta aquí), las cifras como cifras y Enter como <code>CHR$ 13</code>.</li>
 <li>Los cursores dan <code>CHR$ 8</code> (izquierda), <code>CHR$ 9</code> (derecha), <code>CHR$ 10</code>
   (abajo) y <code>CHR$ 11</code> (arriba), y Retroceso, <code>CHR$ 12</code>.</li>
 <li>La tecla Mayúsculas hace de CAPS SHIFT y Ctrl, de SYMBOL SHIFT: los signos
@@ -6263,7 +6277,8 @@ ratón Kempston).</p>
 <p>Los programas y los datos se guardan en la tarjeta SD. Hay además una unidad
 de solo lectura, <code>ROM:</code>, con los ejemplos que trae la máquina, y la unidad
 externa, <code>EXT:</code>: una carpeta que sirve otro equipo (por la tira J5 de la
-placa, o en el emulador con <code>--ext</code>), en la que se lee y se escribe como en
+placa o, con una Pico 2 W, por Wi-Fi; en el emulador, con <code>--ext</code>), en la que
+se lee y se escribe como en
 la tarjeta (ver <a href="../hardware/firmware.html#la-unidad-ext">La unidad EXT:</a>).</p>
 <p>Los errores de la tarjeta (o de <code>ROM:</code> o <code>EXT:</code>) los da el firmware, y el
 BASIC los convierte en informes: un fichero que no existe da <code>T</code>, un nombre
@@ -6281,7 +6296,7 @@ ficheros puede dar:</p>
 <tbody>
 <tr>
 <td><code>F Nombre de fichero no válido</code></td>
-<td>El nombre está vacío, pasa de 255 caracteres o lleva un carácter de control; una parte de la ruta pasa de 63 caracteres, lleva <code>\ : * ? " &lt; &gt; \|</code> o acaba en espacio o en punto; o hay comodines donde no valen.</td>
+<td>El nombre está vacío, pasa de 255 caracteres o lleva un carácter de control o que no es ASCII (una letra con tilde, una eñe); una parte de la ruta pasa de 63 caracteres, lleva <code>\ : * ? " &lt; &gt; \|</code> o acaba en espacio o en punto; o hay comodines donde no valen.</td>
 </tr>
 <tr>
 <td><code>T Fichero no encontrado</code></td>
@@ -6348,16 +6363,20 @@ SAVE nombre$ GRAPHICS
   el formato de los programas de ZX-V: los dos tal como están en la memoria,
   sin más límite que la memoria. Con <code>LINE</code>, el programa arranca solo desde
   esa línea al cargarlo, con sus variables. Con <code>LINE</code> y <code>SCREEN$</code>, lleva
-  además la pantalla que se ve como <strong>pantalla de carga</strong>: <code>LOAD</code> la pone
+  además la pantalla del programa (la de <code>SCREEN$</code>, abajo) como <strong>pantalla
+  de carga</strong>: <code>LOAD</code> la pone
   antes que nada, y el programa empieza con ella. Con <code>PROTECT</code> al final, se
   graba <strong>protegido</strong> (ver <a href="#programas-protegidos">Programas protegidos</a>).</li>
 <li><code>CODE</code>: <code>longitud</code> bytes de la memoria desde la dirección <code>inicio</code>, en un
   fichero <code>.bin</code> (los bytes sin más). Las direcciones son las de
   <a href="#peek-poke"><code>PEEK</code></a>: por debajo de 65536, el Spectrum virtual.</li>
-<li><code>SCREEN$</code>: la pantalla del programa, tal como se ve (su modo, su borde y el
+<li><code>SCREEN$</code>: la pantalla del programa (su modo, su borde y el
   color de cada píxel; si no son los colores de siempre, también los colores
   con que se ve, ver <a href="#palette"><code>PALETTE</code></a>), en un fichero <code>.gfx</code> con una
-  pantalla (que se edita en <code>zxv-gfx</code>). Con la extensión <code>.scr</code>, la del
+  pantalla (que se edita en <code>zxv-gfx</code>). Es siempre la <strong>página 0</strong>, desde su
+  esquina de arriba a la izquierda: no cuentan la página que se enseña ni
+  aquella en la que se dibuja (<a href="#page-screen">PAGE, SCREEN</a>) ni, con un campo
+  más grande, por dónde va la ventana (<a href="#scroll">SCROLL</a>). Con la extensión <code>.scr</code>, la del
   Spectrum (<code>CODE 16384,6912</code>: la sombra de tinta y papel de cada celda, sin
   lo que se dibuja con los colores de ZX-V), en el formato de sus
   herramientas.</li>
@@ -6502,8 +6521,9 @@ LOAD nombre$ SAMPLE n
   hace falta <code>inicio</code>: <code>LOAD "datos" CODE 40000</code>; el bloque <code>CODE</code> de un
   <code>.tap</code> vuelve sin ella a la dirección desde la que se grabó.</li>
 <li><code>SCREEN$</code>: una pantalla (sin extensión, <code>nombre.gfx</code> y luego un bloque de
-  <code>nombre.tap</code>). La de un <code>.gfx</code> se pone tal cual, con su modo (si no es el
-  de ahora, cambia como con <code>MODE</code>) y su borde; si trae sus colores, se
+  <code>nombre.tap</code>). La de un <code>.gfx</code> se pone tal cual en la página 0, con su modo
+  (si no es el de ahora, o hay un campo más grande, cambia como con <code>MODE</code>)
+  y su borde; si trae sus colores, se
   ponen en la paleta de la tabla 0, sin cambios de <code>REMAP</code>, y esa tabla pasa
   a ser la que se usa (como con <code>REMAP #0</code>). <code>SCREEN$()</code> no reconoce el texto
   que lleve. Un <code>.scr</code> o un <code>.tap</code> es una pantalla del Spectrum, que se ve
@@ -6704,7 +6724,7 @@ aunque se grabara con <code>LINE</code>, y se puede deshacer con la opción
 </tr>
 <tr>
 <td><code>C Sintaxis incorrecta</code></td>
-<td><code>MERGE ... DATA</code>, <code>GRAPHICS</code>, <code>SCREEN$</code> (de un <code>.gfx</code>), <code>MUSIC</code>, <code>SFX</code> o <code>SAMPLE</code>, o un <code>.zvd</code>.</td>
+<td><code>MERGE ... DATA</code>, <code>CODE</code>, <code>SCREEN$</code>, <code>GRAPHICS</code>, <code>MUSIC</code>, <code>SFX</code> o <code>SAMPLE</code>, o un <code>.zvd</code> (con <code>CODE</code> y con el <code>SCREEN$</code> del Spectrum, desde la 1.3.0: antes cargaba como <code>LOAD</code>).</td>
 </tr>
 <tr>
 <td><code>4 Sin memoria</code></td>
@@ -7092,7 +7112,8 @@ existe, lo sustituye; si es una carpeta, la copia va dentro con el mismo
 nombre). Con comodines, <code>a$</code> tiene que ser una carpeta y se copian todos los
 ficheros que encajan; si uno falla, se para ahí. Para copiar un ejemplo a la
 tarjeta: <code>COPY "ROM:hello.zxv" TO "hello.zxv"</code>.</p>
-<p><code>COPY</code> sin nada manda el texto de la pantalla del programa a la impresora (el
+<p><code>COPY</code> sin nada manda el texto de la pantalla del programa (la parte de
+arriba, sin las líneas de abajo) a la impresora (el
 fichero <code>printer.txt</code> de la tarjeta, ver <a href="#lprint-llist">LPRINT</a>): cada
 celda que no es un carácter conocido sale como <code>?</code>. Así no da errores.</p>
 <p><strong>Parámetros</strong></p>
@@ -8308,7 +8329,7 @@ que la última vez, como la tecla F3. Si no está, la línea de estado dice
 <tbody>
 <tr>
 <td><code>texto$</code></td>
-<td>una cadena</td>
+<td>una cadena de hasta 32 caracteres</td>
 <td>Opcional: lo que se busca.</td>
 </tr>
 </tbody>
@@ -8322,6 +8343,10 @@ que la última vez, como la tecla F3. Si no está, la línea de estado dice
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>A Argumento no válido</code></td>
+<td><code>texto$</code> tiene más de 32 caracteres (desde la 1.3.0; antes se buscaban solo los 32 primeros).</td>
+</tr>
 <tr>
 <td><code>C Sintaxis incorrecta</code></td>
 <td>Dentro de un programa; <code>texto$</code> no es una cadena.</td>
@@ -8394,7 +8419,9 @@ líneas se quedaron sin cambiar. Solo como orden directa; se puede deshacer.</p>
 los efectos y los sonidos cargados, que se callan), cierra los ficheros y
 empieza de cero: los colores, el borde, el modo de vídeo, los UDG y los
 streams vuelven a los de siempre, y se olvida la carpeta del programa. La
-cinta puesta se queda.</p>
+cinta puesta se queda. Desde la 1.3.0 repone también el sonido que se haya
+cambiado con <code>POKE</code> (el volumen general, el de las muestras, el estéreo y la
+atenuación de los AY, y el silencio); <code>RUN</code> y <code>CLEAR</code> no lo tocan.</p>
 <p>Se puede deshacer: la opción <strong>Deshacer</strong> del menú EDIT (la tecla Tab) trae
 de vuelta las líneas del programa (no sus variables, ni los gráficos). Para
 eso el editor guarda una copia del programa en la memoria libre: si el

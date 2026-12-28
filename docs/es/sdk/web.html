@@ -60,9 +60,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -162,7 +171,9 @@ probarla) y, con <code>--zip</code>, la misma página en <code>estela.zip</code>
 los niveles. Un juego en BASIC con sus ficheros:</p>
 <pre><code class="language-sh">python3 sdk/tools/mkweb.py cascade-web cascade.bas cascade.gfx cascade.pt3 cascade.afb --kit play --title Cascade
 </code></pre>
-<p>Todos van a la unidad <code>ROM:</code> de la máquina de la página, en su raíz, y la
+<p>Todos van a la unidad <code>ROM:</code> de la máquina de la página, en su raíz (caben
+2.600.960 bytes entre todos, como en la máquina: con más, <code>mkweb.py</code> da un
+error), y la
 página carga el programa de ahí. Un listado en BASIC encuentra sus ficheros
 con <code>LOAD "cascade" GRAPHICS</code>, sin escribir <code>ROM:</code> (el BASIC los busca en la
 carpeta de la que se cargó el programa). Lo que el juego graba (un récord,
@@ -369,7 +380,7 @@ dentro del marco de otro sitio: ahí los récords duran lo que la visita.</p>
 <li>La tarjeta del juego es la carpeta <code>/tarjeta-ID</code> del navegador, con su
   propia base de datos de IndexedDB.</li>
 </ul>
-<nav class="pasos"><a class="anterior" href="reference.html"><small>Anterior</small>← Referencia de la API</a><a class="siguiente" href="../zxbasic.html"><small>Siguiente</small>ZX Basic →</a></nav>
+<nav class="pasos"><a class="anterior" href="../tools/link.html"><small>Anterior</small>← La carga remota, <code>zxv-link-gui</code></a><a class="siguiente" href="../zxbasic.html"><small>Siguiente</small>ZX Basic →</a></nav>
 <footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
 </main>
 </div>

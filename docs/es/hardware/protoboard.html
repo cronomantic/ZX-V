@@ -60,9 +60,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -210,7 +219,9 @@ Pico ULA sola ya da imagen.</p>
 <p>Las dos Pico usan <strong>los mismos números de pin para el enlace</strong> (GP4 con GP4,
 GP26 con GP26...), así es más fácil de cablear. Los pines físicos se cuentan
 alrededor de la Pico como siempre: el pin 1 (GP0) y el 40 (VBUS) están en el
-extremo del micro-USB. Estos son todos los que usa ZX-V:</p>
+extremo del micro-USB. Estos son todos los que usa ZX-V (los que dicen «en
+la placa» los usa el mismo firmware en la placa: en la protoboard déjalos
+sin conectar):</p>
 <table>
 <thead>
 <tr>
@@ -296,7 +307,7 @@ extremo del micro-USB. Estos son todos los que usa ZX-V:</p>
 <tr>
 <td>25</td>
 <td>GP19</td>
-<td>—</td>
+<td>— (en la placa, el rescate de la ULA por SWD: SWCLK)</td>
 <td>HDMI D1−</td>
 </tr>
 <tr>
@@ -308,14 +319,14 @@ extremo del micro-USB. Estos son todos los que usa ZX-V:</p>
 <tr>
 <td>27</td>
 <td>GP21</td>
-<td>—</td>
+<td>— (en la placa, el contacto de detección de la tarjeta)</td>
 <td>Línea del sonido (entrada)</td>
 </tr>
 <tr>
 <td>29</td>
 <td>GP22</td>
 <td>LED de la tarjeta</td>
-<td>—</td>
+<td>— (en la placa, el HPD del HDMI: si hay monitor)</td>
 </tr>
 <tr>
 <td>30</td>
@@ -334,6 +345,12 @@ extremo del micro-USB. Estos son todos los que usa ZX-V:</p>
 <td>GP27</td>
 <td>Enlace: VBLANK (entrada)</td>
 <td>Enlace: VBLANK (salida)</td>
+</tr>
+<tr>
+<td>34</td>
+<td>GP28</td>
+<td>— (en la placa, el rescate de la ULA por SWD: SWDIO)</td>
+<td>—</td>
 </tr>
 <tr>
 <td>36</td>
@@ -714,8 +731,9 @@ luego un PCF8563, y usa el que encuentre.</p>
 <h2 id="paso-a-paso">Paso a paso<a class="ancla" href="#paso-a-paso" aria-hidden="true">#</a></h2>
 <ol>
 <li><strong>La Pico ULA sola.</strong> Cablea el HDMI y el audio, y cárgale la prueba
-   <code>zxv_ula.uf2</code> (<a href="firmware.html#programas-de-prueba">El firmware</a>). Tienen que
-   verse unas demos y oírse una música, por la pantalla y por el jack. Pon el
+   <code>zxv_ula.uf2</code>, de <code>zxv-uf2-test.zip</code>
+   (<a href="firmware.html#programas-de-prueba">El firmware</a>). Tienen que verse
+   unas demos y oírse una música, por la pantalla y por el jack. Pon el
    pulsador del modo y el LED, y prueba los modos.</li>
 <li><strong>Las dos Pico.</strong> Cablea el enlace, carga <code>zxv_cpu.uf2</code> en la Pico CPU y
    <code>zxv_ula_link.uf2</code> en la Pico ULA. En la pantalla debería salir el BASIC.

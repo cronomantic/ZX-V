@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" role="img" aria-label="Conectar la tira UART (J5) al PC">
+<defs><marker id="f0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d7d7"/></marker><marker id="f1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d7d700"/></marker></defs>
+<rect x="0" y="0" width="980" height="470" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">Conectar la tira UART (J5) al PC</text>
+<rect x="40" y="96" width="270" height="250" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="56" y="132" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="24" fill="#e6edf3" font-weight="700">ZX-V</text>
+<text x="56" y="154" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">tira UART (J5)</text>
+<text x="56" y="171" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">detrás, entre el HDMI y MODE</text>
+<rect x="296" y="200" width="28" height="120" rx="4" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<rect x="303" y="213" width="14" height="14" rx="2" fill="#c9a227" stroke="#7d6510"/>
+<text x="294" y="225" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">GND</text>
+<rect x="303" y="253" width="14" height="14" rx="2" fill="#c9a227" stroke="#7d6510"/>
+<text x="294" y="265" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">TX</text>
+<rect x="303" y="293" width="14" height="14" rx="2" fill="#c9a227" stroke="#7d6510"/>
+<text x="294" y="305" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">RX</text>
+<rect x="590" y="150" width="190" height="230" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="685" y="124" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Adaptador USB-serie</text>
+<rect x="576" y="200" width="28" height="160" rx="4" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<rect x="583" y="213" width="14" height="14" rx="2" fill="#c9a227" stroke="#7d6510"/>
+<text x="606" y="225" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" fill="#e6edf3" font-weight="700">GND</text>
+<rect x="583" y="253" width="14" height="14" rx="2" fill="#c9a227" stroke="#7d6510"/>
+<text x="606" y="265" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" fill="#e6edf3" font-weight="700">TXD</text>
+<rect x="583" y="293" width="14" height="14" rx="2" fill="#c9a227" stroke="#7d6510"/>
+<text x="606" y="305" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" fill="#e6edf3" font-weight="700">RXD</text>
+<rect x="583" y="333" width="14" height="14" rx="2" fill="#c9a227" stroke="#7d6510"/>
+<text x="606" y="345" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" fill="#e6edf3" font-weight="700">VCC</text>
+<text x="770" y="180" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af" text-anchor="end">selector en</text>
+<rect x="700" y="188" width="70" height="26" rx="13" fill="none" stroke="#00d700" stroke-width="1.5"/>
+<text x="735.0" y="206" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#00d700" text-anchor="middle" font-weight="700">3,3 V</text>
+<path d="M317 220 H583" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="450" y="212" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af" text-anchor="middle">masa con masa</text>
+<path d="M317 260 C420 260 470 300 578 300" stroke="#00d7d7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<path d="M583 260 C480 260 430 300 322 300" stroke="#d7d700" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f1)"/>
+<text x="336" y="250" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#00d7d7">de la placa al PC</text>
+<text x="336" y="326" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#d7d700">del PC a la placa</text>
+<path d="M583 340 H520" stroke="#8b949e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M506 332 L522 348 M522 332 L506 348" stroke="#d70000" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="496" y="345" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af" text-anchor="end">sin conectar</text>
+<path d="M780 265 H850" stroke="#8b949e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="815" y="255" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af" text-anchor="middle">USB</text>
+<rect x="850" y="215" width="100" height="100" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="900.0" y="272.7" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">PC</text>
+<text x="900" y="290" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#00d7d7" text-anchor="middle">zxv-link</text>
+<circle cx="46" cy="400" r="3" fill="#d7d700"/>
+<text x="58" y="405" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Adaptador de 3,3 V, nunca de 5 V.</text>
+<circle cx="46" cy="420" r="3" fill="#d7d700"/>
+<text x="58" y="425" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Los dos cables de datos van cruzados: TX con RX.</text>
+<circle cx="46" cy="440" r="3" fill="#d7d700"/>
+<text x="58" y="445" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">El VCC del adaptador se queda sin conectar.</text>
+</svg>

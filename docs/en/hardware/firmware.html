@@ -60,9 +60,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="../sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -137,10 +146,11 @@ Pico.</p>
 <li>Go to the <strong>Releases</strong> page of the project on GitHub
    (<a href="https://github.com/cronomantic/ZX-V/releases">https://github.com/cronomantic/ZX-V/releases</a>).</li>
 <li>In the latest version, download <strong><code>zxv-uf2.zip</code></strong> and unzip it. It contains
-   all the <code>.uf2</code> files: you need <code>zxv_cpu.uf2</code> and <code>zxv_ula_link.uf2</code>. The
-   others are tests (see <a href="#test-programs">Test programs</a>). It also has
-   <code>zxv-update.bin</code>, to update a machine from its card or from the PC
-   through J5 (<a href="#updating">Updating</a>).</li>
+   the two <code>.uf2</code> files you need, <code>zxv_cpu.uf2</code> and <code>zxv_ula_link.uf2</code>, and
+   <code>zxv-update.bin</code>, to update a machine from its card or from the PC through
+   J5 (<a href="#updating">Updating</a>). The tests for building a board come
+   separately, in <code>zxv-uf2-test.zip</code> (see <a href="#test-programs">Test programs</a>);
+   up to 1.2.0 they were all together in <code>zxv-uf2.zip</code>.</li>
 </ol>
 <h2 id="putting-the-firmware-on-a-pico">Putting the firmware on a Pico<a class="ancla" href="#putting-the-firmware-on-a-pico" aria-hidden="true">#</a></h2>
 <ol>
@@ -234,7 +244,7 @@ Use BOOTSEL or the SD card.</p>
 <h2 id="the-report">The report<a class="ancla" href="#the-report" aria-hidden="true">#</a></h2>
 <p><strong>Every 5 seconds the CPU Pico writes a report</strong>, in the machine's language
 (the one <code>LANGUAGE</code> chooses), about the link, the sound, the SD card, the USB
-devices, the clock, the ULA and the flash cache (misses per second: with the
+devices, the clock, the Wi-Fi, the ULA and the flash cache (misses per second: with the
 machine idle, about 60,000; hundreds of thousands mean the ROM is running
 slower than it should). It is the best place to look when something
 does not work. It goes out through J5: see it with <code>zxv-link log</code> and a
@@ -258,36 +268,13 @@ switch: set it to 3.3 V):</p>
   (<code>sudo usermod -aG dialout $USER</code>, then log in again). If not, <code>zxv-link</code>
   says it has no permission to open it.</li>
 </ul>
+<p><a href="../../images/hardware-j5-en.svg"><img alt="Connecting the UART header (J5) to a 3.3 V USB-serial adapter: ground to ground, TX and RX crossed, VCC not connected" src="../../images/hardware-j5-en.svg" /></a></p>
 <p>On the PC, <strong><code>zxv-link-gui</code></strong>, with a window, which comes with the
-emulator packages. From top to bottom:</p>
-<ul>
-<li><strong>Machine:</strong> choose the J5 adapter (<code>COM5 · cable (J5)</code>) or a ZX-V on the
-  network (<code>ZX-V-1A2B · Wi-Fi</code>); choosing it connects, and it tells which
-  firmware it has and whether BASIC is waiting for a command. With one on
-  the network, <strong>Pair...</strong> appears (<a href="#loading-programs-over-wi-fi-pico-2-w">over Wi-Fi</a>).
-  <strong>Disconnect</strong> releases the port, to use it with another program (such as
-  the VS Code extension). In the <strong>Machine</strong> menu, <strong>Update firmware...</strong>
-  asks for a <code>zxv-update.bin</code>, shows its version and the machine's and, if
-  you accept, updates it with no card (<a href="#updating">Updating</a>).</li>
-<li><strong>Run a file from the PC, straight into memory:</strong> choose it, drop it on
-  the window or pick a recent one, and <strong>Run</strong>. The machine reads it from
-  the PC and runs it: it isn't copied to the card. If the program loads
-  other files (graphics, music...), they must be on the machine: it is for
-  simple programs, such as a test <code>.bas</code>.</li>
-<li><strong>On the machine</strong>, an explorer with three drives: <strong>Card</strong> (<code>SD:</code>),
-  <strong>ROM</strong> (read only) and <strong>EXT:</strong> (the PC folder served to it: see <a href="#the-ext-drive">The
-  EXT: drive</a>). Double-clicking a folder goes into it; a
-  program, runs it (going into its folder first, so it finds its files).
-  On top, <strong>Run</strong>, <strong>Send...</strong> (files from the PC to that folder; also by
-  dropping them on the list), <strong>Fetch...</strong> (to a PC folder), <strong>New
-  folder...</strong>, <strong>Rename...</strong> and <strong>Delete</strong> (folders, with what is inside).
-  <strong>Replacing and deleting ask first</strong>; the card has no recycle bin, and
-  what is deleted from <code>EXT:</code> goes to the PC's recycle bin.</li>
-<li><strong>Below</strong>, how the current task goes (with <strong>Stop</strong>) and the <strong>Machine
-  report</strong>, folded: a click opens it.</li>
-</ul>
-<p>If a program is running, running another asks before restarting the
-machine.</p>
+emulator packages: you choose the machine (the J5 adapter or a ZX-V on the
+network) and, from there, run a program from the PC on the board, browse and
+change what is on its card as in a file browser, serve it a PC folder (<a href="#the-ext-drive">The
+EXT: drive</a>) and update its firmware. It has its manual:
+<strong><a href="../tools/link.html">Remote loading: <code>zxv-link-gui</code></a></strong>.</p>
 <p>The same, on the command line, with <code>zxv-link</code>:</p>
 <pre><code>zxv-link ports
 zxv-link --port COM5 run game.zxv
@@ -348,6 +335,9 @@ zxv-link --port COM5 update zxv-update.bin
   unless you give <code>--overwrite</code>
   (<code>zxv-link --port COM5 --overwrite run game.zxv</code>). The VS Code extension
   and the window ask.</li>
+<li>Messages come out in the system's language (Spanish or English), or in
+  that of <code>--lang es</code> or <code>--lang en</code>. If the port cannot be opened, it
+  exits with code 3.</li>
 </ul>
 <p>J5 speaks in frames with <code>zxv-link</code>: a terminal program will not do.</p>
 <p><strong>From VS Code</strong>, the <a href="https://github.com/cronomantic/zxv-vscode">ZX-V extension</a>
@@ -390,6 +380,8 @@ zxv-link --port COM5 serve --folder FOLDER --run FOLDER/games/game.zxv
 <li><strong><code>--run</code></strong> first runs the program (which must be inside the folder) from
   <code>EXT:</code>: it types <code>CD "EXT:/games": LOAD "game.zxv"</code>, so that a <code>.zxv</code>
   finds its files, and keeps serving.</li>
+<li>Any files given at the end (<code>serve ... FILE...</code>) are copied to the card
+  first.</li>
 <li>It needs firmware with protocol 4 (<code>zxv-link info</code> tells).</li>
 </ul>
 <p><strong>What is in the folder is not lost by accident</strong> (with <code>zxv-link</code>, the
@@ -457,6 +449,11 @@ another version of the network protocol is shown apart ("Not compatible" in
 <code>zxv-link ports</code>; greyed out in the window's list), with what to update: the
 machine (over J5 or from the SD card) or <code>zxv-link</code>. In VS Code, put the
 name in the board port setting.</p>
+<p>Several PC programs can talk to the same machine at once (for example
+<code>zxv-link serve</code> and <code>zxv-link log</code>, or the window and VS Code). Keep them
+all on the same version: one from 1.2.0 or earlier that stays running
+(<code>serve</code>, <code>log</code>, the window) while one from 1.3.0 is used stops getting
+answers.</p>
 <p><strong>What does not go over the network:</strong> updating the firmware (when it
 restarts to update, the machine only listens to J5): do it through J5 or
 from the card. What travels is signed, not encrypted: on your network,
@@ -560,7 +557,8 @@ says so. Do the same again to hide it. It is in the machine's language: the
 CPU sends it to the ULA with every frame. The ULA Pico's own messages on its
 micro-USB follow it too, once the link is working.</p>
 <h2 id="test-programs">Test programs<a class="ancla" href="#test-programs" aria-hidden="true">#</a></h2>
-<p><code>zxv-uf2.zip</code> also contains test programs. Two are useful when building:</p>
+<p><code>zxv-uf2-test.zip</code>, on the same <strong>Releases</strong> page, has some tests for those who
+build their own board (up to 1.2.0 they came in <code>zxv-uf2.zip</code>):</p>
 <table>
 <thead>
 <tr>
@@ -578,12 +576,16 @@ micro-USB follow it too, once the link is working.</p>
 <tr>
 <td><code>zxv_hdmi.uf2</code></td>
 <td>One Pico 2 alone</td>
-<td>Colour bars and a test tone on each side (left, right, centre) over HDMI. <code>zxv_dvi.uf2</code> is the same in DVI, without sound</td>
+<td>Colour bars and a test tone on each side (left, right, centre) over HDMI</td>
+</tr>
+<tr>
+<td><code>zxv_dvi.uf2</code></td>
+<td>One Pico 2 alone</td>
+<td>The same bars in DVI, without sound</td>
 </tr>
 </tbody>
 </table>
-<p>The rest (<code>zxv_linktx</code>, <code>zxv_bench</code>, <code>zxv_bench_ram</code>, <code>zxv_isatest</code>) are for
-the firmware's developers. Remember to put the right firmware back afterwards.</p>
+<p>Remember to put the real firmware, the one in <code>zxv-uf2.zip</code>, on it afterwards.</p>
 <nav class="pasos"><a class="anterior" href="board-rev1.html"><small>Previous</small>← Revision 1 of the board</a><a class="siguiente" href="protoboard.html"><small>Next</small>On a protoboard →</a></nav>
 <footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
 </main>

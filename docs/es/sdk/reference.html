@@ -62,9 +62,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -184,7 +193,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_version.h</code></td>
-<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.2.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
+<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.3.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
 </tr>
 <tr>
 <td><code>include/sys/dirent.h</code></td>
@@ -264,6 +273,10 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 <tr>
 <td><code>tools/gfx/</code></td>
 <td><code>zxv-gfx</code>, el editor de gráficos para el PC</td>
+</tr>
+<tr>
+<td><code>tools/common/</code></td>
+<td>Lo que comparten las herramientas con ventana: el tema oscuro y claro</td>
 </tr>
 <tr>
 <td><code>tools/tracker/</code></td>
@@ -473,7 +486,7 @@ hay y cabeceras de <code>.zxv</code> de más de 72 bytes); la 0.4, la de la 0.13
 0.3, la de la 0.12.0; la 0.2, la de la 0.11.0; la 0.1, la de las
 anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.</p>
 <p><strong>La versión de ZX-V no es esto.</strong> <code>ZXV_RELEASE</code> (de <code>zxv_version.h</code>, por
-ejemplo <code>"1.2.0"</code>) es la versión de los programas de ZX-V (la ROM, el
+ejemplo <code>"1.3.0"</code>) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -515,7 +528,7 @@ if (zxv_api_version() &gt;= 2)         /* especificación 0.2 o posterior */
 </tr>
 <tr>
 <td><code>ZXV_RELEASE</code></td>
-<td><code>"1.2.0"</code></td>
+<td><code>"1.3.0"</code></td>
 <td>Versión de ZX-V con la que salió el SDK, en <code>zxv_version.h</code> (con <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code>, <code>_PATCH</code>)</td>
 </tr>
 </tbody>
@@ -736,7 +749,7 @@ fila.</p>
 <tbody>
 <tr>
 <td>ASCII del 32 al 126</td>
-<td>El carácter</td>
+<td>El carácter (en el 96 sale <code>£</code>, como en el Spectrum, y no el acento grave)</td>
 </tr>
 <tr>
 <td><code>©</code> (0xA9)</td>
@@ -1517,8 +1530,9 @@ en los 96 KB) no da error: la muestra no suena.</p>
 <li><strong><code>ZXV_SMP_ADPCM</code></strong>: el IMA, en bloques independientes de 64 muestras
   (<code>ZXV_SMP_ADPCM_BLOCK</code>) en 36 bytes (<code>ZXV_SMP_ADPCM_BYTES</code>): la primera
   muestra en 16 bits con signo (bytes 0–1), el índice del paso (byte 2,
-  0–88), un byte a 0 y las otras 63 en 4 bits, desde el byte 4, la de
-  número par en los 4 bits de abajo. Suena como 16 bits y ocupa algo más
+  0–88), un byte a 0 y las otras 63 en 4 bits, dos por byte desde el byte
+  4, primero en los 4 bits de abajo (la segunda muestra del bloque, abajo
+  en el byte 4; la tercera, arriba). Suena como 16 bits y ocupa algo más
   de la mitad que 8. Cada muestra sale de la anterior, así que una nota
   aguda descodifica también las que se salta: un canal en ADPCM <strong>no pasa
   del paso 2,0</strong> (<code>ZXV_SMP_ADPCM_MAX_STEP</code>, una octava más aguda que como
@@ -1538,7 +1552,7 @@ en los 96 KB) no da error: la muestra no suena.</p>
   según se escribe, sin muestra: un DAC de 8 bits con signo, como el
   SpecDrum. Con <code>zxv_ay_event</code>, cada valor suena a su hora.</li>
 <li><strong>El volumen de todos</strong> es el registro <code>ZXV_S_SMP_VOLUME</code> (0–255, 255 al
-  encender; la ROM no lo vuelve a poner entre programas): un canal a tope
+  encender y, desde la 1.3.0, cada vez que un programa vuelve al BASIC): un canal a tope
   suena como un canal del AY, y doce a tope saturan.</li>
 </ul>
 <p><strong>Los registros de un canal.</strong> Se escriben por las colas del AY con
@@ -1947,7 +1961,7 @@ cuenta, en enteros, es <code>sample_hz × 65536 / 48000</code>.</p>
 <tbody>
 <tr>
 <td><code>sample_hz</code></td>
-<td>hasta 16.777.215</td>
+<td>hasta 12.287.999 (el paso tiene 24 bits)</td>
 <td>Las muestras por segundo con que se grabó (o, para una onda de <code>n</code> muestras, <code>n ×</code> la frecuencia de la nota).</td>
 </tr>
 </tbody>
@@ -2047,6 +2061,62 @@ zxv_smp_play(2, 1, paso * 2, 64, 128);      /* una octava más aguda */
 </tr>
 </tbody>
 </table>
+<h3 id="bajar-la-música-de-los-ay">Bajar la música de los AY<a class="ancla" href="#bajar-la-música-de-los-ay" aria-hidden="true">#</a></h3>
+<p>Un módulo de música en los AY suena bastante más fuerte que unos efectos
+hechos con los canales de muestras: un canal del AY a tope es una onda
+cuadrada, que de media vale lo mismo que de pico, y una muestra a tope (un
+motor, un ruido) vale de media la tercera o la cuarta parte de su pico. Los
+efectos no pueden subir más (<code>ZXV_S_SMP_VOLUME</code> ya está en su tope) y la
+música no siempre puede bajar por su cuenta: lo que suena con la envolvente
+del AY no tiene volumen.</p>
+<p><code>ZXV_S_AY_ATTEN</code> (desde la 1.3.0) baja los dos AY en la mezcla, con la
+envolvente incluida, sin tocar el beeper ni los canales de muestras:</p>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Lo que suena de los AY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Todo (al arrancar): como siempre</td>
+</tr>
+<tr>
+<td>128</td>
+<td>La mitad, más o menos</td>
+</tr>
+<tr>
+<td>191</td>
+<td>La cuarta parte (64 de 255)</td>
+</tr>
+<tr>
+<td>255</td>
+<td>Nada</td>
+</tr>
+</tbody>
+</table>
+<p>En general queda (255 − valor) / 255. Se escribe como cualquier registro y
+vale desde la muestra siguiente:</p>
+<pre><code class="language-c">*(volatile uint8_t *)ZXV_S_AY_ATTEN = 191;   /* la música, a la cuarta parte */
+/* ... la partida, con sus efectos por los canales de muestras ... */
+*(volatile uint8_t *)ZXV_S_AY_ATTEN = 0;     /* al dejar la partida: en los menús, la música entera */
+</code></pre>
+<p>En BASIC, <code>POKE 536872461,191</code> (la dirección es <code>0x2000060D</code>).</p>
+<ul>
+<li><strong>No da errores.</strong> En una máquina con una versión anterior a la 1.3.0 no
+  hace nada: la música suena sin bajar.</li>
+<li><strong>En la placa hace falta el firmware 1.3.0 o posterior en las dos Pico.</strong>
+  Con la Pico ULA sin actualizar, mientras el registro no vale 0 no suena
+  nada; con él a 0, todo suena como siempre.</li>
+<li><strong>Al acabar el programa no hace falta reponerlo:</strong> cuando un programa
+  vuelve al BASIC, acabe bien, con un error o con una excepción, la ROM deja
+  como al encender los cinco registros de sonido que escribe el programa
+  (<code>ZXV_S_VOLUME</code>, <code>ZXV_S_AY_STEREO</code>, <code>ZXV_S_AFLAGS</code>, <code>ZXV_S_SMP_VOLUME</code> y
+  <code>ZXV_S_AY_ATTEN</code>), y <code>NEW</code> también. En el BASIC, entre un <code>RUN</code> y otro, se
+  quedan como estén.</li>
+</ul>
 <h2 id="música-y-efectos">Música y efectos<a class="ancla" href="#música-y-efectos" aria-hidden="true">#</a></h2>
 <p>Declarado en <code>zxv_music.h</code>. Se compila con los ficheros de <code>sdk/music</code>: no
 está en la ROM (el BASIC lleva su propia copia), y funciona con cualquier
@@ -7256,6 +7326,12 @@ los primeros 24.576 bytes de cada página con <code>ZXV_VSIZE_SCREEN</code>, y e
 <td>Modificadores: bits 0–3 Ctrl, Mayús, Alt y GUI izquierdas; bits 4–7, los mismos a la derecha</td>
 </tr>
 <tr>
+<td><code>ZXV_I_KBD_INFO</code></td>
+<td>0x31</td>
+<td>8 bits</td>
+<td>Bit 0 (<code>ZXV_KBD_NONE</code>): 1 = no hay ningún teclado conectado; 0 = lo hay, o la máquina no lo sabe. Al encender vale 1 hasta que se reconoce el teclado, un poco después. Un ratón o un receptor inalámbrico que se presenta como teclado cuenta como uno. En los emuladores, siempre 0 (salvo con <code>--no-keyboard</code>). Desde la 1.3.0; antes, 0</td>
+</tr>
+<tr>
 <td><code>ZXV_I_JOY0</code> a <code>ZXV_I_JOY3</code></td>
 <td>0x40, 0x42, 0x44, 0x46</td>
 <td>16 bits cada uno</td>
@@ -7468,6 +7544,13 @@ signos de puntuación pulsan SYMBOL SHIFT con la tecla que toca.</p>
 <td>Volumen de los canales de muestras, 0–255 (255 al arrancar)</td>
 </tr>
 <tr>
+<td><code>ZXV_S_AY_ATTEN</code></td>
+<td>0x0D</td>
+<td>8 bits</td>
+<td>el programa</td>
+<td>Cuánto se bajan los dos AY en la mezcla: 0, nada (al arrancar); 255, callados. Ver <a href="#bajar-la-música-de-los-ay">Bajar la música de los AY</a>. Desde la 1.3.0</td>
+</tr>
+<tr>
 <td><code>ZXV_S_AY_REGS</code></td>
 <td>0x10</td>
 <td>16 × 8 bits</td>
@@ -7667,7 +7750,7 @@ las leen, salvo que se diga otra cosa.</p>
 <tr>
 <td><code>ZXV_SV_EDITOR</code></td>
 <td>0x24</td>
-<td>1 mientras el BASIC espera una orden (en el editor o con un informe en la pantalla); 0 mientras ejecuta algo, también un programa nativo. La escribe la ROM; la página de los juegos para la web la mira para empezarlos y volver a empezarlos</td>
+<td>1 mientras el BASIC espera una orden (en el editor, con un informe en la pantalla o en el menú de arranque); 0 mientras ejecuta algo, también un programa nativo. La escribe la ROM; la página de los juegos para la web la mira para empezarlos y volver a empezarlos</td>
 </tr>
 <tr>
 <td><code>ZXV_SV_PREFS</code></td>
@@ -7702,9 +7785,14 @@ las leen, salvo que se diga otra cosa.</p>
 <td>Las teclas del editor del BASIC (y de <code>INPUT</code>, del menú EDIT y de las esperas de una tecla) no hacen clic. Se cambia en el menú EDIT del editor. Los programas que leen el teclado no hacen clic nunca</td>
 </tr>
 <tr>
+<td><code>ZXV_PREF_BOOT_MENU</code></td>
+<td>0x02</td>
+<td>Al encender, la máquina empieza en el menú de arranque y no en el editor. Se cambia en las opciones de ese menú</td>
+</tr>
+<tr>
 <td><code>ZXV_PREFS_MASK</code></td>
 <td>0x0F</td>
-<td>Los bits que pueden tener sentido en una 1.x; los demás están siempre a 0. Los bits 1–3 están reservados (a 0)</td>
+<td>Los bits que pueden tener sentido en una 1.x; los demás están siempre a 0. Los bits 2 y 3 están reservados (a 0)</td>
 </tr>
 </tbody>
 </table>
@@ -7832,7 +7920,7 @@ positivo (un tamaño, un número de fichero).</p>
 </tbody>
 </table>
 <p>Del −1 al −63 son los de la ROM; del −64 al −127, los de las bibliotecas
-del SDK (<code>ZXV_SAVE_E_...</code>, <code>ZXV_INFLATE_E_...</code>). Ninguno cambia de número en
+del SDK (<code>ZXV_SAVE_E_...</code>, <code>ZXV_INFLATE_E_...</code>, <code>ZXV_TEXTS_E_...</code>). Ninguno cambia de número en
 las 1.x, y uno nuevo toma el siguiente libre de su tramo.</p>
 <p>Si se saca la tarjeta, o deja de responder, con ficheros o carpetas
 abiertos, estos conservan su número (un fichero que se abra después no se
@@ -8433,6 +8521,7 @@ usa no puede empezar en el modo 1.</p>
 <p>La pila es la del sistema: empieza cerca de <code>ZXV_URAM_END</code> y crece hacia
 abajo.</p>
 <h2 id="el-formato-zxv">El formato <code>.zxv</code><a class="ancla" href="#el-formato-zxv" aria-hidden="true">#</a></h2>
+<p><a href="../../images/sdk-zxv-file-es.svg"><img alt="Un programa .zxv por dentro: la cabecera, la pantalla de carga, la imagen y los bancos con su índice y su cierre" src="../../images/sdk-zxv-file-es.svg" /></a></p>
 <p>Una cabecera de 72 bytes o más (en múltiplos de 4, hasta <code>ZXV_HDR_SIZE_MAX</code>,
 4.096; lo que pasa de 72 se salta, desde la especificación 1.0), seguida de
 la pantalla de carga, si la hay, y de
@@ -8782,6 +8871,7 @@ paquetes; <code>ttf2gfx.py</code>, además, Pillow). Las de C y C++ (<code>zxv-m
 editores hablan español si el sistema está en español (por <code>LC_ALL</code>,
 <code>LC_MESSAGES</code> o <code>LANG</code> o, en Windows, el idioma del usuario), y si no,
 inglés; <code>obj2c.py</code>, <code>fontconv.py</code> y <code>zxv-music</code>, solo español.</p>
+<p><a href="../../images/sdk-tools-es.svg"><img alt="Las herramientas: de qué se parte, con qué se convierte, qué sale y a dónde va" src="../../images/sdk-tools-es.svg" /></a></p>
 <h3 id="elf2zxvpy"><code>elf2zxv.py</code><a class="ancla" href="#elf2zxvpy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/elf2zxv.py ENTRADA.elf SALIDA.zxv [--name NOMBRE] [--mode 0|1]
         [--stack DIRECCIÓN] [--screen PANTALLA] [--bank NOMBRE=FICHERO ...] [--pack]
@@ -8820,11 +8910,11 @@ detrás, los bancos. El <code>Makefile</code> del SDK lo llama solo.</p>
 </tr>
 <tr>
 <td><code>--pack</code></td>
-<td>Comprime cada banco (deflate, nivel 9) si así ocupa menos</td>
+<td>Comprime cada banco (deflate, nivel 9) si así ocupa menos. Los de textos de <a href="#textpackpy"><code>textpack.py</code></a>, que ya van comprimidos, se quedan como están</td>
 </tr>
 <tr>
 <td><code>@FICHERO</code></td>
-<td>Los argumentos que lleva <code>FICHERO</code>, como si estuvieran en la orden: separados por espacios, tabuladores o saltos de línea; entre comillas dobles los que llevan alguno (<code>--bank "fondo=mis cosas/fondo.bin"</code>); las <code>\</code> de las rutas, como están. Puede llevar otros <code>@FICHERO</code>. Para cuando la orden no cabe en una línea (en Windows, 32.767 caracteres: cientos de bancos). Un argumento que empieza por <code>@</code> es siempre un fichero. Desde la 1.0</td>
+<td>Los argumentos que lleva <code>FICHERO</code>, como si estuvieran en la orden: separados por espacios, tabuladores o saltos de línea; entre comillas dobles los que llevan alguno (<code>--bank "fondo=mis cosas/fondo.bin"</code>); las <code>\</code> de las rutas, como están. Puede llevar otros <code>@FICHERO</code> (hasta ocho, uno dentro de otro). Para cuando la orden no cabe en una línea (en Windows, 32.767 caracteres: cientos de bancos). Un argumento que empieza por <code>@</code> es siempre un fichero. Desde la 1.0</td>
 </tr>
 </tbody>
 </table>
@@ -9229,6 +9319,14 @@ disco. Lo cuenta, con los controles táctiles y <code>game.json</code>,
 <td>El idioma de la máquina y de la página (<code>auto</code>, el del navegador, por defecto)</td>
 </tr>
 <tr>
+<td><code>--start-en FICHERO</code></td>
+<td>Para un juego con una versión en cada lengua: el programa que arranca cuando la página está en inglés (uno de los ficheros del juego, por su nombre). En español arranca <code>JUEGO</code></td>
+</tr>
+<tr>
+<td><code>--title-en TEXTO</code></td>
+<td>Su nombre cuando la página está en inglés</td>
+</tr>
+<tr>
 <td><code>--border 0\|1\|2</code></td>
 <td>El borde: completo (0, por defecto), pequeño o ninguno</td>
 </tr>
@@ -9250,7 +9348,7 @@ disco. Lo cuenta, con los controles táctiles y <code>game.json</code>,
 </tr>
 </tbody>
 </table>
-<p><code>game.json</code> lleva lo mismo: <code>start</code>, <code>files</code>, <code>title</code>, <code>id</code>, <code>lang</code>,
+<p><code>game.json</code> lleva lo mismo: <code>start</code>, <code>start_en</code>, <code>files</code>, <code>title</code>, <code>title_en</code>, <code>id</code>, <code>lang</code>,
 <code>border</code>, <code>fit</code>, <code>touch</code>, <code>kit</code> y <code>kit_url</code>, con las rutas relativas a él;
 las opciones de la línea de órdenes mandan sobre las suyas. Escribe en
 <code>SALIDA</code> el kit (con sus licencias), <code>game.js</code> (el juego, los ficheros de
@@ -9309,7 +9407,7 @@ zxv-link --port MÁQUINA pair
 USB-serie de 3,3 V, o por la red si la Pico CPU es una Pico 2 W. Mandan
 programas, los ejecutan, manejan los ficheros de la tarjeta, sirven una
 carpeta del PC como la unidad <code>EXT:</code> y actualizan el firmware.
-<code>zxv-link-gui</code> hace lo mismo con ventana. Cómo se usan, en <a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">Cargar
+<code>zxv-link-gui</code> hace lo mismo con ventana (<a href="../tools/link.html">su manual</a>). Cómo se usan, en <a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">Cargar
 programas desde el PC (J5)</a>
 y <a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por Wi-Fi</a>.</p>
 <table>
@@ -9418,11 +9516,12 @@ si falla otra cosa.</p>
 </code></pre>
 <p>El editor de gráficos para el PC: sprites, tiles, mapas, texturas y
 pantallas en ficheros <code>.gfx</code>. Lo cuenta
-<a href="graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">Gráficos</a>.
+<a href="../tools/gfx.html">su manual</a>.
 Con <code>--lang es</code> o <code>--lang en</code> habla ese idioma (si no, el del sistema);
 <code>--help</code> y <code>--version</code>, lo de siempre. Para las pruebas,
-<code>--screenshot CAPTURA.png [--section N]</code> abre el fichero, guarda la ventana
-(con la pestaña N, de 0 a 5) y acaba.</p>
+<code>--screenshot CAPTURA.png [--section N] [--object N]</code> abre el fichero,
+guarda la ventana (con la pestaña N, de 0 a 5, y el objeto N de esa pestaña
+elegido) y acaba.</p>
 <h3 id="zxv-tracker"><code>zxv-tracker</code><a class="ancla" href="#zxv-tracker" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">zxv-tracker [FICHERO.zxm | .pt3 | .mod | .s3m | .xm | .mid | .afb]
 zxv-tracker --wav SALIDA.wav FICHERO
@@ -9431,7 +9530,7 @@ zxv-tracker --wav SALIDA.wav FICHERO
 de muestras, módulos PT3 y efectos AYFX (<code>.afb</code>); abre también MOD, S3M,
 XM y MIDI (un MIDI, con su diálogo; sin nadie delante, con <code>--wav</code> o
 <code>--screenshot</code>, lo convierte sin preguntar con su <code>.json</code> o con lo de por
-defecto). Lo cuenta la <a href="index.html#el-tracker-para-el-pc-zxv-tracker">guía</a>.</p>
+defecto). Lo cuenta <a href="../tools/tracker.html">su manual</a>.</p>
 <table>
 <thead>
 <tr>
@@ -9619,7 +9718,8 @@ pueden cambiar sin aviso:</p>
 <code>ZXV_DBGC_...</code>, <code>ZXV_DBGS_...</code>, <code>ZXV_DBGR_...</code> y <code>ZXV_DBGO_...</code>) sí es
 público, en su versión 2: lo describe la especificación (§8.2), para quien
 escriba un depurador. Los programas no lo usan.</p>
-<nav class="pasos"><a class="anterior" href="libraries.html"><small>Anterior</small>← Las bibliotecas del SDK</a><a class="siguiente" href="web.html"><small>Siguiente</small>Publicar tu juego en la web →</a></nav>
+<nav class="pasos"><a class="anterior" href="libraries.html"><small>Anterior</small>← Las bibliotecas del SDK</a><a class="siguiente" href="../tools/index.html"><small>Siguiente</small>Las herramientas del
+PC →</a></nav>
 <footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
 </main>
 </div>

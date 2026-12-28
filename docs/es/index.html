@@ -60,9 +60,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -140,16 +149,24 @@ programarlo en BASIC o en C y cómo construir la máquina real.</p>
 <li><strong><a href="sdk/reference.html">Referencia de la API</a></strong>: cada función del SDK.</li>
 </ul>
 <h2 id="herramientas-para-el-pc">Herramientas para el PC<a class="ancla" href="#herramientas-para-el-pc" aria-hidden="true">#</a></h2>
-<p>Vienen con el emulador, para Windows y Linux:</p>
+<p>Vienen con el emulador, para Windows y Linux. <strong><a href="tools/index.html">Las herramientas del
+PC</a></strong> dice cuál sirve para qué.</p>
 <ul>
-<li><strong><a href="sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a></strong>:
-  sprites, tiles, mapas y texturas para el BASIC y los programas en C.</li>
-<li><strong><a href="sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a></strong>:
+<li><strong><a href="tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a></strong>: sprites, tiles,
+  mapas, texturas y pantallas para el BASIC y los programas en C. Su
+  manual: el primer sprite paso a paso, la ventana, cada menú y cada tecla.</li>
+<li><strong><a href="tools/tracker.html">El tracker, <code>zxv-tracker</code></a></strong>:
   música para los dos AY y los canales de muestras (canciones <code>.zxm</code> y
   módulos PT3) y efectos de sonido AYFX para el BASIC y los programas en C.
   Abre también, convertidos, los MOD, S3M y XM (de uno con más de 12
   canales, pregunta cuáles van) y los MIDI, eligiendo qué toca cada canal y
   con qué suena.</li>
+<li><strong><a href="tools/debugger.html">El depurador de <code>zxv</code></a></strong>: para los programas
+  nativos: el código, puntos de ruptura y vigilancias, los registros, la
+  memoria y los chips de vídeo y de sonido.</li>
+<li><strong><a href="tools/basic-debugger.html">El depurador del BASIC</a></strong>: para un programa
+  en BASIC en una línea o en un error, y enseña el listado, las variables,
+  la pila de <code>GO SUB</code> y <code>PROC</code> y las expresiones que vigilas.</li>
 <li><strong><a href="sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a></strong>:
   convierte PT3, TurboSound, MOD, S3M, XM y MIDI al formato propio, <code>.zxm</code>.</li>
 <li><strong><a href="emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a></strong>:
@@ -157,7 +174,8 @@ programarlo en BASIC o en C y cómo construir la máquina real.</p>
   errores, todas de una vez.</li>
 <li><strong><a href="emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a></strong>: crea y
   llena imágenes de tarjeta SD para el emulador desde la línea de órdenes.</li>
-<li><strong><a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a></strong>:
+<li><strong><a href="tools/link.html">La carga remota, <code>zxv-link-gui</code></a></strong> y, en la consola,
+  <a href="hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>:
   mandan programas del PC a la placa por la tira J5 (o <a href="hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>, con una
   Pico 2 W) y los ejecutan, enseñan su tarjeta y su ROM como un explorador

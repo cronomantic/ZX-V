@@ -62,9 +62,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -282,6 +291,7 @@ can use different ones.</p>
 table has its own <strong>palette</strong>, which says what colour each of the 16 numbers
 is, out of 65,536 (in BASIC, <code>PALETTE</code>). So each line of the screen can have
 16 colours of your choice, and the whole screen up to 64.</p>
+<p><a href="../images/machine-video-en.svg"><img alt="From the pixel in the page to the screen: the window, the line table, the remap and the palette" src="../images/machine-video-en.svg" /></a></p>
 <h3 id="two-pages">Two pages<a class="ancla" href="#two-pages" aria-hidden="true">#</a></h3>
 <p>The machine has <strong>two video pages</strong>, two complete screens in memory. One is
 shown while the other can be drawn on, and switching between them is instant.
@@ -355,6 +365,7 @@ the border colour, the colour table, and which part of the page each line
 shows. This gives split screens (a scoreboard that stays still while the game
 scrolls), parallax (distant scenery moving slower), border stripes like those
 of old tape loaders, and water or road effects. In BASIC this is <code>RASTER</code>.</p>
+<p><a href="../images/machine-playfield-en.svg"><img alt="The virtual field of mode 0: the four page shapes and the window that moves over them" src="../images/machine-playfield-en.svg" /></a></p>
 <h2 id="text-and-characters">Text and characters<a class="ancla" href="#text-and-characters" aria-hidden="true">#</a></h2>
 <p>Text is written in characters of 8 × 8 pixels: 32 × 24 in mode 0 and 64 × 48 in
 mode 1. In mode 0, BASIC keeps the bottom two rows for typing answers to
@@ -406,6 +417,7 @@ example), and they can also play digitised sound through an AY chip (see the
 <code>digital</code> example).</p>
 <p>The sound comes out through HDMI with the picture and, on the real machine,
 also through an analogue line output.</p>
+<p><a href="../images/machine-sound-en.svg"><img alt="Sound: the two AYs, the beeper and the sample channels, up to the output" src="../images/machine-sound-en.svg" /></a></p>
 <h2 id="input-devices">Input devices<a class="ancla" href="#input-devices" aria-hidden="true">#</a></h2>
 <ul>
 <li><strong>Keyboard.</strong> Any USB keyboard. You type as on a PC, with the keys of its
@@ -423,18 +435,21 @@ also through an analogue line output.</p>
   programs written for the Spectrum, and BASIC can present a gamepad as keys
   (<code>JOY</code>).</li>
 </ul>
-<p>On the real machine, the keyboard, mouse and gamepads plug into a USB hub.
-Up to six USB devices and up to three hubs work at once.</p>
+<p>On the real machine, the keyboard, mouse and gamepads plug into the board's
+USB-A ports: four on revision 2, which has the hub on board, and one on
+revision 1, where you connect a USB hub. Up to six USB devices and up to
+three hubs work at once (the board's own hub counts as one).</p>
 <p><strong>USB devices can be plugged in and out with the machine on.</strong> If the hub is
 left without power for a moment, the machine finds it again by itself and USB
-comes back within a few seconds. What can still happen, with a hub that has no
-power of its own, is that plugging or unplugging something that draws a lot of
-current (an Xbox controller, or the whole hub with what is on it) makes the
-board's voltage dip for an instant and the whole machine restarts (whatever you
-have not saved is lost). If that happens to you, connect it with the machine
-off: switching on with everything already plugged in works fine. On the board,
-a capacitor on the USB-A port prevents it (see
-<a href="hardware/board-rev1.html#a-capacitor-on-the-usb-a-port-recommended">The board</a>).</p>
+comes back within a few seconds. What can still happen on revision 1, with a
+hub that has no power of its own, is that plugging or unplugging something
+that draws a lot of current (an Xbox controller, or the whole hub with what is
+on it) makes the board's voltage dip for an instant and the whole machine
+restarts (whatever you have not saved is lost). If that happens to you,
+connect it with the machine off: switching on with everything already plugged
+in works fine. A capacitor on the USB-A port prevents it (see
+<a href="hardware/board-rev1.html#a-capacitor-on-the-usb-a-port-recommended">revision 1</a>);
+revision 2 already has it.</p>
 <p><strong>Ctrl+Alt+Del</strong> is the emergency reset: whatever is running, even a program
 that has hung, the whole machine restarts, as if switched off and on, and
 goes back to BASIC. Memory is cleared, so a BASIC program you have not saved
@@ -478,6 +493,7 @@ program that does not use a large virtual playfield can also use the other
 72 KB of each page.</p>
 <p>The ROM, with the BASIC, takes 512 KB, and the <code>ROM:</code> drive up to 2.5 MB;
 both are read-only and are not part of the RAM.</p>
+<p><a href="../images/machine-memory-en.svg"><img alt="The memory map: flash and RAM, with their addresses and sizes" src="../images/machine-memory-en.svg" /></a></p>
 <h2 id="storage-and-files">Storage and files<a class="ancla" href="#storage-and-files" aria-hidden="true">#</a></h2>
 <h3 id="the-sd-card-and-the-rom-and-ext-drives">The SD card and the <code>ROM:</code> and <code>EXT:</code> drives<a class="ancla" href="#the-sd-card-and-the-rom-and-ext-drives" aria-hidden="true">#</a></h3>
 <p>The machine has three <strong>drives</strong>:</p>
@@ -488,8 +504,9 @@ both are read-only and are not part of the RAM.</p>
 <li><strong><code>ROM:</code></strong>, a read-only disk built into the machine, with the examples. It
   cannot be written to: trying it gives <code>V Disk error (not allowed)</code>.</li>
 <li><strong><code>EXT:</code></strong>, the <strong>external drive</strong>: the files of a folder served by
-  another device (a PC, a Raspberry Pi, another ZX-V...), today through the
-  board's J5 header. It is read and written like the card, but only while
+  another device (a PC, a Raspberry Pi, another ZX-V...), through the
+  board's J5 header or, with a Pico 2 W as the CPU, over Wi-Fi. It is read
+  and written like the card, but only while
   there is a server: otherwise you get <code>V Disk error (no server for EXT:)</code>.
   See <a href="hardware/firmware.html#the-ext-drive">The EXT: drive</a>; in the emulator,
   a folder of your PC, with the <code>--ext</code> option or <strong>File &gt; EXT: drive</strong> (see
@@ -503,6 +520,7 @@ enters the <code>ROM:</code> drive and <code>CD "SD:"</code> goes back to the ca
 <p>File names can be up to 63 characters long, with unaccented letters, digits
 and symbols; capitals and small letters count as the same name. Folders are
 separated with <code>/</code>.</p>
+<p><a href="../images/machine-drives-en.svg"><img alt="The three drives, SD:, ROM: and EXT:, and loading from the PC through J5 or over Wi-Fi" src="../images/machine-drives-en.svg" /></a></p>
 <h3 id="file-types">File types<a class="ancla" href="#file-types" aria-hidden="true">#</a></h3>
 <table>
 <thead>

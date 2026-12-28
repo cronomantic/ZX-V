@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The BASIC debugger · ZX-V</title>
+<meta name="description" content="The desktop emulator, zxv, comes with a debugger for BASIC programs: it stops the program at the line you say, or when it raises an error, and shows the…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="The BASIC debugger · ZX-V">
+<meta property="og:description" content="The desktop emulator, zxv, comes with a debugger for BASIC programs: it stops the program at the line you say, or when it raises an error, and shows the…">
+<meta property="og:url" content="https://zx-v.org/docs/en/tools/basic-debugger.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Contents" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentation</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/">Website</a>
+<a class="ir" href="../../es/tools/basic-debugger.html" hreflang="es" lang="es">Español</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Try it in your browser</a>
+</header>
+<div class="marco">
+<aside>
+<p>Start here</p>
+<ul>
+<li><a href="../getting-started.html">Getting started</a>
+</li>
+<li><a href="../emulator.html">The emulator</a>
+</li>
+<li><a href="../machine.html">The machine</a>
+</li>
+</ul>
+<p>Programming in BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Learn BASIC</a>
+</li>
+<li><a href="../basic/editor.html">The editor</a>
+</li>
+<li><a href="../basic/reference.html">BASIC reference</a>
+</li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
+</ul>
+<p>Programming in C</p>
+<ul>
+<li><a href="../sdk/index.html">Native programs (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Graphics</a>
+</li>
+<li><a href="../sdk/libraries.html">The SDK libraries</a>
+</li>
+<li><a href="../sdk/reference.html">API reference</a>
+</li>
+</ul>
+<p>Tools for the PC</p>
+<ul>
+<li><a href="index.html">The PC
+tools</a>
+</li>
+<li><a href="gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="basic-debugger.html" class="aqui">The BASIC debugger</a>
+<ul>
+</ul>
+</li>
+<li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#the-ext-drive"><code>EXT:</code> drive</a>
+</li>
+<li><a href="../sdk/web.html">Publishing your game on the web</a>
+</li>
+</ul>
+<p>Compiling BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>The real machine</p>
+<ul>
+<li><a href="../hardware/index.html">Build the hardware</a>
+</li>
+<li><a href="../hardware/board.html">The board</a>
+</li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
+<li><a href="../hardware/firmware.html">The firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">On a protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">The protocol</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="the-basic-debugger">The BASIC debugger</h1>
+<p>The desktop emulator, <code>zxv</code>, comes with a debugger for <strong>BASIC programs</strong>:
+it stops the program at the line you say, or when it raises an error, and
+shows the listing with the statement about to run, the variables, the calls
+in progress (<code>GO SUB</code> and <code>PROC</code>) and the expressions you want to watch. It
+opens with <strong>Alt+B</strong> (<em>Debug &gt; BASIC…</em>).</p>
+<p>It debugs the ROM BASIC, the one the machine starts in. Nothing has to be
+prepared: the program is the one in memory, typed in or loaded. There are
+other ways to debug, depending on what you are after:</p>
+<table>
+<thead>
+<tr>
+<th>For</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A native program (in C or assembly)</td>
+<td><a href="debugger.html">The debugger of <code>zxv</code></a> (Alt+D)</td>
+</tr>
+<tr>
+<td>Debugging BASIC from your editor, on the listing you are writing</td>
+<td>The VS Code extension (<a href="#from-vs-code-and-on-the-board">further down</a>)</td>
+</tr>
+<tr>
+<td>Debugging BASIC on the board</td>
+<td>The VS Code extension, with <code>zxv-link</code> (<a href="#from-vs-code-and-on-the-board">further down</a>)</td>
+</tr>
+<tr>
+<td>Seeing which lines a program goes through, without stopping it</td>
+<td><a href="../basic/reference.html#trace"><code>TRACE</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="your-first-stop-step-by-step">Your first stop, step by step<a class="ancla" href="#your-first-stop-step-by-step" aria-hidden="true">#</a></h2>
+<p>With this program, which adds up the squares of 1 to 5 with a subroutine:</p>
+<pre><code>10 LET total=0: DIM n(5)
+20 FOR i=1 TO 5
+30 LET n(i)=i*i
+40 GO SUB 100
+50 NEXT i
+60 PRINT &quot;Total: &quot;;total
+70 STOP
+100 LET total=total+n(i): RETURN
+</code></pre>
+<ol>
+<li><strong>Open <code>zxv</code></strong> and type the program into BASIC. Or save it in a file
+   <code>squares.bas</code> and open it with <em>File &gt; Open…</em>, which loads it.</li>
+<li><strong>Open the BASIC debugger</strong> (Alt+B): the listing appears.</li>
+<li><strong>Set a breakpoint on line 100:</strong> click in the margin, to the left of
+   the number. A dot (●) appears and the line turns pink.</li>
+<li><strong>Run the program:</strong> in the emulator window, <code>RUN</code>. The program <strong>stops
+   at line 100</strong>: the debugger highlights in yellow the statement about to
+   run, and at the bottom it says <em>Stopped at line 100:1, by a breakpoint</em>.
+   On the right are the variables (<code>total</code> is 0; <code>i</code>, 1) and the stack: <em>GO
+   SUB, from line 40:1</em>.</li>
+<li><strong>Open the array:</strong> in <em>Variables</em>, click the arrow of <code>n</code> to see its
+   five elements.</li>
+<li><strong>Watch an expression:</strong> in <em>Watch</em>, type <code>total+n(i)</code> and press Enter.
+   It is 1, and it is worked out again at every stop.</li>
+<li><strong>Go on:</strong> F11 runs the statement and stops at the next one, the
+   <code>RETURN</code> on the same line (<em>100:2</em>); F11 again, and it is back at line</li>
+<li>F5 continues to the next breakpoint: line 100 again, now with <code>i</code> at
+   2.</li>
+<li><strong>Clear the breakpoint</strong> (another click in the margin) and press F5: the
+   program ends, and at the bottom it says <em>The program has ended: 9 STOP
+   statement</em>.</li>
+</ol>
+<h2 id="the-window">The window<a class="ancla" href="#the-window" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-basic-window-en.png"><img alt="The BASIC debugger stopped at line 100 of the example program, and the numbers of the table" src="../../images/tools-basic-window-en.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>The Panels menu:</strong> shows or hides each panel and the bar</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>The execution bar:</strong> continue, stop and the three steps</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Stop on errors</strong>, and only on those <code>ON ERROR</code> does not catch</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Clear breakpoints:</strong> removes all the breakpoints</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>The margin:</strong> a click sets or clears a breakpoint on that line</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>The listing</strong>, with the statement about to run in yellow</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Variables:</strong> the program's, with their values</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Stack:</strong> the <code>GO SUB</code>s and <code>PROC</code>s in progress</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Watch:</strong> the expressions worked out at every stop</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>The state:</strong> running, stopped (where and why) or ended (with which report)</td>
+</tr>
+</tbody>
+</table>
+<p>The panels can be moved, detached from the window and closed; the debugger
+remembers how you leave them.</p>
+<h2 id="running-step-by-step">Running step by step<a class="ancla" href="#running-step-by-step" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Continue</td>
+<td>F5</td>
+<td>The program goes on to the next breakpoint (or to an error, if it stops on them)</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>Shift+F5</td>
+<td>Stops it at the next statement</td>
+</tr>
+<tr>
+<td>Step into</td>
+<td>F11</td>
+<td>Runs one statement and stops at the next one, even inside a <code>GO SUB</code> or a <code>PROC</code></td>
+</tr>
+<tr>
+<td>Step over</td>
+<td>F10</td>
+<td>The same, but without going in: the <code>GO SUB</code> or the <code>PROC</code> runs whole</td>
+</tr>
+<tr>
+<td>Step out</td>
+<td>Shift+F11</td>
+<td>Goes on until leaving the current <code>GO SUB</code> or <code>PROC</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The steps are <strong>per statement</strong>, not per line. Statements are counted as
+  in <code>GO TO line, statement</code>: <code>:</code>, <code>THEN</code> and <code>ELSE</code> separate them. That is
+  why the state says where with both: <em>100:2</em> is the second statement of
+  line 100.</li>
+<li><strong>Step over</strong> and <strong>Step out</strong> stop earlier if there is a breakpoint on
+  the way: in the example, <em>Step over</em> on line 40 stops at 100 while the
+  breakpoint is still set.</li>
+<li>Continue and the steps only work with the program stopped; Stop, with the
+  program running.</li>
+</ul>
+<h2 id="breakpoints">Breakpoints<a class="ancla" href="#breakpoints" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>On a line:</strong> click in the margin (what is to the left of the text, with
+  the number). It triggers on reaching the line, also with a jump, like
+  that of a <code>NEXT</code> that comes back to it. It shows as a dot (●) with the
+  line in pink.</li>
+<li><strong>On a statement:</strong> Ctrl+click on it. It triggers only on that statement.
+  It shows as a diamond (◆) with the statement in pink.</li>
+<li><strong>Clearing it:</strong> the same again. <strong>Clear breakpoints</strong>, on the bar,
+  removes them all.</li>
+</ul>
+<p>There is room for <strong>48</strong>. They go by line number: if you delete the line,
+the breakpoint has no effect, and if you write another one with that
+number, it works again. They can be set and cleared at any time: before
+<code>RUN</code>, with the program running or stopped. They are not saved when <code>zxv</code>
+closes.</p>
+<h2 id="stopping-on-errors">Stopping on errors<a class="ancla" href="#stopping-on-errors" aria-hidden="true">#</a></h2>
+<p>With <strong>Stop on errors</strong> ticked (it is at first), the program stops when a
+statement raises an error, <strong>before</strong> the report comes out or <code>ON ERROR</code>
+catches it: you see the variables just as they were, and the state says
+which one it was (<em>Stopped at line 20:1, by an error: 6 Number too big</em>).
+On continuing, the error takes its course: the report comes out, or the
+program jumps to where <code>ON ERROR</code> says.</p>
+<p>With <strong>Only those ON ERROR does not catch</strong>, in addition, it does not stop
+on the errors the program traps: only on those that are going to end it.</p>
+<p><code>STOP</code> does not count as an error (the program ends as it wanted to), and
+neither do the errors of a direct command, the one you type without a line
+number.</p>
+<h2 id="the-variables-the-stack-and-what-you-watch">The variables, the stack and what you watch<a class="ancla" href="#the-variables-the-stack-and-what-you-watch" aria-hidden="true">#</a></h2>
+<p><strong>Variables.</strong> All the program's, with the locals of the <code>PROC</code>s in
+progress. They are read again at every stop.</p>
+<table>
+<thead>
+<tr>
+<th>What it is</th>
+<th>How it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A number</td>
+<td><code>total</code> · <code>0</code></td>
+</tr>
+<tr>
+<td>A string</td>
+<td><code>a$</code> · <code>"hello"</code></td>
+</tr>
+<tr>
+<td>The variable of a <code>FOR</code></td>
+<td><code>i</code> · <code>1 (FOR to 5, step 1; the FOR at 20:1)</code>: its value, how far it goes and in what steps, and where its <code>FOR</code> is</td>
+</tr>
+<tr>
+<td>An array</td>
+<td><code>n</code> · <code>array (5)</code>, with its dimensions. A click on the arrow opens it: one element per row, with its indices (<code>(2,3)</code>). In string arrays, each row is a text, and the last dimension is its length</td>
+</tr>
+</tbody>
+</table>
+<p>Up to 1,000 elements of an array are shown, and about 200 characters of a
+string. In strings, whatever is not a letter, a digit or an ordinary sign
+(graphics, colours) shows as <code>\x90</code>, with its code in hexadecimal, and a
+<code>\</code>, doubled.</p>
+<p><strong>Stack.</strong> The <code>GO SUB</code>s and <code>PROC</code>s the program is in, from the last to
+the first, with where each call was made: <em>GO SUB, from line 40:1</em>, or
+<em>from a direct command</em>. A click takes the listing to that line.</p>
+<p><strong>Watch.</strong> Type an expression at the top and press Enter. Whatever is valid
+after a <code>PRINT</code> is valid here: <code>total+n(i)</code>, <code>a$(1 TO 3)</code>, <code>PEEK 23672</code>, an
+<code>FN</code>, <code>SCREEN$ (0,0)</code>… If it cannot be worked out, the report shows in its
+place (<em>2 Variable not found</em>). To remove one, select it and press Delete
+(or right click, <em>Remove</em>). They are kept from one session to the next.</p>
+<p>BASIC itself works them out, at every stop. One that changes something
+changes it here too: with <code>RND</code> watched, the program gets other random
+numbers.</p>
+<h2 id="the-listing">The listing<a class="ancla" href="#the-listing" aria-hidden="true">#</a></h2>
+<p>It is that of the program in memory, as <code>LIST</code> shows it, with the
+indentation of the blocks. It updates by itself: while you type in BASIC,
+about once a second, and at every stop. Whatever is not a letter, a digit
+or an ordinary sign shows as a middle dot (<code>·</code>), and of a very long line,
+the first 300 characters.</p>
+<p>It is not edited here: the program is changed in BASIC, in the emulator
+window.</p>
+<h2 id="the-state">The state<a class="ancla" href="#the-state" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>It says</th>
+<th>What is going on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No program running</td>
+<td>BASIC is waiting for a command. You can set breakpoints</td>
+</tr>
+<tr>
+<td>Running</td>
+<td>The program is running</td>
+</tr>
+<tr>
+<td>Stopped at line <em>L</em>:<em>S</em>, by…</td>
+<td>It is stopped at statement <em>S</em> of line <em>L</em>, by a breakpoint, a step, the pause (<em>Stop</em>) or an error (and it says which)</td>
+</tr>
+<tr>
+<td>The program has ended: …</td>
+<td>With which report it ended</td>
+</tr>
+<tr>
+<td>The BASIC debugger is in use by a client on port … (VS Code)</td>
+<td>The VS Code extension is driving it: this window steps aside until it finishes</td>
+</tr>
+<tr>
+<td>Waiting for the ROM</td>
+<td>The machine is starting, or it has a ROM without the BASIC debugger</td>
+</tr>
+</tbody>
+</table>
+<h2 id="while-it-is-stopped">While it is stopped<a class="ancla" href="#while-it-is-stopped" aria-hidden="true">#</a></h2>
+<p>The program waits inside BASIC, and the machine stays alive: the screen
+stays as it is, and the music is paused, with both AYs silent. On
+continuing, the sound comes back as it was.</p>
+<p><strong>On closing the window, the program goes on</strong>, no longer stopping at
+anything. The breakpoints stay set for when you open it again, also if you
+reset the machine.</p>
+<p>A <a href="../basic/reference.html#protected-programs">protected program</a> cannot be
+debugged: it does not show its listing and it does not stop.</p>
+<h2 id="from-vs-code-and-on-the-board">From VS Code and on the board<a class="ancla" href="#from-vs-code-and-on-the-board" aria-hidden="true">#</a></h2>
+<p>The <a href="https://github.com/cronomantic/zxv-vscode">ZX-V extension for VS Code</a>
+debugs the same thing from the editor, with the breakpoints on the listing
+you are writing. It uses the same debugger of the ROM, in three ways:</p>
+<ul>
+<li>in <strong>its own panel</strong>, with the emulator inside VS Code;</li>
+<li>in a <strong>separate emulator</strong>, which offers it the debugger on a port:
+  <code>--basic-debug PORT</code> in <code>zxv</code>, <code>zxv-sdl</code> and <code>zxv-cli</code>, or, with <code>zxv</code>
+  already open, <em>Debug &gt; BASIC debugger server (VS Code)…</em>, which asks for
+  the port;</li>
+<li>on <strong>the board</strong>, over the J5 header or over Wi-Fi, with <code>zxv-link serve
+  --basic-debug PORT</code> (see <a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Loading programs from the
+  PC</a>).</li>
+</ul>
+<p>While the extension is connected to <code>zxv</code>, this window steps aside: the two
+cannot drive it at once.</p>
+<h2 id="the-panels-menu-and-what-it-remembers">The Panels menu and what it remembers<a class="ancla" href="#the-panels-menu-and-what-it-remembers" aria-hidden="true">#</a></h2>
+<p><em>Panels</em> shows or hides <strong>Variables</strong>, <strong>Stack</strong>, <strong>Watch</strong> and the
+<strong>Execution</strong> bar.</p>
+<table>
+<thead>
+<tr>
+<th>Kept from one session to the next</th>
+<th>Not kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The size of the window and where each panel is</td>
+<td>The breakpoints</td>
+</tr>
+<tr>
+<td><em>Stop on errors</em> and <em>Only those ON ERROR does not catch</em></td>
+<td>The open arrays</td>
+</tr>
+<tr>
+<td>The watched expressions</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="all-the-keys">All the keys<a class="ancla" href="#all-the-keys" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alt+B</td>
+<td>Opens the BASIC debugger (in the emulator window)</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Continue</td>
+</tr>
+<tr>
+<td>Shift+F5</td>
+<td>Stop</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Step into</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Step over</td>
+</tr>
+<tr>
+<td>Shift+F11</td>
+<td>Step out</td>
+</tr>
+<tr>
+<td>Click in the margin</td>
+<td>Sets or clears a breakpoint on the line</td>
+</tr>
+<tr>
+<td>Ctrl+click on a statement</td>
+<td>Sets or clears a breakpoint on that statement</td>
+</tr>
+<tr>
+<td>Enter, in <em>Watch</em></td>
+<td>Adds the expression</td>
+</tr>
+<tr>
+<td>Delete, in <em>Watch</em></td>
+<td>Removes the selected expression</td>
+</tr>
+</tbody>
+</table>
+<p>The keys are those of the debugger window. To type in BASIC (<code>RUN</code>, a new
+line), switch to the emulator window first.</p>
+<h2 id="from-the-command-line">From the command line<a class="ancla" href="#from-the-command-line" aria-hidden="true">#</a></h2>
+<p><code>zxv</code> has no option to open this window: it opens with Alt+B. What can be
+asked for on starting:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--basic-debug PORT</code></td>
+<td>The BASIC debugger server on <code>127.0.0.1:PORT</code>, for the VS Code extension. Also in <code>zxv-sdl</code> and <code>zxv-cli</code></td>
+</tr>
+</tbody>
+</table>
+<p>The rest, in <a href="../emulator.html#command-line-options">Command-line options</a>.
+In <code>zxv-sdl</code> and in the web version there is no BASIC debugger window:
+there, Alt+B changes the border.</p>
+<nav class="pasos"><a class="anterior" href="debugger.html"><small>Previous</small>← The debugger of <code>zxv</code></a><a class="siguiente" href="link.html"><small>Next</small>Remote loading, <code>zxv-link-gui</code> →</a></nav>
+<footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

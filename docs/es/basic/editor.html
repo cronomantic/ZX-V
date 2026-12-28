@@ -62,9 +62,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -263,8 +272,8 @@ cámbiala y pulsa Enter.</p>
 listado y vuelvas.</p>
 <p><strong>El listado se sangra solo:</strong> lo que va dentro de un <code>FOR</code>, <code>WHILE</code>,
 <code>REPEAT</code>, <code>DEF PROC</code>, <code>SELECT CASE</code> o un <a href="reference.html#if-then-else">IF de bloque</a>
-sale dos espacios más a la derecha por cada nivel, y <code>ELSE</code> y <code>CASE</code>, uno
-menos. Los espacios no se guardan (no ocupan memoria), así que no hace falta
+sale dos espacios más a la derecha por cada nivel (hasta doce), y <code>ELSE</code> y
+<code>CASE</code>, uno menos. Los espacios no se guardan (no ocupan memoria), así que no hace falta
 teclearlos: al guardar la línea, el editor la sangra. <code>LIST</code> y los <code>.bas</code> que
 graba <code>SAVE</code> salen igual.</p>
 <h3 id="intercalar-líneas">Intercalar líneas<a class="ancla" href="#intercalar-líneas" aria-hidden="true">#</a></h3>
@@ -365,7 +374,7 @@ números libres para todas, primero se renumera el programa de diez en diez,
 como con <code>RENUM</code>. Al copiar, los números de línea que hay dentro de las
 líneas copiadas no cambian: siguen yendo a las mismas líneas de antes.</p>
 <p>Para <strong>borrar</strong> el bloque, pon el cursor en una de sus líneas y pulsa Supr: la
-línea de estado pregunta <code>¿Borrar 3 líneas? (S/N)</code>, y solo S las borra.
+línea de estado pregunta <code>¿Borrar 3 líneas? (S/N)</code>, y solo S (o Y) las borra.
 <strong>Esc</strong> quita la marca sin hacer nada.</p>
 <h2 id="buscar-y-sustituir-find-y-replace">Buscar y sustituir: FIND y REPLACE<a class="ancla" href="#buscar-y-sustituir-find-y-replace" aria-hidden="true">#</a></h2>
 <ul>
@@ -373,7 +382,7 @@ línea de estado pregunta <code>¿Borrar 3 líneas? (S/N)</code>, y solo S las b
   del programa donde aparece el texto, empezando por la que va detrás de la
   del cursor y dando la vuelta al llegar al final. El cursor se queda justo
   sobre el texto. No distingue mayúsculas de minúsculas: <code>FIND "print"</code>
-  encuentra los <code>PRINT</code>.</li>
+  encuentra los <code>PRINT</code>. El texto puede tener hasta 32 caracteres.</li>
 <li><strong>F3</strong> busca otra vez lo mismo, desde el cursor. <code>FIND</code> sin texto también.</li>
 <li><a href="reference.html#replace"><code>REPLACE "viejo", "nuevo"</code></a> cambia el texto en todo
   el programa. Cada línea cambiada se comprueba como si la hubieras tecleado:
@@ -472,6 +481,14 @@ el menú EDIT, con <strong>Arrancar con el menú</strong>; la máquina lo recuer
 apagarla, como el clic. También se abre en cualquier momento con <strong>Ir al menú
 de arranque</strong>, en el mismo menú EDIT; el programa que tengas se queda en la
 memoria.</p>
+<p><strong>Si solo hay un mando</strong>, sin ningún teclado, sale solo aunque no lo hayas
+elegido: la máquina real arranca en el editor y, a los 3 segundos de ver un
+mando y ningún teclado, abre el menú (desde la 1.3.0). Lo hace una vez por
+arranque, y nunca si ya se ha tecleado algo, también desde un PC. Algunos
+ratones y receptores inalámbricos se presentan también como teclado: con uno
+de ellos enchufado, la máquina se queda en el editor. Para que arranque
+siempre en el menú, elige <strong>Arrancar con el menú</strong> en sus
+<a href="#las-opciones">Opciones</a>, con el mismo mando.</p>
 <table>
 <thead>
 <tr>
@@ -652,7 +669,7 @@ editor vuelve al modo 1.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>© 2026 Cronomantic  ZX-V</code> y la versión de la ROM (por ejemplo, <code>ZX-V 1.2.0</code>)</td>
+<td><code>© 2026 Cronomantic  ZX-V</code> y la versión de la ROM (por ejemplo, <code>ZX-V 1.3.0</code>)</td>
 <td>Al arrancar ZX-V, y después de <code>NEW</code></td>
 </tr>
 <tr>

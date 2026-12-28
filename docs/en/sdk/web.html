@@ -60,9 +60,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="../tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -161,7 +170,9 @@ try it) and, with <code>--zip</code>, the same page in <code>estela.zip</code>, 
 game with its files:</p>
 <pre><code class="language-sh">python3 sdk/tools/mkweb.py cascade-web cascade.bas cascade.gfx cascade.pt3 cascade.afb --kit play --title Cascade
 </code></pre>
-<p>They all go to the root of the <code>ROM:</code> drive of the page's machine, and the
+<p>They all go to the root of the <code>ROM:</code> drive of the page's machine (it holds
+2,600,960 bytes in all, as on the machine: with more, <code>mkweb.py</code> gives an
+error), and the
 page loads the program from there. A BASIC listing finds its files with
 <code>LOAD "cascade" GRAPHICS</code>, without writing <code>ROM:</code> (the BASIC looks for them
 in the folder the program was loaded from). What the game saves (a high
@@ -367,7 +378,7 @@ frame store anything: there, high scores last as long as the visit.</p>
 <li>The game's card is the browser's <code>/tarjeta-ID</code> folder, with its own
   IndexedDB database.</li>
 </ul>
-<nav class="pasos"><a class="anterior" href="reference.html"><small>Previous</small>← API reference</a><a class="siguiente" href="../zxbasic.html"><small>Next</small>ZX Basic →</a></nav>
+<nav class="pasos"><a class="anterior" href="../tools/link.html"><small>Previous</small>← Remote loading, <code>zxv-link-gui</code></a><a class="siguiente" href="../zxbasic.html"><small>Next</small>ZX Basic →</a></nav>
 <footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
 </main>
 </div>

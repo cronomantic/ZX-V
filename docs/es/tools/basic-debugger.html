@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El depurador del BASIC · ZX-V</title>
+<meta name="description" content="El emulador de escritorio, zxv, trae un depurador para los programas en BASIC: para el programa en la línea que le digas, o cuando da un error, y enseña el…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="El depurador del BASIC · ZX-V">
+<meta property="og:description" content="El emulador de escritorio, zxv, trae un depurador para los programas en BASIC: para el programa en la línea que le digas, o cuando da un error, y enseña el…">
+<meta property="og:url" content="https://zx-v.org/docs/es/tools/basic-debugger.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Índice" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentación</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/es/">Web</a>
+<a class="ir" href="../../en/tools/basic-debugger.html" hreflang="en" lang="en">English</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Pruébalo en el navegador</a>
+</header>
+<div class="marco">
+<aside>
+<p>Para empezar</p>
+<ul>
+<li><a href="../getting-started.html">Primeros pasos</a>
+</li>
+<li><a href="../emulator.html">El emulador</a>
+</li>
+<li><a href="../machine.html">La máquina</a>
+</li>
+</ul>
+<p>Programar en BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Aprende BASIC</a>
+</li>
+<li><a href="../basic/editor.html">El editor</a>
+</li>
+<li><a href="../basic/reference.html">Referencia del BASIC</a>
+</li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
+</ul>
+<p>Programar en C</p>
+<ul>
+<li><a href="../sdk/index.html">Programas nativos (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Gráficos</a>
+</li>
+<li><a href="../sdk/libraries.html">Las bibliotecas del SDK</a>
+</li>
+<li><a href="../sdk/reference.html">Referencia de la API</a>
+</li>
+</ul>
+<p>Herramientas para el PC</p>
+<ul>
+<li><a href="index.html">Las herramientas del
+PC</a>
+</li>
+<li><a href="gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="basic-debugger.html" class="aqui">El depurador del BASIC</a>
+<ul>
+</ul>
+</li>
+<li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#la-unidad-ext">unidad <code>EXT:</code></a>
+</li>
+<li><a href="../sdk/web.html">Publicar tu juego en la web</a>
+</li>
+</ul>
+<p>Compilar BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>La máquina real</p>
+<ul>
+<li><a href="../hardware/index.html">Construir el hardware</a>
+</li>
+<li><a href="../hardware/board.html">La placa</a>
+</li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
+<li><a href="../hardware/firmware.html">El firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">En una protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">El protocolo</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="el-depurador-del-basic">El depurador del BASIC</h1>
+<p>El emulador de escritorio, <code>zxv</code>, trae un depurador para los <strong>programas en
+BASIC</strong>: para el programa en la línea que le digas, o cuando da un error, y
+enseña el listado con la sentencia que va a ejecutarse, las variables, las
+llamadas en curso (<code>GO SUB</code> y <code>PROC</code>) y las expresiones que quieras vigilar.
+Se abre con <strong>Alt+B</strong> (<em>Depurar &gt; El BASIC…</em>).</p>
+<p>Depura el BASIC de la ROM, el que arranca con la máquina. No hace falta
+preparar nada: el programa es el que tienes en la memoria, tecleado o
+cargado. Hay otras maneras de depurar, según lo que busques:</p>
+<table>
+<thead>
+<tr>
+<th>Para</th>
+<th>Usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un programa nativo (en C o en ensamblador)</td>
+<td><a href="debugger.html">El depurador de <code>zxv</code></a> (Alt+D)</td>
+</tr>
+<tr>
+<td>Depurar el BASIC desde tu editor, con el listado que estás escribiendo</td>
+<td>La extensión de VS Code (<a href="#desde-vs-code-y-en-la-placa">más abajo</a>)</td>
+</tr>
+<tr>
+<td>Depurar el BASIC en la placa</td>
+<td>La extensión de VS Code, con <code>zxv-link</code> (<a href="#desde-vs-code-y-en-la-placa">más abajo</a>)</td>
+</tr>
+<tr>
+<td>Ver por qué líneas pasa un programa, sin pararlo</td>
+<td><a href="../basic/reference.html#trace"><code>TRACE</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="tu-primera-parada-paso-a-paso">Tu primera parada, paso a paso<a class="ancla" href="#tu-primera-parada-paso-a-paso" aria-hidden="true">#</a></h2>
+<p>Con este programa, que suma los cuadrados del 1 al 5 con una subrutina:</p>
+<pre><code>10 LET total=0: DIM n(5)
+20 FOR i=1 TO 5
+30 LET n(i)=i*i
+40 GO SUB 100
+50 NEXT i
+60 PRINT &quot;Total: &quot;;total
+70 STOP
+100 LET total=total+n(i): RETURN
+</code></pre>
+<ol>
+<li><strong>Abre <code>zxv</code></strong> y teclea el programa en el BASIC. O guárdalo en un
+   fichero <code>cuadrados.bas</code> y ábrelo con <em>Archivo &gt; Abrir…</em>, que lo carga.</li>
+<li><strong>Abre el depurador del BASIC</strong> (Alt+B): sale el listado.</li>
+<li><strong>Pon un punto de ruptura en la línea 100:</strong> un clic en el margen, a la
+   izquierda del número. Sale un punto (●) y la línea se pone rosa.</li>
+<li><strong>Ejecuta el programa:</strong> en la ventana del emulador, <code>RUN</code>. El programa
+   <strong>se para en la línea 100</strong>: el depurador resalta en amarillo la
+   sentencia que va a ejecutarse, y abajo dice <em>Parado en la línea 100:1,
+   por un punto de ruptura</em>. A la derecha están las variables (<code>total</code> vale
+   0; <code>i</code>, 1) y la pila: <em>GO SUB, desde la línea 40:1</em>.</li>
+<li><strong>Abre la matriz:</strong> en <em>Variables</em>, un clic en la flecha de <code>n</code> enseña
+   sus cinco elementos.</li>
+<li><strong>Vigila una expresión:</strong> en <em>Vigilar</em>, escribe <code>total+n(i)</code> y pulsa
+   Intro. Vale 1, y se vuelve a calcular en cada parada.</li>
+<li><strong>Avanza:</strong> F11 ejecuta la sentencia y se para en la siguiente, el
+   <code>RETURN</code> de la misma línea (<em>100:2</em>); otra vez F11, y vuelve a la línea</li>
+<li>F5 sigue hasta el próximo punto de ruptura: otra vez la línea 100,
+   ahora con <code>i</code> a 2.</li>
+<li><strong>Quita el punto</strong> (otro clic en el margen) y pulsa F5: el programa
+   acaba, y abajo dice <em>El programa ha acabado: 9 Sentencia STOP</em>.</li>
+</ol>
+<h2 id="la-ventana">La ventana<a class="ancla" href="#la-ventana" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-basic-window-es.png"><img alt="El depurador del BASIC parado en la línea 100 del programa de ejemplo, y los números de la tabla" src="../../images/tools-basic-window-es.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Nº</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>El menú Paneles:</strong> enseña u oculta cada panel y la barra</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>La barra de ejecución:</strong> seguir, parar y los tres pasos</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Parar en los errores</strong>, y solo en los que no recoge <code>ON ERROR</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Quitar los puntos:</strong> quita todos los puntos de ruptura</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>El margen:</strong> un clic pone o quita un punto de ruptura en esa línea</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>El listado</strong>, con la sentencia que va a ejecutarse en amarillo</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Variables:</strong> las del programa, con su valor</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Pila:</strong> los <code>GO SUB</code> y los <code>PROC</code> en curso</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Vigilar:</strong> las expresiones que se calculan en cada parada</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>El estado:</strong> en marcha, parado (dónde y por qué) o acabado (con qué informe)</td>
+</tr>
+</tbody>
+</table>
+<p>Los paneles se pueden mover, soltar de la ventana y cerrar; el depurador
+recuerda cómo los dejas.</p>
+<h2 id="ejecutar-paso-a-paso">Ejecutar paso a paso<a class="ancla" href="#ejecutar-paso-a-paso" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seguir</td>
+<td>F5</td>
+<td>El programa sigue hasta el próximo punto de ruptura (o hasta un error, si los para)</td>
+</tr>
+<tr>
+<td>Parar</td>
+<td>Mayús+F5</td>
+<td>Lo para en la sentencia siguiente</td>
+</tr>
+<tr>
+<td>Paso a paso</td>
+<td>F11</td>
+<td>Ejecuta una sentencia y se para en la siguiente, aunque entre en un <code>GO SUB</code> o en un <code>PROC</code></td>
+</tr>
+<tr>
+<td>Por encima</td>
+<td>F10</td>
+<td>Lo mismo, pero sin entrar: el <code>GO SUB</code> o el <code>PROC</code> se ejecuta entero</td>
+</tr>
+<tr>
+<td>Salir</td>
+<td>Mayús+F11</td>
+<td>Sigue hasta salir del <code>GO SUB</code> o del <code>PROC</code> en curso</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Los pasos son <strong>de sentencia</strong>, no de línea. Las sentencias se cuentan
+  como en <code>GO TO línea, sentencia</code>: las separan <code>:</code>, <code>THEN</code> y <code>ELSE</code>. Por
+  eso el estado dice dónde con las dos cosas: <em>100:2</em> es la segunda
+  sentencia de la línea 100.</li>
+<li><strong>Por encima</strong> y <strong>Salir</strong> paran antes si por el camino hay un punto de
+  ruptura: en el ejemplo, <em>Por encima</em> en la línea 40 se para en la 100
+  mientras el punto siga puesto.</li>
+<li>Seguir y los pasos solo valen con el programa parado; Parar, con el
+  programa en marcha.</li>
+</ul>
+<h2 id="los-puntos-de-ruptura">Los puntos de ruptura<a class="ancla" href="#los-puntos-de-ruptura" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>En una línea:</strong> un clic en el margen (lo que hay a la izquierda del
+  texto, con el número). Salta al llegar a la línea, también con un salto,
+  como el de un <code>NEXT</code> que vuelve a ella. Se ve con un punto (●) y la línea
+  en rosa.</li>
+<li><strong>En una sentencia:</strong> Ctrl+clic en ella. Salta solo en esa sentencia. Se
+  ve con un rombo (◆) y la sentencia en rosa.</li>
+<li><strong>Quitarlo:</strong> lo mismo otra vez. <strong>Quitar los puntos</strong>, en la barra, los
+  quita todos.</li>
+</ul>
+<p>Caben <strong>48</strong>. Van por número de línea: si borras la línea, el punto se queda
+sin efecto, y si escribes otra con ese número, vuelve a valer. Se pueden
+poner y quitar en cualquier momento: antes de <code>RUN</code>, con el programa en
+marcha o parado. No se guardan al cerrar <code>zxv</code>.</p>
+<h2 id="parar-en-los-errores">Parar en los errores<a class="ancla" href="#parar-en-los-errores" aria-hidden="true">#</a></h2>
+<p>Con <strong>Parar en los errores</strong> marcado (lo está al principio), el programa se
+para cuando una sentencia da un error, <strong>antes</strong> de que salga el informe o
+de que lo recoja <code>ON ERROR</code>: se ven las variables tal como estaban, y el
+estado dice cuál ha sido (<em>Parado en la línea 20:1, por un error: 6 Número
+demasiado grande</em>). Al seguir, el error sigue su curso: sale el informe, o
+el programa salta a donde dice <code>ON ERROR</code>.</p>
+<p>Con <strong>Solo los que no recoge ON ERROR</strong>, además, no se para en los errores
+que el programa atrapa: solo en los que van a acabar con él.</p>
+<p>No cuentan como error <code>STOP</code> (el programa acaba como quería) ni los errores
+de una orden directa, la que tecleas sin número de línea.</p>
+<h2 id="las-variables-la-pila-y-lo-que-vigilas">Las variables, la pila y lo que vigilas<a class="ancla" href="#las-variables-la-pila-y-lo-que-vigilas" aria-hidden="true">#</a></h2>
+<p><strong>Variables.</strong> Todas las del programa, con las locales de los <code>PROC</code> en
+curso. Se leen de nuevo en cada parada.</p>
+<table>
+<thead>
+<tr>
+<th>Qué es</th>
+<th>Cómo sale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un número</td>
+<td><code>total</code> · <code>0</code></td>
+</tr>
+<tr>
+<td>Una cadena</td>
+<td><code>a$</code> · <code>"hola"</code></td>
+</tr>
+<tr>
+<td>La variable de un <code>FOR</code></td>
+<td><code>i</code> · <code>1 (FOR hasta 5, paso 1; el FOR, en 20:1)</code>: su valor, hasta dónde va y de cuánto en cuánto, y dónde está su <code>FOR</code></td>
+</tr>
+<tr>
+<td>Una matriz</td>
+<td><code>n</code> · <code>matriz (5)</code>, con sus dimensiones. Un clic en la flecha la abre: un elemento por fila, con sus índices (<code>(2,3)</code>). En las de cadenas, cada fila es un texto, y la última dimensión es su longitud</td>
+</tr>
+</tbody>
+</table>
+<p>De una matriz se enseñan hasta 1.000 elementos, y de una cadena, unos 200
+caracteres. En las cadenas, lo que no es una letra, una cifra o un signo
+corriente (los gráficos, los colores) sale como <code>\x90</code>, con su código en
+hexadecimal, y una <code>\</code>, doblada.</p>
+<p><strong>Pila.</strong> Los <code>GO SUB</code> y los <code>PROC</code> en los que está el programa, del último
+al primero, con dónde se hizo cada llamada: <em>GO SUB, desde la línea 40:1</em>,
+o <em>desde una orden directa</em>. Un clic lleva el listado a esa línea.</p>
+<p><strong>Vigilar.</strong> Escribe una expresión arriba y pulsa Intro. Vale lo mismo que
+detrás de un <code>PRINT</code>: <code>total+n(i)</code>, <code>a$(1 TO 3)</code>, <code>PEEK 23672</code>, una <code>FN</code>,
+<code>SCREEN$ (0,0)</code>… Si no se puede calcular, en su lugar sale el informe (<em>2
+Variable no encontrada</em>). Para quitar una, selecciónala y pulsa Supr (o
+botón derecho, <em>Quitar</em>). Se guardan de una vez para otra.</p>
+<p>Las calcula el propio BASIC, en cada parada. Una que cambia algo lo cambia
+también aquí: con <code>RND</code> vigilado, el programa recibe otros números al azar.</p>
+<h2 id="el-listado">El listado<a class="ancla" href="#el-listado" aria-hidden="true">#</a></h2>
+<p>Es el del programa que hay en la memoria, como lo saca <code>LIST</code>, con la
+sangría de los bloques. Se actualiza solo: mientras tecleas en el BASIC,
+cada segundo más o menos, y en cada parada. Lo que no es una letra, una
+cifra o un signo corriente sale como un punto medio (<code>·</code>), y de una línea
+muy larga, los primeros 300 caracteres.</p>
+<p>No se edita aquí: el programa se cambia en el BASIC, en la ventana del
+emulador.</p>
+<h2 id="el-estado">El estado<a class="ancla" href="#el-estado" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Dice</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sin programa en marcha</td>
+<td>El BASIC espera una orden. Puedes poner puntos de ruptura</td>
+</tr>
+<tr>
+<td>En marcha</td>
+<td>El programa se está ejecutando</td>
+</tr>
+<tr>
+<td>Parado en la línea <em>L</em>:<em>S</em>, por…</td>
+<td>Está parado en la sentencia <em>S</em> de la línea <em>L</em>, por un punto de ruptura, un paso, la pausa (<em>Parar</em>) o un error (y dice cuál)</td>
+</tr>
+<tr>
+<td>El programa ha acabado: …</td>
+<td>Con qué informe ha acabado</td>
+</tr>
+<tr>
+<td>El depurador del BASIC lo está usando un cliente del puerto … (VS Code)</td>
+<td>Lo lleva la extensión de VS Code: esta ventana se aparta hasta que acabe</td>
+</tr>
+<tr>
+<td>Esperando a la ROM</td>
+<td>La máquina está arrancando, o lleva una ROM sin depurador del BASIC</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mientras-está-parado">Mientras está parado<a class="ancla" href="#mientras-está-parado" aria-hidden="true">#</a></h2>
+<p>El programa espera dentro del BASIC, y la máquina sigue viva: la pantalla
+se queda como está, y la música, en pausa, con los dos AY callados. Al
+seguir, el sonido vuelve como estaba.</p>
+<p><strong>Al cerrar la ventana, el programa sigue</strong>, sin pararse ya en nada. Los
+puntos de ruptura siguen puestos para cuando la vuelvas a abrir, también si
+reinicias la máquina.</p>
+<p>Un <a href="../basic/reference.html#programas-protegidos">programa protegido</a> no se
+puede depurar: no enseña su listado ni se para.</p>
+<h2 id="desde-vs-code-y-en-la-placa">Desde VS Code y en la placa<a class="ancla" href="#desde-vs-code-y-en-la-placa" aria-hidden="true">#</a></h2>
+<p>La <a href="https://github.com/cronomantic/zxv-vscode">extensión de ZX-V para VS Code</a>
+depura lo mismo desde el editor, con los puntos de ruptura sobre el listado
+que estás escribiendo. Usa el mismo depurador de la ROM, por tres caminos:</p>
+<ul>
+<li>en <strong>su propio panel</strong>, con el emulador dentro de VS Code;</li>
+<li>en un <strong>emulador aparte</strong>, que le ofrece el depurador por un puerto:
+  <code>--basic-debug PUERTO</code> en <code>zxv</code>, <code>zxv-sdl</code> y <code>zxv-cli</code>, o, con <code>zxv</code> ya
+  abierto, <em>Depurar &gt; Servidor del depurador del BASIC (VS Code)…</em>, que
+  pregunta el puerto;</li>
+<li>en <strong>la placa</strong>, por la tira J5 o por Wi-Fi, con <code>zxv-link serve
+  --basic-debug PUERTO</code> (ver <a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5">Cargar programas desde el
+  PC</a>).</li>
+</ul>
+<p>Mientras la extensión está conectada a <code>zxv</code>, esta ventana se aparta: no se
+pueden llevar los dos a la vez.</p>
+<h2 id="el-menú-paneles-y-lo-que-recuerda">El menú Paneles y lo que recuerda<a class="ancla" href="#el-menú-paneles-y-lo-que-recuerda" aria-hidden="true">#</a></h2>
+<p><em>Paneles</em> enseña u oculta <strong>Variables</strong>, <strong>Pila</strong>, <strong>Vigilar</strong> y la barra
+de <strong>Ejecución</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Se recuerda de una vez para otra</th>
+<th>No se recuerda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El tamaño de la ventana y dónde está cada panel</td>
+<td>Los puntos de ruptura</td>
+</tr>
+<tr>
+<td><em>Parar en los errores</em> y <em>Solo los que no recoge ON ERROR</em></td>
+<td>Las matrices abiertas</td>
+</tr>
+<tr>
+<td>Las expresiones vigiladas</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="todas-las-teclas">Todas las teclas<a class="ancla" href="#todas-las-teclas" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alt+B</td>
+<td>Abre el depurador del BASIC (en la ventana del emulador)</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Seguir</td>
+</tr>
+<tr>
+<td>Mayús+F5</td>
+<td>Parar</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Paso a paso</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Por encima</td>
+</tr>
+<tr>
+<td>Mayús+F11</td>
+<td>Salir</td>
+</tr>
+<tr>
+<td>Clic en el margen</td>
+<td>Pone o quita un punto de ruptura en la línea</td>
+</tr>
+<tr>
+<td>Ctrl+clic en una sentencia</td>
+<td>Pone o quita un punto de ruptura en esa sentencia</td>
+</tr>
+<tr>
+<td>Intro, en <em>Vigilar</em></td>
+<td>Añade la expresión</td>
+</tr>
+<tr>
+<td>Supr, en <em>Vigilar</em></td>
+<td>Quita la expresión elegida</td>
+</tr>
+</tbody>
+</table>
+<p>Las teclas son las de la ventana del depurador. Para teclear en el BASIC
+(<code>RUN</code>, una línea nueva), pasa antes a la ventana del emulador.</p>
+<h2 id="desde-la-línea-de-órdenes">Desde la línea de órdenes<a class="ancla" href="#desde-la-línea-de-órdenes" aria-hidden="true">#</a></h2>
+<p><code>zxv</code> no tiene una opción para abrir esta ventana: se abre con Alt+B. Lo
+que sí se puede pedir al arrancar:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--basic-debug PUERTO</code></td>
+<td>El servidor del depurador del BASIC en <code>127.0.0.1:PUERTO</code>, para la extensión de VS Code. También en <code>zxv-sdl</code> y <code>zxv-cli</code></td>
+</tr>
+</tbody>
+</table>
+<p>Las demás, en <a href="../emulator.html#opciones-de-la-línea-de-órdenes">Opciones de la línea de órdenes</a>.
+En <code>zxv-sdl</code> y en la versión web no hay ventana del depurador del BASIC:
+allí, Alt+B cambia el borde.</p>
+<nav class="pasos"><a class="anterior" href="debugger.html"><small>Anterior</small>← El depurador de <code>zxv</code></a><a class="siguiente" href="link.html"><small>Siguiente</small>La carga remota, <code>zxv-link-gui</code> →</a></nav>
+<footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

@@ -60,9 +60,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -70,7 +77,9 @@
 </li>
 <li><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -140,16 +149,24 @@ BASIC or in C, and how to build the real machine.</p>
 <li><strong><a href="sdk/reference.html">API reference</a></strong> — every function of the SDK.</li>
 </ul>
 <h2 id="tools-for-the-pc">Tools for the PC<a class="ancla" href="#tools-for-the-pc" aria-hidden="true">#</a></h2>
-<p>They come with the emulator, for Windows and Linux:</p>
+<p>They come with the emulator, for Windows and Linux. <strong><a href="tools/index.html">The PC
+tools</a></strong> tells which one is for what.</p>
 <ul>
-<li><strong><a href="sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a></strong> —
-  sprites, tiles, maps and textures for BASIC and C programs.</li>
-<li><strong><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a></strong> —
+<li><strong><a href="tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a></strong> — sprites, tiles,
+  maps, textures and screens for BASIC and C programs. Its manual: the
+  first sprite step by step, the window, every menu and every key.</li>
+<li><strong><a href="tools/tracker.html">The tracker, <code>zxv-tracker</code></a></strong> —
   music for the two AY chips and the sample channels (<code>.zxm</code> songs and PT3
   modules) and AYFX sound effects for BASIC and C programs. It also opens
   MOD, S3M and XM modules, converted (for one with more than 12 channels, it
   asks which ones to keep), and MIDI files, choosing what each channel plays
   and what it sounds with.</li>
+<li><strong><a href="tools/debugger.html">The debugger of <code>zxv</code></a></strong> — for native programs: the
+  code, breakpoints and watchpoints, the registers, the memory and the video
+  and sound chips.</li>
+<li><strong><a href="tools/basic-debugger.html">The BASIC debugger</a></strong> — stops a BASIC program
+  at a line or on an error, and shows the listing, the variables, the stack
+  of <code>GO SUB</code> and <code>PROC</code> and the expressions you watch.</li>
 <li><strong><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a></strong> —
   converts PT3, TurboSound, MOD, S3M, XM and MIDI to the own format, <code>.zxm</code>.</li>
 <li><strong><a href="emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a></strong> —
@@ -157,7 +174,8 @@ BASIC or in C, and how to build the real machine.</p>
   have errors, all at once.</li>
 <li><strong><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a></strong> — creates and fills SD
   card images for the emulator from the command line.</li>
-<li><strong><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a></strong> —
+<li><strong><a href="tools/link.html">Remote loading, <code>zxv-link-gui</code></a></strong> and, on the console,
+  <a href="hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a> —
   they send programs from the PC to the board through the J5 header (or <a href="hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>, with a
   Pico 2 W) and run them, show its card and ROM like an explorer (send,

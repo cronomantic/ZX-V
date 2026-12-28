@@ -62,9 +62,16 @@
 </ul>
 <p>Tools for the PC</p>
 <ul>
-<li><a href="sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">The graphics editor, <code>zxv-gfx</code></a>
+<li><a href="tools/index.html">The PC
+tools</a>
 </li>
-<li><a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">The tracker, <code>zxv-tracker</code></a>
+<li><a href="tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="tools/basic-debugger.html">The BASIC debugger</a>
 </li>
 <li><a href="sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
 </li>
@@ -72,7 +79,9 @@
 </li>
 <li><a href="emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
 </li>
-<li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Remote loading, <code>zxv-link</code> and <code>zxv-link-gui</code></a>
+<li><a href="tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
   Wi-Fi</a>
@@ -138,7 +147,7 @@ other way round. It comes in several forms:</p>
 </tr>
 <tr>
 <td><strong><code>zxv-gfx</code></strong></td>
-<td>The graphics editor: sprites, tiles, maps, textures and screens in <code>.gfx</code> files (see the <a href="sdk/graphics.html#the-graphics-editor-for-the-pc-zxv-gfx">SDK graphics guide</a>)</td>
+<td>The graphics editor: sprites, tiles, maps, textures and screens in <code>.gfx</code> files (see <a href="tools/gfx.html">its manual</a>)</td>
 </tr>
 <tr>
 <td><strong><code>zxv-check</code></strong></td>
@@ -146,7 +155,7 @@ other way round. It comes in several forms:</p>
 </tr>
 <tr>
 <td><strong><code>zxv-tracker</code></strong></td>
-<td>The tracker: music for the two AY chips and the sample channels (<code>.zxm</code> songs and PT3 modules) and AYFX effects, the ones the SDK music library plays (see the <a href="sdk/index.html#the-tracker-for-the-pc-zxv-tracker">SDK guide</a>)</td>
+<td>The tracker: music for the two AY chips and the sample channels (<code>.zxm</code> songs and PT3 modules) and AYFX effects, the ones the SDK music library plays (see <a href="tools/tracker.html">its manual</a>)</td>
 </tr>
 <tr>
 <td><strong><code>zxv-music</code></strong></td>
@@ -158,7 +167,7 @@ other way round. It comes in several forms:</p>
 </tr>
 <tr>
 <td><strong><code>zxv-link-gui</code></strong></td>
-<td>The same as <code>zxv-link</code>, with a window: the machine (by cable or Wi-Fi, and pairing it), running a file from the PC straight into memory, and the card, the ROM and <code>EXT:</code> like an explorer (run, send, fetch, folders, rename, delete); with the machine's report</td>
+<td>The same as <code>zxv-link</code>, with a window: the machine (by cable or Wi-Fi, and pairing it), running a file from the PC straight into memory, and the card, the ROM and <code>EXT:</code> like an explorer (run, send, fetch, folders, rename, delete); with the machine's report (see <a href="tools/link.html">its manual</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -427,7 +436,7 @@ Alt on its own does not open the menu bar.</p>
 </tr>
 <tr>
 <td>Alt+B</td>
-<td><a href="#the-basic-debugger">The BASIC debugger</a> (in <code>zxv-sdl</code> and the web version, Alt+B changes the border)</td>
+<td><a href="tools/basic-debugger.html">The BASIC debugger</a> (in <code>zxv-sdl</code> and the web version, Alt+B changes the border)</td>
 </tr>
 <tr>
 <td>Alt+N, Alt+F</td>
@@ -623,13 +632,43 @@ sdimg get card.img /game.zvb game.zvb   # copy a file out of it
 sdimg mkdir card.img /games          # create a folder
 sdimg ls card.img /                  # list a folder, with dates
 </code></pre>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new IMAGE MEGABYTES [fat\|fat32\|exfat]</code></td>
+<td>Creates an empty image of that size. Without the format, it picks the one that suits the size</td>
+</tr>
+<tr>
+<td><code>put IMAGE FILE PATH</code></td>
+<td>Copies a file from the PC into the image. It creates the folders of the path that are missing</td>
+</tr>
+<tr>
+<td><code>get IMAGE PATH FILE</code></td>
+<td>Copies a file from the image to the PC</td>
+</tr>
+<tr>
+<td><code>mkdir IMAGE PATH</code></td>
+<td>Creates a folder, and those before it if they are missing</td>
+</tr>
+<tr>
+<td><code>ls IMAGE [PATH]</code></td>
+<td>Lists a folder (without the path, the root): the name, the size and the date</td>
+</tr>
+</tbody>
+</table>
 <p><code>sdimg</code> speaks your system's language; <code>--lang en</code> or <code>--lang es</code> before the
 command changes it.</p>
 <p><strong>The <code>ROM:</code> drive</strong>, with the built-in examples, is the <code>romdisk.bin</code> file that
 sits next to the emulator. If it is missing, <code>ROM:</code> is empty.</p>
 <h3 id="the-ext-drive">The EXT: drive<a class="ancla" href="#the-ext-drive" aria-hidden="true">#</a></h3>
 <p><strong>The <code>EXT:</code> drive</strong> is the folder that, on the real machine, another device
-serves through the J5 header (see <a href="hardware/firmware.html#the-ext-drive">The EXT:
+serves through the J5 header or over Wi-Fi (see <a href="hardware/firmware.html#the-ext-drive">The EXT:
 drive</a>). In the emulator the emulator
 itself serves it; in <code>zxv</code>, from <strong>File &gt; EXT: drive</strong>:</p>
 <ul>
@@ -862,6 +901,10 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 <td>Starts in the <a href="basic/editor.html#the-start-up-menu">start-up menu</a> (it can also be turned on in its EDIT menu)</td>
 </tr>
 <tr>
+<td><code>--no-keyboard</code></td>
+<td>The machine sees no keyboard, like a board without one: with a gamepad, the <a href="basic/editor.html#the-start-up-menu">start-up menu</a> comes up by itself. Keys still get through (since 1.3.0)</td>
+</tr>
+<tr>
 <td><code>--scale N</code></td>
 <td>Window size, 1 to 4 (<code>zxv</code>, <code>zxv-sdl</code>)</td>
 </tr>
@@ -927,14 +970,66 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Print the ZX-V version (<code>ZX-V 1.2.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
+<td>Print the ZX-V version (<code>ZX-V 1.3.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
 </tr>
 </tbody>
 </table>
-<p>The rest (<code>--rom</code>, <code>--elf</code>, <code>--load</code>, <code>--gdb</code>, <code>--basic-debug</code>, <code>--debug</code>,
-<code>--profile</code>, <code>--symbols</code>, <code>--panel</code>, <code>--test</code>, <code>--fail-on-warning</code>) are for programmers:
-<code>zxv-cli --help</code> explains them, and the <a href="sdk/index.html#debugging">SDK guide</a>
-tells how to debug.</p>
+<p>The rest are for programmers (the <a href="sdk/index.html#debugging">SDK guide</a>
+tells how to debug):</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--gdb PORT</code></td>
+<td>GDB server on <code>127.0.0.1:PORT</code>: the machine waits stopped for GDB to connect</td>
+</tr>
+<tr>
+<td><code>--basic-debug PORT</code></td>
+<td>The BASIC debugger on <code>127.0.0.1:PORT</code>, for the VS Code extension</td>
+</tr>
+<tr>
+<td><code>--debug</code></td>
+<td>Starts stopped at the <a href="tools/debugger.html#without-a-window-zxv-cli---debug">console debugger</a> (<code>zxv-cli</code>)</td>
+</tr>
+<tr>
+<td><code>--panel VIEW</code></td>
+<td>A debug panel over the picture: <code>cpu</code>, <code>vram</code>, <code>sound</code> (<code>sonido</code>) or <code>lines</code> (<code>lineas</code>). In <code>zxv-cli</code> it shows in the screenshot</td>
+</tr>
+<tr>
+<td><code>--profile F.txt</code></td>
+<td>A sampling profile: on each line, an address, its samples and, after <code>&lt;</code>, the call stack</td>
+</tr>
+<tr>
+<td><code>--symbols F.elf</code></td>
+<td>The program's ELF: with <code>--profile</code>, the code bank of each sample</td>
+</tr>
+<tr>
+<td><code>--fail-on-warning</code></td>
+<td>Exits with code 4 if strict mode warned about something</td>
+</tr>
+<tr>
+<td><code>--test</code></td>
+<td>Test mode: a program can end the emulator with an exit code and write to the console</td>
+</tr>
+<tr>
+<td><code>--rom FILE</code></td>
+<td>Another ROM, raw (loaded at <code>10040000</code>); without it, the one built into the emulator</td>
+</tr>
+<tr>
+<td><code>--elf FILE</code></td>
+<td>Loads an ELF program and starts at its entry point</td>
+</tr>
+<tr>
+<td><code>--load FILE@ADDR</code></td>
+<td>Loads a raw binary at address <code>ADDR</code> (in hexadecimal)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="zxv-cli-the-machine-without-a-window"><code>zxv-cli</code>: the machine without a window<a class="ancla" href="#zxv-cli-the-machine-without-a-window" aria-hidden="true">#</a></h3>
 <p><code>zxv-cli</code> has no window, no sound output and no keyboard: it runs as fast as it
 can, typing what you tell it to, and saves what you ask for. It is useful for
@@ -1176,8 +1271,8 @@ multiples or filling it), strict mode, unlimited CPU speed and hiding the
 pointer over the picture. The machine's language changes when you reset it.
 The border and the scaling are remembered, and Save the image (Alt+S) saves
 what you see, with that border.</p>
-<p><strong>What it does not have:</strong> card images (<code>.img</code>), the GDB server and the
-debugger windows; in Firefox and Safari, the <code>EXT:</code> drive with a folder on
+<p><strong>What it does not have:</strong> card images (<code>.img</code>), video recording, the GDB
+server and the debugger windows; in Firefox and Safari, the <code>EXT:</code> drive with a folder on
 the PC. The debug panel (Alt+D) is there.</p>
 <h3 id="putting-it-on-your-website">Putting it on your website<a class="ancla" href="#putting-it-on-your-website" aria-hidden="true">#</a></h3>
 <p>The contents of <code>zxv-web.zip</code> can be uploaded as they are to any web server, or
@@ -1199,7 +1294,7 @@ from inside a frame depend on what the site allows.</p>
 <ul>
 <li>in <code>zxv</code>, the <strong>debugger</strong> window (Alt+D): disassembly, breakpoints, watches,
   registers, memory, stack, the video and sound chips, and the symbols of your
-  program;</li>
+  program (<a href="tools/debugger.html">its manual</a>);</li>
 <li>in <code>zxv-sdl</code> and the web version, a <strong>debug panel</strong> drawn over the picture;</li>
 <li>in <code>zxv-cli</code>, a console debugger (<code>--debug</code>);</li>
 <li>a <strong>GDB server</strong> (<code>--gdb PORT</code>, or Debug &gt; GDB server... in <code>zxv</code>) to debug C
@@ -1212,31 +1307,18 @@ from inside a frame depend on what the site allows.</p>
   machine.</li>
 </ul>
 <p>All of this is explained in the <a href="sdk/index.html">SDK guide</a>, except the BASIC
-debugger, which is described below.</p>
+debugger, which has <a href="tools/basic-debugger.html">its own manual</a>.</p>
 <h3 id="the-basic-debugger">The BASIC debugger<a class="ancla" href="#the-basic-debugger" aria-hidden="true">#</a></h3>
-<p>With the BASIC debugger window open (Debug &gt; BASIC..., Alt+B), a ROM BASIC
-program stops wherever you tell it to:</p>
-<ul>
-<li><strong>The listing</strong> of the program, the one in the machine, with the statement
-  about to run highlighted. Click in the margin to set or clear a
-  <strong>breakpoint</strong> on that line; Ctrl+click a statement for one on that
-  statement (statements are separated by <code>:</code>, <code>THEN</code> and <code>ELSE</code>).</li>
-<li><strong>Continue</strong> (F5), <strong>stop</strong> (Shift+F5) and the steps: <strong>step into</strong> (F11,
-  the next statement, even inside a <code>GO SUB</code> or a <code>PROC</code>), <strong>step over</strong> (F10,
-  without going in) and <strong>step out</strong> (Shift+F11, until leaving the current
-  <code>GO SUB</code> or <code>PROC</code>).</li>
-<li><strong>Stop on errors</strong>, before <code>ON ERROR</code> or the report, or only on those that
-  <code>ON ERROR</code> does not catch.</li>
-<li>Around it, <strong>the variables</strong> (arrays open to show their elements), <strong>the
-  stack</strong> of <code>GO SUB</code> and <code>PROC</code> (a click takes you to the line) and the
-  expressions you <strong>watch</strong>: they are evaluated at every stop by the
-  interpreter itself, so <code>PEEK</code>, <code>FN</code>, <code>SCREEN$</code>... all work.</li>
-</ul>
-<p>When you close the window, the program carries on without stopping. The VS
-Code extension debugs the same thing from the editor, in its panel or in an
-emulator with <code>--basic-debug</code>; while it is connected, the window steps
-aside. It also debugs BASIC on the board, through the J5 header (see
-<a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Loading programs from the PC</a>).</p>
+<p>With its window open (Debug &gt; BASIC..., Alt+B), a ROM BASIC program stops at
+the line or the statement you say, or when it raises an error, and shows the
+listing, the variables, the stack of <code>GO SUB</code> and <code>PROC</code> and the expressions
+you watch. You go on statement by statement (F11, F10, Shift+F11) and
+continue with F5. It has its own manual, with a first use step by step:
+<strong><a href="tools/basic-debugger.html">The BASIC debugger</a></strong>.</p>
+<p>The VS Code extension debugs the same thing from the editor, in its panel, in
+an emulator with <code>--basic-debug</code> or on the board, through the J5 header or
+over Wi-Fi (see <a href="hardware/firmware.html#loading-programs-from-the-pc-j5">Loading programs from the
+PC</a>).</p>
 <nav class="pasos"><a class="anterior" href="getting-started.html"><small>Previous</small>← Getting started</a><a class="siguiente" href="machine.html"><small>Next</small>The machine →</a></nav>
 <footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
 </main>

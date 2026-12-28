@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The PC tools · ZX-V</title>
+<meta name="description" content="The emulator comes with the programs for what a game needs: drawing its graphics, composing its music, checking a listing, sending it to the machine. They…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="The PC tools · ZX-V">
+<meta property="og:description" content="The emulator comes with the programs for what a game needs: drawing its graphics, composing its music, checking a listing, sending it to the machine. They…">
+<meta property="og:url" content="https://zx-v.org/docs/en/tools/">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Contents" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentation</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/">Website</a>
+<a class="ir" href="../../es/tools/index.html" hreflang="es" lang="es">Español</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Try it in your browser</a>
+</header>
+<div class="marco">
+<aside>
+<p>Start here</p>
+<ul>
+<li><a href="../getting-started.html">Getting started</a>
+</li>
+<li><a href="../emulator.html">The emulator</a>
+</li>
+<li><a href="../machine.html">The machine</a>
+</li>
+</ul>
+<p>Programming in BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Learn BASIC</a>
+</li>
+<li><a href="../basic/editor.html">The editor</a>
+</li>
+<li><a href="../basic/reference.html">BASIC reference</a>
+</li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
+</ul>
+<p>Programming in C</p>
+<ul>
+<li><a href="../sdk/index.html">Native programs (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Graphics</a>
+</li>
+<li><a href="../sdk/libraries.html">The SDK libraries</a>
+</li>
+<li><a href="../sdk/reference.html">API reference</a>
+</li>
+</ul>
+<p>Tools for the PC</p>
+<ul>
+<li><a href="index.html" class="aqui">The PC
+tools</a>
+<ul>
+</ul>
+</li>
+<li><a href="gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="basic-debugger.html">The BASIC debugger</a>
+</li>
+<li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#the-ext-drive"><code>EXT:</code> drive</a>
+</li>
+<li><a href="../sdk/web.html">Publishing your game on the web</a>
+</li>
+</ul>
+<p>Compiling BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>The real machine</p>
+<ul>
+<li><a href="../hardware/index.html">Build the hardware</a>
+</li>
+<li><a href="../hardware/board.html">The board</a>
+</li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
+<li><a href="../hardware/firmware.html">The firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">On a protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">The protocol</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="the-pc-tools">The PC tools</h1>
+<p>The emulator comes with the programs for what a game needs: drawing its
+graphics, composing its music, checking a listing, sending it to the
+machine. They are in the Windows and Linux packages, next to <code>zxv</code>; the
+Python scripts are in the SDK, in <code>sdk/tools</code>.</p>
+<p><a href="../../images/sdk-tools-en.svg"><img alt="The tools: what you start from, what converts it, what comes out and where it goes" src="../../images/sdk-tools-en.svg" /></a></p>
+<h2 id="with-a-window">With a window<a class="ancla" href="#with-a-window" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>What for</th>
+<th>Where it is explained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zxv</code></td>
+<td>The emulator: the machine on your PC, with its two debuggers</td>
+<td><a href="../emulator.html">The emulator</a>, <strong><a href="debugger.html">The debugger</a></strong> (native programs) and <strong><a href="basic-debugger.html">The BASIC debugger</a></strong></td>
+</tr>
+<tr>
+<td><code>zxv-gfx</code></td>
+<td>Drawing sprites, tiles, maps, textures and screens</td>
+<td><strong><a href="gfx.html">The graphics editor</a></strong></td>
+</tr>
+<tr>
+<td><code>zxv-tracker</code></td>
+<td>Composing music for the two AY chips and the sample channels, and sound effects</td>
+<td><strong><a href="tracker.html">The tracker</a></strong></td>
+</tr>
+<tr>
+<td><code>zxv-link-gui</code></td>
+<td>Sending programs to the board, browsing its card and serving it a folder</td>
+<td><strong><a href="link.html">Remote loading</a></strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-the-console">From the console<a class="ancla" href="#from-the-console" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>What for</th>
+<th>Where it is explained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zxv-cli</code>, <code>zxv-sdl</code></td>
+<td>The emulator without a window (for tests and scripts) and with a plain window</td>
+<td><a href="../emulator.html#command-line-options">The emulator</a></td>
+</tr>
+<tr>
+<td><code>zxv-check</code></td>
+<td>Checking a BASIC listing without the machine, and converting a Spectrum one</td>
+<td><a href="../emulator.html#zxv-check-checking-listings">zxv-check</a></td>
+</tr>
+<tr>
+<td><code>sdimg</code></td>
+<td>Creating and filling SD card images for the emulator</td>
+<td><a href="../emulator.html#the-sd-card">The SD card</a></td>
+</tr>
+<tr>
+<td><code>zxv-music</code></td>
+<td>Converting music (PT3, MOD, S3M, XM, MIDI) to the ZX-V format</td>
+<td><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The <code>.zxm</code> format</a></td>
+</tr>
+<tr>
+<td><code>zxv-link</code></td>
+<td>The same as <code>zxv-link-gui</code>, for scripts</td>
+<td><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5">Loading programs from the PC</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-sdk-scripts">The SDK scripts<a class="ancla" href="#the-sdk-scripts" aria-hidden="true">#</a></h2>
+<p>They are needed for C programs; the SDK <code>Makefile</code> calls the ones it needs
+by itself. Each has its entry in the
+<a href="../sdk/reference.html#tools">SDK reference</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>elf2zxv.py</code></td>
+<td>Making the <code>.zxv</code> program out of what the compiler produces</td>
+</tr>
+<tr>
+<td><code>zxvbanks.py</code>, <code>zxvbanks-gdb.py</code></td>
+<td>Building and debugging a program with code banks</td>
+</tr>
+<tr>
+<td><code>png2gfx.py</code></td>
+<td>Converting PNG images into <code>.gfx</code> graphics, without opening the editor</td>
+</tr>
+<tr>
+<td><code>ttf2gfx.py</code></td>
+<td>Drawing a title with a TrueType font</td>
+</tr>
+<tr>
+<td><code>fontconv.py</code></td>
+<td>Converting bitmap fonts</td>
+</tr>
+<tr>
+<td><code>obj2c.py</code></td>
+<td>Converting a 3D model</td>
+</tr>
+<tr>
+<td><code>textpack.py</code></td>
+<td>Compressing a game's texts, by language</td>
+</tr>
+<tr>
+<td><code>mkweb.py</code></td>
+<td>Making a web page with your game</td>
+</tr>
+</tbody>
+</table>
+<nav class="pasos"><a class="anterior" href="../sdk/reference.html"><small>Previous</small>← API reference</a><a class="siguiente" href="gfx.html"><small>Next</small>The graphics editor, <code>zxv-gfx</code> →</a></nav>
+<footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

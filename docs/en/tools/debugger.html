@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The debugger of zxv · ZX-V</title>
+<meta name="description" content="The desktop emulator, zxv, has a debugger for native programs (in C or in assembly): it stops the machine where you tell it and shows the code being run…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="The debugger of zxv · ZX-V">
+<meta property="og:description" content="The desktop emulator, zxv, has a debugger for native programs (in C or in assembly): it stops the machine where you tell it and shows the code being run…">
+<meta property="og:url" content="https://zx-v.org/docs/en/tools/debugger.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Contents" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentation</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/">Website</a>
+<a class="ir" href="../../es/tools/debugger.html" hreflang="es" lang="es">Español</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Try it in your browser</a>
+</header>
+<div class="marco">
+<aside>
+<p>Start here</p>
+<ul>
+<li><a href="../getting-started.html">Getting started</a>
+</li>
+<li><a href="../emulator.html">The emulator</a>
+</li>
+<li><a href="../machine.html">The machine</a>
+</li>
+</ul>
+<p>Programming in BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Learn BASIC</a>
+</li>
+<li><a href="../basic/editor.html">The editor</a>
+</li>
+<li><a href="../basic/reference.html">BASIC reference</a>
+</li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
+</ul>
+<p>Programming in C</p>
+<ul>
+<li><a href="../sdk/index.html">Native programs (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Graphics</a>
+</li>
+<li><a href="../sdk/libraries.html">The SDK libraries</a>
+</li>
+<li><a href="../sdk/reference.html">API reference</a>
+</li>
+</ul>
+<p>Tools for the PC</p>
+<ul>
+<li><a href="index.html">The PC
+tools</a>
+</li>
+<li><a href="gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html" class="aqui">The debugger of <code>zxv</code></a>
+<ul>
+</ul>
+</li>
+<li><a href="basic-debugger.html">The BASIC debugger</a>
+</li>
+<li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#the-ext-drive"><code>EXT:</code> drive</a>
+</li>
+<li><a href="../sdk/web.html">Publishing your game on the web</a>
+</li>
+</ul>
+<p>Compiling BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>The real machine</p>
+<ul>
+<li><a href="../hardware/index.html">Build the hardware</a>
+</li>
+<li><a href="../hardware/board.html">The board</a>
+</li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
+<li><a href="../hardware/firmware.html">The firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">On a protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">The protocol</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="the-debugger-of-zxv">The debugger of <code>zxv</code></h1>
+<p>The desktop emulator, <code>zxv</code>, has a debugger for <strong>native programs</strong> (in C or
+in assembly): it stops the machine where you tell it and shows the code
+being run, the registers, the stack, the memory and the video and sound
+chips. It opens with <strong>Alt+D</strong> (<em>Debug &gt; Debugger</em>).</p>
+<p>It works with RISC-V addresses and instructions; with the program's
+<strong>symbols</strong> (its <code>.elf</code>), functions and variables appear by name. There are
+other ways to debug, depending on what you are after:</p>
+<table>
+<thead>
+<tr>
+<th>For</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A BASIC program, line by line</td>
+<td><a href="basic-debugger.html">The BASIC debugger</a> (Alt+B)</td>
+</tr>
+<tr>
+<td>A C program, line by line, with its variables</td>
+<td><a href="../sdk/index.html#gdb">GDB</a>, with the emulator's server</td>
+</tr>
+<tr>
+<td>Knowing what would fail on the real machine</td>
+<td><a href="../sdk/index.html#the-strict-mode">The strict mode</a></td>
+</tr>
+<tr>
+<td>Debugging with no window, in a script</td>
+<td><code>zxv-cli --debug</code> (<a href="#without-a-window-zxv-cli---debug">further down</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="your-first-stop-step-by-step">Your first stop, step by step<a class="ancla" href="#your-first-stop-step-by-step" aria-hidden="true">#</a></h2>
+<p>With the <code>hello</code> example of the SDK, already built (<code>sdk/build/hello.zxv</code>
+and, next to it, <code>hello.elf</code>):</p>
+<ol>
+<li><strong>Open <code>zxv</code></strong> and leave it in BASIC.</li>
+<li><strong>Load the symbols:</strong> <em>Debug &gt; Load a program's symbols…</em> and choose
+   <code>hello.elf</code>.</li>
+<li><strong>Open the debugger</strong> (Alt+D).</li>
+<li><strong>Set a breakpoint at <code>main</code>:</strong> in the <em>Breakpoints</em> panel (at the
+   bottom), <strong>Breakpoint…</strong> and type <code>main</code>.</li>
+<li><strong>Open the program</strong> in the emulator window: <em>File &gt; Open…</em>,
+   <code>hello.zxv</code>. The machine loads it, runs it and <strong>stops at <code>main</code></strong>: the
+   debugger marks the instruction in yellow and at the bottom it says
+   <em>Stopped at a breakpoint: 200340b0 (main)</em>.</li>
+<li><strong>Go on:</strong> F11 runs one instruction; F10 too, but without going into the
+   functions it calls; F5 continues to the next breakpoint.</li>
+</ol>
+<p>On opening a <code>.zxv</code>, <code>zxv</code> loads by itself the symbols of the <code>.elf</code> next to
+it with the same name (the SDK leaves it there): step 2 is only needed to
+set the breakpoint <strong>before</strong> the program starts. Without symbols, the
+address will do: every program starts at <code>20034000</code>.</p>
+<h2 id="the-window">The window<a class="ancla" href="#the-window" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-debugger-window-en.png"><img alt="The debugger stopped at the main of the hello example, and the numbers of the table" src="../../images/tools-debugger-window-en.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>The Panels menu:</strong> shows or hides each panel and the bar</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>The execution bar:</strong> continue, stop and the steps; and, to its right, <strong>Go to</strong>, which takes the code to an address, a register or a symbol</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>The code:</strong> the disassembly, with the instruction about to run in yellow and the breakpoints with a red dot</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Follow the pc:</strong> on stopping, the code goes to where the program is</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Registers</strong> and, on the other tab, <strong>Stack</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Memory:</strong> an area of memory, byte by byte</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>The other panels</strong>, in tabs: the breakpoints, the video, the sound and the line table</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>The state:</strong> running or stopped (and why), and which program the symbols belong to</td>
+</tr>
+</tbody>
+</table>
+<p>The panels can be moved, floated out of the window and closed; the debugger
+remembers how you leave them. What has changed since the previous stop is
+shown in red.</p>
+<h2 id="running-step-by-step">Running step by step<a class="ancla" href="#running-step-by-step" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Continue</td>
+<td>F5</td>
+<td>The machine goes on to the next breakpoint or watchpoint</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>Shift+F5</td>
+<td>Stops it wherever it is</td>
+</tr>
+<tr>
+<td>Step into</td>
+<td>F11</td>
+<td>Runs one instruction; if it is a call, it goes into the function</td>
+</tr>
+<tr>
+<td>Step over</td>
+<td>F10</td>
+<td>Runs one instruction; if it is a call, the whole function</td>
+</tr>
+<tr>
+<td>Step out</td>
+<td>Shift+F11</td>
+<td>Goes on to the return address (the <code>ra</code> register)</td>
+</tr>
+<tr>
+<td>To the end of the frame</td>
+<td>F6</td>
+<td>Goes on until the frame ends: to see what is drawn in each one</td>
+</tr>
+</tbody>
+</table>
+<p>In the emulator window, <em>Debug</em> also has <strong>Step into</strong> (Alt+N) and <strong>To the
+end of the frame</strong> (Alt+F), without opening the debugger.</p>
+<h2 id="the-code">The code<a class="ancla" href="#the-code" aria-hidden="true">#</a></h2>
+<p>Each line is an instruction: its <strong>address</strong>, its <strong>code</strong>, the
+disassembled <strong>instruction</strong> and some <strong>notes</strong>: <code>◆ name</code> where a function
+or a label starts, and <code>→ target</code> on jumps and calls.</p>
+<ul>
+<li><strong>A click in the margin</strong> sets or clears a breakpoint on that
+  instruction.</li>
+<li><strong>Go to</strong> (on the bar) takes an address in hexadecimal (<code>200340b0</code> or
+  <code>0x200340b0</code>), a register (<code>pc</code>, <code>ra</code>, <code>sp</code>, <code>a0</code>, <code>x10</code>…) or a symbol
+  (<code>main</code>).</li>
+<li>With the right button:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set or clear a breakpoint</td>
+<td>The same as the click in the margin</td>
+</tr>
+<tr>
+<td>Run to here</td>
+<td>The machine goes on and stops on reaching that instruction</td>
+</tr>
+<tr>
+<td>Set the pc here</td>
+<td>The next instruction will be that one (what is in between is skipped)</td>
+</tr>
+<tr>
+<td>Show in memory</td>
+<td>Takes the memory panel to that address</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-registers-and-the-stack">The registers and the stack<a class="ancla" href="#the-registers-and-the-stack" aria-hidden="true">#</a></h2>
+<p><strong>Registers:</strong> the processor's 32, with their name and number (<code>a0 (x10)</code>),
+the <code>pc</code>, the control ones (<code>mstatus</code>, <code>mepc</code>, <code>mcause</code>…) and the cycle and
+instruction counters. Each one, in hexadecimal and in decimal, and in the
+notes, which symbol it points to. <strong>A double-click on a value</strong> changes it,
+with the machine stopped.</p>
+<p><strong>Stack:</strong> what there is from <code>sp</code> upwards, four bytes at a time (<code>sp+0</code>,
+<code>sp+4</code>…), with the symbol each value points to: that is how you see the
+return addresses. <strong>A double-click</strong> takes the code to where it points.</p>
+<h2 id="the-memory">The memory<a class="ancla" href="#the-memory" aria-hidden="true">#</a></h2>
+<p>At the top you choose the area:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User RAM</td>
+<td>Your program and its data (from <code>20034000</code>)</td>
+</tr>
+<tr>
+<td>System area</td>
+<td>The system variables</td>
+</tr>
+<tr>
+<td>Video, input and sound registers</td>
+<td>The machine's registers</td>
+</tr>
+<tr>
+<td>Line table</td>
+<td>The table of per-line effects</td>
+</tr>
+<tr>
+<td>VRAM page 0 and 1</td>
+<td>The two video pages</td>
+</tr>
+<tr>
+<td>ROM</td>
+<td>The ROM</td>
+</tr>
+<tr>
+<td>All of SRAM</td>
+<td>All the RAM</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Go to</strong> takes you to an address, a register or a symbol, as in the code.</li>
+<li><strong>A double-click on a byte</strong> changes it, with the machine stopped.</li>
+<li><strong>Update while running:</strong> the memory is read again with the machine
+  running, about twelve times a second.</li>
+<li>On the right, the same bytes as text.</li>
+<li>With the right button on a byte:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watch writes (1 byte or 4 bytes)</td>
+<td>The machine stops when the program writes there</td>
+</tr>
+<tr>
+<td>Watch reads (4 bytes)</td>
+<td>It stops when it reads it</td>
+</tr>
+<tr>
+<td>Disassemble here</td>
+<td>Takes the code to that address</td>
+</tr>
+</tbody>
+</table>
+<h2 id="breakpoints-and-watchpoints">Breakpoints and watchpoints<a class="ancla" href="#breakpoints-and-watchpoints" aria-hidden="true">#</a></h2>
+<p>A <strong>breakpoint</strong> stops the machine on reaching an instruction. A
+<strong>watchpoint</strong> stops it when the program reads or writes a memory address:
+to find out who changes a variable.</p>
+<p>The <em>Breakpoints</em> panel shows them all (the type, the address and where it
+is: the symbol). A double-click on one takes the code there.</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Breakpoint…</strong></td>
+<td>Asks for an address, a register or a symbol</td>
+</tr>
+<tr>
+<td><strong>Watchpoint…</strong></td>
+<td>Asks for the address, how many bytes and what to stop on: writes, reads or both</td>
+</tr>
+<tr>
+<td><strong>Remove</strong></td>
+<td>Removes the chosen one</td>
+</tr>
+<tr>
+<td><strong>Remove all</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>In a program with <a href="../sdk/index.html#code-banks-more-code-than-fits-at-once">code banks</a>,
+a breakpoint set by its symbol only stops in the function of that bank, even
+if another one from another bank is at the same address.</p>
+<p>On stopping, the state says why: <em>Stopped at a breakpoint</em>, <em>Stopped by a
+watchpoint: write of 20034210, at…</em> or <em>Stopped at an ebreak</em> (the
+instruction a program asks to be stopped with).</p>
+<h2 id="the-video-the-sound-and-the-line-table">The video, the sound and the line table<a class="ancla" href="#the-video-the-sound-and-the-line-table" aria-hidden="true">#</a></h2>
+<p><strong>Video:</strong> the registers (<code>MODE</code>, <code>PAGE</code>, <code>BORDER</code>, <code>SCROLL</code>, <code>REMAP</code>,
+<code>VFLAGS</code>, <code>VSIZE</code>), the two pages as thumbnails, telling which is the
+visible one, and the palette with the four remap tables: each cell, the
+colour each index turns into. It is for seeing what is drawn on the page
+that is <strong>not</strong> shown.</p>
+<p><strong>Sound:</strong> the general registers (<code>BEEPER</code>, <code>AY_STEREO</code>, <code>VOLUME</code>,
+<code>AFLAGS</code>); for each AY, its three channels (the period, the frequency, the
+note, the volume and whether the tone and the noise sound), the noise, the
+envelope and its 16 registers; and the AY and beeper queues, with the latest
+writes.</p>
+<p><strong>Line table:</strong> whether it is active and, for each line that changes
+something, the border, the remap, the horizontal scroll and the source line.</p>
+<h2 id="symbols">Symbols<a class="ancla" href="#symbols" aria-hidden="true">#</a></h2>
+<p>With symbols, the debugger puts a name to addresses: in the notes of the
+code, in the registers, in the stack and in the breakpoints, and it takes
+them wherever an address is typed.</p>
+<ul>
+<li>On opening a <code>.zxv</code>, those of the <code>.elf</code> with the same name next to it are
+  loaded by themselves.</li>
+<li><em>Debug &gt; Load a program's symbols…</em> loads them from any <code>.elf</code>.</li>
+<li>The state tells which program they belong to: <em>symbols from hello.elf</em>.</li>
+</ul>
+<h2 id="with-gdb">With GDB<a class="ancla" href="#with-gdb" aria-hidden="true">#</a></h2>
+<p><em>Debug &gt; GDB server…</em> (or <code>zxv --gdb PORT</code>) makes the emulator a GDB server:
+GDB drives the execution, line by line of your C code, and the debugger
+window keeps showing the registers, the memory and the chips. The state says
+so: <em>GDB connected (it controls execution)</em>. See
+<a href="../sdk/index.html#gdb">GDB</a>.</p>
+<h2 id="without-a-window-zxv-cli---debug">Without a window: <code>zxv-cli --debug</code><a class="ancla" href="#without-a-window-zxv-cli---debug" aria-hidden="true">#</a></h2>
+<p><code>zxv-cli --debug</code> starts stopped at a console debugger, with the same
+breakpoints and watchpoints. Ctrl+C stops the machine and goes back to it.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c</code></td>
+<td>Continue</td>
+</tr>
+<tr>
+<td><code>s [N]</code></td>
+<td>Run N instructions (1 if not given)</td>
+</tr>
+<tr>
+<td><code>b [ADDR]</code></td>
+<td>Set a breakpoint; without the address, list them</td>
+</tr>
+<tr>
+<td><code>bd ADDR</code></td>
+<td>Remove a breakpoint</td>
+</tr>
+<tr>
+<td><code>w ADDR [LEN]</code></td>
+<td>Watch writes (LEN bytes; 1 if not given)</td>
+</tr>
+<tr>
+<td><code>rw ADDR [LEN]</code></td>
+<td>Watch reads</td>
+</tr>
+<tr>
+<td><code>wd ADDR [LEN]</code>, <code>rwd ADDR [LEN]</code></td>
+<td>Remove a write or a read watchpoint</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>The registers</td>
+</tr>
+<tr>
+<td><code>d [ADDR [N]]</code></td>
+<td>Disassemble (from the <code>pc</code>, 10 instructions)</td>
+</tr>
+<tr>
+<td><code>x ADDR [N]</code></td>
+<td>Dump memory (64 bytes)</td>
+</tr>
+<tr>
+<td><code>set REG VALUE</code></td>
+<td>Change a register (or the <code>pc</code>)</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>The list of commands</td>
+</tr>
+<tr>
+<td><code>q</code></td>
+<td>Quit</td>
+</tr>
+</tbody>
+</table>
+<p>Addresses and values are in hexadecimal (register names also work: <code>pc</code>,
+<code>sp</code>, <code>a0</code>…), and counts, in decimal. Watchpoints stop after the
+instruction that makes the access. Every program starts at <code>20034000</code>:
+<code>b 20034000</code> and <code>c</code> stop at its first instruction after you <code>LOAD</code> it.</p>
+<h2 id="all-the-keys">All the keys<a class="ancla" href="#all-the-keys" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alt+D</td>
+<td>Opens the debugger (in the emulator window)</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Continue</td>
+</tr>
+<tr>
+<td>Shift+F5</td>
+<td>Stop</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Step into</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Step over</td>
+</tr>
+<tr>
+<td>Shift+F11</td>
+<td>Step out</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>To the end of the frame</td>
+</tr>
+<tr>
+<td>Alt+N, Alt+F</td>
+<td>Step into and to the end of the frame, from the emulator window</td>
+</tr>
+<tr>
+<td>Alt+B</td>
+<td><a href="basic-debugger.html">The BASIC debugger</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-the-command-line">From the command line<a class="ancla" href="#from-the-command-line" aria-hidden="true">#</a></h2>
+<p><code>zxv</code> has no option to open the debugger: it opens with Alt+D. What can be
+asked for at start-up:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--gdb PORT</code></td>
+<td>Starts with the GDB server: the machine waits stopped for GDB to connect</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>The strict mode</td>
+</tr>
+<tr>
+<td><code>--basic-debug PORT</code></td>
+<td>The BASIC debugger server, for the VS Code extension</td>
+</tr>
+</tbody>
+</table>
+<p>The others are in <a href="../emulator.html#command-line-options">Command-line options</a>.</p>
+<nav class="pasos"><a class="anterior" href="tracker.html"><small>Previous</small>← The tracker, <code>zxv-tracker</code></a><a class="siguiente" href="basic-debugger.html"><small>Next</small>The BASIC debugger →</a></nav>
+<footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

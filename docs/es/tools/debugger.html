@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El depurador de zxv · ZX-V</title>
+<meta name="description" content="El emulador de escritorio, zxv, trae un depurador para los programas nativos (en C o en ensamblador): para la máquina donde le digas y enseña el código que…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="El depurador de zxv · ZX-V">
+<meta property="og:description" content="El emulador de escritorio, zxv, trae un depurador para los programas nativos (en C o en ensamblador): para la máquina donde le digas y enseña el código que…">
+<meta property="og:url" content="https://zx-v.org/docs/es/tools/debugger.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Índice" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentación</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/es/">Web</a>
+<a class="ir" href="../../en/tools/debugger.html" hreflang="en" lang="en">English</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Pruébalo en el navegador</a>
+</header>
+<div class="marco">
+<aside>
+<p>Para empezar</p>
+<ul>
+<li><a href="../getting-started.html">Primeros pasos</a>
+</li>
+<li><a href="../emulator.html">El emulador</a>
+</li>
+<li><a href="../machine.html">La máquina</a>
+</li>
+</ul>
+<p>Programar en BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Aprende BASIC</a>
+</li>
+<li><a href="../basic/editor.html">El editor</a>
+</li>
+<li><a href="../basic/reference.html">Referencia del BASIC</a>
+</li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
+</ul>
+<p>Programar en C</p>
+<ul>
+<li><a href="../sdk/index.html">Programas nativos (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Gráficos</a>
+</li>
+<li><a href="../sdk/libraries.html">Las bibliotecas del SDK</a>
+</li>
+<li><a href="../sdk/reference.html">Referencia de la API</a>
+</li>
+</ul>
+<p>Herramientas para el PC</p>
+<ul>
+<li><a href="index.html">Las herramientas del
+PC</a>
+</li>
+<li><a href="gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html" class="aqui">El depurador de <code>zxv</code></a>
+<ul>
+</ul>
+</li>
+<li><a href="basic-debugger.html">El depurador del BASIC</a>
+</li>
+<li><a href="../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#la-unidad-ext">unidad <code>EXT:</code></a>
+</li>
+<li><a href="../sdk/web.html">Publicar tu juego en la web</a>
+</li>
+</ul>
+<p>Compilar BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>La máquina real</p>
+<ul>
+<li><a href="../hardware/index.html">Construir el hardware</a>
+</li>
+<li><a href="../hardware/board.html">La placa</a>
+</li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
+<li><a href="../hardware/firmware.html">El firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">En una protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">El protocolo</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="el-depurador-de-zxv">El depurador de <code>zxv</code></h1>
+<p>El emulador de escritorio, <code>zxv</code>, trae un depurador para los <strong>programas
+nativos</strong> (en C o en ensamblador): para la máquina donde le digas y enseña
+el código que se ejecuta, los registros, la pila, la memoria y los chips de
+vídeo y de sonido. Se abre con <strong>Alt+D</strong> (<em>Depurar &gt; Depurador</em>).</p>
+<p>Trabaja con direcciones e instrucciones de RISC-V; con los <strong>símbolos</strong> del
+programa (su <code>.elf</code>), las funciones y las variables salen por su nombre. Hay
+otras maneras de depurar, según lo que busques:</p>
+<table>
+<thead>
+<tr>
+<th>Para</th>
+<th>Usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un programa en BASIC, línea a línea</td>
+<td><a href="basic-debugger.html">El depurador del BASIC</a> (Alt+B)</td>
+</tr>
+<tr>
+<td>Un programa en C, línea a línea, con sus variables</td>
+<td><a href="../sdk/index.html#gdb">GDB</a>, con el servidor del emulador</td>
+</tr>
+<tr>
+<td>Saber qué fallaría en la máquina de verdad</td>
+<td><a href="../sdk/index.html#el-modo-estricto">El modo estricto</a></td>
+</tr>
+<tr>
+<td>Depurar sin ventana, en un guion</td>
+<td><code>zxv-cli --debug</code> (<a href="#sin-ventana-zxv-cli---debug">más abajo</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tu-primera-parada-paso-a-paso">Tu primera parada, paso a paso<a class="ancla" href="#tu-primera-parada-paso-a-paso" aria-hidden="true">#</a></h2>
+<p>Con el ejemplo <code>hello</code> del SDK, ya compilado (<code>sdk/build/hello.zxv</code> y, a su
+lado, <code>hello.elf</code>):</p>
+<ol>
+<li><strong>Abre <code>zxv</code></strong> y déjalo en el BASIC.</li>
+<li><strong>Carga los símbolos:</strong> <em>Depurar &gt; Cargar los símbolos de un programa…</em> y
+   elige <code>hello.elf</code>.</li>
+<li><strong>Abre el depurador</strong> (Alt+D).</li>
+<li><strong>Pon un punto de ruptura en <code>main</code>:</strong> en el panel <em>Puntos de ruptura</em>
+   (abajo), <strong>Punto de ruptura…</strong> y escribe <code>main</code>.</li>
+<li><strong>Abre el programa</strong> en la ventana del emulador: <em>Archivo &gt; Abrir…</em>,
+   <code>hello.zxv</code>. La máquina lo carga, lo ejecuta y <strong>se para en <code>main</code></strong>: el
+   depurador marca la instrucción en amarillo y abajo dice <em>Parada en un
+   punto de ruptura: 200340b0 (main)</em>.</li>
+<li><strong>Avanza:</strong> F11 ejecuta una instrucción; F10, también, pero sin entrar en
+   las funciones a las que llama; F5 sigue hasta el próximo punto de
+   ruptura.</li>
+</ol>
+<p>Al abrir un <code>.zxv</code>, <code>zxv</code> carga solo los símbolos del <code>.elf</code> que haya a su
+lado con el mismo nombre (el SDK lo deja ahí): el paso 2 solo hace falta
+para poner el punto de ruptura <strong>antes</strong> de que el programa arranque. Sin
+símbolos, vale la dirección: todos los programas empiezan en <code>20034000</code>.</p>
+<h2 id="la-ventana">La ventana<a class="ancla" href="#la-ventana" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-debugger-window-es.png"><img alt="El depurador parado en el main del ejemplo hello, y los números de la tabla" src="../../images/tools-debugger-window-es.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Nº</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>El menú Paneles:</strong> enseña u oculta cada panel y la barra</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>La barra de ejecución:</strong> seguir, parar y los pasos; y, a su derecha, <strong>Ir a</strong>, que lleva el código a una dirección, un registro o un símbolo</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>El código:</strong> el desensamblado, con la instrucción que se va a ejecutar en amarillo y los puntos de ruptura con un punto rojo</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Seguir al pc:</strong> al pararse, el código va a donde está el programa</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Registros</strong> y, en la otra pestaña, <strong>Pila</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Memoria:</strong> una zona de la memoria, byte a byte</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Los otros paneles</strong>, en pestañas: los puntos de ruptura, el vídeo, el sonido y la tabla por línea</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>El estado:</strong> en marcha o parada (y por qué), y de qué programa son los símbolos</td>
+</tr>
+</tbody>
+</table>
+<p>Los paneles se pueden mover, soltar de la ventana y cerrar; el depurador
+recuerda cómo los dejas. Lo que ha cambiado desde la parada anterior sale en
+rojo.</p>
+<h2 id="ejecutar-paso-a-paso">Ejecutar paso a paso<a class="ancla" href="#ejecutar-paso-a-paso" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seguir</td>
+<td>F5</td>
+<td>La máquina sigue hasta el próximo punto de ruptura o vigilancia</td>
+</tr>
+<tr>
+<td>Parar</td>
+<td>Mayús+F5</td>
+<td>La para donde esté</td>
+</tr>
+<tr>
+<td>Una instrucción</td>
+<td>F11</td>
+<td>Ejecuta una instrucción; si es una llamada, entra en la función</td>
+</tr>
+<tr>
+<td>Saltar la llamada</td>
+<td>F10</td>
+<td>Ejecuta una instrucción; si es una llamada, la función entera</td>
+</tr>
+<tr>
+<td>Salir de la función</td>
+<td>Mayús+F11</td>
+<td>Sigue hasta la dirección de vuelta (el registro <code>ra</code>)</td>
+</tr>
+<tr>
+<td>Hasta el final del frame</td>
+<td>F6</td>
+<td>Sigue hasta que acaba el frame: para ver lo que se dibuja en cada uno</td>
+</tr>
+</tbody>
+</table>
+<p>En la ventana del emulador, <em>Depurar</em> tiene también <strong>Una instrucción</strong>
+(Alt+N) y <strong>Hasta el final del frame</strong> (Alt+F), sin abrir el depurador.</p>
+<h2 id="el-código">El código<a class="ancla" href="#el-código" aria-hidden="true">#</a></h2>
+<p>Cada línea es una instrucción: su <strong>dirección</strong>, su <strong>código</strong>, la
+<strong>instrucción</strong> desensamblada y unas <strong>notas</strong>: <code>◆ nombre</code> donde empieza una
+función o una etiqueta, y <code>→ destino</code> en los saltos y las llamadas.</p>
+<ul>
+<li><strong>Un clic en el margen</strong> pone o quita un punto de ruptura en esa
+  instrucción.</li>
+<li><strong>Ir a</strong> (en la barra) acepta una dirección en hexadecimal (<code>200340b0</code> o
+  <code>0x200340b0</code>), un registro (<code>pc</code>, <code>ra</code>, <code>sp</code>, <code>a0</code>, <code>x10</code>…) o un símbolo
+  (<code>main</code>).</li>
+<li>Con el botón derecho:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Poner o quitar un punto de ruptura</td>
+<td>Lo mismo que el clic en el margen</td>
+</tr>
+<tr>
+<td>Seguir hasta aquí</td>
+<td>La máquina sigue y se para al llegar a esa instrucción</td>
+</tr>
+<tr>
+<td>Poner el pc aquí</td>
+<td>La próxima instrucción será esa (se salta lo de en medio)</td>
+</tr>
+<tr>
+<td>Ver en la memoria</td>
+<td>Lleva el panel de la memoria a esa dirección</td>
+</tr>
+</tbody>
+</table>
+<h2 id="los-registros-y-la-pila">Los registros y la pila<a class="ancla" href="#los-registros-y-la-pila" aria-hidden="true">#</a></h2>
+<p><strong>Registros:</strong> los 32 del procesador, con su nombre y su número
+(<code>a0 (x10)</code>), el <code>pc</code>, los de control (<code>mstatus</code>, <code>mepc</code>, <code>mcause</code>…) y los
+contadores de ciclos y de instrucciones. Cada uno, en hexadecimal y en
+decimal, y en las notas, a qué símbolo apunta. <strong>Doble clic en un valor</strong> lo
+cambia, con la máquina parada.</p>
+<p><strong>Pila:</strong> lo que hay desde <code>sp</code> hacia arriba, de cuatro en cuatro bytes
+(<code>sp+0</code>, <code>sp+4</code>…), con el símbolo al que apunta cada valor: así se ven las
+direcciones de vuelta. <strong>Doble clic</strong> lleva el código a donde apunta.</p>
+<h2 id="la-memoria">La memoria<a class="ancla" href="#la-memoria" aria-hidden="true">#</a></h2>
+<p>Arriba se elige la zona:</p>
+<table>
+<thead>
+<tr>
+<th>Zona</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAM de usuario</td>
+<td>Tu programa y sus datos (desde <code>20034000</code>)</td>
+</tr>
+<tr>
+<td>Área de sistema</td>
+<td>Las variables del sistema</td>
+</tr>
+<tr>
+<td>Registros de vídeo, de entrada y de sonido</td>
+<td>Los registros de la máquina</td>
+</tr>
+<tr>
+<td>Tabla por línea</td>
+<td>La tabla de los efectos por línea</td>
+</tr>
+<tr>
+<td>Página de VRAM 0 y 1</td>
+<td>Las dos páginas de vídeo</td>
+</tr>
+<tr>
+<td>ROM</td>
+<td>La ROM</td>
+</tr>
+<tr>
+<td>Toda la SRAM</td>
+<td>Toda la memoria RAM</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Ir a</strong> lleva a una dirección, un registro o un símbolo, como en el
+  código.</li>
+<li><strong>Doble clic en un byte</strong> lo cambia, con la máquina parada.</li>
+<li><strong>Actualizar en marcha:</strong> la memoria se vuelve a leer con la máquina
+  andando, unas doce veces por segundo.</li>
+<li>A la derecha, los mismos bytes como texto.</li>
+<li>Con el botón derecho en un byte:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vigilar escrituras (1 byte o 4 bytes)</td>
+<td>La máquina se para cuando el programa escribe ahí</td>
+</tr>
+<tr>
+<td>Vigilar lecturas (4 bytes)</td>
+<td>Se para cuando lo lee</td>
+</tr>
+<tr>
+<td>Desensamblar aquí</td>
+<td>Lleva el código a esa dirección</td>
+</tr>
+</tbody>
+</table>
+<h2 id="los-puntos-de-ruptura-y-las-vigilancias">Los puntos de ruptura y las vigilancias<a class="ancla" href="#los-puntos-de-ruptura-y-las-vigilancias" aria-hidden="true">#</a></h2>
+<p>Un <strong>punto de ruptura</strong> para la máquina al llegar a una instrucción. Una
+<strong>vigilancia</strong> la para cuando el programa lee o escribe una dirección de la
+memoria: para saber quién cambia una variable.</p>
+<p>El panel <em>Puntos de ruptura</em> los enseña todos (el tipo, la dirección y
+dónde está: el símbolo). Doble clic en uno lleva el código allí.</p>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Punto de ruptura…</strong></td>
+<td>Pide una dirección, un registro o un símbolo</td>
+</tr>
+<tr>
+<td><strong>Vigilancia…</strong></td>
+<td>Pide la dirección, cuántos bytes y en qué parar: escrituras, lecturas o las dos</td>
+</tr>
+<tr>
+<td><strong>Quitar</strong></td>
+<td>Quita el elegido</td>
+</tr>
+<tr>
+<td><strong>Quitar todos</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>En un programa con <a href="../sdk/index.html#bancos-de-código-más-código-del-que-cabe-a-la-vez">bancos de código</a>,
+un punto de ruptura puesto por su símbolo solo para en la función de ese
+banco, aunque otra de otro banco ocupe la misma dirección.</p>
+<p>Al pararse, el estado dice por qué: <em>Parada en un punto de ruptura</em>, <em>Parada
+por una vigilancia: escritura de 20034210, en…</em> o <em>Parada en un ebreak</em> (la
+instrucción con la que un programa pide pararse).</p>
+<h2 id="el-vídeo-el-sonido-y-la-tabla-por-línea">El vídeo, el sonido y la tabla por línea<a class="ancla" href="#el-vídeo-el-sonido-y-la-tabla-por-línea" aria-hidden="true">#</a></h2>
+<p><strong>Vídeo:</strong> los registros (<code>MODE</code>, <code>PAGE</code>, <code>BORDER</code>, <code>SCROLL</code>, <code>REMAP</code>,
+<code>VFLAGS</code>, <code>VSIZE</code>), las dos páginas en miniatura, diciendo cuál es la que se
+ve, y la paleta con las cuatro tablas de remapeo: cada casilla, el color en
+que se convierte cada índice. Sirve para ver lo que hay dibujado en la
+página que <strong>no</strong> se enseña.</p>
+<p><strong>Sonido:</strong> los registros generales (<code>BEEPER</code>, <code>AY_STEREO</code>, <code>VOLUME</code>,
+<code>AFLAGS</code>); de cada AY, sus tres canales (el periodo, la frecuencia, la nota,
+el volumen y si suenan el tono y el ruido), el ruido, la envolvente y sus 16
+registros; y las colas del AY y del beeper, con las últimas escrituras.</p>
+<p><strong>Tabla por línea:</strong> si está activa y, de cada línea que cambia algo, el
+borde, el remapeo, el scroll horizontal y la línea de origen.</p>
+<h2 id="los-símbolos">Los símbolos<a class="ancla" href="#los-símbolos" aria-hidden="true">#</a></h2>
+<p>Con símbolos, el depurador pone nombre a las direcciones: en las notas del
+código, en los registros, en la pila y en los puntos de ruptura, y los
+acepta donde se escribe una dirección.</p>
+<ul>
+<li>Al abrir un <code>.zxv</code> se cargan solos los del <code>.elf</code> del mismo nombre que
+  haya a su lado.</li>
+<li><em>Depurar &gt; Cargar los símbolos de un programa…</em> los carga de cualquier
+  <code>.elf</code>.</li>
+<li>El estado dice de qué programa son: <em>símbolos de hello.elf</em>.</li>
+</ul>
+<h2 id="con-gdb">Con GDB<a class="ancla" href="#con-gdb" aria-hidden="true">#</a></h2>
+<p><em>Depurar &gt; Servidor GDB…</em> (o <code>zxv --gdb PUERTO</code>) hace del emulador un
+servidor GDB: GDB lleva la ejecución, línea a línea de tu código en C, y la
+ventana del depurador sigue enseñando los registros, la memoria y los chips.
+El estado lo dice: <em>GDB conectado (lleva la ejecución)</em>. Lo cuenta
+<a href="../sdk/index.html#gdb">GDB</a>.</p>
+<h2 id="sin-ventana-zxv-cli---debug">Sin ventana: <code>zxv-cli --debug</code><a class="ancla" href="#sin-ventana-zxv-cli---debug" aria-hidden="true">#</a></h2>
+<p><code>zxv-cli --debug</code> empieza parado en un depurador de consola, con las mismas
+paradas y vigilancias. Ctrl+C para la máquina y vuelve a él.</p>
+<table>
+<thead>
+<tr>
+<th>Orden</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c</code></td>
+<td>Seguir</td>
+</tr>
+<tr>
+<td><code>s [N]</code></td>
+<td>Ejecutar N instrucciones (1 si no se dice)</td>
+</tr>
+<tr>
+<td><code>b [DIR]</code></td>
+<td>Poner un punto de ruptura; sin la dirección, los lista</td>
+</tr>
+<tr>
+<td><code>bd DIR</code></td>
+<td>Quitar un punto de ruptura</td>
+</tr>
+<tr>
+<td><code>w DIR [LONG]</code></td>
+<td>Vigilar escrituras (LONG bytes; 1 si no se dice)</td>
+</tr>
+<tr>
+<td><code>rw DIR [LONG]</code></td>
+<td>Vigilar lecturas</td>
+</tr>
+<tr>
+<td><code>wd DIR [LONG]</code>, <code>rwd DIR [LONG]</code></td>
+<td>Quitar una vigilancia de escritura o de lectura</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>Los registros</td>
+</tr>
+<tr>
+<td><code>d [DIR [N]]</code></td>
+<td>Desensamblar (desde el <code>pc</code>, 10 instrucciones)</td>
+</tr>
+<tr>
+<td><code>x DIR [N]</code></td>
+<td>Volcar la memoria (64 bytes)</td>
+</tr>
+<tr>
+<td><code>set REG VALOR</code></td>
+<td>Cambiar un registro (o el <code>pc</code>)</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td>La lista de las órdenes</td>
+</tr>
+<tr>
+<td><code>q</code></td>
+<td>Salir</td>
+</tr>
+</tbody>
+</table>
+<p>Las direcciones y los valores van en hexadecimal (también valen los nombres
+de los registros: <code>pc</code>, <code>sp</code>, <code>a0</code>…), y las cantidades, en decimal. Las
+vigilancias paran después de la instrucción que hace el acceso. Todos los
+programas empiezan en <code>20034000</code>: <code>b 20034000</code> y <code>c</code> paran en su primera
+instrucción cuando lo cargas con <code>LOAD</code>.</p>
+<h2 id="todas-las-teclas">Todas las teclas<a class="ancla" href="#todas-las-teclas" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alt+D</td>
+<td>Abre el depurador (en la ventana del emulador)</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Seguir</td>
+</tr>
+<tr>
+<td>Mayús+F5</td>
+<td>Parar</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Una instrucción</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Saltar la llamada</td>
+</tr>
+<tr>
+<td>Mayús+F11</td>
+<td>Salir de la función</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Hasta el final del frame</td>
+</tr>
+<tr>
+<td>Alt+N, Alt+F</td>
+<td>Una instrucción y hasta el final del frame, desde la ventana del emulador</td>
+</tr>
+<tr>
+<td>Alt+B</td>
+<td><a href="basic-debugger.html">El depurador del BASIC</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="desde-la-línea-de-órdenes">Desde la línea de órdenes<a class="ancla" href="#desde-la-línea-de-órdenes" aria-hidden="true">#</a></h2>
+<p><code>zxv</code> no tiene una opción para abrir el depurador: se abre con Alt+D. Lo que
+sí se puede pedir al arrancar:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--gdb PUERTO</code></td>
+<td>Arranca con el servidor GDB: la máquina espera parada a que GDB se conecte</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>El modo estricto</td>
+</tr>
+<tr>
+<td><code>--basic-debug PUERTO</code></td>
+<td>El servidor del depurador del BASIC, para la extensión de VS Code</td>
+</tr>
+</tbody>
+</table>
+<p>Las demás, en <a href="../emulator.html#opciones-de-la-línea-de-órdenes">Opciones de la línea de órdenes</a>.</p>
+<nav class="pasos"><a class="anterior" href="tracker.html"><small>Anterior</small>← El tracker, <code>zxv-tracker</code></a><a class="siguiente" href="basic-debugger.html"><small>Siguiente</small>El depurador del BASIC →</a></nav>
+<footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

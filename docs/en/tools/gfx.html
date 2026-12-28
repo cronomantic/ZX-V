@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The graphics editor: zxv-gfx · ZX-V</title>
+<meta name="description" content="zxv-gfx is the PC program for drawing the graphics of a ZX-V game: sprites, tiles, maps made of those tiles, textures for mode 7 and whole screens. It keeps…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="The graphics editor: zxv-gfx · ZX-V">
+<meta property="og:description" content="zxv-gfx is the PC program for drawing the graphics of a ZX-V game: sprites, tiles, maps made of those tiles, textures for mode 7 and whole screens. It keeps…">
+<meta property="og:url" content="https://zx-v.org/docs/en/tools/gfx.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Contents" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentation</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/">Website</a>
+<a class="ir" href="../../es/tools/gfx.html" hreflang="es" lang="es">Español</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Try it in your browser</a>
+</header>
+<div class="marco">
+<aside>
+<p>Start here</p>
+<ul>
+<li><a href="../getting-started.html">Getting started</a>
+</li>
+<li><a href="../emulator.html">The emulator</a>
+</li>
+<li><a href="../machine.html">The machine</a>
+</li>
+</ul>
+<p>Programming in BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Learn BASIC</a>
+</li>
+<li><a href="../basic/editor.html">The editor</a>
+</li>
+<li><a href="../basic/reference.html">BASIC reference</a>
+</li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
+</ul>
+<p>Programming in C</p>
+<ul>
+<li><a href="../sdk/index.html">Native programs (SDK)</a>
+</li>
+<li><a href="../sdk/graphics.html">Graphics</a>
+</li>
+<li><a href="../sdk/libraries.html">The SDK libraries</a>
+</li>
+<li><a href="../sdk/reference.html">API reference</a>
+</li>
+</ul>
+<p>Tools for the PC</p>
+<ul>
+<li><a href="index.html">The PC
+tools</a>
+</li>
+<li><a href="gfx.html" class="aqui">The graphics editor, <code>zxv-gfx</code></a>
+<ul>
+</ul>
+</li>
+<li><a href="tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="basic-debugger.html">The BASIC debugger</a>
+</li>
+<li><a href="../sdk/index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
+</li>
+<li><a href="link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#the-ext-drive"><code>EXT:</code> drive</a>
+</li>
+<li><a href="../sdk/web.html">Publishing your game on the web</a>
+</li>
+</ul>
+<p>Compiling BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>The real machine</p>
+<ul>
+<li><a href="../hardware/index.html">Build the hardware</a>
+</li>
+<li><a href="../hardware/board.html">The board</a>
+</li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
+<li><a href="../hardware/firmware.html">The firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">On a protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">The protocol</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="the-graphics-editor-zxv-gfx">The graphics editor: <code>zxv-gfx</code></h1>
+<p><code>zxv-gfx</code> is the PC program for drawing the graphics of a ZX-V game:
+sprites, tiles, maps made of those tiles, textures for mode 7 and whole
+screens. It keeps them all in a <code>.gfx</code> file, which BASIC loads with
+<code>LOAD "name" GRAPHICS</code> and a C program reads with <code>zxv_gfxfile.h</code>.</p>
+<p>It comes with the emulator, for Windows and Linux (in the AppImage,
+<code>./ZX-V-*.AppImage zxv-gfx</code>). It speaks Spanish or English, the system's
+language, and has two themes, dark and light (since 1.3.0). It is free
+software under the MIT licence: its code is in
+<a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/tools/gfx"><code>sdk/tools/gfx</code></a> and it builds with Qt 6 alone
+(<code>cmake -S sdk/tools/gfx -B build-gfx</code>).</p>
+<p>If you would rather stay on the machine, there is a simpler editor inside
+it: <a href="../sdk/graphics.html#the-graphics-editor-on-the-machine-gfxedit"><code>gfxedit</code></a>.
+And if you already have the drawings as PNG files, you can convert them
+without opening the editor, with
+<a href="../sdk/graphics.html#images-from-png-files-png2gfxpy"><code>png2gfx.py</code></a>.</p>
+<h2 id="your-first-sprite-step-by-step">Your first sprite, step by step<a class="ancla" href="#your-first-sprite-step-by-step" aria-hidden="true">#</a></h2>
+<p>From opening the program to seeing your drawing on the machine:</p>
+<ol>
+<li><strong>Open <code>zxv-gfx</code>.</strong> It starts with an empty file, on the <strong>Sprites</strong> tab.</li>
+<li><strong>Create sprite 0:</strong> double-click the first slot of the <em>Objects</em> panel
+   (or the <strong>Create</strong> button in <em>Properties</em>). It comes out 16 × 16 and
+   empty. In <em>Properties</em> you can change its width and height.</li>
+<li><strong>Choose two colours</strong> in the <em>Palette</em> panel: with the left mouse
+   button, the colour that button paints with; with the right one, the
+   other's. Colour 8, the one with the grey squares, is the <strong>transparent</strong>
+   one: whatever is under the sprite shows through it.</li>
+<li><strong>Draw</strong> on the canvas with the pen (the P key). The mouse wheel with
+   Ctrl zooms in and out; the G key shows and hides the grid. If you make a
+   mistake, Ctrl+Z.</li>
+<li><strong>Save it</strong> (Ctrl+S) as <code>ship.gfx</code> in the folder that acts as the
+   emulator's card: <code>Documents/ZX-V</code>, unless you have changed it.</li>
+<li><strong>Load it on the machine.</strong> Open the emulator and type this program:</li>
+</ol>
+<p><code>10 LOAD "ship" GRAPHICS
+   20 BORDER 0: PAPER 0: INK 7: CLS
+   30 SPRITE 0,40,88
+   40 SPRITE 0,120,64,0,"",64,64</code></p>
+<p><code>LOAD … GRAPHICS</code> brings in all the graphics of the file. Line 30 draws
+   sprite 0 at its own size and line 40, scaled up to 64 × 64.</p>
+<p><img alt="The ship of the example on the machine: at its own size and scaled up" src="../../images/tools-gfx-first-en.png" /></p>
+<p>In a C program the route is the same: you put the <code>.gfx</code> in the program (or
+read it from the card) and take each sprite out of it with
+<code>zxv_gfxfile_sprite</code>. See
+<a href="../sdk/graphics.html#reading-a-gfx-file-in-c">Reading a <code>.gfx</code> file in C</a>.</p>
+<p>From here on, the same goes for the other kinds of graphics: each tab has
+its objects, created with a double-click on their slot, and
+<a href="../basic/reference.html#sprite"><code>SPRITE</code></a>, <a href="../basic/reference.html#tile"><code>TILE</code></a>,
+<a href="../basic/reference.html#map"><code>MAP</code></a> and <a href="../basic/reference.html#texture"><code>TEXTURE</code></a>
+use them by their number.</p>
+<h2 id="the-window">The window<a class="ancla" href="#the-window" aria-hidden="true">#</a></h2>
+<p><a href="../../images/tools-gfx-window-en.png"><img alt="The zxv-gfx window with the sprites of the Estela example, and the numbers of the table" src="../../images/tools-gfx-window-en.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>The menus.</strong> Everything the program does is in them, with its key (<a href="#the-menus">The menus</a>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>The drawing tools:</strong> pen, line, box, filled box, ellipse, filled ellipse, flood fill, pick a colour and select</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>The brush and the symmetry</strong>, and, to their right, undo and redo</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Objects:</strong> the thumbnails of the tab's objects, with their number. A dashed slot is an object that does not exist: a double-click creates it</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>The tabs:</strong> one per kind of object (<a href="#the-kinds-of-objects">The kinds of objects</a>)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>The canvas:</strong> the chosen object, enlarged. This is where you draw</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Palette:</strong> the 16 colours and the two chosen ones, the left button's and the right button's</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Properties:</strong> the size of the object and what is particular to its kind, and the buttons to create and delete it</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Preview:</strong> the object at its own size, animated or repeated</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>The animation strip</strong> (sprites only): the frames of the animation and its buttons</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>The status bar:</strong> the zoom of the canvas and how much all the graphics would take on the machine</td>
+</tr>
+</tbody>
+</table>
+<p>The panels (4, 7, 8 and 9) can be moved, floated out of the window and
+closed; the <strong>View</strong> menu opens them again. The middle mouse button drags
+the view of the canvas.</p>
+<h2 id="the-kinds-of-objects">The kinds of objects<a class="ancla" href="#the-kinds-of-objects" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>How many</th>
+<th>Size</th>
+<th>What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sprites</strong></td>
+<td>256 (0 to 255)</td>
+<td>1 × 1 to 1024 × 1024</td>
+<td>Everything that moves. Colour 8 is transparent</td>
+</tr>
+<tr>
+<td><strong>8 x 8 tiles</strong></td>
+<td>Up to 4096</td>
+<td>8 × 8</td>
+<td>The pieces maps are made of</td>
+</tr>
+<tr>
+<td><strong>16 x 16 tiles</strong></td>
+<td>Up to 4096</td>
+<td>16 × 16</td>
+<td>The same, with larger pieces</td>
+</tr>
+<tr>
+<td><strong>Maps</strong></td>
+<td>16</td>
+<td>In cells, as many as you want</td>
+<td>A scene: in each cell, a tile and its attributes</td>
+</tr>
+<tr>
+<td><strong>Textures</strong></td>
+<td>4</td>
+<td>Square, 2 to 256 a side (2, 4, 8…)</td>
+<td>The floor of mode 7</td>
+</tr>
+<tr>
+<td><strong>Screens</strong></td>
+<td>256</td>
+<td>The screen of mode 0 or of mode 1</td>
+<td>A whole picture: a title screen, a loading screen</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sprites, maps, textures and screens</strong> have a fixed number: deleting one
+  leaves its slot empty and the others keep theirs.</li>
+<li><strong>Tiles</strong> are consecutive. <strong>Add a tile</strong> puts one at the end. <strong>Remove
+  this tile</strong> moves all those after it down one number; the maps keep
+  showing the same tiles, and the cells that had the removed one go to
+  tile 0.</li>
+<li>A <strong>map</strong> uses the 8 × 8 tiles or the 16 × 16 ones; you choose in
+  <em>Properties</em>.</li>
+</ul>
+<h2 id="drawing">Drawing<a class="ancla" href="#drawing" aria-hidden="true">#</a></h2>
+<p>The tools are on the bar and in the <strong>Tools</strong> menu. The left mouse button
+paints with one colour and the right one with the other; <strong>X</strong> swaps them.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pen</td>
+<td>P</td>
+<td>Paints as you drag. With Shift and a click, a straight line from where the previous stroke ended</td>
+</tr>
+<tr>
+<td>Line</td>
+<td>L</td>
+<td>A straight line. With Shift, horizontal, vertical or at 45 degrees</td>
+</tr>
+<tr>
+<td>Box and filled box</td>
+<td>R, Shift+R</td>
+<td>A rectangle. With Shift, a square</td>
+</tr>
+<tr>
+<td>Ellipse and filled ellipse</td>
+<td>E, Shift+E</td>
+<td>An ellipse. With Shift, a circle</td>
+</tr>
+<tr>
+<td>Flood fill</td>
+<td>F</td>
+<td>Changes the colour of the area of the same colour you touch</td>
+</tr>
+<tr>
+<td>Pick a colour</td>
+<td>K</td>
+<td>Takes the colour of the pixel you touch, for the button you touch it with</td>
+</tr>
+<tr>
+<td>Select and move</td>
+<td>S</td>
+<td>Marks a rectangle; dragging it moves it</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The brush</strong> (since 1.3.0), on the bar: 1 to 8 pixels a side, for the
+  pen, the line and the empty shapes. With more than one, what it is about
+  to paint shows under the pointer.</li>
+<li><strong>Symmetry</strong> (since 1.3.0; M, left to right, and Shift+M, top to bottom;
+  both at once, in four): what you paint on one side of the axis, which
+  runs through the centre of the picture, is painted mirrored on the other.
+  It works with the pen, the shapes and the fill: for a ship, a face or a
+  tile that has to match itself.</li>
+<li><strong>What is selected</strong> can be moved by dragging, copied, cut, cleared,
+  flipped (H and V) and turned (<code>[</code> and <code>]</code>). <strong>Enter</strong> drops it where it is
+  and <strong>Esc</strong> puts it back. With nothing selected, flipping, turning and
+  shifting apply to the whole picture.</li>
+<li><strong>Shift</strong> (Ctrl and the cursor keys) moves the picture one pixel: what
+  goes out on one side comes in on the other. To see how a tile matches its
+  neighbours.</li>
+<li><strong>Replacing one colour with another</strong> (Ctrl+H, since 1.3.0): every pixel
+  of the left button's colour becomes the right button's, in the picture
+  or, if something is selected, only in that.</li>
+<li><strong>A reference image</strong> (<em>View &gt; Reference image</em>, since 1.3.0): any
+  picture, a PNG for example, shown over the object, faint and fitted to
+  its size, to trace it. <strong>T</strong> shows and hides it. Each object can have its
+  own.</li>
+<li><strong>Copy and paste</strong> use the system clipboard: what you copy pastes into
+  other programs as an image, and an image from another program is pasted
+  with the ZX-V colours, the nearest one to each pixel.</li>
+<li><strong>Undo and redo</strong> have no limit.</li>
+</ul>
+<h2 id="maps">Maps<a class="ancla" href="#maps" aria-hidden="true">#</a></h2>
+<p>A map is painted with tiles. With a map open there is another panel,
+<strong>Tiles to paint with</strong>, with the map's tile set: a click chooses the tile,
+and below are its attributes (flipped horizontally, vertically, with colour
+8 transparent, and in front of the sprites). The left button puts the
+chosen tile and the right one, tile 0. A double-click on a tile of the
+panel opens it for drawing.</p>
+<p>Since 1.3.0:</p>
+<ul>
+<li><strong>The stamp.</strong> With <strong>Pick</strong> (K), a click takes the tile of a cell and,
+  dragging, a piece of the map: a 2 × 3 door, a whole room. The pen, the
+  box and the fill paint with it, repeating it, and before painting you see
+  under the pointer what is about to be put. The right button still clears
+  a single cell. Esc, or choosing a tile in the panel, drops the stamp.</li>
+<li><strong>Selecting a piece</strong> (S) to move it by dragging, copy it, cut it, paste
+  it (also into another map with tiles of the same size), clear it or flip
+  it: the cells change places and each one is then painted flipped. With
+  <em>Select all</em> and dragging you move the whole map, for example to make
+  room on the left or at the top after enlarging it.</li>
+<li><strong>The screen guide</strong> (Shift+G): a line every so many cells, to see where
+  each screen ends. To start with it is the machine's screen (32 × 24 cells
+  with 8 × 8 tiles and 16 × 12 with 16 × 16 ones); each map can have its
+  own, in <em>Properties</em>: 16 × 11 for a room-by-room game with a one-row
+  status bar, for example.</li>
+<li><strong>Tiles no map uses</strong> are shown crossed out in the panel, and
+  <em>Edit &gt; Replace one tile with another</em> replaces it in the map, or in all
+  those with tiles of that size, without touching each cell's attributes.</li>
+<li><em>View &gt; Mark the cells in front</em> marks on the canvas those painted over
+  the sprites.</li>
+</ul>
+<h2 id="animations">Animations<a class="ancla" href="#animations" aria-hidden="true">#</a></h2>
+<p>An animation is a run of consecutive sprites (since 1.3.0). You mark it
+with <strong>Animation from here</strong>, on the strip below the canvas, and the strip
+then shows its frames.</p>
+<ul>
+<li>A click on the strip, or <code>,</code> and <code>.</code>, goes from one frame to another.</li>
+<li><strong>Play</strong> (Space) runs it on the canvas; a click stops it.</li>
+<li><strong>Onion skin</strong> (O) traces in blue, under the frame you are drawing, the
+  previous one; and the next one, in red, if you ask for it in the
+  <em>Animation</em> menu.</li>
+<li><strong>Duplicate</strong> (Ctrl+D) copies the frame into the next sprite, to retouch
+  it. If that sprite already exists, it asks before making room, because
+  the sprites after it change number and a program that uses them would
+  have to change.</li>
+<li>How many frames it has and how long each one lasts are set in <em>Preview</em>.</li>
+</ul>
+<p>Animations belong to the editor: it remembers them for each file, but they
+are not in the <code>.gfx</code> and the machine knows nothing of them. Your program
+still shows whichever sprite it wants at each moment.</p>
+<h2 id="textures-and-screens">Textures and screens<a class="ancla" href="#textures-and-screens" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>A texture</strong> is the floor of <a href="../sdk/graphics.html#mode-7">mode 7</a>. In
+  <em>Properties</em> are its side, whether it wraps, the colour outside (the one
+  seen beyond its edge if it does not wrap) and whether colour 8 is
+  transparent. <em>View &gt; The texture in mode 7</em> (Ctrl+7) shows it as a floor:
+  the cursor keys, or dragging with the mouse, move and turn the view, and
+  PgUp, PgDn or the wheel raise and lower the camera.</li>
+<li><strong>A screen</strong> is a whole picture of mode 0 (256 × 192) or of mode 1
+  (512 × 384), with its border. The mode is chosen when you create it and
+  does not change afterwards. It can have <strong>its own colours</strong>: a
+  double-click on a colour of the palette changes it for any other, and the
+  screen then carries its palette. The <strong>Standard colours</strong> button removes
+  it. BASIC puts it on the screen with
+  <a href="../basic/reference.html#load"><code>LOAD "name" SCREEN$</code></a>, and a C program can
+  carry it as its <a href="../sdk/reference.html#the-loading-screen">loading screen</a>.</li>
+</ul>
+<h2 id="importing-and-exporting">Importing and exporting<a class="ancla" href="#importing-and-exporting" aria-hidden="true">#</a></h2>
+<p><strong>File &gt; Import an image</strong> (Ctrl+I, or dragging the image onto the window)
+converts a PNG, with the ZX-V colours nearest to its own. (Dragging a
+<code>.gfx</code> onto the window opens it.) The dialog asks what it is:</p>
+<table>
+<thead>
+<tr>
+<th>What it is</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A sprite</td>
+<td>The whole image, into the sprite you say</td>
+</tr>
+<tr>
+<td>A sprite sheet</td>
+<td>Cuts it into sprites of the size you say, from the number you say</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td>Cuts it into 8 × 8 or 16 × 16 tiles</td>
+</tr>
+<tr>
+<td>A level: tiles and map</td>
+<td>Cuts it into tiles, reuses the repeated ones (and, if you tick it, the mirrored ones) and makes the map that draws it</td>
+</tr>
+<tr>
+<td>A texture</td>
+<td>The image, as a texture; it can wrap</td>
+</tr>
+<tr>
+<td>A screen</td>
+<td>The image, as a screen: 256 × 192 is mode 0 and 512 × 384, mode 1; 320 × 240 or 640 × 480, the screen with its border. The border, the image's or the colour you say. It keeps its colours, 16 at most, with its palette</td>
+</tr>
+</tbody>
+</table>
+<p>With <strong>The colour of the top left pixel is transparent too</strong>, that colour
+becomes 8: for drawings made on a plain background. The result is the same
+as with <a href="../sdk/graphics.html#images-from-png-files-png2gfxpy"><code>png2gfx.py</code></a>
+and the same commands.</p>
+<p><strong>File &gt; Export as PNG</strong> (Ctrl+E) saves the object, the tile set or the
+drawn map.</p>
+<h2 id="the-menus">The menus<a class="ancla" href="#the-menus" aria-hidden="true">#</a></h2>
+<p><strong>File</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New</td>
+<td>Ctrl+N</td>
+<td>Starts an empty file</td>
+</tr>
+<tr>
+<td>Open...</td>
+<td>Ctrl+O</td>
+<td>Opens a <code>.gfx</code></td>
+</tr>
+<tr>
+<td>Open recent</td>
+<td></td>
+<td>The last ones you opened</td>
+</tr>
+<tr>
+<td>Save, Save as...</td>
+<td>Ctrl+S, Ctrl+Shift+S</td>
+<td>Saves the <code>.gfx</code></td>
+</tr>
+<tr>
+<td>Import an image...</td>
+<td>Ctrl+I</td>
+<td><a href="#importing-and-exporting">Importing and exporting</a></td>
+</tr>
+<tr>
+<td>Export as PNG...</td>
+<td>Ctrl+E</td>
+<td>Saves what you see as an image</td>
+</tr>
+<tr>
+<td>Quit</td>
+<td>Ctrl+Q (on Linux)</td>
+<td>Closes the program; if there are unsaved changes, it asks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Edit</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Undo, Redo</td>
+<td>Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z)</td>
+<td>No limit</td>
+</tr>
+<tr>
+<td>Cut, Copy, Paste</td>
+<td>Ctrl+X, Ctrl+C, Ctrl+V</td>
+<td>With the system clipboard; in a map, cells</td>
+</tr>
+<tr>
+<td>Clear</td>
+<td>Del</td>
+<td>Clears what is selected, or the whole picture</td>
+</tr>
+<tr>
+<td>Select all</td>
+<td>Ctrl+A</td>
+<td></td>
+</tr>
+<tr>
+<td>Drop it here</td>
+<td>Enter</td>
+<td>Fixes what was being moved or pasted</td>
+</tr>
+<tr>
+<td>Deselect</td>
+<td>Esc</td>
+<td>Puts it back; in a map, it also drops the stamp</td>
+</tr>
+<tr>
+<td>Flip horizontally, Flip vertically</td>
+<td>H, V</td>
+<td>What is selected, or the picture</td>
+</tr>
+<tr>
+<td>Turn right, Turn left</td>
+<td><code>]</code>, <code>[</code></td>
+<td>A quarter turn (not in maps)</td>
+</tr>
+<tr>
+<td>Shift</td>
+<td>Ctrl+cursor keys</td>
+<td>Moves the picture one pixel, wrapping round</td>
+</tr>
+<tr>
+<td>Swap the two colours</td>
+<td>X</td>
+<td>The left button's with the right button's</td>
+</tr>
+<tr>
+<td>Replace the left colour with the right one</td>
+<td>Ctrl+H</td>
+<td>In the picture or in what is selected</td>
+</tr>
+<tr>
+<td>Replace one tile with another...</td>
+<td></td>
+<td>In a map, or in all those of that tile size</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tools:</strong> those of <a href="#drawing">Drawing</a>, and the two symmetries.</p>
+<p><strong>View</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zoom in, Zoom out</td>
+<td>Ctrl++, Ctrl+-</td>
+<td>Also with Ctrl and the wheel: 1 to 64 times</td>
+</tr>
+<tr>
+<td>Fit</td>
+<td>Ctrl+0</td>
+<td>The zoom at which it fits the canvas</td>
+</tr>
+<tr>
+<td>Grid</td>
+<td>G</td>
+<td>The lines between pixels (or between cells)</td>
+</tr>
+<tr>
+<td>Theme</td>
+<td></td>
+<td>Dark or light; it remembers it</td>
+</tr>
+<tr>
+<td>Reference image..., Show the reference image, Remove the reference image</td>
+<td>T (show it)</td>
+<td><a href="#drawing">Drawing</a></td>
+</tr>
+<tr>
+<td>Objects, Palette, Properties, Preview, Tiles to paint with</td>
+<td></td>
+<td>Opens or closes each panel</td>
+</tr>
+<tr>
+<td>Screen guide</td>
+<td>Shift+G</td>
+<td>In maps</td>
+</tr>
+<tr>
+<td>Mark the cells in front</td>
+<td></td>
+<td>In maps</td>
+</tr>
+<tr>
+<td>The texture in mode 7...</td>
+<td>Ctrl+7</td>
+<td>In textures</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Animation</strong></p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Previous frame, Next frame</td>
+<td><code>,</code>, <code>.</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Play it</td>
+<td>Space</td>
+<td></td>
+</tr>
+<tr>
+<td>Onion skin</td>
+<td>O</td>
+<td>Traces the previous frame</td>
+</tr>
+<tr>
+<td>Trace the next frame too</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Duplicate the frame</td>
+<td>Ctrl+D</td>
+<td>Into the next sprite</td>
+</tr>
+<tr>
+<td>Animation from this sprite</td>
+<td></td>
+<td>Starts an animation at the chosen sprite</td>
+</tr>
+<tr>
+<td>Remove the animation</td>
+<td></td>
+<td>The sprites stay</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Help &gt; About zxv-gfx</strong> tells the version.</p>
+<h2 id="the-panels">The panels<a class="ancla" href="#the-panels" aria-hidden="true">#</a></h2>
+<p><strong>Palette.</strong> The 16 colours. A click with the left button: that button's
+colour; with the right one, the other's. Below are the two chosen ones. In
+a screen, a double-click on a colour changes it.</p>
+<p><strong>Properties</strong>, depending on the tab:</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it has</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sprites</td>
+<td>Width and height, 1 to 1024</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td>How many there are; <strong>Add a tile</strong> and <strong>Remove this tile</strong></td>
+</tr>
+<tr>
+<td>Maps</td>
+<td>Width and height in cells, whether it uses 8 × 8 or 16 × 16 tiles, <strong>Wraps</strong> and the screen guide</td>
+</tr>
+<tr>
+<td>Textures</td>
+<td>The side, <strong>Wraps</strong>, <strong>Colour outside</strong> and <strong>Colour 8 is transparent</strong></td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>The mode and the border; <strong>Standard colours</strong></td>
+</tr>
+</tbody>
+</table>
+<p>In all of them, <strong>Create</strong> makes the object of the chosen slot and
+<strong>Delete</strong> removes it.</p>
+<p><strong>Preview.</strong> The object at its own size, with the <strong>Scale</strong> you give it (1
+to 8). Sprites can be <strong>animated</strong>: the chosen one and those after it, or
+the whole animation, with how many <strong>frames</strong> (1 to 64) and how long <strong>each
+one</strong> lasts, in sixtieths of a second (1 to 60). Tiles are shown repeated
+3 × 3, to see whether they match, and textures, 2 × 2. Textures also have
+the <strong>View as a mode 7 floor</strong> button.</p>
+<p><strong>Tiles to paint with</strong> appears with maps: see <a href="#maps">Maps</a>.</p>
+<h2 id="all-the-keys">All the keys<a class="ancla" href="#all-the-keys" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P, L, R, E, F, K, S</td>
+<td>Pen, line, box, ellipse, flood fill, pick a colour (in a map, the stamp) and select</td>
+</tr>
+<tr>
+<td>Shift+R, Shift+E</td>
+<td>Filled box and filled ellipse</td>
+</tr>
+<tr>
+<td>Shift, while drawing</td>
+<td>Lines at 45 degrees, squares and circles; with the pen, joins with the previous stroke</td>
+</tr>
+<tr>
+<td>M, Shift+M</td>
+<td>Left-right and top-bottom symmetry</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Swaps the two colours</td>
+</tr>
+<tr>
+<td>H, V</td>
+<td>Flip horizontally and vertically</td>
+</tr>
+<tr>
+<td><code>[</code>, <code>]</code></td>
+<td>Turn left and right</td>
+</tr>
+<tr>
+<td>Ctrl+cursor keys</td>
+<td>Shift the picture</td>
+</tr>
+<tr>
+<td>Ctrl+H</td>
+<td>Replace the left colour with the right one</td>
+</tr>
+<tr>
+<td>Enter, Esc</td>
+<td>Drop what is selected where it is, or put it back</td>
+</tr>
+<tr>
+<td>Del</td>
+<td>Clear</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all</td>
+</tr>
+<tr>
+<td>Ctrl+X, Ctrl+C, Ctrl+V</td>
+<td>Cut, copy and paste</td>
+</tr>
+<tr>
+<td>Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z)</td>
+<td>Undo and redo</td>
+</tr>
+<tr>
+<td>G, Shift+G</td>
+<td>The grid and the screen guide</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Show or hide the reference image</td>
+</tr>
+<tr>
+<td>Ctrl++, Ctrl+-, Ctrl+0</td>
+<td>Zoom in, zoom out and fit</td>
+</tr>
+<tr>
+<td>Ctrl+7</td>
+<td>The texture in mode 7</td>
+</tr>
+<tr>
+<td><code>,</code>, <code>.</code></td>
+<td>Previous and next frame</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Play the animation</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Onion skin</td>
+</tr>
+<tr>
+<td>Ctrl+D</td>
+<td>Duplicate the frame</td>
+</tr>
+<tr>
+<td>Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S</td>
+<td>New, open, save and save as</td>
+</tr>
+<tr>
+<td>Ctrl+I, Ctrl+E</td>
+<td>Import an image and export as PNG</td>
+</tr>
+</tbody>
+</table>
+<p>With the mouse: the wheel with Ctrl zooms in and out, and the middle button
+drags the view.</p>
+<h2 id="what-goes-in-the-file-and-what-does-not">What goes in the file and what does not<a class="ancla" href="#what-goes-in-the-file-and-what-does-not" aria-hidden="true">#</a></h2>
+<p>The <code>.gfx</code> holds the graphics, and nothing else: it is what the machine
+loads. What belongs to the editor it remembers on this PC, for each file:
+the animations, the screen guide of each map and the reference image of
+each object. If you take the <code>.gfx</code> to another PC, the graphics go whole,
+but those other things have to be set again.</p>
+<p>The status bar tells how much all the graphics of the file would take in
+the machine's memory, to know whether they fit.</p>
+<h2 id="from-the-command-line">From the command line<a class="ancla" href="#from-the-command-line" aria-hidden="true">#</a></h2>
+<pre><code>zxv-gfx [FILE.gfx]
+</code></pre>
+<p>Opens that file. With <code>--lang es</code> or <code>--lang en</code> it speaks that language
+(otherwise, the system's); <code>--help</code> and <code>--version</code>, the usual.</p>
+<p>For scripts and tests, <code>--screenshot CAPTURE.png [--section N] [--object N]</code>
+opens the file, saves the window (with tab N, 0 to 5, and object N of that
+tab chosen) and exits. That is how the captures of this page were made.</p>
+<nav class="pasos"><a class="anterior" href="index.html"><small>Previous</small>← The PC
+tools</a><a class="siguiente" href="tracker.html"><small>Next</small>The tracker, <code>zxv-tracker</code> →</a></nav>
+<footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

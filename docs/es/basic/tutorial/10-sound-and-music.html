@@ -76,9 +76,16 @@
 </ul>
 <p>Herramientas para el PC</p>
 <ul>
-<li><a href="../../sdk/graphics.html#el-editor-de-gráficos-para-el-pc-zxv-gfx">El editor de gráficos, <code>zxv-gfx</code></a>
+<li><a href="../../tools/index.html">Las herramientas del
+PC</a>
 </li>
-<li><a href="../../sdk/index.html#el-tracker-para-el-pc-zxv-tracker">El tracker, <code>zxv-tracker</code></a>
+<li><a href="../../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../../tools/basic-debugger.html">El depurador del BASIC</a>
 </li>
 <li><a href="../../sdk/index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
 </li>
@@ -86,7 +93,9 @@
 </li>
 <li><a href="../../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
 </li>
-<li><a href="../../hardware/firmware.html#cargar-programas-desde-el-pc-j5">La carga remota, <code>zxv-link</code> y <code>zxv-link-gui</code></a>
+<li><a href="../../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
 </li>
 <li><a href="../../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
   Wi-Fi</a>
@@ -294,7 +303,7 @@ canales, así que pueden sonar doce sonidos a la vez, también con la música.
 <h2 id="música-de-verdad-music-y-sfx">Música de verdad: <code>MUSIC</code> y <code>SFX</code><a class="ancla" href="#música-de-verdad-music-y-sfx" aria-hidden="true">#</a></h2>
 <p>Para la música de un juego se usa un <em>tracker</em>, un programa para componer
 como los que usaban los músicos del Spectrum. ZX-V trae uno para el PC,
-<a href="../../sdk/index.html#el-tracker-para-el-pc-zxv-tracker"><code>zxv-tracker</code></a>,
+<a href="../../tools/tracker.html"><code>zxv-tracker</code></a>,
 que guarda la canción en un fichero <code>.zxm</code> (o <code>.pt3</code>, si solo usa los AY)
 y los efectos de sonido en un <code>.afb</code>. El BASIC los toca <strong>de fondo</strong>, mientras el programa sigue:</p>
 <pre><code>10 LOAD &quot;tema&quot; MUSIC: MUSIC PLAY
