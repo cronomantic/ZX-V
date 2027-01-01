@@ -169,6 +169,7 @@ tiene; el kit para Windows sí), `make` lo dice y compila los demás, sin
 |---|---|
 | [`hello`](../../../sdk/examples/hello/hello.c) | Los primeros pasos: texto con las rutinas del sistema, dibujo directo en la memoria de vídeo y una nota en el chip de sonido |
 | [`asmhello`](../../../sdk/examples/asmhello/asmhello.S) | Un programa en ensamblador, sin C: las rutinas del sistema con `ZXV_CALL`, el registro del mando y una variable del sistema ([Programar en ensamblador](#programar-en-ensamblador)) |
+| [`asmsprite`](../../../sdk/examples/asmsprite/asmsprite.S) | El motor gráfico en ensamblador: un mapa de tiles más grande que la pantalla, un sprite que anda por él y doble buffer ([Sprites y mapas en ensamblador](#sprites-y-mapas-en-ensamblador)) |
 | [`graphics`](../../../sdk/examples/graphics/graphics.c) | El motor gráfico: un mapa de tiles que se desplaza, sprites que rebotan y chocan, un polígono que gira y un suelo en «modo 7» con sprites escalados, todo con doble buffer |
 | [`scroll`](../../../sdk/examples/scroll/scroll.c) | Scroll por hardware sobre un campo de 1024 píxeles de ancho, dibujando solo la columna que entra, y parallax con la tabla por línea |
 | [`digital`](../../../sdk/examples/digital/digital.c) | Sonido digitalizado: muestras a 8 kHz por el volumen de un canal del chip de sonido |
@@ -185,6 +186,7 @@ tiene; el kit para Windows sí), `make` lo dice y compila los demás, sin
 | [`fases`](../../../sdk/examples/fases) | Los bancos: dos fases, cada una con su banco de código (lo que se mueve) y su banco de datos (el fondo, en la VRAM oculta), que se cargan del propio `.zxv` al empezarla; se compila con `zxvbanks.py` |
 | [`player`](../../../sdk/examples/player/player.c) | Música y efectos con la biblioteca `zxv_music.h`: un reproductor de módulos `.zxm`, PT3, TurboSound, PT2, STC, ASC, PSG y VGM y de bancos de efectos AYFX, con los registros de los dos AY a la vista |
 | [`samples`](../../../sdk/examples/samples/samples.c) | Los doce canales de muestras: un seno en bucle que va de un lado al otro, una cuerda en 8 bits y en ADPCM (con un codificador IMA que se puede copiar), un acorde con los 12 a la vez, el modo directo (el DAC) y la interpolación |
+| [`fileman`](../../../sdk/examples/fileman) | **El gestor de ficheros** de la máquina ([cómo se usa](../machine.md#el-gestor-de-ficheros)): las carpetas con `zxv_dir_open`, copiar leyendo y escribiendo, mover con `zxv_file_rename`, y el teclado, el mando y el ratón a la vez. Con un editor de texto (`edit.c`): el texto, en la página de vídeo que no se enseña, y las líneas largas, en varias filas |
 | [`gfxedit`](../../../sdk/examples/gfxedit) | **El editor de gráficos**: sprites, tiles, mapas y texturas en ficheros `.gfx`, con el ratón ([en la guía de gráficos](graphics.md#el-editor-de-gráficos-de-la-máquina-gfxedit)) |
 
 Para ejecutar uno, la máquina lo carga de su tarjeta SD o de la unidad
@@ -1489,6 +1491,8 @@ void valle_draw(int frame) { ... }
 valle_draw(f);                  /* si el banco no está, se carga ahora */
 ```
 
+![Los bancos de código: la parte residente y los bancos en el fichero .zxv, y la RAM de usuario con la parte residente y las zonas donde se cargan](../../images/sdk-code-banks-es.svg)
+
 **Es un solo programa, no varios programas encadenados.** La parte residente
 y todos los bancos se compilan y se enlazan juntos, y cada función y cada
 variable tiene su dirección fija: un banco es solo un trozo del código que
@@ -1788,13 +1792,91 @@ poniendo `hello.S` en lugar de `hello.c`. Como en C, conserva `s0`–`s11` y
 la pila alineada a 16 bytes si quieres volver al BASIC. Por supuesto,
 puedes mezclar ficheros de C y de ensamblador en un mismo programa.
 
-En ensamblador, de `zxv.h` valen las direcciones, los números y los bits,
-pero no las macros que llevan conversiones de tipo de C (`ZXV_LANG`,
-`ZXV_RGB`...): ahí se pone el valor. El ejemplo
-[`asmhello`](../../../sdk/examples/asmhello/asmhello.S) es un programa
-entero en ensamblador: saluda en el idioma de la máquina (la variable del
-sistema `LANG`) y mueve una estrella con el mando (su registro, `JOY0`) o con
-los cursores.
+**Qué va en cada registro** de cada llamada está en [Las llamadas del sistema
+en ensamblador](assembly.md), con las 59 en tablas y recetas: un cursor, subir
+la pantalla, escribir un número, guardar un fichero o usarlas sin `zxv.h`.
+
+Si tu programa es solo de ensamblador, puedes dejar fuera `zxvlib.c` y
+también `crt0.S`: entonces empieza en la etiqueta `_start` (con
+`.globl _start`) en vez de en `main`, y esto basta:
+
+```sh
+riscv64-unknown-elf-gcc -march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 \
+    -nostdlib -nostartfiles -static -T $SDK/zxv.ld -Wl,--no-warn-rwx-segments \
+    -I$SDK/include hello.S -o hello.elf
+python3 $SDK/tools/elf2zxv.py hello.elf hello.zxv
+```
+
+Sin `crt0.S` no valen `ZXV_VRAM0_DATA` y `ZXV_VRAM1_DATA` (nadie pone a cero
+esa memoria) ni `zxv_stack_unused`.
+
+**Enlaza siempre con `zxv.ld`**, sin decir tú la dirección del código con
+`-Ttext`. La RAM de usuario empieza en `0x2003_4000` y es tuya entera, pero
+sin ese script el enlazador pone delante del código la cabecera del ELF y
+relleno, hasta una página de 4 KB. Con `-Ttext=0x20034000`, eso cae antes de
+la RAM de usuario y `elf2zxv.py` no lo admite; con `-Ttext=0x20035000`
+funciona, pero esos 4 KB van en el fichero y ocupan memoria para nada (desde
+la 1.4.0, `elf2zxv.py` lo avisa).
+
+En ensamblador vale todo lo de `zxv.h`: las direcciones, los números, los
+bits y las macros (`li t0, ZXV_RGB(255, 128, 0)`, `li t2, ZXV_LANG_ES`),
+menos `ZXV_VRAM0_DATA` y `ZXV_VRAM1_DATA`, que son atributos de C. Hasta la
+1.3.0 no valían las macros que en C llevan conversiones de tipo (`ZXV_RGB`,
+`ZXV_STD_RGB565`, `ZXV_LANG`, `ZXV_PALETTE`, `ZXV_SMP_REG` y
+`ZXV_EV_AY_WRITE`): había que poner el valor.
+
+El ejemplo [`asmhello`](../../../sdk/examples/asmhello/asmhello.S) es un
+programa entero en ensamblador: saluda en el idioma de la máquina (la
+variable del sistema `LANG`) y mueve una estrella con el mando (su registro,
+`JOY0`) o con los cursores.
+
+### Sprites y mapas en ensamblador
+
+El [motor gráfico](reference.md#motor-gráfico) se usa igual que desde C: los
+argumentos van en `a0`–`a7`, en el orden de la función de C, y la llamada, con
+`ZXV_CALL`. Incluye `zxv_gfx.h` en el `.S` (desde la 1.4.0): trae sus
+constantes, `ZXV_SPR_SIZE` y, de cada estructura, lo que ocupa y dónde está
+cada campo
+([la tabla](reference.md#las-estructuras-en-ensamblador)):
+
+```asm
+#include "zxv_gfx.h"
+
+    .bss
+    .balign 4
+map:    .skip ZXV_TILEMAP_SIZE          # un zxv_tilemap
+
+    .text
+    la t0, map
+    la t1, cells
+    sw t1, ZXV_TM_CELLS(t0)             # map.cells = cells
+    li t1, 48
+    sh t1, ZXV_TM_W(t0)                 # map.w = 48
+    # ...
+    la a0, map                          # map_draw(&map, 0, 0, 0, 0, 256, 192, ZXV_MAP_ALL)
+    li a1, 0
+    li a2, 0
+    li a3, 0
+    li a4, 0
+    li a5, 256
+    li a6, 192
+    li a7, ZXV_MAP_ALL
+    ZXV_CALL(ZXV_API_MAP_DRAW)
+```
+
+Una estructura que no cambia puede ir escrita, con sus campos en orden:
+
+```asm
+    .section .rodata
+    .balign 4
+bitmap: .word pixels                    # pix
+        .half 8, 16, 16, 0              # stride, w, h, reserved
+```
+
+El ejemplo [`asmsprite`](../../../sdk/examples/asmsprite/asmsprite.S) lo junta
+todo: un mapa de 48 × 36 tiles que se desplaza, un sprite que anda por él con
+el mando o los cursores y no atraviesa los muros, y doble buffer. Los
+gráficos y el mapa están en el propio fichero, dibujados con letras.
 
 Como la tabla está en la RAM, un programa puede cambiar una entrada por una
 función suya para interceptar una rutina del sistema, como se hacía con los
@@ -1857,7 +1939,7 @@ zxv-cli --sd mi_tarjeta --gdb 1234 --type 'LOAD "hello"\n'
 En otra terminal, abre GDB con el `.elf` de tu programa:
 
 ```sh
-riscv64-unknown-elf-gdb hello.elf -ex "target remote :1234"     # o gdb-multiarch
+riscv64-unknown-elf-gdb hello.elf -x sdk/tools/zxv-gdb.py -ex "target remote :1234"     # o gdb-multiarch
 (gdb) break main
 (gdb) continue
 (gdb) next
@@ -1867,9 +1949,15 @@ riscv64-unknown-elf-gdb hello.elf -ex "target remote :1234"     # o gdb-multiarc
 - Los puntos de ruptura se pueden poner antes de cargar el programa.
 - Para ver tus variables paso a paso, compila con `-Og` en vez de `-Os`:
   con `-Os` muchas salen como «optimized out».
-- `next` sobre una llamada a una rutina del sistema entra en la ROM, que no
-  tiene símbolos; usa `finish` para volver, o pon un punto de ruptura en la
-  línea siguiente.- Una instrucción `ebreak` en tu código (`__asm__("ebreak")`) para en el
+- Las rutinas del sistema están en la ROM, que no tiene símbolos. Con
+  [`zxv-gdb.py`](reference.md#zxv-gdbpy) (desde la 1.4.0), `next` pasa por
+  encima de una llamada a una de ellas y, si entras con `stepi`, `finish`
+  vuelve a tu programa. Sin él, `next` se queda parado dentro de la
+  ROM: pon un punto de ruptura de una vez en la línea siguiente (`tbreak 13`)
+  y sigue con `continue`. La extensión de VS Code lo carga sola.
+- En ensamblador, empieza por `.L` las etiquetas de dentro de una rutina
+  (`.Lbucle:`). GDB toma las demás por funciones, y `next` se pierde al pasar
+  de una a otra.- Una instrucción `ebreak` en tu código (`__asm__("ebreak")`) para en el
   depurador. Sin depurador, para el programa como un fallo.
 
 ### Dónde se va el tiempo

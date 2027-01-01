@@ -1517,6 +1517,12 @@ tecla que se acaba de pulsar y [`zxv_input_key_name`](#zxv_input_key_name)
 su nombre. El mapa son datos: se copia, se cambia y se guarda con
 [`zxv_save_write`](#zxv_save_write).
 
+**Los atajos de un editor** (Ctrl+S, Ctrl+Z...):
+[`zxv_input_ctrl_key`](#zxv_input_ctrl_key) da la letra o la cifra que se
+acaba de pulsar con Ctrl. Hace falta porque una letra pulsada con Ctrl no
+entra en la cola de teclas: [`zxv_key_get`](reference.md#zxv_key_get) no la
+da.
+
 **Las pulsaciones de un frame largo.** Con una ROM de la especificación
 0.4 o posterior, una tecla o un botón que se pulsa y se suelta entre dos
 llamadas a `zxv_input_update` (mientras el juego carga algo o prepara un
@@ -1527,7 +1533,8 @@ Con una anterior, solo cuenta lo que sigue pulsado al llamarla.
 **Desde:** SDK 0.11.0; `ZXV_INPUT_FIRE4`, `ZXV_INPUT_L`, `ZXV_INPUT_R` y los
 mandos 2 y 3, desde la 0.12.0 (y con una ROM de la especificación 0.3);
 las pulsaciones de un frame largo y `zxv_input_key_pressed`, desde la
-0.13.0 (con una ROM de la especificación 0.4).
+0.13.0 (con una ROM de la especificación 0.4); `zxv_input_mods` y
+`zxv_input_ctrl_key`, desde la 1.4.0 (con cualquier ROM).
 
 ### `ZXV_INPUT_ACTIONS`, `ZXV_INPUT_KEYS`
 
@@ -1981,6 +1988,118 @@ void redefine(zxv_input_map *m, int a)
 
 **Ver también:** [`zxv_input_key_name`](#zxv_input_key_name),
 [`zxv_input_key_down`](#zxv_input_key_down).
+
+### `zxv_input_mods`
+
+```c
+int zxv_input_mods(void);
+```
+
+Los modificadores que están pulsados ahora: lo que hay en el registro
+[`ZXV_I_KEY_MODS`](reference.md#registros-de-entrada).
+
+**Devuelve:** una máscara de bits. Cada constante (de `zxv.h`) vale por la
+tecla de la izquierda y la de la derecha:
+
+| Constante | Valor | Teclas |
+|---|---|---|
+| `ZXV_MOD_CTRL` | 0x11 | Ctrl |
+| `ZXV_MOD_SHIFT` | 0x22 | Mayúsculas |
+| `ZXV_MOD_ALT` | 0x44 | Alt; la de la derecha (0x40) es Alt Gr |
+| `ZXV_MOD_GUI` | 0x88 | Windows |
+
+Los bits 0 a 3 son las teclas de la izquierda y los bits 4 a 7, las de la
+derecha: `zxv_input_mods() & 0x40` es Alt Gr sola.
+
+**Errores:** ninguno.
+
+**Ejemplo**
+
+```c
+#include "zxv_api.h"
+#include "zxv_input.h"
+
+/* Una flecha mueve el cursor; con Mayúsculas, además selecciona. */
+void arrow(int key)
+{
+    int select = (zxv_input_mods() & ZXV_MOD_SHIFT) != 0;
+    move_cursor(key, select);
+}
+```
+
+Mira los modificadores en el mismo frame en que lees la tecla: son los de
+ahora, no los de cuando se pulsó.
+
+**Desde:** SDK 1.4.0 (con cualquier ROM).
+
+**Ver también:** [`zxv_input_ctrl_key`](#zxv_input_ctrl_key),
+[`zxv_input_key_down`](#zxv_input_key_down).
+
+### `zxv_input_ctrl_key`
+
+```c
+int zxv_input_ctrl_key(void);
+```
+
+La letra o la cifra que se ha pulsado **con Ctrl** desde la llamada
+anterior: para los atajos de un editor (Ctrl+S, Ctrl+Z, Ctrl+1...). Llámala
+una vez por frame.
+
+Hace falta porque con Ctrl pulsada una tecla no escribe nada, y lo que no
+escribe no entra en la cola de teclas:
+[`zxv_key_get`](reference.md#zxv_key_get) no da nada con Ctrl+S.
+
+- La primera vez que se llama (en todo el programa) solo toma nota de lo
+  que ya está pulsado y da 0.
+- **Mantenerla pulsada no repite:** una pulsación, una vez. Para deshacer
+  tres veces hay que pulsar tres veces.
+- **Con Alt también pulsada no cuenta:** Alt Gr (para escribir `@` o `€`)
+  llega a veces como Ctrl + Alt.
+- Con Mayúsculas también pulsada sí cuenta (Ctrl+Mayús+Z da `'z'`): mira
+  [`zxv_input_mods`](#zxv_input_mods) si quieres distinguirlo.
+- **Solo letras y cifras** (las cifras, las de la fila de arriba, no las
+  del teclado numérico): están en el mismo sitio en los tres teclados de la
+  máquina. Los símbolos cambian de sitio y no se dan.
+- Con la especificación 0.4, también cuenta una tecla pulsada y ya soltada
+  entre dos llamadas, si Ctrl sigue pulsada al llamar. El estado es uno
+  solo para todo el programa, y aparte del de
+  [`zxv_input_new_key`](#zxv_input_new_key): se pueden usar las dos.
+
+**Devuelve:** la letra, siempre en minúscula (de `'a'` a `'z'`), o la cifra
+(de `'0'` a `'9'`); si son varias a la vez, la de código HID más bajo (las
+letras, por orden alfabético, antes que las cifras). 0 si no hay ninguna.
+
+**Errores:** ninguno.
+
+**Ejemplo**
+
+```c
+#include "zxv_api.h"
+#include "zxv_input.h"
+
+void editor(void)
+{
+    zxv_input_ctrl_key();                       /* olvida lo que ya estaba pulsado */
+    for (;;) {
+        zxv_wait_vblank();
+        switch (zxv_input_ctrl_key()) {         /* una vez por frame */
+        case 's': save(); break;
+        case 'z': undo(); break;
+        case 'q': return;
+        }
+        int k = zxv_key_get();                  /* lo demás, por la cola */
+        if (k >= 32 && k < 127)
+            type(k);
+    }
+}
+```
+
+**Desde:** SDK 1.4.0 (con cualquier ROM; con una anterior a la
+especificación 0.4, solo cuenta lo que sigue pulsado al llamarla).
+
+**Ver también:** [`zxv_input_mods`](#zxv_input_mods),
+[`zxv_input_new_key`](#zxv_input_new_key),
+[`zxv_key_get`](reference.md#zxv_key_get).
 
 ### `zxv_input_key_name`
 

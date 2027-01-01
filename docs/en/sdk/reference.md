@@ -45,15 +45,15 @@ Everything is in the `sdk` folder of the repository.
 
 | File | Contents |
 |---|---|
-| `include/zxv.h` | Addresses, registers and constants of the machine, as `#define`, so it also works in assembly (`.S` files); and, outside assembly, [`zxv_stack_unused`](#zxv_stack_unused) |
+| `include/zxv.h` | Addresses, registers and constants of the machine, as `#define`, so it also works in assembly (`.S` files), macros included since 1.4.0; and, outside assembly, [`zxv_stack_unused`](#zxv_stack_unused) |
 | `include/zxv_api.h` | The API as `static inline` C functions, which call the ROM through the [API table](#api-function-numbers); the sample channels, the mouse pointer (`zxv_mouse`) and the types `zxv_dirent` and `zxv_clock`. Includes `zxv.h`, `<stdint.h>` and `<stddef.h>` (so `NULL` and `size_t` are available) |
-| `include/zxv_gfx.h` | The [graphics engine](#graphics-engine): types, constants and functions. Includes `zxv_api.h` (define `ZXV_GFX_NO_API` first to get only the types and constants) |
+| `include/zxv_gfx.h` | The [graphics engine](#graphics-engine): types, constants and functions. Includes `zxv_api.h` (define `ZXV_GFX_NO_API` first to get only the types and constants). In assembly it gives the constants and [where each field is](#the-structures-in-assembly), since 1.4.0 |
 | `include/zxv_page.h` | [Points and lines written into the page](#drawing-on-the-page-zxv_pageh), without calling the ROM: header only, inline functions. Includes `zxv.h` |
 | `include/zxv_gfxfile.h`, `gfxfile.c` | Reads [`.gfx` graphics files](#gfx-graphics-files) (from `zxv-gfx`, the ROM's editor and `png2gfx.py`): sprites, tiles, maps and textures, in the `zxv_gfx.h` formats, and screens |
 | `include/zxv_music.h`, `music/` | [Music and effects](#music-and-effects): the own `.zxm` format, PT3, TurboSound, PT2, STC, ASC, PSG and VGM modules, and AYFX effects |
 | `include/zxv_bank.h`, `zxvbank.c` | Data [banks](#banks): `zxv_bank_load` and `zxv_bank_size` |
 | `zxvbankcode.c` | Code banks: what the bridges and `zxv_bank_preload` do. `tools/zxvbanks.py` links it; there is no need to add it by hand |
-| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.3.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
+| `include/zxv_version.h` | The ZX-V version this SDK was released with (`ZXV_RELEASE`, for example `"1.4.0"`, and `ZXV_VERSION_MAJOR`, `_MINOR` and `_PATCH`); see [`zxv_api_version`](#zxv_api_version) |
 | `include/sys/dirent.h` | `struct dirent` and `DIR` for picolibc's `<dirent.h>` |
 | `lib/` and its headers | The [optional libraries](libraries.md): `zxv_math.h` (`lib/math.c`), `zxv_m7.h` (`lib/m7.c`), `zxv_mapmove.h` (`lib/mapmove.c`), `zxv_fade.h` (`lib/fade.c`), `zxv_input.h` (`lib/input.c`), `zxv_save.h` (`lib/save.c`), `zxv_inflate.h` (`lib/inflate.c`), `zxv_font.h` (`lib/font.c` and `lib/font_rom.c`), `zxv_texts.h` (`lib/texts.c`, `lib/texts_bank.c` and `lib/texts_font.c`) and `zxv_3d.h` (`lib/3d.c`) |
 | `sound/` | The machine's sound, the same code that plays in the Pico ULA, in the emulator and in `zxv-tracker`: the two AY chips (`aysynth`), the twelve sample channels (`smpsynth`, with the ADPCM encoder `smp_adpcm_encode`) and the mix (`sndsynth`, with the registers of `sndregs.h`) |
@@ -69,6 +69,7 @@ Everything is in the `sdk` folder of the repository.
 | `tools/elf2zxv.py` | Converts the linked `.elf` into a `.zxv`, with the loading screen and the data banks (`--bank`, `--pack`) |
 | `tools/zxvbanks.py` | Builds a program with code banks: compiles each bank separately, generates the bridges, links and calls `elf2zxv.py` |
 | `tools/zxvbanks-gdb.py` | For GDB: loads and drops the symbols of each code bank as the banks are loaded on the machine |
+| `tools/zxv-gdb.py` | For GDB: `next` steps over the system routines, which are in the ROM |
 | `tools/png2gfx.py` | Converts PNG images into a `.gfx` graphics file |
 | `tools/ttf2gfx.py` | Draws a title or a logo with a TrueType or OpenType font and saves it in C, in a `.gfx` or as a PNG (see [Titles and logos](graphics.md#titles-and-logos-from-truetype-fonts-ttf2gfxpy); needs Pillow) |
 | `tools/obj2c.py` | Converts an `.obj` model (Blender and almost every 3D program) into C for `zxv_3d.h` |
@@ -299,7 +300,7 @@ headers longer than 72 bytes); 0.4, that of 0.13.0; 0.3, that of 0.12.0;
 1.x has.
 
 **The ZX-V version is not this.** `ZXV_RELEASE` (from `zxv_version.h`, for
-example `"1.3.0"`) is the version of the ZX-V programs (the ROM, the
+example `"1.4.0"`) is the version of the ZX-V programs (the ROM, the
 emulator and the firmware, which are released together) this SDK came out
 with. It is a fixed string compiled into your program: it does not say
 which ROM the machine has, and many ZX-V versions meet the same
@@ -326,7 +327,7 @@ if (zxv_api_version() >= 2)         /* specification 0.2 or later */
 | `ZXV_FRAME_HZ` | 60 | Frames per second (the VBLANKs) |
 | `ZXV_CPU_HZ_REF` | 144000000 | Reference speed of the processor (Hz); the real one is in the system variable `ZXV_SV_CPU_HZ` |
 | `ZXV_SPEC_VERSION` | 0x10000 | Version of the specification of these headers (1.0) |
-| `ZXV_RELEASE` | `"1.3.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
+| `ZXV_RELEASE` | `"1.4.0"` | ZX-V version the SDK came out with, in `zxv_version.h` (with `ZXV_VERSION_MAJOR`, `_MINOR`, `_PATCH`) |
 
 ## Screen and text
 
@@ -489,6 +490,26 @@ cells of 8 × 8 pixels, with the colours of `zxv_text_colors`, and move the
 cursor past it. At the end of a line they carry on in the next one, and
 when the text goes past the last row, the screen scrolls up one row.
 
+When you write to the **last column**, the cursor stays past it until the next
+character, as on the Spectrum and in the machine's BASIC:
+
+| After filling a row | What happens |
+|---|---|
+| Another character | It comes out at the start of the next row |
+| `'\n'` or `'\r'` | Goes down one row, not two: no blank line is left |
+| `'\b'` | Deletes the last character of the row |
+| `zxv_text_at` | The cursor goes where you say |
+
+The last row is the same: you can **fill the whole screen**, and it does not
+scroll until the next character. A `'\n'` on the last row scrolls at once,
+whatever column the cursor is in.
+
+> Up to 1.3.0, the cursor went down as soon as you wrote to the last column: a
+> `'\n'` after a full row left a blank line, and writing to the last cell of the
+> screen scrolled it. For your program to look the same on a machine that has
+> not been updated, do not put a `'\n'` after a full row or write to the last
+> cell.
+
 **Parameters**
 
 | Parameter | Values | What it is |
@@ -504,7 +525,7 @@ The characters that are drawn:
 | `©` (0xA9) | `©` (also with 127) |
 | `á é í ó ú ü ñ`, `Á É Í Ó Ú Ü Ñ`, `¿`, `¡` | The letter, from the ROM's font |
 | `'\n'` or `'\r'` | Goes to the start of the next line. Each one is a new line: `"\r\n"` leaves a blank line |
-| `'\b'` | Deletes the previous character and moves back (in column 0, nothing) |
+| `'\b'` | Deletes the previous character of the row and moves back (in column 0, nothing) |
 | Any other (`'\t'`, other control characters, other letters) | `?` |
 
 A malformed UTF-8 sequence comes out as `?`.
@@ -553,7 +574,9 @@ another cell.
 
 A position off the screen is not an error: what falls outside is not
 drawn, and if the cursor is below the last row, the next character
-scrolls the screen up and carries on in the last row.
+scrolls the screen up and carries on in the last row. If you have just filled a
+row, `zxv_text_at` also stops the next character from going down or scrolling
+the screen.
 
 Every program starts with black on white (0 and 7) and the cursor at the
 top left, whatever the previous one left: the ROM sets them like that when
@@ -641,6 +664,14 @@ that type, Enter, Backspace, Tab, Delete, End, Page Down and the cursors.
 Accented letters cannot be typed: the accent and the letter give the plain
 letter. Ctrl+Alt+Delete never arrives (it restarts the machine), nor does
 Ctrl+Alt+F12 (the board's diagnostics page).
+
+**With Ctrl or Alt held, a key that types does not enter the queue**: with
+them it types nothing (Alt Gr does type: `@`, `€`...). Ctrl+S or Ctrl+Z
+give no code: for shortcuts, use
+[`zxv_input_ctrl_key`](libraries.md#zxv_input_ctrl_key). Keys that do not
+type (the cursors, Home, F1...) do enter with Ctrl or Shift, with their
+usual code: the modifiers are looked at separately, with
+[`zxv_input_mods`](libraries.md#zxv_input_mods).
 
 **Errors:** none.
 
@@ -3313,6 +3344,24 @@ line), one after another in `tiles`: tile *n* starts at `tiles + n·32` or
 `tiles + n·128`. A map cell is a 16-bit number with the tile number and
 its attributes (the `ZXV_CELL_*` constants, below).
 
+#### The structures in assembly
+
+`zxv_gfx.h` can be included in a `.S` (since 1.4.0) and gives, for each
+structure, its size in bytes and the offset of each field. The size of each
+field is that of its type above: write pointers and `int32_t` with `sw`, the
+16-bit ones with `sh` and the 8-bit ones with `sb`. The `reserved` ones, 0.
+The structure, aligned to 4. See
+[Sprites and maps in assembly](README.md#sprites-and-maps-in-assembly).
+
+| Structure | Size | Fields |
+|---|---|---|
+| `zxv_bitmap` | `ZXV_BITMAP_SIZE` (12) | `ZXV_BM_PIX` (0), `ZXV_BM_STRIDE` (4), `ZXV_BM_W` (6), `ZXV_BM_H` (8) |
+| `zxv_tilemap` | `ZXV_TILEMAP_SIZE` (16) | `ZXV_TM_CELLS` (0), `ZXV_TM_W` (4), `ZXV_TM_H` (6), `ZXV_TM_TILES` (8), `ZXV_TM_SIZE` (12), `ZXV_TM_FLAGS` (13) |
+| `zxv_m7tex` | `ZXV_M7TEX_SIZE` (8) | `ZXV_MT_TEXELS` (0), `ZXV_MT_LOG2SIZE` (4), `ZXV_MT_WRAP` (5), `ZXV_MT_OUT` (6), `ZXV_MT_FLAGS` (7) |
+| `zxv_m7line` | `ZXV_M7LINE_SIZE` (16) | `ZXV_ML_U` (0), `ZXV_ML_V` (4), `ZXV_ML_DU` (8), `ZXV_ML_DV` (12) |
+| `zxv_m7aff` | `ZXV_M7AFF_SIZE` (24) | `ZXV_MA_X` (0), `ZXV_MA_Y` (4), `ZXV_MA_ANGLE` (8), `ZXV_MA_ZOOM_X` (12), `ZXV_MA_ZOOM_Y` (16), `ZXV_MA_CX` (20), `ZXV_MA_CY` (22) |
+| `zxv_m7cam` | `ZXV_M7CAM_SIZE` (24) | `ZXV_MC_X` (0), `ZXV_MC_Y` (4), `ZXV_MC_HEIGHT` (8), `ZXV_MC_ANGLE` (12), `ZXV_MC_FOCAL` (16), `ZXV_MC_HORIZON` (20) |
+
 ### Graphics engine constants
 
 | Constant | Value | Meaning |
@@ -5056,7 +5105,7 @@ At `ZXV_INPUT_REGS` (`0x2000_0500`). The system writes them, except
 | `ZXV_I_KEY_HEAD` | 0x08 | 8 bits | How many keys the system has written into the queue (a counter that wraps round) |
 | `ZXV_I_KEY_TAIL` | 0x09 | 8 bits | How many the program has read (`zxv_key_get` advances it). If it equals `ZXV_I_KEY_HEAD`, the queue is empty; if not, the next key is at `ZXV_I_KEY_FIFO[TAIL mod 64]` |
 | `ZXV_I_KEYMAP` | 0x10 | 32 bytes | 256 bits, one per HID key code; 1 = pressed |
-| `ZXV_I_KEY_MODS` | 0x30 | 8 bits | Modifiers: bits 0–3 left Ctrl, Shift, Alt and GUI; bits 4–7, the same on the right |
+| `ZXV_I_KEY_MODS` | 0x30 | 8 bits | Modifiers: bits 0–3 left Ctrl, Shift, Alt and GUI; bits 4–7, the same on the right. Both of each: `ZXV_MOD_CTRL` (0x11), `ZXV_MOD_SHIFT` (0x22), `ZXV_MOD_ALT` (0x44) and `ZXV_MOD_GUI` (0x88), since SDK 1.4.0 |
 | `ZXV_I_KBD_INFO` | 0x31 | 8 bits | Bit 0 (`ZXV_KBD_NONE`): 1 = no keyboard is connected; 0 = there is one, or the machine does not know. At power-on it is 1 until the keyboard is recognised, a little later. A mouse or wireless receiver that presents itself as a keyboard counts as one. In the emulators, always 0 (except with `--no-keyboard`). Since 1.3.0; before, 0 |
 | `ZXV_I_JOY0` to `ZXV_I_JOY3` | 0x40, 0x42, 0x44, 0x46 | 16 bits each | The gamepads of players 1 to 4 (the `ZXV_JOY_*` bits, as `zxv_joy_read`; `JOY2` and `JOY3` since specification 0.3, before at 0) |
 | `ZXV_I_MOUSE_X`, `ZXV_I_MOUSE_Y` | 0x48, 0x4A | 16 bits signed each | Mouse movement counters, wrapping round (x to the right, y down) |
@@ -5254,7 +5303,8 @@ entry and casts it to a function pointer of that type. In assembly:
 ```
 
 which is what the `ZXV_CALL(n)` macro of `zxv.h` writes in a `.S` file:
-`ZXV_CALL(ZXV_API_CLS)`.
+`ZXV_CALL(ZXV_API_CLS)`. What goes in each register, call by call, is in
+[System calls in assembly](assembly.md).
 
 | n | Constant | Function | Since |
 |---|---|---|---|
@@ -5549,7 +5599,10 @@ ELF is not 32-bit RISC-V, if the program does not fit in the user RAM, if
 the load address is not aligned to 4 or the entry point is not in the
 image, if there are initialised data in the hidden VRAM, if the program
 uses the hidden VRAM and `--mode` is 1, or if there are more than 4096
-banks.
+banks. It warns, and still writes the file, if the program starts with the
+ELF header, which takes up memory for nothing: this happens when linking
+without `zxv.ld` (see
+[Writing in assembly](README.md#writing-in-assembly)). Since 1.4.0.
 
 ### `zxvbanks.py`
 
@@ -5615,6 +5668,30 @@ bank stays pending until it is loaded and stops only in it, and `bt`,
 `FUNCTION.puente`. It adds the `zxvbanks` command, which shows the banks
 and which ones are loaded. With a program without code banks it does
 nothing.
+
+### `zxv-gdb.py`
+
+```sh
+gdb-multiarch game.elf -x sdk/tools/zxv-gdb.py -ex "target remote :1234"
+```
+
+A GDB script (or, once inside, `source sdk/tools/zxv-gdb.py`) so that it knows
+how to come back from the system routines (`zxv_cls`, `ZXV_CALL`...). They are
+in the ROM, and GDB does not have its symbols: without it, `next` over a call
+stops inside the ROM and `finish` does not know how to come back. With it,
+`next` goes on to the next line, `finish` comes back and `bt` shows who
+called.
+
+GDB knows it from the return address (`ra`), which is right on entering the
+routine. If you stop the machine in the middle of one, `ra` may have changed,
+and then `bt` may not reach your program.
+
+It works in C and in assembly, and together with
+[`zxvbanks-gdb.py`](#zxvbanks-gdbpy) (with another `-x`). It needs a GDB with
+Python, like the ones in the usual packages. The VS Code extension loads it by
+itself.
+
+**Since:** 1.4.0.
 
 ### `png2gfx.py`
 
@@ -5964,7 +6041,8 @@ notice:
 | What | Constants |
 |---|---|
 | The header guards, and the one the ROM uses to get the `zxv_gfx.h` types without the calls | `ZXV_H`, `ZXV_GFX_H`, `ZXV_GFXFILE_H`...; `ZXV_GFX_NO_API` |
-| The arithmetic inside `ZXV_RGB` and `ZXV_STD_RGB565` | `ZXV_TO5`, `ZXV_TO6`, `ZXV_STD_CHAN5` (use the outer macros) |
+| The arithmetic inside `ZXV_RGB` and `ZXV_STD_RGB565` | `ZXV_TO5`, `ZXV_TO6`, `ZXV_STD_CHAN5`, `ZXV_STD_CHAN6` (use the outer macros) |
+| The type cast in the macros, which is not there in assembly | `ZXV_CAST` |
 
 The BASIC debugger's mailbox (`ZXV_DBG_BOX` and the `ZXV_DBG_...`,
 `ZXV_DBGC_...`, `ZXV_DBGS_...`, `ZXV_DBGR_...` and `ZXV_DBGO_...`) is

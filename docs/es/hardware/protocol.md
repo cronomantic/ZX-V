@@ -40,6 +40,8 @@ Antes de COBS, en little endian:
 | +3 | Los datos: hasta **516 bytes** |
 | ... | El **CRC-32** de todo lo anterior (el de zlib: polinomio `0xEDB88320`, empezando y acabando con `0xFFFFFFFF`) |
 
+![Una trama del protocolo: los ceros que la separan, los bytes en COBS y, antes de COBS, el canal, el tipo, el número, los datos y el CRC-32; y una petición con su respuesta](../../images/hardware-frame-es.svg)
+
 Una trama con el CRC mal, cortada o más larga de lo que cabe se tira sin
 contestar: quien pidió repite la petición cuando se le acaba la espera.
 

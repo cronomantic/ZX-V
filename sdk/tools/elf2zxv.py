@@ -134,6 +134,22 @@ def load_segments(data):
     return entry, segs
 
 
+def headers_size(data, load, content):
+    """Los bytes que ocupa delante del programa la cabecera del propio ELF, si
+    el enlazador la ha metido en lo que se carga (D288): lo hace ld sin un
+    script como zxv.ld, con -Ttext o sin él. 0 si no está."""
+    if content[:52] != data[:52]:
+        return 0
+    shoff = struct.unpack_from("<I", data, 32)[0]
+    phnum, shentsize, shnum = struct.unpack_from("<HHH", data, 44)
+    starts = []
+    for i in range(shnum if shoff else 0):
+        flags, addr, _, size = struct.unpack_from("<IIII", data, shoff + i * shentsize + 8)
+        if flags & 2 and size and addr > load:                  # SHF_ALLOC
+            starts.append(addr)
+    return min(starts) - load if starts else 52 + 32 * phnum
+
+
 ARGS_FILE_DEPTH = 8                     # @FICHERO dentro de @FICHERO, como mucho
 
 
@@ -234,9 +250,26 @@ def main():
         mem_end = max(mem_end, addr + len(body))
     bss = mem_end - (load + len(image))
 
+    # La cabecera del ELF delante del código: con -Ttext=0x20034000 cae fuera
+    # de la RAM de usuario, y con una dirección mayor ocupa sitio para nada.
+    headers = headers_size(elf, load, segs[0][1])
+    use_script = tr("link it with the SDK's script (-T sdk/zxv.ld), without -Ttext",
+                    "enlázalo con el script del SDK (-T sdk/zxv.ld), sin -Ttext")
     if load < URAM_BASE or mem_end > URAM_END:
-        raise SystemExit(tr("the program ({:#x}-{:#x}) is not in user RAM",
-                            "el programa ({:#x}-{:#x}) no está en la RAM de usuario").format(load, mem_end))
+        msg = tr("the program ({:#x}-{:#x}) is not in user RAM ({:#x}-{:#x})",
+                 "el programa ({:#x}-{:#x}) no está en la RAM de usuario ({:#x}-{:#x})").format(
+                     load, mem_end, URAM_BASE, URAM_END)
+        if headers and load < URAM_BASE:
+            msg += tr(": the linker has put the ELF header and padding ({} B) before the code; ",
+                      ": el enlazador ha puesto delante del código la cabecera del ELF y relleno ({} B); ").format(
+                          headers) + use_script
+        raise SystemExit(msg)
+    if headers:
+        print("elf2zxv: " + tr("warning: the program starts with {} B that it does not use, the ELF header and "
+                               "padding that the linker has put before the code; ",
+                               "aviso: el programa empieza con {} B que no usa, la cabecera del ELF y relleno que "
+                               "el enlazador ha puesto delante del código; ").format(headers) + use_script,
+              file=sys.stderr)
     if load % 4 or not (load <= entry < load + len(image)):
         raise SystemExit(tr("invalid load address or entry point",
                             "dirección de carga o punto de entrada no válidos"))

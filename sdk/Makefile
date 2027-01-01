@@ -27,7 +27,7 @@ LIBC_CFLAGS  := -march=$(MARCH) -mabi=ilp32 -Os -g -Wall -Wextra -std=gnu11 --sp
 LIBC_LDFLAGS := -nostartfiles -static -T zxv.ld -Wl,--gc-sections \
                 -Wl,--no-warn-rwx-segments
 
-EXAMPLES := hello asmhello graphics scroll digital estela boardtest route128 mine street umbra keep player samples gfxedit chess gonesilent
+EXAMPLES := hello asmhello asmsprite graphics scroll digital estela boardtest route128 mine street umbra keep player samples gfxedit chess gonesilent fileman
 # Sin picolibc (MSYS2 no la tiene), sin estos: lo dice y compila los demás.
 # gcc da la ruta del specs si lo encuentra (/usr/..., o C:/... en Windows con
 # el kit de herramientas) y solo su nombre si no.
@@ -51,9 +51,12 @@ build:
 build/%.elf: examples/%/*.c crt0.S zxvlib.c zxv.ld include/*.h | build
 	$(CC) $(CFLAGS) $(LDFLAGS) crt0.S $(filter %.c,$^) -lgcc -o $@
 
-# asmhello: solo ensamblador, sin zxvlib.c (llama a la API con ZXV_CALL).
-build/asmhello.elf: examples/asmhello/asmhello.S crt0.S zxv.ld include/zxv.h | build
-	$(CC) $(CFLAGS) $(LDFLAGS) crt0.S $< -o $@
+# asmhello y asmsprite: solo ensamblador, sin zxvlib.c (llaman a la API con ZXV_CALL).
+define ASM_RULE
+build/$(1).elf: examples/$(1)/$(1).S crt0.S zxv.ld include/zxv.h include/zxv_gfx.h | build
+	$$(CC) $$(CFLAGS) $$(LDFLAGS) crt0.S $$< -o $$@
+endef
+$(foreach e,asmhello asmsprite,$(eval $(call ASM_RULE,$(e))))
 
 # Los de la biblioteca de C: zxvc.c en vez de zxvlib.c.
 define LIBC_RULE
@@ -121,7 +124,8 @@ build/gonesilent.zxv: build/gonesilent.elf build/gonesilent_txt-es.bin build/gon
 # lo que no es transparente).
 build/gonesilent.spr: examples/gonesilent/gonesilent.gfx examples/gonesilent/mkspr.py | build
 	"$(PYTHON)" examples/gonesilent/mkspr.py $< $@
-build/gfxedit.elf: examples/gfxedit/gfxedit.h examples/gfxedit/store.h
+build/gfxedit.elf: examples/gfxedit/gfxedit.h examples/gfxedit/store.h $(LIB_INPUT)
+build/fileman.elf: examples/fileman/fileman.h $(LIB_INPUT)
 
 # Las reglas propias de un ejemplo que las lleve consigo (examples/NOMBRE/rules.mk).
 LIB_3D := lib/3d.c include/zxv_3d.h $(LIB_MATH)

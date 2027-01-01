@@ -9,11 +9,16 @@
 #include <QPainter>
 
 #include <algorithm>
+#include <cstring>
 
 #include "editor.h"
 #include "piano.h"
 
 using namespace trk;
+
+extern "C" {
+extern const uint16_t pt3_notes[7][96];     /* sdk/music/pt3tab.c: los periodos de las notas */
+}
 
 /* Dónde va cada cosa, en caracteres: la fila a la izquierda, fija; los
  * grupos, uno detrás de otro. Un AY: el periodo de la envolvente, el ruido y
@@ -23,6 +28,7 @@ static const int NUM_W = 4, MX = 6;
 static const int AY_ENV = 0, AY_NOISE = 5, AY_CH = 8, CH_W = 15, AY_W = AY_CH + 3 * CH_W;
 static const int S_INS = 4, S_VOL = 7, S_FX = 10, S_FX_W = 4, SMP_W = 17;
 static const int GAP = 2;
+static const int METER = 5;             /* el alto del medidor de cada pista, bajo su nombre (D280) */
 static const char SAMPLE_DIGITS[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
 
 /* Lo copiado: filas de varias pistas, cada una de su clase. */
@@ -48,6 +54,7 @@ struct Colors {
     QColor note{ 0xee, 0xee, 0xee }, off{ 0xe0, 0x9a, 0x60 }, smp{ 0xe6, 0xcf, 0x6a };
     QColor env{ 0x7c, 0xc4, 0xd8 }, vol{ 0x9e, 0xd8, 0x7a }, fx{ 0xd8, 0x8c, 0xd8 }, sep{ 0x3c, 0x40, 0x4c };
     QColor muted{ 0xd0, 0x50, 0x50 };
+    QColor far{ 0x18, 0x1a, 0x20 };     /* el fondo de las filas de la posición anterior y la siguiente */
 };
 const Colors C;
 
@@ -91,7 +98,7 @@ PatternView::PatternView(Editor *ed, QWidget *parent) : QWidget(parent), ed_(ed)
     QFontMetrics fm(f);
     cw_ = fm.horizontalAdvance('0');
     lh_ = fm.height() + 1;
-    top_ = lh_ + 4;
+    top_ = lh_ + 4 + METER;
     layout();
     connect(ed_, &Editor::songChanged, this, [this] {
         layout();
@@ -303,8 +310,15 @@ void PatternView::paintEvent(QPaintEvent *)
     int center = (height() - top_) / lh_ / 2;
     int cx = contentX();
     auto colX = [&](int x) { return cx + (x - scroll_) * cw_; };
+    /* Las filas de las posiciones vecinas se ven, atenuadas, por encima de
+     * la primera y por debajo de la última (D279): no se editan. */
+    bool other = false;
+    auto faint = [&](const QColor &c) {
+        return QColor((c.red() * 2 + C.far.red() * 3) / 5, (c.green() * 2 + C.far.green() * 3) / 5,
+                      (c.blue() * 2 + C.far.blue() * 3) / 5);
+    };
     auto put = [&](int x, int y, const QString &s, const QColor &c) {
-        p.setPen(c);
+        p.setPen(other ? faint(c) : c);
         p.drawText(colX(x), y + asc, s);
     };
 
@@ -330,33 +344,63 @@ void PatternView::paintEvent(QPaintEvent *)
                 name += QStringLiteral(" ×");
             put(tk.x0 + SMP_W / 2 - int(name.size()) / 2, 2, name, col);
         }
+        /* El medidor: lo que suena en la pista; con la envolvente del AY,
+         * entero y de su color (el volumen lo lleva ella). */
+        if (tk.mute >= 0) {
+            int x = colX(tk.x0), w = (tk.x1 - tk.x0) * cw_, y = lh_ + 3;
+            p.fillRect(x, y, w, METER - 1, C.bg);
+            int level = off ? 0 : level_[tk.mute];
+            bool env = tk.mute < 6 && (levelEnv_ >> tk.mute & 1);
+            if (level > 0)
+                p.fillRect(x, y, std::max(1, w * level / 255), METER - 1, env ? C.env : C.vol);
+        }
     }
     p.setClipping(false);
 
     QRect sel = selection();
     int numW = n > 100 ? 3 : 2;
-    const Pattern *ay[2] = { ed_->ayPattern(0), ed_->ayPattern(1) };
+    int here = ed_->position(), count = int(t.order.size());
+    /* El patrón de un AY o de una pista de muestras en una posición. */
+    auto ayAt = [&](int q, int chip) -> const Pattern * {
+        int k = t.order[size_t(q)].ay[size_t(chip)];
+        return chip < t.chips && k >= 0 && k < int(t.ayPatterns[size_t(chip)].size()) ? &t.ayPatterns[size_t(chip)][size_t(k)]
+                                                                                    : nullptr;
+    };
+    auto smpAt = [&](int q, int track) -> const SmpPattern * {
+        int k = t.order[size_t(q)].smp[size_t(track)];
+        return k >= 0 && k < int(t.smpPatterns.size()) ? &t.smpPatterns[size_t(k)] : nullptr;
+    };
     for (int i = 0; i < lines; i++) {
-        int r = row_ - center + i;
-        if (r < 0 || r >= n)
+        int r = row_ - center + i, q = here;
+        while (r < 0 && q > 0)
+            r += t.order[size_t(--q)].rows;
+        while (q < count && r >= t.order[size_t(q)].rows)
+            r -= t.order[size_t(q++)].rows;
+        if (r < 0 || q >= count)
             continue;
+        other = q != here;
+        const Pattern *ay[2] = { ayAt(q, 0), ayAt(q, 1) };
         int y = top_ + i * lh_;
-        QColor bg = r == row_ ? C.line : r == playRow_ ? C.play
+        QColor bg = other ? C.far : r == row_ ? C.line : r == playRow_ ? C.play
                   : r % (highlight_ * 4) == 0      ? C.bar
                   : r % highlight_ == 0            ? C.beat
                                                    : C.bg;
-        if (r == playRow_ && r == row_)
+        if (!other && r == playRow_ && r == row_)
             bg = C.play.lighter(130);
         p.fillRect(0, y, width(), lh_, bg);
-        p.setPen(r % highlight_ == 0 ? C.numBeat : C.num);
+        if (r == 0 && i > 0 && (other || here > 0)) {       /* donde empieza una posición */
+            p.setPen(C.sep);
+            p.drawLine(0, y, width(), y);
+        }
+        p.setPen(other ? faint(C.num) : r % highlight_ == 0 ? C.numBeat : C.num);
         p.drawText(MX, y + asc, QString::number(r).rightJustified(numW, '0'));
 
         p.setClipRect(cx, y, width() - cx, lh_);
-        if (selecting_ && r >= sel.top() && r <= sel.bottom()) {
+        if (!other && selecting_ && r >= sel.top() && r <= sel.bottom()) {
             int x0 = tracks_[size_t(sel.left())].x0, x1 = tracks_[size_t(sel.right())].x1;
             p.fillRect(colX(x0) - 2, y, (x1 - x0) * cw_ + 4, lh_, C.sel);
         }
-        if (r == row_) {
+        if (!other && r == row_) {
             const Stop &s = stops_[size_t(stop_)];
             int w = s.kind == Note || s.kind == SNote ? 3 : 1;
             QColor cc = hasFocus() ? C.cursor : C.cursor.darker(170);
@@ -390,7 +434,7 @@ void PatternView::paintEvent(QPaintEvent *)
                     put(b + 9, y, "....", none);
                 }
             } else {
-                const SmpPattern *pat = ed_->smpPattern(tk.group - Editor::SMP_GROUP);
+                const SmpPattern *pat = smpAt(q, tk.group - Editor::SMP_GROUP);
                 const SmpCell &c = pat && r < int(pat->rows.size()) ? pat->rows[size_t(r)] : EMPTY_CELL;
                 QColor none = pat ? C.dim : C.dim.darker(140);
                 int b = tk.x0;
@@ -411,6 +455,7 @@ void PatternView::paintEvent(QPaintEvent *)
         }
         p.setClipping(false);
     }
+    other = false;
 
     /* Las rayas entre las pistas. */
     p.setClipRect(cx, 0, width() - cx, height());
@@ -464,6 +509,8 @@ bool PatternView::enterAy(QKeyEvent *e, const Stop &s)
         } else {
             c.note = std::clamp((octave_ - 1) * 12 + k, 0, NOTES - 1);
             c.sample = ed_->sample();
+            if (autoEnv_ && c.env >= 1 && c.env <= 14)
+                row.envPeriod = envelopeFor(chip, c.note);
             previewKey_ = e->key();
             emit preview(c, row.envPeriod, chip, s.ch);
         }
@@ -514,6 +561,8 @@ bool PatternView::enterAy(QKeyEvent *e, const Stop &s)
         break;
     case EnvType:
         c->env = v;
+        if (autoEnv_ && v >= 1 && v <= 14 && c->note >= 0)
+            row.envPeriod = envelopeFor(chip, c->note);
         break;
     case Orn:
         c->orn = v;
@@ -742,17 +791,24 @@ int PatternView::stopAt(int x) const
 void PatternView::mousePressEvent(QMouseEvent *e)
 {
     setFocus();
-    if (e->button() != Qt::LeftButton || stops_.empty())
+    if (stops_.empty())
         return;
     int x = int(e->position().x()), y = int(e->position().y());
     if (y < top_) {
-        /* La cabecera: callar (o no) la pista. */
+        /* La cabecera: callar (o no) la pista; con el botón derecho, dejarla
+         * sola (D280). */
         int cx = (x - contentX()) / std::max(1, cw_) + scroll_;
         for (const Track &t : tracks_)
-            if (t.mute >= 0 && cx >= t.x0 && cx < t.x1)
-                setMuted(muted_ ^ (1 << t.mute));
+            if (t.mute >= 0 && cx >= t.x0 && cx < t.x1) {
+                if (e->button() == Qt::LeftButton)
+                    setMuted(muted_ ^ (1 << t.mute));
+                else if (e->button() == Qt::RightButton)
+                    soloTrack(t.mute);
+            }
         return;
     }
+    if (e->button() != Qt::LeftButton)
+        return;
     moveTo(rowAt(y), stopAt(x), e->modifiers() & Qt::ShiftModifier);
 }
 
@@ -972,4 +1028,507 @@ void PatternView::deleteRow()
         v.push_back(SmpCell());
         ed_->changed(Editor::SmpPatternPart);
     }
+}
+
+/* --- Las ayudas para escribir (D279) ------------------------------------------- */
+
+namespace {
+enum { LANE_ENV, LANE_CH, LANE_SMP };
+bool hasEnv(const Cell &c) { return c.env >= 1 && c.env <= 14; }
+}
+
+/* Las filas de una pista, sacadas del patrón: la envolvente y el ruido, un
+ * canal (en ch[0], y con él el periodo de la envolvente de su fila, que va
+ * con la nota que la lleva) o una pista de muestras. */
+struct PatternView::Lane {
+    int kind = LANE_CH;
+    std::vector<Row> ay;
+    std::vector<SmpCell> smp;
+    int size() const { return int(kind == LANE_SMP ? smp.size() : ay.size()); }
+    Lane blank() const
+    {
+        Lane l;
+        l.kind = kind;
+        l.ay.resize(ay.size());
+        l.smp.resize(smp.size());
+        return l;
+    }
+    void put(int d, const Lane &src, int s)
+    {
+        if (kind == LANE_SMP)
+            smp[size_t(d)] = src.smp[size_t(s)];
+        else
+            ay[size_t(d)] = src.ay[size_t(s)];
+    }
+};
+
+bool PatternView::hasPattern(int track) const
+{
+    const Track &tr = tracks_[size_t(track)];
+    return tr.group < Editor::SMP_GROUP ? ed_->ayPattern(tr.group) != nullptr
+                                        : ed_->smpPattern(tr.group - Editor::SMP_GROUP) != nullptr;
+}
+
+QRect PatternView::target() const
+{
+    if (selecting_)
+        return selection();
+    return QRect(stops_[size_t(stop_)].track, 0, 1, rows());
+}
+
+bool PatternView::onSampleTrack() const
+{
+    return !stops_.empty() && stops_[size_t(stop_)].group >= Editor::SMP_GROUP;
+}
+
+PatternView::Lane PatternView::readLane(int track, int r0, int r1) const
+{
+    const Track &tr = tracks_[size_t(track)];
+    Lane l;
+    if (tr.group >= Editor::SMP_GROUP) {
+        l.kind = LANE_SMP;
+        const SmpPattern *pat = ed_->smpPattern(tr.group - Editor::SMP_GROUP);
+        for (int r = r0; r <= r1; r++)
+            l.smp.push_back(pat && r < int(pat->rows.size()) ? pat->rows[size_t(r)] : EMPTY_CELL);
+        return l;
+    }
+    l.kind = tr.ch < 0 ? LANE_ENV : LANE_CH;
+    const Pattern *pat = ed_->ayPattern(tr.group);
+    for (int r = r0; r <= r1; r++) {
+        const Row &src = pat && r < int(pat->rows.size()) ? pat->rows[size_t(r)] : EMPTY_ROW;
+        Row row;
+        if (tr.ch < 0) {
+            row.envPeriod = src.envPeriod;
+            row.noise = src.noise;
+        } else {
+            row.ch[0] = src.ch[tr.ch];
+            if (hasEnv(src.ch[tr.ch]))
+                row.envPeriod = src.envPeriod;
+        }
+        l.ay.push_back(row);
+    }
+    return l;
+}
+
+/* Vacía las filas de una pista. De un canal, también el periodo de la
+ * envolvente de las filas donde él la llevaba, si no la lleva además otro
+ * canal que no entre en la operación (together: las pistas que entran). */
+void PatternView::clearLane(int track, int r0, int r1, const std::vector<int> &together)
+{
+    const Track &tr = tracks_[size_t(track)];
+    if (tr.group >= Editor::SMP_GROUP) {
+        std::vector<SmpCell> &v = ed_->smpEdit(tr.group - Editor::SMP_GROUP).rows;
+        for (int r = r0; r <= r1 && r < int(v.size()); r++)
+            v[size_t(r)] = SmpCell();
+        return;
+    }
+    bool moving[3] = { false, false, false };
+    for (int t : together)
+        if (tracks_[size_t(t)].group == tr.group && tracks_[size_t(t)].ch >= 0)
+            moving[tracks_[size_t(t)].ch] = true;
+    std::vector<Row> &v = ed_->ayEdit(tr.group).rows;
+    for (int r = r0; r <= r1 && r < int(v.size()); r++) {
+        Row &row = v[size_t(r)];
+        if (tr.ch < 0) {
+            row.envPeriod = -1;
+            row.noise = -1;
+            continue;
+        }
+        if (hasEnv(row.ch[tr.ch])) {
+            bool shared = false;
+            for (int o = 0; o < 3; o++)
+                shared = shared || (!moving[o] && hasEnv(row.ch[o]));
+            if (!shared)
+                row.envPeriod = -1;
+        }
+        row.ch[tr.ch] = Cell();
+    }
+}
+
+void PatternView::writeLane(int track, int r0, const Lane &l)
+{
+    const Track &tr = tracks_[size_t(track)];
+    if (tr.group >= Editor::SMP_GROUP) {
+        std::vector<SmpCell> &v = ed_->smpEdit(tr.group - Editor::SMP_GROUP).rows;
+        for (int k = 0; k < l.size() && r0 + k < int(v.size()); k++)
+            v[size_t(r0 + k)] = l.smp[size_t(k)];
+        return;
+    }
+    std::vector<Row> &v = ed_->ayEdit(tr.group).rows;
+    for (int k = 0; k < l.size() && r0 + k < int(v.size()); k++) {
+        Row &dst = v[size_t(r0 + k)];
+        const Row &src = l.ay[size_t(k)];
+        if (tr.ch < 0) {
+            /* La envolvente que ya haya puesto un canal de la misma operación
+             * no se quita: las pistas se escriben de izquierda a derecha. */
+            dst.envPeriod = src.envPeriod;
+            dst.noise = src.noise;
+        } else {
+            dst.ch[tr.ch] = src.ch[0];
+            if (hasEnv(src.ch[0]) && src.envPeriod >= 0 && dst.envPeriod < 0)
+                dst.envPeriod = src.envPeriod;
+        }
+    }
+}
+
+/* Rehace las filas r0 a r1 de las pistas t0 a t1 que tienen patrón: f da,
+ * de las filas de una pista, las que quedan (las mismas en número). Se leen
+ * todas antes de tocar nada, para que el periodo de la envolvente vaya con
+ * su nota aunque la pista de la envolvente entre también. */
+template <class F> void PatternView::rework(int t0, int t1, int r0, int r1, F f)
+{
+    std::vector<int> ts;
+    for (int t = t0; t <= t1; t++)
+        if (hasPattern(t))
+            ts.push_back(t);
+    if (ts.empty() || r1 < r0)
+        return;
+    std::vector<Lane> lanes;
+    for (int t : ts)
+        lanes.push_back(readLane(t, r0, r1));
+    ed_->begin(Editor::Everything);
+    for (int t : ts)
+        ed_->beginGroup(tracks_[size_t(t)].group, false);
+    for (int t : ts)
+        clearLane(t, r0, r1, ts);
+    for (size_t i = 0; i < ts.size(); i++)
+        writeLane(ts[i], r0, f(lanes[i]));
+    ed_->changed(Editor::Everything);
+}
+
+void PatternView::expand()
+{
+    if (stops_.empty())
+        return;
+    QRect a = target();
+    rework(a.left(), a.right(), a.top(), rows() - 1, [](const Lane &in) {
+        Lane out = in.blank();
+        for (int k = 0; 2 * k < in.size(); k++)
+            out.put(2 * k, in, k);
+        return out;
+    });
+}
+
+void PatternView::shrink()
+{
+    if (stops_.empty())
+        return;
+    QRect a = target();
+    rework(a.left(), a.right(), a.top(), a.bottom(), [](const Lane &in) {
+        Lane out = in.blank();
+        for (int k = 0; 2 * k < in.size(); k++)
+            out.put(k, in, 2 * k);
+        return out;
+    });
+}
+
+void PatternView::swapTrack(int dir)
+{
+    if (stops_.empty())
+        return;
+    int t = stops_[size_t(stop_)].track, o = t + (dir < 0 ? -1 : 1);
+    const Track &a = tracks_[size_t(t)];
+    bool smp = a.group >= Editor::SMP_GROUP;
+    bool ok = o >= 0 && o < int(tracks_.size()) && a.ch >= (smp ? -1 : 0);
+    if (ok) {
+        const Track &b = tracks_[size_t(o)];
+        ok = smp ? b.group >= Editor::SMP_GROUP : (b.group == a.group && b.ch >= 0);
+    }
+    if (!ok) {
+        emit message(smp ? tr("No hay otra pista de muestras a ese lado.")
+                         : tr("Se intercambia un canal con otro del mismo AY: a ese lado no hay ninguno."));
+        return;
+    }
+    QRect area = target();
+    int r0 = area.top(), r1 = area.bottom();
+    Lane la = readLane(t, r0, r1), lb = readLane(o, r0, r1);
+    std::vector<int> both = { t, o };
+    ed_->begin(Editor::Everything);
+    ed_->beginGroup(tracks_[size_t(t)].group, false);
+    ed_->beginGroup(tracks_[size_t(o)].group, false);
+    clearLane(t, r0, r1, both);
+    clearLane(o, r0, r1, both);
+    writeLane(t, r0, lb);
+    writeLane(o, r0, la);
+    ed_->changed(Editor::Everything);
+    /* El cursor (y lo seleccionado) va con lo que se ha movido. */
+    int kind = stops_[size_t(stop_)].kind, digit = stops_[size_t(stop_)].digit;
+    if (selecting_)
+        anchorTrack_ = o;
+    for (size_t i = 0; i < stops_.size(); i++)
+        if (stops_[i].track == o && stops_[i].kind == kind && stops_[i].digit == digit)
+            stop_ = int(i);
+    scrollToCursor();
+    update();
+    emit cursorMoved();
+}
+
+/* Entre el valor de la primera fila seleccionada y el de la última, en la
+ * columna del cursor: el volumen, el periodo de la envolvente, el ruido o el
+ * parámetro de un efecto (las filas de en medio toman el efecto de la
+ * primera). */
+void PatternView::interpolate()
+{
+    if (stops_.empty())
+        return;
+    const Stop s = stops_[size_t(stop_)];
+    QRect sel = selection();
+    int r0 = sel.top(), r1 = sel.bottom();
+    if (!selecting_ || r1 - r0 < 2) {
+        emit message(tr("Para interpolar, selecciona tres filas o más."));
+        return;
+    }
+    bool smp = s.group >= Editor::SMP_GROUP;
+    int f = s.digit / 2;                            /* el efecto de una pista de muestras */
+    /* El valor de una fila, o -1 si no lo tiene. */
+    auto ayValue = [&](const Row &row) {
+        const Cell *c = s.ch >= 0 ? &row.ch[s.ch] : nullptr;
+        switch (s.kind) {
+        case Env: return row.envPeriod;
+        case Noise: return row.noise;
+        case Vol: return c->vol ? c->vol : -1;
+        case Param: return c->fx ? (c->fxParam & 0xFF) : -1;
+        default: return -2;
+        }
+    };
+    auto smpValue = [&](const SmpCell &c) {
+        switch (s.kind) {
+        case SVol: return c.vol;
+        case SParam: return c.fx[size_t(f)] ? int(c.fxp[size_t(f)]) : -1;
+        default: return -2;
+        }
+    };
+    int v0 = -1, v1 = -1;
+    if (smp) {
+        const SmpPattern *pat = ed_->smpPattern(s.group - Editor::SMP_GROUP);
+        v0 = smpValue(pat ? pat->rows[size_t(r0)] : EMPTY_CELL);
+        v1 = smpValue(pat ? pat->rows[size_t(r1)] : EMPTY_CELL);
+    } else {
+        const Pattern *pat = ed_->ayPattern(s.group);
+        v0 = ayValue(pat ? pat->rows[size_t(r0)] : EMPTY_ROW);
+        v1 = ayValue(pat ? pat->rows[size_t(r1)] : EMPTY_ROW);
+    }
+    if (v0 == -2) {
+        emit message(tr("Aquí no hay nada que interpolar: pon el cursor en el volumen, el periodo de la "
+                        "envolvente, el ruido o el parámetro de un efecto."));
+        return;
+    }
+    if (v0 < 0 || v1 < 0) {
+        emit message(tr("Para interpolar, la primera fila seleccionada y la última tienen que llevar un valor "
+                        "en esa columna."));
+        return;
+    }
+    auto at = [&](int r) {
+        int n = r1 - r0, d = (v1 - v0) * (r - r0);
+        return v0 + (d >= 0 ? (2 * d + n) / (2 * n) : -((-2 * d + n) / (2 * n)));
+    };
+    ed_->beginGroup(s.group);
+    if (smp) {
+        std::vector<SmpCell> &v = ed_->smpEdit(s.group - Editor::SMP_GROUP).rows;
+        uint8_t fx = v[size_t(r0)].fx[size_t(f)];
+        for (int r = r0 + 1; r < r1; r++) {
+            SmpCell &c = v[size_t(r)];
+            if (s.kind == SVol) {
+                c.vol = at(r);
+            } else {
+                c.fx[size_t(f)] = fx;
+                c.fxp[size_t(f)] = uint8_t(at(r));
+            }
+        }
+        ed_->changed(Editor::SmpPatternPart);
+    } else {
+        std::vector<Row> &v = ed_->ayEdit(s.group).rows;
+        const Cell first = s.ch >= 0 ? v[size_t(r0)].ch[s.ch] : Cell();
+        for (int r = r0 + 1; r < r1; r++) {
+            Row &row = v[size_t(r)];
+            switch (s.kind) {
+            case Env: row.envPeriod = at(r); break;
+            case Noise: row.noise = at(r); break;
+            case Vol: row.ch[s.ch].vol = at(r); break;
+            default:
+                row.ch[s.ch].fx = first.fx;
+                row.ch[s.ch].fxDelay = first.fxDelay;
+                row.ch[s.ch].fxParam = at(r);
+                break;
+            }
+        }
+        ed_->changed(Editor::AyPatternPart);
+    }
+    emit message(tr("Interpolado de la fila %1 a la %2.").arg(r0).arg(r1));
+}
+
+/* Cambia el instrumento "from" por "to" en las notas de lo seleccionado, de
+ * la pista del cursor o de toda la canción: los de los AY (los del AY del
+ * cursor, que cada uno tiene los suyos) o los de las pistas de muestras,
+ * según dónde esté el cursor. */
+int PatternView::replaceInstrument(int from, int to, Scope scope)
+{
+    if (stops_.empty() || from == to)
+        return 0;
+    const Stop s = stops_[size_t(stop_)];
+    bool smp = s.group >= Editor::SMP_GROUP;
+    QRect a = scope == InSelection ? selection() : QRect(s.track, 0, 1, rows());
+    int count = 0;
+    auto cells = [&](bool write) {
+        count = 0;
+        Tune &t = ed_->tune();
+        if (scope == InSong) {
+            if (smp) {
+                for (SmpPattern &p : t.smpPatterns)
+                    for (SmpCell &c : p.rows)
+                        if (c.ins == from) {
+                            count++;
+                            if (write)
+                                c.ins = to;
+                        }
+            } else {
+                for (Pattern &p : t.ayPatterns[size_t(s.group)])
+                    for (Row &row : p.rows)
+                        for (Cell &c : row.ch)
+                            if (c.sample == from) {
+                                count++;
+                                if (write)
+                                    c.sample = to;
+                            }
+            }
+            return;
+        }
+        for (int k = a.left(); k <= a.right(); k++) {
+            const Track &tr = tracks_[size_t(k)];
+            if (!hasPattern(k) || (tr.group >= Editor::SMP_GROUP) != smp || (!smp && (tr.group != s.group || tr.ch < 0)))
+                continue;
+            if (write)
+                ed_->beginGroup(tr.group, false);
+            for (int r = a.top(); r <= a.bottom(); r++) {
+                if (smp) {
+                    const SmpPattern *p = ed_->smpPattern(tr.group - Editor::SMP_GROUP);
+                    if (r < int(p->rows.size()) && p->rows[size_t(r)].ins == from) {
+                        count++;
+                        if (write)
+                            ed_->smpEdit(tr.group - Editor::SMP_GROUP).rows[size_t(r)].ins = to;
+                    }
+                } else {
+                    const Pattern *p = ed_->ayPattern(tr.group);
+                    if (r < int(p->rows.size()) && p->rows[size_t(r)].ch[tr.ch].sample == from) {
+                        count++;
+                        if (write)
+                            ed_->ayEdit(tr.group).rows[size_t(r)].ch[tr.ch].sample = to;
+                    }
+                }
+            }
+        }
+    };
+    cells(false);
+    if (!count)
+        return 0;
+    ed_->begin(Editor::Everything);
+    cells(true);
+    ed_->changed(Editor::Everything);
+    return count;
+}
+
+void PatternView::setAutoEnv(bool on, int num, int den)
+{
+    autoEnv_ = on;
+    envNum_ = std::clamp(num, 1, 8);
+    envDen_ = std::clamp(den, 1, 8);
+}
+
+/* El periodo de la envolvente para una nota: el de su tono en la tabla del
+ * AY (como pt3_tables, en sdk/music/pt3.c), por la proporción y entre 16. */
+int PatternView::envelopeFor(int chip, int note) const
+{
+    static const uint8_t tab[2][4] = { { 1, 2, 4, 6 }, { 0, 2, 3, 5 } };
+    const AyBank &b = ed_->tune().ay[size_t(std::clamp(chip, 0, 1))];
+    int period = pt3_notes[tab[b.version <= 3][b.table & 3]][std::clamp(note, 0, NOTES - 1)];
+    return std::clamp((2 * period * envNum_ + 16 * envDen_) / (32 * envDen_), 1, 0xFFFF);
+}
+
+/* Vuelve a calcular el periodo de la envolvente de las filas con una nota
+ * con envolvente (después de transponer, por ejemplo). */
+void PatternView::recalcEnvelope()
+{
+    if (stops_.empty())
+        return;
+    QRect a = target();
+    int count = 0;
+    auto rowsOf = [&](bool write) {
+        count = 0;
+        for (int k = a.left(); k <= a.right(); k++) {
+            const Track &tr = tracks_[size_t(k)];
+            if (tr.group >= Editor::SMP_GROUP || tr.ch < 0 || !hasPattern(k))
+                continue;
+            if (write)
+                ed_->beginGroup(tr.group, false);
+            for (int r = a.top(); r <= a.bottom(); r++) {
+                const Pattern *p = ed_->ayPattern(tr.group);
+                if (r >= int(p->rows.size()))
+                    break;
+                const Cell &c = p->rows[size_t(r)].ch[tr.ch];
+                if (c.note < 0 || !hasEnv(c))
+                    continue;
+                count++;
+                if (write)
+                    ed_->ayEdit(tr.group).rows[size_t(r)].envPeriod = envelopeFor(tr.group, c.note);
+            }
+        }
+    };
+    rowsOf(false);
+    if (!count) {
+        emit message(tr("Ahí no hay ninguna nota con envolvente."));
+        return;
+    }
+    ed_->begin(Editor::Everything);
+    rowsOf(true);
+    ed_->changed(Editor::Everything);
+    emit message(tr("Envolvente recalculada en %n nota(s).", nullptr, count));
+}
+
+/* --- Ver lo que suena (D280) ---------------------------------------------------- */
+
+void PatternView::setLevels(const uint8_t levels[18], int envelope)
+{
+    if (!std::memcmp(level_, levels, sizeof level_) && envelope == levelEnv_)
+        return;
+    std::memcpy(level_, levels, sizeof level_);
+    levelEnv_ = envelope;
+    update(0, 0, width(), top_);
+}
+
+int PatternView::allTracks() const
+{
+    int all = 0;
+    for (const Track &t : tracks_)
+        if (t.mute >= 0)
+            all |= 1 << t.mute;
+    return all;
+}
+
+/* Deja sola una pista: las demás, calladas. Si ya lo estaba, vuelven todas. */
+void PatternView::soloTrack(int bit)
+{
+    int others = allTracks() & ~(1 << bit);
+    setMuted(muted_ == others ? 0 : others);
+}
+
+void PatternView::toggleMute()
+{
+    if (stops_.empty())
+        return;
+    int bit = tracks_[size_t(stops_[size_t(stop_)].track)].mute;
+    if (bit < 0)
+        emit message(tr("Pon el cursor en un canal o en una pista de muestras."));
+    else
+        setMuted(muted_ ^ (1 << bit));
+}
+
+void PatternView::toggleSolo()
+{
+    if (stops_.empty())
+        return;
+    int bit = tracks_[size_t(stops_[size_t(stop_)].track)].mute;
+    if (bit < 0)
+        emit message(tr("Pon el cursor en un canal o en una pista de muestras."));
+    else
+        soloTrack(bit);
 }

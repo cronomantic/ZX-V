@@ -77,6 +77,8 @@ bits if x is even, in the high 4 bits if x is odd. Seen as 32-bit words,
 each word holds 8 consecutive pixels, pixel x in bits 4·(x mod 8) to
 4·(x mod 8)+3.
 
+![The pixels in video memory: eight pixels of a line, the four bytes they are stored in, with the left one in the low bits, and the 32-bit word](../../images/sdk-pixels-en.svg)
+
 ```c
 #include "zxv_api.h"
 
@@ -301,6 +303,8 @@ therefore exactly the tile data the map needs.
   map: the way to know whether there is a wall where your character wants
   to go.
 
+![Layers: the map behind, the sprites and the map in front, and what is seen; and the 16 bits of a map cell](../../images/sdk-layers-en.svg)
+
 ```c
 #include "zxv_gfx.h"
 
@@ -446,6 +450,8 @@ line *y* is entry 24 + *y*) and 480 in mode 1 (48 of top border). In
 | `ZXV_LT_SCROLL_X` (2) | 16 bits | Horizontal scroll of this line | `0xFFFF` |
 | `ZXV_LT_SRC_LINE` (4) | 16 bits | Line of the page shown here | `0xFFFF` |
 | 6 | 16 bits | Reserved: write 0 | |
+
+![The line table: one 8-byte entry for each line of the picture, border included, with its fields, and three bands with a different scroll](../../images/sdk-line-table-en.svg)
 
 The table is used while bit `ZXV_VFLAG_LINETAB` of `ZXV_V_FLAGS` is set.
 Like the visible page, it is read right after each VBLANK: change it after
@@ -614,6 +620,8 @@ step: rotated, zoomed or in perspective, like a floor seen from above.
 - `zxv_m7_draw(&texture, lines, y, n)` draws `n` lines on the target
   starting at line `y`; `zxv_m7_draw_map(&map, lines, y, n, out)` does the
   same with a map.
+
+![Mode 7: three straight runs across the plane seen from above and the three screen lines each one draws, below the horizon](../../images/sdk-mode7-en.svg)
 
 ```c
 #include "zxv_gfx.h"

@@ -81,7 +81,7 @@ endif()
 set(CMAKE_AUTOMOC ON)
 add_executable(zxv-tracker WIN32 MACOSX_BUNDLE
     main.cpp mainwindow.cpp mainwindow.h channels.cpp channels.h midi.cpp midi.h editor.cpp editor.h patternview.cpp patternview.h ayresult.cpp ayresult.h waveview.cpp waveview.h instrview.cpp instrview.h
-    lines.cpp lines.h piano.cpp piano.h audio.cpp audio.h ${ZXV_TOOLS_COMMON}/theme.cpp ${ZXV_TOOLS_COMMON}/theme.h)
+    lines.cpp lines.h piano.cpp piano.h aylist.cpp aylist.h audio.cpp audio.h ${ZXV_TOOLS_COMMON}/theme.cpp ${ZXV_TOOLS_COMMON}/theme.h)
 set_target_properties(zxv-tracker PROPERTIES AUTOMOC ON)
 target_include_directories(zxv-tracker PRIVATE ${ZXV_TRACKER_DIR} ${ZXV_TOOLS_COMMON})
 # main() es el de Qt (en Windows, Qt pone su WinMain): sin SDL2main.
@@ -108,7 +108,7 @@ endif()
 
 if(TARGET Qt6::Test)
     add_executable(zxv_tracker_view_test tests/view_test.cpp patternview.cpp patternview.h lines.cpp lines.h ayresult.cpp ayresult.h waveview.cpp waveview.h instrview.cpp instrview.h
-                   editor.cpp editor.h piano.cpp piano.h channels.cpp channels.h midi.cpp midi.h)
+                   editor.cpp editor.h piano.cpp piano.h channels.cpp channels.h midi.cpp midi.h aylist.cpp aylist.h)
     set_target_properties(zxv_tracker_view_test PROPERTIES AUTOMOC ON)
     target_include_directories(zxv_tracker_view_test PRIVATE ${ZXV_TRACKER_DIR})
     target_link_libraries(zxv_tracker_view_test PRIVATE zxvtrkcore Qt6::Widgets Qt6::Test)

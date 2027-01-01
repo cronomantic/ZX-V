@@ -61,6 +61,8 @@ card), and on the CPU Pico the `ROM:` drive.
 
 ## Updating
 
+![The firmware update: from the card or from the PC through J5 it goes through the update screen, which writes the other copy of each Pico and the ROM: drive; by USB the whole flash of each Pico is written](../../images/hardware-update-en.svg)
+
 **From the card**, with no cable:
 
 1. Download the new `zxv-uf2.zip`, unzip it and copy **`zxv-update.bin`** to
@@ -343,6 +345,8 @@ nothing from it, so that nobody else on the network can send it programs.
    offers it).
 3. Both show a **six-digit code**. If it is the same, press Enter on the
    machine (Esc if not: someone could be in the middle).
+
+![Pairing a PC over Wi-Fi, step by step: the machine waits, the PC asks to pair, both show the same code and it is accepted on the machine](../../images/hardware-wifi-pair-en.svg)
 
 The machine remembers 8 PCs (one more forgets the oldest); the PC keeps its
 keys in `zxv-link-net.txt` (in `%APPDATA%\ZX-V` on Windows and

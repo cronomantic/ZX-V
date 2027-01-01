@@ -120,6 +120,8 @@ del mapa, luego los sprites y luego las partes del mapa marcadas como
 *delante*, que pueden tapar a los sprites (un árbol por detrás del que pasa el
 jugador, por ejemplo).
 
+![Las capas: el mapa por detrás, los sprites y el mapa por delante, y lo que se ve; y los 16 bits de una celda del mapa](../images/sdk-layers-es.svg)
+
 Todo esto se puede usar desde el BASIC ([la referencia del
 BASIC](basic/reference.md)) y desde C ([el SDK](sdk/README.md)).
 
@@ -312,6 +314,140 @@ tildes, cifras y signos; las mayúsculas y las minúsculas cuentan como el mismo
 nombre. Las carpetas se separan con `/`.
 
 ![Las tres unidades, SD:, ROM: y EXT:, y la carga desde el PC por J5 o por Wi-Fi](../images/machine-drives-es.svg)
+
+### El gestor de ficheros
+
+Para copiar, mover, renombrar y borrar sin teclear órdenes, la máquina trae
+un **gestor de ficheros** (desde la 1.4.0): `LOAD "ROM:fileman"`, o elígelo
+en el Cargador, en la unidad `ROM:`. Lleva dentro un
+[editor de texto y un visor](#el-editor-de-texto-y-el-visor).
+
+![El gestor de ficheros: la lista de una carpeta de la tarjeta, con dos ficheros marcados y el menú abierto](../images/fileman-es.png)
+
+Es una lista como la del Cargador: la ruta arriba, las carpetas primero, a
+la derecha lo que ocupa cada fichero y, al pie, por dónde vas («1 A 42 DE
+61», con flechas si hay más) y lo que has copiado para pegar. La barra de
+abajo cuenta lo marcado. Empieza en el **modo 1** de la
+pantalla, como el editor y el Cargador (64 columnas, con letra pequeña: caben
+los nombres largos y más ficheros a la vista); la opción **Modo 0** del menú
+lo pasa a 32 columnas, con letra del doble de grande, para una tele o desde
+lejos, y en el modo 0 la misma opción se llama **Modo 1**. Por encima de la raíz de una unidad
+está la lista de las tres (`SD:`, `ROM:` y `EXT:`); si una no se puede
+abrir, dice por qué (no hay tarjeta, `EXT:` no tiene servidor) y las demás
+se siguen pudiendo usar.
+
+| | Teclado | Mando | Ratón |
+|---|---|---|---|
+| Moverse (izquierda y derecha, de página en página) | Las flechas | La cruceta | La rueda |
+| Entrar en una carpeta; marcar o desmarcar un fichero | Enter | Botón 1 | Un clic |
+| La carpeta de arriba | Esc | Botón 2 | Un clic en `../` |
+| El menú | Tab | Botón 3 (o Start) | El botón derecho |
+
+El ratón no tiene puntero: lo que señala es la línea resaltada. Con las
+flechas o la cruceta, después del último fichero viene el primero, y al revés.
+Encima de la barra de abajo, la ayuda dice las teclas de lo que estés usando.
+
+Se trabaja con un **portapapeles**: marca los ficheros (o deja resaltada una
+carpeta), elige **Copiar** o **Mover** en el menú, ve a la carpeta de
+destino y elige **Pegar aquí**.
+
+| En el menú | Qué hace |
+|---|---|
+| Copiar, Mover | Guardan lo marcado (o, si no hay nada marcado, lo resaltado) para pegarlo |
+| Pegar aquí | Lo copia o lo mueve a esta carpeta, con una barra que dice cómo va (Esc o el botón 2 lo cancelan). Las carpetas, con todo lo que llevan. Si un fichero ya existe, pregunta: sustituirlo, sustituir todos, saltarlo o cancelar. El que se sustituye sigue ahí hasta que la copia está entera |
+| Borrar | Borra lo marcado o lo resaltado, después de decir cuántos ficheros y carpetas son y de preguntar. Esc o el botón 2 lo paran; lo ya borrado no vuelve |
+| Renombrar, Carpeta nueva | Piden el nombre: se teclea o, con el mando o el ratón, se escribe con el teclado de la pantalla |
+| Fichero nuevo | Pide el nombre y abre el [editor de texto](#el-editor-de-texto-y-el-visor) con un fichero vacío, que no existe hasta que lo guardas |
+| Editar | Abre en el editor de texto el fichero resaltado |
+| Ver | Enseña el fichero resaltado byte a byte, sin cambiarlo |
+| Marcar todo, Desmarcar todo | Todos los ficheros y las carpetas de la lista |
+| Modo 0 (o Modo 1) | Cambia de modo de pantalla: letra grande o pequeña |
+| Salir | Vuelve al BASIC |
+
+- **`ROM:` es de solo lectura:** se copia desde ella, pero no se pega, se
+  borra ni se renombra en ella.
+- **Mover** dentro de la misma unidad es instantáneo; a otra unidad, copia y
+  después borra el original (eso último ya no se puede cancelar).
+- **Si algo falla a medias** (no queda sitio, sacas la tarjeta, `EXT:` se
+  corta) o lo cancelas, los originales siguen enteros, y el fichero que se iba
+  a sustituir, también. Para eso, la copia se escribe aparte (`fileman.tmp`,
+  en la carpeta de destino) y solo al acabar ocupa su sitio: para sustituir un
+  fichero hace falta sitio para los dos a la vez.
+- Una carpeta no se puede pegar dentro de sí misma.
+- **No lanza programas** (para eso está el Cargador), y no enseña la fecha
+  de los ficheros ni lo que queda libre en la tarjeta.
+- En una carpeta se ven los 511 primeros ficheros; si hay más, lo dice. Copiar,
+  mover o borrar la carpeta entera sí los lleva todos.
+- Los ficheros que el sistema no enseña (con tildes en el nombre, ocultos)
+  tampoco salen aquí: una carpeta que tenga alguno no se puede borrar («la
+  carpeta no está vacía»).
+
+#### El editor de texto y el visor
+
+**Editar** abre el fichero resaltado en un editor de texto: unas notas, los
+datos de un juego, un programa de BASIC guardado como texto (`.bas`).
+**Fichero nuevo** empieza uno.
+
+![El editor de texto del gestor de ficheros, con tres filas seleccionadas y una línea larga que sigue en la fila de abajo](../images/fileman-edit-es.png)
+
+Se parece al editor del BASIC. En la barra de abajo están el nombre del
+fichero, con un `*` delante si tiene cambios sin guardar; la línea y la
+columna del cursor; y, en el modo 1, lo que ocupa el texto.
+**Una línea más larga que la pantalla sigue en la fila de abajo**, como en
+el editor del BASIC, y arriba y abajo se mueven por esas filas. Funciona en
+los dos modos de pantalla: 64 letras por fila en el 1 y 32 en el 0.
+
+| | Teclado | Mando | Ratón |
+|---|---|---|---|
+| Mover el cursor | Las flechas; Inicio y Fin, al principio y al final de la fila (con Ctrl, del texto); Re Pág y Av Pág | La cruceta | Un clic lo lleva a esa letra; la rueda, arriba y abajo |
+| Escribir | Las teclas; Enter, Retroceso y Supr | El botón 1 abre el teclado de la pantalla, para escribir un trozo; **Línea nueva** y **Borrar atrás**, en el menú | **Escribir...**, en el menú |
+| Seleccionar | Mayúsculas con las teclas de moverse; Ctrl+A, todo | **Seleccionar desde aquí**, en el menú, y mover el cursor | Igual |
+| Copiar, cortar y pegar | Ctrl+C, Ctrl+X y Ctrl+V | En el menú | En el menú |
+| Deshacer | Ctrl+Z | En el menú | En el menú |
+| Buscar; buscar otra vez | Ctrl+F; F3 o Ctrl+N | En el menú | En el menú |
+| Ir a una línea | Ctrl+L | En el menú | En el menú |
+| Guardar | Ctrl+S | En el menú | En el menú |
+| El menú | Tab | Botón 3 (o Start) | El botón derecho |
+| Salir | Esc | Botón 2 | **Salir**, en el menú |
+
+El ratón no tiene puntero: la letra que señala se ve de otro color. Lo que
+se teclea con algo seleccionado lo sustituye. Buscar no distingue mayúsculas
+de minúsculas, sigue por el principio al llegar al final y deja lo
+encontrado seleccionado. Al salir con cambios sin guardar, pregunta:
+guardar, no guardar o seguir editando. Lo copiado se conserva al abrir otro
+fichero: sirve para llevar un trozo de uno a otro.
+
+- **Hasta 96 KB** por fichero. Uno mayor, o uno que no es texto (con un byte
+  a cero), no se abre en el editor: se mira con **Ver**.
+- La eñe, la ce con cedilla, `¿` y `¡` se escriben con sus teclas. **Las
+  vocales con tilde no se pueden teclear** (en la máquina, el acento y la
+  letra dan la letra sola), pero las que ya tenga el texto se ven y se
+  conservan. El texto se guarda en UTF-8, como los `.bas`. Una letra que la
+  máquina no tiene (un emoji, otro alfabeto) se ve como un hueco, pero se
+  conserva al guardar. Buscar solo admite letras sin tilde.
+- Los finales de línea se guardan como estaban: los de Windows siguen siendo
+  de Windows.
+- Un tabulador se ve como un espacio y se conserva, pero no se puede
+  teclear: Tab abre el menú.
+- **Deshacer** recuerda los últimos cambios (16 KB): un trozo mayor borrado
+  de una vez no se recupera. Y se copian o se cortan hasta 16 KB de una vez.
+- Al guardar, escribe primero un fichero aparte (`fileman.tmp`, en la misma
+  carpeta) y, si ha ido bien, lo pone en el sitio del original: si falla a
+  medias (la tarjeta llena, o la sacas), el de antes sigue como estaba y el
+  texto, en la pantalla.
+- Si has sacado la tarjeta mientras se guardaba o se copiaba, puede quedar un
+  `fileman.tmp`, entero o a medias: míralo antes de borrarlo. El gestor no lo
+  toca: si ya hay uno, el suyo se llama `fileman2.tmp`, `fileman3.tmp`...
+- En `ROM:` se puede abrir un fichero para leerlo, pero no guardarlo.
+
+**Ver** enseña cualquier fichero byte a byte, sin cambiarlo: a la izquierda,
+la posición (en hexadecimal); en el centro, los bytes; a la derecha, las
+letras. Doce bytes por fila en el modo 1 y seis en el 0. Arriba y abajo
+mueven una fila; izquierda y derecha (o Re Pág y Av Pág), una página; Inicio
+y Fin, al principio y al final; Tab o el botón 3 cambian de modo; y Esc,
+Enter o los botones 1 y 2 vuelven a la lista.
+
+Su código está en [`sdk/examples/fileman`](../../sdk/examples/fileman).
 
 ### Los tipos de fichero
 

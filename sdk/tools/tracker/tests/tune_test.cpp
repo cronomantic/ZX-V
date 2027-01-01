@@ -257,6 +257,217 @@ static void wavTests()
     CHECK(waveBytes(h) == 1552 && wavesBytes(t) == 3100);
 }
 
+/* Retocar una muestra (D282): recortar, borrar, quitar el silencio,
+ * normalizar, fundidos, invertir, las ondas hechas y la muestra como WAV. */
+static void editTests()
+{
+    /* Una rampa de 100 muestras de 8 bits, con el bucle en la 40. */
+    auto ramp = [](int loop) {
+        Wave w;
+        std::vector<int16_t> s(100);
+        for (int i = 0; i < 100; i++)
+            s[size_t(i)] = int16_t((i - 50) * 256);
+        w.len = 1;
+        w.loop = loop < 0 ? 1 : 0;
+        setWaveSamples(w, s);
+        w.loop = loop < 0 ? w.len : uint32_t(loop);
+        return w;
+    };
+    auto at = [](const Wave &w, size_t i) { return waveSamples(w)[i] / 256; };
+    Wave w = ramp(40);
+    CHECK(w.len == 100 && w.loop == 40 && w.data.size() == 100 && at(w, 0) == -50 && at(w, 99) == 49);
+    /* Recortar: el bucle va con la muestra. */
+    trimWave(w, 30, 80);
+    CHECK(w.len == 50 && w.loop == 10 && at(w, 0) == -20 && at(w, 49) == 29);
+    w = ramp(40);
+    trimWave(w, 60, 90);                            /* el bucle empezaba antes: se repite todo */
+    CHECK(w.len == 30 && w.loop == 0 && at(w, 0) == 10);
+    w = ramp(40);
+    trimWave(w, 10, 30);                            /* empezaba después: sin bucle */
+    CHECK(w.len == 20 && w.loop == 20);
+    w = ramp(40);
+    trimWave(w, 0, 500);                            /* entera: como estaba */
+    CHECK(w == ramp(40));
+    trimWave(w, 70, 20);                            /* nada: como estaba */
+    CHECK(w == ramp(40));
+    /* Borrar un trozo. */
+    w = ramp(40);
+    cutWave(w, 10, 20);
+    CHECK(w.len == 90 && w.loop == 30 && at(w, 9) == -41 && at(w, 10) == -30);
+    w = ramp(40);
+    cutWave(w, 30, 60);                             /* con el principio del bucle dentro */
+    CHECK(w.len == 70 && w.loop == 30 && at(w, 30) == 10);
+    w = ramp(40);
+    cutWave(w, 50, 100);                            /* hasta el final */
+    CHECK(w.len == 50 && w.loop == 40);
+    w = ramp(40);
+    cutWave(w, 0, 100);                             /* todo: no la deja vacía */
+    CHECK(w == ramp(40));
+    /* El silencio del principio y del final. */
+    {
+        Wave q;
+        std::vector<int16_t> s(60, 0);
+        for (int i = 20; i < 40; i++)
+            s[size_t(i)] = 5000;
+        s[5] = 256;                                 /* casi nada: sigue siendo silencio */
+        q.len = 1;
+        q.loop = 1;
+        setWaveSamples(q, s);
+        Wave silent = q;
+        CHECK(stripWave(q) && q.len == 20 && q.loop == 20 && at(q, 0) == 20 && at(q, 19) == 20);  /* 5000, redondeado a 8 bits */
+        CHECK(!stripWave(q));
+        silent.loop = 30;                           /* con bucle: solo el de delante */
+        CHECK(stripWave(silent) && silent.len == 40 && silent.loop == 10);
+        Wave zero;
+        std::vector<int16_t> z(50, 0);
+        zero.len = 1;
+        zero.loop = 1;
+        setWaveSamples(zero, z);
+        CHECK(!stripWave(zero) && zero.len == 50);  /* todo silencio: como estaba */
+    }
+    /* Normalizar: el pico, al tope de los 8 bits. */
+    w = ramp(-1);
+    CHECK(normalizeWave(w, 0, w.len));
+    CHECK(at(w, 0) == -127 && at(w, 50) == 0 && at(w, 99) > 120 && w.len == 100);
+    CHECK(!normalizeWave(w, 0, w.len));
+    w = ramp(-1);
+    CHECK(normalizeWave(w, 60, 70) && at(w, 69) == 127 && at(w, 59) == 9 && at(w, 70) == 20);
+    /* Los fundidos. */
+    w = ramp(-1);
+    fadeWave(w, 0, 100, true);
+    CHECK(at(w, 0) == 0 && at(w, 99) == 49 && std::abs(at(w, 10)) < 6);
+    w = ramp(-1);
+    fadeWave(w, 50, 100, false);
+    CHECK(at(w, 99) == 0 && at(w, 49) == -1 && at(w, 50) == 0 && at(w, 60) > 0);
+    /* Del revés: con el bucle dentro, se quita. */
+    w = ramp(40);
+    reverseWave(w, 0, 100);
+    CHECK(at(w, 0) == 49 && at(w, 99) == -50 && w.loop == w.len);
+    w = ramp(40);
+    reverseWave(w, 0, 30);
+    CHECK(at(w, 0) == -21 && at(w, 29) == -50 && at(w, 30) == -20 && w.loop == 40);
+    /* En ADPCM se queda en ADPCM, con su tamaño. */
+    w = ramp(-1);
+    encodeWave(w, 1);
+    trimWave(w, 0, 70);
+    CHECK(w.format == 1 && w.len == 70 && w.data.size() == (70 + 63) / 64 * 36);
+    CHECK(std::abs(waveSamples(w)[60] - 10 * 256) < 600);
+    /* Las ondas hechas: un ciclo en bucle, y un C-4 a la altura de un C-4. */
+    for (int shape : { WAVE_SINE, WAVE_SAW, WAVE_TRIANGLE, WAVE_SQUARE }) {
+        Wave m = makeWave(shape, 32, 0x01);
+        std::vector<int16_t> s = waveSamples(m);
+        CHECK(m.len == 32 && m.loop == 0 && m.format == 0 && s.size() == 32);
+        CHECK(std::fabs(waveRate(m, 0x01) / 32 - 261.63) < 261.63 * 0.004);
+        int lo = 0, hi = 0;
+        for (int16_t v : s) {
+            lo = std::min<int>(lo, v);
+            hi = std::max<int>(hi, v);
+        }
+        CHECK(hi > 25000 && lo < -25000);
+    }
+    CHECK(waveSamples(makeWave(WAVE_SINE, 32, 0x01))[8] == 120 * 256);
+    CHECK(waveSamples(makeWave(WAVE_SQUARE, 32, 0x01))[0] > 0 && waveSamples(makeWave(WAVE_SQUARE, 32, 0x01))[16] < 0);
+    CHECK(std::fabs(waveRate(makeWave(WAVE_SINE, 64, 0x01), 0x01) / 64 - 261.63) < 261.63 * 0.004);
+    Wave noise = makeWave(WAVE_NOISE, 4096, 0x01);
+    CHECK(noise.len == 4096 && noise.loop == 0 && noise == makeWave(WAVE_NOISE, 4096, 0x01));
+    /* La muestra como WAV: leída otra vez, es la misma. */
+    w = ramp(40);
+    w.relnote = 17;                                 /* a otra altura que la de salida */
+    w.fine = 40;
+    std::vector<uint8_t> wav = saveWav(w, 0x01);
+    Wave back;
+    std::string why;
+    CHECK(loadWav(wav, 0x01, back, why));
+    CHECK(back.len == 100 && back.loop == 40 && back.data == w.data);
+    CHECK(std::fabs(waveRate(back, 0x01) - waveRate(w, 0x01)) < waveRate(w, 0x01) * 0.003);
+    w.loop = w.len;
+    CHECK(loadWav(saveWav(w, 0x01), 0x01, back, why) && back.loop == back.len && back.data == w.data);
+}
+
+/* Las posiciones (D283): mover una, meter una nueva, copiar sus patrones y
+ * los pulsos por minuto. */
+static void positionTests()
+{
+    Tune t;
+    t.chips = 1;
+    t.smpTracks = 2;
+    t.ayPatterns[0].resize(3);
+    for (int i = 0; i < 3; i++)
+        t.ayPatterns[0][size_t(i)].rows[0].ch[0].note = 10 + i;
+    t.smpPatterns.resize(2);
+    t.smpPatterns[0].rows[0].note = 30;
+    t.smpPatterns[1].rows[0].note = 31;
+    t.order.resize(3);
+    for (int i = 0; i < 3; i++) {
+        t.order[size_t(i)].ay = { { i, -1 } };
+        t.order[size_t(i)].rows = 16 + i;
+    }
+    t.order[1].smp[0] = 0;
+    t.order[1].smp[1] = 0;                          /* las dos pistas, el mismo patrón */
+    t.order[2].smp[0] = 1;
+    t.loop = 1;
+    const Tune start = t;
+
+    /* Mover: la vuelta va con su posición. */
+    CHECK(movePosition(t, 1, 1));
+    CHECK(t.order[1].ay[0] == 2 && t.order[2].ay[0] == 1 && t.order[2].rows == 17 && t.loop == 2);
+    CHECK(movePosition(t, 1, -1));                  /* la que no es la de la vuelta: la vuelta se queda */
+    CHECK(t.order[0].ay[0] == 2 && t.order[1].ay[0] == 0 && t.loop == 2);
+    CHECK(!movePosition(t, 0, -1) && !movePosition(t, 2, 1) && !movePosition(t, 9, 1));
+    CHECK(movePosition(t, 2, -1) && t.loop == 1);
+    t = start;
+
+    /* Meter una posición: delante de la de la vuelta, la vuelta sigue en la suya. */
+    Position copy = t.order[0];
+    CHECK(insertPosition(t, 0, copy));
+    CHECK(t.order.size() == 4 && t.order[1].ay[0] == 0 && t.order[2].ay[0] == 1 && t.loop == 2);
+    CHECK(insertPosition(t, 3, copy) && t.order.size() == 5 && t.loop == 2);
+    t = start;
+
+    /* Una nueva: el AY, con un patrón libre y vacío (el 3: los otros se
+     * usan); las pistas de muestras, sin patrón; con las filas de la suya. */
+    CHECK(newPosition(t, 1));
+    CHECK(t.order.size() == 4 && t.order[2].ay[0] == 3 && t.order[2].rows == 17);
+    CHECK(t.ayPatterns[0].size() == 4 && t.ayPatterns[0][3].empty() && t.ayPatterns[0][3].rows.size() == 17);
+    CHECK(t.order[2].smp[0] == -1 && t.order[2].smp[1] == -1 && t.loop == 1);
+    CHECK(t.order[3].ay[0] == 2);
+    /* Un patrón que ya no usa nadie y está vacío se reaprovecha. */
+    t.order.erase(t.order.begin() + 2);
+    CHECK(newPosition(t, 0) && t.order[1].ay[0] == 3 && t.ayPatterns[0].size() == 4 && t.loop == 2);
+    /* Sin sitio, no cambia nada. */
+    Tune full = start;
+    full.ayPatterns[0].resize(size_t(MAX_PATTERNS));
+    for (int i = 0; i < MAX_PATTERNS; i++)
+        full.ayPatterns[0][size_t(i)].rows[0].ch[0].note = 1;
+    Tune fullBefore = full;
+    CHECK(!newPosition(full, 0) && full == fullBefore);
+    CHECK(clonePosition(full, 1) == -1 && full == fullBefore);
+    t = start;
+
+    /* Copiar los patrones de la posición 1: el del AY y el de las dos
+     * pistas, que siguen compartiendo uno. */
+    CHECK(clonePosition(t, 1) == 2);
+    CHECK(t.order[1].ay[0] == 3 && t.ayPatterns[0][3] == t.ayPatterns[0][1]);
+    CHECK(t.order[1].smp[0] == 2 && t.order[1].smp[1] == 2 && t.smpPatterns[2] == t.smpPatterns[0]);
+    CHECK(t.order[0].ay[0] == 0 && t.order[2].ay[0] == 2 && t.order[2].smp[0] == 1);
+    t.ayPatterns[0][3].rows[0].ch[0].note = 99;     /* lo que se cambia en la copia... */
+    CHECK(t.ayPatterns[0][1] == start.ayPatterns[0][1]);    /* ...no toca el original */
+    CHECK(clonePosition(t, 9) == -1);
+    /* Una posición sin patrones: nada que copiar. */
+    Tune bare = start;
+    bare.order[0].ay = { { -1, -1 } };
+    CHECK(clonePosition(bare, 0) == 0);
+
+    /* Los pulsos por minuto: a 125 (50 pasos por segundo) y 3 pasos por
+     * fila, con 4 filas por pulso, 250; con 8, 125. */
+    Tune b;
+    CHECK(std::fabs(tuneBpm(b, 4) - 250.0) < 0.01 && std::fabs(tuneBpm(b, 8) - 125.0) < 0.01);
+    b.speed = 6;
+    CHECK(std::fabs(tuneBpm(b, 4) - 125.0) < 0.01);
+    b.tempo = 150;
+    CHECK(std::fabs(tuneBpm(b, 4) - 150.0) < 0.01);
+}
+
 static void madeTests()
 {
     Tune t = madeTune();
@@ -369,6 +580,8 @@ int main(int argc, char **argv)
     if (argc < 2) {
         madeTests();
         wavTests();
+        editTests();
+        positionTests();
         std::printf("%s\n", failures ? "MAL" : "bien");
         return failures ? 1 : 0;
     }

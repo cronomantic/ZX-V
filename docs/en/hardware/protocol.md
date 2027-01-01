@@ -40,6 +40,8 @@ lost. Before COBS, in little endian:
 | +3 | The data: up to **516 bytes** |
 | ... | The **CRC-32** of everything before it (zlib's: polynomial `0xEDB88320`, starting and ending with `0xFFFFFFFF`) |
 
+![A frame of the protocol: the zeros that separate it, the bytes in COBS and, before COBS, the channel, the type, the number, the data and the CRC-32; and a request with its answer](../../images/hardware-frame-en.svg)
+
 A frame with a wrong CRC, cut short or longer than fits is thrown away
 without a reply: the one who asked repeats the request when its wait runs
 out.

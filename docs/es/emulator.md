@@ -463,7 +463,7 @@ lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
 | `--turbo` | CPU sin límite de velocidad |
 | `--cpu-hz N` | La velocidad del procesador emulado, en Hz (144000000 si no se dice) |
 | `--clock FECHA` | El reloj: `host` (la hora de tu PC, la de partida), `"2026-01-31 12:00:00"` (esa hora al arrancar, y luego avanza) u `off` (sin hora hasta que un programa la ponga) |
-| `--type TEXTO` | Teclea TEXTO al arrancar. `\n` o `{ENTER}` es Enter; también `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` espera n imágenes, `{RESET}` pulsa Ctrl+Alt+Supr, `{MOUSE dx,dy,botones,rueda}` mueve el ratón dx y dy píxeles, deja sus botones así (los de [`MOUSE 2`](basic/reference.md#mouse): 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y gira la rueda esos pasos (hacia arriba positivo; sin ellos, ninguno) y `{JOY bits}` deja el mando 1 con esos botones (los de [`JOY`](basic/reference.md#joy)) hasta el siguiente `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` lo lleva a la derecha un segundo; `{JOYn bits}` hace lo mismo con el mando de `JOY n` (de 0 a 3): `{JOY2 16}` |
+| `--type TEXTO` | Teclea TEXTO al arrancar. `\n` o `{ENTER}` es Enter; también `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`, `{CTRL+S}` (Ctrl o Mayúsculas con una de esas teclas, o con una letra o una cifra); `{WAIT n}` espera n imágenes, `{RESET}` pulsa Ctrl+Alt+Supr, `{MOUSE dx,dy,botones,rueda}` mueve el ratón dx y dy píxeles, deja sus botones así (los de [`MOUSE 2`](basic/reference.md#mouse): 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y gira la rueda esos pasos (hacia arriba positivo; sin ellos, ninguno) y `{JOY bits}` deja el mando 1 con esos botones (los de [`JOY`](basic/reference.md#joy)) hasta el siguiente `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` lo lleva a la derecha un segundo; `{JOYn bits}` hace lo mismo con el mando de `JOY n` (de 0 a 3): `{JOY2 16}` |
 | `--paste FICHERO` | Teclea el contenido de un fichero de texto (un listado BASIC, por ejemplo) después de `--type`, mucho más deprisa que tecla a tecla |
 | `--load-snapshot F.zxvs` | Empieza desde una instantánea |
 | `--save-snapshot F.zxvs` | Guarda una instantánea al terminar (`zxv-cli`) |
@@ -473,7 +473,7 @@ lista todas; las de la ventana, como `--scale`, `--border` y `--no-sound`, solo
 | `--wav F.wav` | Graba el sonido en un fichero WAV |
 | `--video F.webm` | Graba la pantalla con su borde y el sonido en un vídeo WebM, desde el principio (en `zxv-cli`, hasta `--frames`). Desde la 1.0 |
 | `--strict` | Modo estricto: avisa de lo que la máquina real no permitiría |
-| `--version` | Escribe la versión de ZX-V (`ZX-V 1.3.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
+| `--version` | Escribe la versión de ZX-V (`ZX-V 1.4.0`) y termina. En Windows, `zxv` no tiene consola: su versión está en **Ayuda > Acerca de ZX-V** |
 
 Las demás son para programadores (la [guía del SDK](sdk/README.md#depurar)
 cuenta cómo depurar):

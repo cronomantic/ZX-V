@@ -19,6 +19,10 @@
  * Para redefinir las teclas: zxv_input_new_key() da la que se acaba de
  * pulsar y zxv_input_key_name() su nombre; el mapa es de datos, así que se
  * puede copiar, cambiar y guardar (zxv_save.h).
+ *
+ * Para los atajos de un editor (Ctrl+S, Ctrl+Z...): zxv_input_ctrl_key().
+ * Una letra pulsada con Ctrl no entra en la cola de teclas (zxv_key_get no
+ * la da): con Ctrl no escribe nada.
  */
 #ifndef ZXV_INPUT_H
 #define ZXV_INPUT_H
@@ -107,6 +111,34 @@ int zxv_input_key_pressed(const zxv_input *in, int hid);
  * bajo si son varias), o -1. La primera llamada solo toma nota de lo que
  * ya estaba pulsado y da -1. */
 int zxv_input_new_key(void);
+
+/* Los modificadores que están pulsados ahora: ZXV_MOD_CTRL, ZXV_MOD_SHIFT,
+ * ZXV_MOD_ALT y ZXV_MOD_GUI (zxv.h), cada uno con su tecla de la izquierda
+ * y la de la derecha.
+ *
+ *   if (zxv_input_mods() & ZXV_MOD_SHIFT) ...   // con Mayúsculas
+ */
+int zxv_input_mods(void);
+
+/* La letra ('a' a 'z', siempre en minúscula) o la cifra ('0' a '9', las de
+ * la fila de arriba) que se ha pulsado con Ctrl desde la llamada anterior,
+ * o 0: para los atajos (D287). Una vez por frame. La primera llamada solo
+ * toma nota de lo que ya estaba pulsado y da 0.
+ *
+ * - Con Alt también pulsada no cuenta: AltGr (para escribir @ o €) llega a
+ *   veces como Ctrl + Alt.
+ * - Mantenerla pulsada no repite: una pulsación, una vez.
+ * - Si son varias a la vez, la de código más bajo (las letras, por orden
+ *   alfabético, antes que las cifras).
+ * - Solo letras y cifras: están en el mismo sitio en los tres teclados de
+ *   la máquina; los símbolos, no.
+ *
+ *   switch (zxv_input_ctrl_key()) {
+ *   case 's': save(); break;
+ *   case 'z': undo(); break;
+ *   }
+ */
+int zxv_input_ctrl_key(void);
 
 /* El nombre de una tecla para enseñarlo («Q», «Espacio», «Cursor
  * arriba»...), en el idioma de la máquina. Las teclas de símbolos cambian

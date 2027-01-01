@@ -27,7 +27,7 @@ programarlo en BASIC o en C y cómo construir la máquina real.
   BASIC funcionan igual, cuáles tienen ahora una forma mejor y qué hacer con
   los demás.
 
-## Programar en C
+## Programar en C y en ensamblador
 
 - **[Programas nativos (SDK)](sdk/README.md)**: las herramientas, tu primer
   programa, gráficos, sonido, entrada y ficheros.
@@ -38,6 +38,9 @@ programarlo en BASIC o en C y cómo construir la máquina real.
   juegos necesitan, en C y opcional: cuentas en coma fija, mover por un
   mapa, teclado y mando, guardar, fuentes de letra, fundidos y 3D.
 - **[Referencia de la API](sdk/reference.md)**: cada función del SDK.
+- **[Las llamadas del sistema en ensamblador](sdk/assembly.md)**: las 59, con
+  lo que va en cada registro, y recetas: un cursor, subir la pantalla,
+  escribir un número, guardar un fichero.
 
 ## Herramientas para el PC
 

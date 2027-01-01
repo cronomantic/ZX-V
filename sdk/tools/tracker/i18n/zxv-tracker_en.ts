@@ -2,6 +2,72 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en" sourcelanguage="es">
 <context>
+    <name>AyImportDialog</name>
+    <message>
+        <source>Instrumentos AY de otra canción</source>
+        <translation>AY instruments from another song</translation>
+    </message>
+    <message>
+        <source>Ornamentos de otra canción</source>
+        <translation>Ornaments from another song</translation>
+    </message>
+    <message>
+        <source>Los instrumentos AY de %1. Marca los que quieres traer: van a los huecos vacíos.</source>
+        <translation>The AY instruments of %1. Tick the ones you want to bring: they go to the empty slots.</translation>
+    </message>
+    <message>
+        <source>Los ornamentos de %1. Marca los que quieres traer: van a los huecos vacíos.</source>
+        <translation>The ornaments of %1. Tick the ones you want to bring: they go to the empty slots.</translation>
+    </message>
+    <message>
+        <source>AY %1, </source>
+        <translation>AY %1, </translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation>All</translation>
+    </message>
+</context>
+<context>
+    <name>AyList</name>
+    <message>
+        <source>vacío</source>
+        <translation>empty</translation>
+    </message>
+    <message>
+        <source>1 línea</source>
+        <translation>1 line</translation>
+    </message>
+    <message>
+        <source>%1 líneas</source>
+        <translation>%1 lines</translation>
+    </message>
+    <message>
+        <source>, vuelta %1</source>
+        <translation>, loop %1</translation>
+    </message>
+    <message>
+        <source>, ruido</source>
+        <translation>, noise</translation>
+    </message>
+    <message>
+        <source>, envolvente</source>
+        <translation>, envelope</translation>
+    </message>
+    <message>
+        <source>sin usar</source>
+        <translation>unused</translation>
+    </message>
+    <message>
+        <source>1 nota</source>
+        <translation>1 note</translation>
+    </message>
+    <message>
+        <source>%1 notas</source>
+        <translation>%1 notes</translation>
+    </message>
+</context>
+<context>
     <name>AyResult</name>
     <message>
         <source>Lo que suena al tocar un C-4 sostenido con este instrumento, paso a paso (1/50 s), como lo hace el reproductor: el volumen (en morado, con la envolvente), el tono en semitonos desde el de la nota y, abajo, cuándo suena el ruido.</source>
@@ -187,6 +253,10 @@ and tone</translation>
         <translation>Rows</translation>
     </message>
     <message>
+        <source>El nivel de la salida, izquierda y derecha. En rojo, la mezcla satura: baja el volumen de alguna pista</source>
+        <translation>The output level, left and right. In red, the mix is clipping: lower the volume of some track</translation>
+    </message>
+    <message>
         <source>No queda ningún patrón libre.</source>
         <translation>There are no free patterns left.</translation>
     </message>
@@ -237,6 +307,388 @@ and tone</translation>
     <message>
         <source>Guardar</source>
         <translation>Save</translation>
+    </message>
+    <message>
+        <source>El tempo y la velocidad, en pulsos por minuto. Las filas de un pulso son las de Ver &gt; Resaltar cada</source>
+        <translation>The tempo and the speed, in beats per minute. The rows of a beat are those of View &gt; Highlight every</translation>
+    </message>
+    <message>
+        <source>Subir la posición un puesto</source>
+        <translation>Move the position up one place</translation>
+    </message>
+    <message>
+        <source>Bajar la posición un puesto</source>
+        <translation>Move the position down one place</translation>
+    </message>
+    <message>
+        <source>Nueva</source>
+        <translation>New</translation>
+    </message>
+    <message>
+        <source>Una posición nueva detrás, con patrones vacíos: para empezar otra parte</source>
+        <translation>A new position after this one, with empty patterns: to start another part</translation>
+    </message>
+    <message>
+        <source>Copia de todo</source>
+        <translation>Copy all</translation>
+    </message>
+    <message>
+        <source>Una copia de los patrones de todas las pistas, en patrones libres, en esta posición: para variar una parte sin tocar la original</source>
+        <translation>A copy of the patterns of all the tracks, in free patterns, in this position: to vary a part without touching the original</translation>
+    </message>
+    <message>
+        <source>No cabe otra posición, o no queda ningún patrón libre.</source>
+        <translation>There is no room for another position, or no free pattern is left.</translation>
+    </message>
+    <message>
+        <source>Posición %1, nueva y vacía.</source>
+        <translation>Position %1, new and empty.</translation>
+    </message>
+    <message>
+        <source>No quedan patrones libres para copiarlos todos.</source>
+        <translation>There are not enough free patterns to copy them all.</translation>
+    </message>
+    <message>
+        <source>La posición no tiene ningún patrón.</source>
+        <translation>The position has no pattern.</translation>
+    </message>
+    <message>
+        <source>Copiados los patrones de la posición %1 (%2).</source>
+        <translation>Copied the patterns of position %1 (%2).</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <comment>la coma de los decimales</comment>
+        <translation>.</translation>
+    </message>
+    <message>
+        <source>%1 pulsos por minuto, a %2 filas por pulso</source>
+        <translation>%1 beats per minute, at %2 rows per beat</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Al portapapeles, como texto: se pega en otro hueco, en el otro AY o en otra canción</source>
+        <translation>To the clipboard, as text: paste it in another slot, in the other AY or in another song</translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Lo copiado, en este hueco</source>
+        <translation>What was copied, into this slot</translation>
+    </message>
+    <message>
+        <source>Vaciar</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Lo deja sin nada</source>
+        <translation>Leaves it empty</translation>
+    </message>
+    <message>
+        <source>Guardar...</source>
+        <translation>Save...</translation>
+    </message>
+    <message>
+        <source>En un fichero de texto</source>
+        <translation>To a text file</translation>
+    </message>
+    <message>
+        <source>Cargar...</source>
+        <translation>Load...</translation>
+    </message>
+    <message>
+        <source>De un fichero, a este hueco</source>
+        <translation>From a file, into this slot</translation>
+    </message>
+    <message>
+        <source>De otra canción...</source>
+        <translation>From another song...</translation>
+    </message>
+    <message>
+        <source>Elige los de otra canción: van a los huecos vacíos</source>
+        <translation>Choose those of another song: they go to the empty slots</translation>
+    </message>
+    <message>
+        <source>Ornamento %1 copiado.</source>
+        <translation>Ornament %1 copied.</translation>
+    </message>
+    <message>
+        <source>Instrumento %1 copiado.</source>
+        <translation>Instrument %1 copied.</translation>
+    </message>
+    <message>
+        <source>%1 no es un ornamento.</source>
+        <translation>%1 is not an ornament.</translation>
+    </message>
+    <message>
+        <source>%1 no es un instrumento AY.</source>
+        <translation>%1 is not an AY instrument.</translation>
+    </message>
+    <message>
+        <source>%1: la línea %2 está mal.</source>
+        <translation>%1: line %2 is wrong.</translation>
+    </message>
+    <message>
+        <source>Lo del portapapeles</source>
+        <translation>The clipboard</translation>
+    </message>
+    <message>
+        <source>Pegado en el ornamento %1.</source>
+        <translation>Pasted into ornament %1.</translation>
+    </message>
+    <message>
+        <source>Pegado en el instrumento %1.</source>
+        <translation>Pasted into instrument %1.</translation>
+    </message>
+    <message>
+        <source>Guardar el ornamento</source>
+        <translation>Save the ornament</translation>
+    </message>
+    <message>
+        <source>Guardar el instrumento</source>
+        <translation>Save the instrument</translation>
+    </message>
+    <message>
+        <source>Ornamento del AY (*.zxo)</source>
+        <translation>AY ornament (*.zxo)</translation>
+    </message>
+    <message>
+        <source>Instrumento del AY (*.zxi)</source>
+        <translation>AY instrument (*.zxi)</translation>
+    </message>
+    <message>
+        <source>Guardado %1</source>
+        <translation>Saved %1</translation>
+    </message>
+    <message>
+        <source>Cargar un ornamento</source>
+        <translation>Load an ornament</translation>
+    </message>
+    <message>
+        <source>Cargar un instrumento</source>
+        <translation>Load an instrument</translation>
+    </message>
+    <message>
+        <source>Ornamento del AY (*.zxo);;Todos (*)</source>
+        <translation>AY ornament (*.zxo);;All (*)</translation>
+    </message>
+    <message>
+        <source>Instrumento del AY (*.zxi);;Todos (*)</source>
+        <translation>AY instrument (*.zxi);;All (*)</translation>
+    </message>
+    <message>
+        <source>Cargado %1</source>
+        <translation>Loaded %1</translation>
+    </message>
+    <message>
+        <source>Traer de otra canción</source>
+        <translation>Bring from another song</translation>
+    </message>
+    <message>
+        <source>Canciones con AY (*.zxm *.pt3);;Todos (*)</source>
+        <translation>Songs with AY (*.zxm *.pt3);;All (*)</translation>
+    </message>
+    <message>
+        <source>%1 no tiene ornamentos.</source>
+        <translation>%1 has no ornaments.</translation>
+    </message>
+    <message>
+        <source>%1 no tiene instrumentos AY.</source>
+        <translation>%1 has no AY instruments.</translation>
+    </message>
+    <message>
+        <source>el %1 al %2</source>
+        <translation>%1 to %2</translation>
+    </message>
+    <message>
+        <source>No queda ningún hueco vacío.</source>
+        <translation>There is no empty slot left.</translation>
+    </message>
+    <message>
+        <source>Traídos de %1: %2.</source>
+        <translation>Brought from %1: %2.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n no ha(n) cabido: no quedan huecos vacíos.</source>
+        <translation>
+            <numerusform>%n did not fit: there are no empty slots left.</numerusform>
+            <numerusform>%n did not fit: there are no empty slots left.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Generar una onda...</source>
+        <translation>Generate a wave...</translation>
+    </message>
+    <message>
+        <source>Una muestra nueva sin WAV: un ciclo de seno, sierra, triangular o cuadrada, o ruido</source>
+        <translation>A new sample without a WAV: one cycle of sine, sawtooth, triangle or square, or noise</translation>
+    </message>
+    <message>
+        <source>Recortar</source>
+        <translation>Trim</translation>
+    </message>
+    <message>
+        <source>Se queda con el trozo seleccionado</source>
+        <translation>Keeps the selected part</translation>
+    </message>
+    <message>
+        <source>Selecciona antes un trozo: arrastra por la onda con el botón derecho.</source>
+        <translation>Select a part first: drag over the wave with the right button.</translation>
+    </message>
+    <message>
+        <source>Recortada.</source>
+        <translation>Trimmed.</translation>
+    </message>
+    <message>
+        <source>El trozo es la muestra entera.</source>
+        <translation>The part is the whole sample.</translation>
+    </message>
+    <message>
+        <source>Borrar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Quita el trozo seleccionado</source>
+        <translation>Removes the selected part</translation>
+    </message>
+    <message>
+        <source>Trozo borrado.</source>
+        <translation>Part deleted.</translation>
+    </message>
+    <message>
+        <source>No se puede borrar la muestra entera: usa Quitar.</source>
+        <translation>The whole sample cannot be deleted: use Remove.</translation>
+    </message>
+    <message>
+        <source>Quitar el silencio</source>
+        <translation>Strip silence</translation>
+    </message>
+    <message>
+        <source>El del principio y el del final (con bucle, solo el de antes del bucle)</source>
+        <translation>At the start and at the end (with a loop, only what comes before the loop)</translation>
+    </message>
+    <message>
+        <source>Silencio quitado.</source>
+        <translation>Silence stripped.</translation>
+    </message>
+    <message>
+        <source>No hay silencio que quitar.</source>
+        <translation>There is no silence to strip.</translation>
+    </message>
+    <message>
+        <source>Normalizar</source>
+        <translation>Normalize</translation>
+    </message>
+    <message>
+        <source>Sube el volumen hasta el tope sin saturar. No recupera calidad: lo flojo sube con su ruido</source>
+        <translation>Raises the volume to the top without clipping. It does not recover quality: what is quiet rises with its noise</translation>
+    </message>
+    <message>
+        <source>Normalizada.</source>
+        <translation>Normalized.</translation>
+    </message>
+    <message>
+        <source>Ya está al tope (o es silencio).</source>
+        <translation>It is already at the top (or it is silence).</translation>
+    </message>
+    <message>
+        <source>Fundido de entrada</source>
+        <translation>Fade in</translation>
+    </message>
+    <message>
+        <source>De nada a su volumen</source>
+        <translation>From nothing to its volume</translation>
+    </message>
+    <message>
+        <source>Fundido de entrada.</source>
+        <translation>Faded in.</translation>
+    </message>
+    <message>
+        <source>Fundido de salida</source>
+        <translation>Fade out</translation>
+    </message>
+    <message>
+        <source>De su volumen a nada</source>
+        <translation>From its volume to nothing</translation>
+    </message>
+    <message>
+        <source>Fundido de salida.</source>
+        <translation>Faded out.</translation>
+    </message>
+    <message>
+        <source>Invertir</source>
+        <translation>Reverse</translation>
+    </message>
+    <message>
+        <source>Del revés. Si toca lo que se repite, el bucle se quita</source>
+        <translation>Backwards. If it touches what repeats, the loop is removed</translation>
+    </message>
+    <message>
+        <source>Invertida.</source>
+        <translation>Reversed.</translation>
+    </message>
+    <message>
+        <source>Exportar WAV...</source>
+        <translation>Export WAV...</translation>
+    </message>
+    <message>
+        <source>La muestra, a un WAV con su bucle: para retocarla fuera y volver a importarla</source>
+        <translation>The sample, to a WAV with its loop: to edit it elsewhere and import it again</translation>
+    </message>
+    <message>
+        <source>No cambia nada.</source>
+        <translation>Nothing changes.</translation>
+    </message>
+    <message>
+        <source>Generar una onda</source>
+        <translation>Generate a wave</translation>
+    </message>
+    <message>
+        <source>Seno</source>
+        <translation>Sine</translation>
+    </message>
+    <message>
+        <source>Sierra</source>
+        <translation>Sawtooth</translation>
+    </message>
+    <message>
+        <source>Triangular</source>
+        <translation>Triangle</translation>
+    </message>
+    <message>
+        <source>Cuadrada</source>
+        <translation>Square</translation>
+    </message>
+    <message>
+        <source>Ruido</source>
+        <translation>Noise</translation>
+    </message>
+    <message>
+        <source>Onda</source>
+        <translation>Wave</translation>
+    </message>
+    <message>
+        <source>Un ciclo de esas muestras, en bucle: con más, más fina y más grave se puede tocar.
+El ruido, esas muestras al azar.</source>
+        <translation>One cycle of that many samples, looped: with more, it is finer and can be played lower.
+The noise, that many random samples.</translation>
+    </message>
+    <message>
+        <source>No cabe en la memoria de sonido.</source>
+        <translation>It does not fit in sound memory.</translation>
+    </message>
+    <message>
+        <source>%1: la muestra %2, el instrumento %3</source>
+        <translation>%1: sample %2, instrument %3</translation>
+    </message>
+    <message>
+        <source>Exportar la muestra</source>
+        <translation>Export the sample</translation>
     </message>
     <message>
         <source>El banco, en su fichero .afb</source>
@@ -383,6 +835,34 @@ and tone</translation>
         <translation>Remove the row (Backspace)</translation>
     </message>
     <message>
+        <source>&amp;Interpolar</source>
+        <translation>&amp;Interpolate</translation>
+    </message>
+    <message>
+        <source>E&amp;xpandir al doble</source>
+        <translation>E&amp;xpand to double</translation>
+    </message>
+    <message>
+        <source>E&amp;ncoger a la mitad</source>
+        <translation>Shri&amp;nk to half</translation>
+    </message>
+    <message>
+        <source>Intercambiar con la pista de la i&amp;zquierda</source>
+        <translation>Swap with the track on the &amp;left</translation>
+    </message>
+    <message>
+        <source>Intercambiar con la pista de la derec&amp;ha</source>
+        <translation>Swap with the track on the rig&amp;ht</translation>
+    </message>
+    <message>
+        <source>Cambiar un instr&amp;umento por otro...</source>
+        <translation>Change one instr&amp;ument for another...</translation>
+    </message>
+    <message>
+        <source>R&amp;ecalcular la envolvente</source>
+        <translation>R&amp;ecalculate the envelope</translation>
+    </message>
+    <message>
         <source>&amp;Tocar</source>
         <translation>&amp;Play</translation>
     </message>
@@ -401,6 +881,18 @@ and tone</translation>
     <message>
         <source>&amp;Seguir lo que suena</source>
         <translation>&amp;Follow what plays</translation>
+    </message>
+    <message>
+        <source>Silenciar la pista del cursor</source>
+        <translation>Mute the cursor&apos;s track</translation>
+    </message>
+    <message>
+        <source>Dejar sola la pista del cursor</source>
+        <translation>Solo the cursor&apos;s track</translation>
+    </message>
+    <message>
+        <source>Que suenen todas</source>
+        <translation>Unmute all</translation>
     </message>
     <message>
         <source>Octava más alta</source>
@@ -425,6 +917,14 @@ and tone</translation>
     <message>
         <source>&amp;Claro</source>
         <translation>&amp;Light</translation>
+    </message>
+    <message>
+        <source>&amp;Resaltar cada</source>
+        <translation>&amp;Highlight every</translation>
+    </message>
+    <message>
+        <source>%1 filas</source>
+        <translation>%1 rows</translation>
     </message>
     <message>
         <source>A&amp;yuda</source>
@@ -463,6 +963,14 @@ and tone</translation>
         <translation>The ornament being edited (and the one heard in its tab)</translation>
     </message>
     <message>
+        <source>Al escribir una nota con envolvente en un AY, el periodo de la envolvente sale de la nota: el de su tono, por esta proporción y entre 16</source>
+        <translation>When you write a note with an envelope on an AY, the envelope period comes from the note: its tone period, times this ratio and divided by 16</translation>
+    </message>
+    <message>
+        <source>Env. auto</source>
+        <translation>Auto env.</translation>
+    </message>
+    <message>
         <source>Sin nombre</source>
         <translation>Untitled</translation>
     </message>
@@ -479,8 +987,16 @@ and tone</translation>
         <translation>Position %1, row %2</translation>
     </message>
     <message>
+        <source>%1 · dura %2</source>
+        <translation>%1 · lasts %2</translation>
+    </message>
+    <message>
         <source>Suena: posición %1, fila %2</source>
         <translation>Playing: position %1, row %2</translation>
+    </message>
+    <message>
+        <source>%1 · %2 de %3</source>
+        <translation>%1 · %2 of %3</translation>
     </message>
     <message>
         <source>Abrir</source>
@@ -596,6 +1112,53 @@ and tone</translation>
     <message>
         <source>Exportar el efecto</source>
         <translation>Export the effect</translation>
+    </message>
+    <message>
+        <source>Cambiar un instrumento por otro</source>
+        <translation>Change one instrument for another</translation>
+    </message>
+    <message>
+        <source>En las pistas de muestras (el número, como en el patrón: en hexadecimal).</source>
+        <translation>In the sample tracks (the number, as in the pattern: in hexadecimal).</translation>
+    </message>
+    <message>
+        <source>En los canales del AY del cursor.</source>
+        <translation>In the channels of the cursor&apos;s AY.</translation>
+    </message>
+    <message>
+        <source>Cambiar el</source>
+        <translation>Change</translation>
+    </message>
+    <message>
+        <source>por el</source>
+        <translation>for</translation>
+    </message>
+    <message>
+        <source>Lo seleccionado</source>
+        <translation>The selection</translation>
+    </message>
+    <message>
+        <source>La pista del cursor</source>
+        <translation>The cursor&apos;s track</translation>
+    </message>
+    <message>
+        <source>Toda la canción</source>
+        <translation>The whole song</translation>
+    </message>
+    <message>
+        <source>En</source>
+        <translation>In</translation>
+    </message>
+    <message numerus="yes">
+        <source>Instrumento cambiado en %n nota(s).</source>
+        <translation>
+            <numerusform>Instrument changed in %n note.</numerusform>
+            <numerusform>Instrument changed in %n notes.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No hay ninguna nota con ese instrumento.</source>
+        <translation>There is no note with that instrument.</translation>
     </message>
     <message>
         <source>Teclas</source>
@@ -758,6 +1321,10 @@ and tone</translation>
         <translation>Save the changes to the song?</translation>
     </message>
     <message>
+        <source>&lt;p&gt;&lt;b&gt;Notas&lt;/b&gt; (en la columna de la nota): Z S X D C V G B H N J M es una octava y Q 2 W 3 E R 5 T 6 Y 7 U la siguiente; 1 o A, el silencio (R-- en los AY, === en las pistas de muestras). La octava, con * y / del teclado numérico.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Los AY&lt;/b&gt;, en hexadecimal: el instrumento (1-9 y A-V), la envolvente (1-E su forma, F sin ella), el ornamento, el volumen y el efecto: 1 y 2 el tono baja y sube, 3 portamento, 4 y 5 la posición en el sample y en el ornamento, 6 vibrato, 9 y A la envolvente baja y sube, B el tempo.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Las pistas de muestras&lt;/b&gt;: el instrumento (01-80), el volumen (00-40) y dos efectos, con la letra del MOD, el S3M y el XM y su parámetro en hexadecimal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Moverse&lt;/b&gt;: flechas, Re Pág y Av Pág, Inicio y Fin; el tabulador, de pista en pista. Con mayúsculas, se selecciona. Supr borra, Insert mete una fila y Retroceso la quita. Un clic en el nombre de una pista la silencia.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Escribir más deprisa&lt;/b&gt; (menú Editar): Ctrl+I interpola la columna del cursor entre la primera fila seleccionada y la última; expandir y encoger, intercambiar con la pista de al lado y cambiar un instrumento por otro. Con «Env. auto», el periodo de la envolvente sale de la nota.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Tocar&lt;/b&gt;: F5 la canción, F6 la posición, F7 desde el cursor; F8 o Esc paran. F9 silencia la pista del cursor y Mayús+F9 la deja sola; con el ratón, un clic derecho en su nombre.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;&lt;b&gt;Notes&lt;/b&gt; (in the note column): Z S X D C V G B H N J M is one octave and Q 2 W 3 E R 5 T 6 Y 7 U the next; 1 or A, the silence (R-- in the AY tracks, === in the sample tracks). The octave, with * and / on the numeric keypad.&lt;/p&gt;&lt;p&gt;&lt;b&gt;The AY tracks&lt;/b&gt;, in hexadecimal: the instrument (1-9 and A-V), the envelope (1-E its shape, F without it), the ornament, the volume and the effect: 1 and 2 the tone goes down and up, 3 portamento, 4 and 5 the position in the instrument and in the ornament, 6 vibrato, 9 and A the envelope goes down and up, B the tempo.&lt;/p&gt;&lt;p&gt;&lt;b&gt;The sample tracks&lt;/b&gt;: the instrument (01-80), the volume (00-40) and two effects, with the MOD, S3M and XM letter and its parameter in hexadecimal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Moving&lt;/b&gt;: arrows, Page Up and Page Down, Home and End; Tab, from track to track. With Shift, it selects. Delete clears, Insert adds a row and Backspace removes it. Clicking a track&apos;s name mutes it.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Writing faster&lt;/b&gt; (Edit menu): Ctrl+I interpolates the cursor&apos;s column between the first selected row and the last; expand and shrink, swap with the next track and change one instrument for another. With «Auto env.», the envelope period comes from the note.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Playing&lt;/b&gt;: F5 the song, F6 the position, F7 from the cursor; F8 or Esc stop. F9 mutes the cursor&apos;s track and Shift+F9 leaves it alone; with the mouse, a right click on its name.&lt;/p&gt;</translation>
+    </message>
+    <message>
         <source>&lt;p&gt;&lt;b&gt;Tracker de ZX-V&lt;/b&gt; %1&lt;/p&gt;&lt;p&gt;Música para ZX-V: canciones .zxm con los dos AY y los canales de muestras, módulos PT3 (los de Pro Tracker 3 y Vortex Tracker II), y efectos AYFX: los que toca la biblioteca de música del SDK (zxv_music.h). Abre también MOD, S3M y XM. Suena con el mismo código que la máquina.&lt;/p&gt;&lt;p&gt;Software libre con la licencia MIT: el código está en el SDK de ZX-V (sdk/tools/tracker), en &lt;a href=&quot;https://github.com/cronomantic/ZX-V&quot;&gt;github.com/cronomantic/ZX-V&lt;/a&gt;.&lt;/p&gt;</source>
         <translation>&lt;p&gt;&lt;b&gt;ZX-V tracker&lt;/b&gt; %1&lt;/p&gt;&lt;p&gt;Music for ZX-V: .zxm songs with both AY chips and the sample channels, PT3 modules (those of Pro Tracker 3 and Vortex Tracker II), and AYFX effects: what the SDK music library plays (zxv_music.h). It also opens MOD, S3M and XM. It sounds with the same code as the machine.&lt;/p&gt;&lt;p&gt;Free software under the MIT licence: the code is in the ZX-V SDK (sdk/tools/tracker), at &lt;a href=&quot;https://github.com/cronomantic/ZX-V&quot;&gt;github.com/cronomantic/ZX-V&lt;/a&gt;.&lt;/p&gt;</translation>
     </message>
@@ -796,10 +1363,6 @@ and tone</translation>
     <message>
         <source>Instr. muestras</source>
         <translation>Sample instr.</translation>
-    </message>
-    <message>
-        <source>&lt;p&gt;&lt;b&gt;Notas&lt;/b&gt; (en la columna de la nota): Z S X D C V G B H N J M es una octava y Q 2 W 3 E R 5 T 6 Y 7 U la siguiente; 1 o A, el silencio (R-- en los AY, === en las pistas de muestras). La octava, con * y / del teclado numérico.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Los AY&lt;/b&gt;, en hexadecimal: el instrumento (1-9 y A-V), la envolvente (1-E su forma, F sin ella), el ornamento, el volumen y el efecto: 1 y 2 el tono baja y sube, 3 portamento, 4 y 5 la posición en el sample y en el ornamento, 6 vibrato, 9 y A la envolvente baja y sube, B el tempo.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Las pistas de muestras&lt;/b&gt;: el instrumento (01-80), el volumen (00-40) y dos efectos, con la letra del MOD, el S3M y el XM y su parámetro en hexadecimal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Moverse&lt;/b&gt;: flechas, Re Pág y Av Pág, Inicio y Fin; el tabulador, de pista en pista. Con mayúsculas, se selecciona. Supr borra, Insert mete una fila y Retroceso la quita. Un clic en el nombre de una pista la silencia.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Tocar&lt;/b&gt;: F5 la canción, F6 la posición, F7 desde el cursor; F8 o Esc paran.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;&lt;b&gt;Notes&lt;/b&gt; (in the note column): Z S X D C V G B H N J M is one octave and Q 2 W 3 E R 5 T 6 Y 7 U the next; 1 or A, the silence (R-- in the AY tracks, === in the sample tracks). The octave, with * and / on the numeric keypad.&lt;/p&gt;&lt;p&gt;&lt;b&gt;The AY tracks&lt;/b&gt;, in hexadecimal: the instrument (1-9 and A-V), the envelope (1-E its shape, F without it), the ornament, the volume and the effect: 1 and 2 the tone goes down and up, 3 portamento, 4 and 5 the position in the instrument and in the ornament, 6 vibrato, 9 and A the envelope goes down and up, B the tempo.&lt;/p&gt;&lt;p&gt;&lt;b&gt;The sample tracks&lt;/b&gt;: the instrument (01-80), the volume (00-40) and two effects, with the MOD, S3M and XM letter and its parameter in hexadecimal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Moving&lt;/b&gt;: arrows, Page Up and Page Down, Home and End; Tab, from track to track. With Shift, it selects. Delete clears, Insert adds a row and Backspace removes it. Clicking a track&apos;s name mutes it.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Playing&lt;/b&gt;: F5 the song, F6 the position, F7 from the cursor; F8 or Esc stop.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Muestras</source>
@@ -1502,6 +2065,45 @@ and tone</translation>
         <translation>AY%1 %2</translation>
     </message>
     <message>
+        <source>No hay otra pista de muestras a ese lado.</source>
+        <translation>There is no other sample track on that side.</translation>
+    </message>
+    <message>
+        <source>Se intercambia un canal con otro del mismo AY: a ese lado no hay ninguno.</source>
+        <translation>A channel is swapped with another of the same AY: there is none on that side.</translation>
+    </message>
+    <message>
+        <source>Para interpolar, selecciona tres filas o más.</source>
+        <translation>To interpolate, select three rows or more.</translation>
+    </message>
+    <message>
+        <source>Aquí no hay nada que interpolar: pon el cursor en el volumen, el periodo de la envolvente, el ruido o el parámetro de un efecto.</source>
+        <translation>There is nothing to interpolate here: put the cursor on the volume, the envelope period, the noise or an effect&apos;s parameter.</translation>
+    </message>
+    <message>
+        <source>Para interpolar, la primera fila seleccionada y la última tienen que llevar un valor en esa columna.</source>
+        <translation>To interpolate, the first selected row and the last must have a value in that column.</translation>
+    </message>
+    <message>
+        <source>Interpolado de la fila %1 a la %2.</source>
+        <translation>Interpolated from row %1 to row %2.</translation>
+    </message>
+    <message>
+        <source>Ahí no hay ninguna nota con envolvente.</source>
+        <translation>There is no note with an envelope there.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Envolvente recalculada en %n nota(s).</source>
+        <translation>
+            <numerusform>Envelope recalculated in %n note.</numerusform>
+            <numerusform>Envelope recalculated in %n notes.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pon el cursor en un canal o en una pista de muestras.</source>
+        <translation>Put the cursor on a channel or on a sample track.</translation>
+    </message>
+    <message>
         <source>La canción no tiene pistas: ponle un AY o pistas de muestras.</source>
         <translation>The song has no tracks: give it an AY or sample tracks.</translation>
     </message>
@@ -1558,8 +2160,8 @@ and tone</translation>
 <context>
     <name>WaveView</name>
     <message>
-        <source>La onda de la muestra. Lo que se repite mientras suena la nota (el bucle), en naranja: un clic pone dónde empieza.</source>
-        <translation>The sample&apos;s waveform. What repeats while the note plays (the loop), in orange: a click sets where it starts.</translation>
+        <source>La onda de la muestra. Lo que se repite mientras suena la nota (el bucle), en naranja: un clic pone dónde empieza. Arrastrando con el botón derecho se selecciona un trozo.</source>
+        <translation>The sample&apos;s wave. What repeats while the note sounds (the loop), in orange: a click sets where it starts. Dragging with the right button selects a part.</translation>
     </message>
     <message>
         <source>No hay ninguna muestra: impórtala de un WAV.</source>
@@ -1568,6 +2170,10 @@ and tone</translation>
     <message>
         <source>bucle desde %1</source>
         <translation>loop from %1</translation>
+    </message>
+    <message>
+        <source>seleccionado: de %1 a %2 (%3 muestras)</source>
+        <translation>selected: %1 to %2 (%3 samples)</translation>
     </message>
 </context>
 </TS>

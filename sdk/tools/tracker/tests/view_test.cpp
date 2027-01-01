@@ -20,6 +20,7 @@
 #include "../midi.h"
 #include "../editor.h"
 #include "../ayresult.h"
+#include "../aylist.h"
 #include "../waveview.h"
 #include "../instrview.h"
 
@@ -30,6 +31,10 @@ extern "C" {
 #include "../patternview.h"
 
 using namespace trk;
+
+extern "C" {
+extern const uint16_t pt3_notes[7][96];
+}
 
 class ViewTest : public QObject
 {
@@ -42,6 +47,406 @@ class ViewTest : public QObject
     }
 
 private slots:
+    /* Las ayudas para escribir en los patrones (D279): la envolvente
+     * automática, interpolar, expandir y encoger, intercambiar dos pistas y
+     * cambiar un instrumento por otro. Las columnas de un AY, por su número:
+     * 0-3 la envolvente, 4-5 el ruido, y cada canal desde 6, 15 y 24: la
+     * nota, el instrumento, la forma de la envolvente, el ornamento, el
+     * volumen (+4) y el efecto. */
+    void helpers()
+    {
+        Editor ed;
+        PatternView pv(&ed);
+        pv.resize(700, 500);
+        pv.show();
+        pv.setOctave(4);
+        ed.setSample(3);
+        QString said;
+        connect(&pv, &PatternView::message, this, [&](const QString &m) { said = m; });
+        const Pattern &pat = ed.tune().ayPatterns[0][0];
+        auto go = [&](int row, int stop) {
+            QTest::keyClick(&pv, Qt::Key_Escape);
+            QTest::keyClick(&pv, Qt::Key_Home, Qt::ControlModifier);
+            for (int i = 0; i < stop; i++)
+                QTest::keyClick(&pv, Qt::Key_Right);
+            for (int i = 0; i < row; i++)
+                QTest::keyClick(&pv, Qt::Key_Down);
+        };
+        auto env = [](int note, int num, int den) { return (2 * pt3_notes[4][note] * num + 16 * den) / (32 * den); };
+
+        /* La envolvente automática: con la forma puesta, al escribir la nota
+         * sale el periodo (el del tono entre 16: la tabla 2 de la 3.6). */
+        pv.setAutoEnv(true, 1, 1);
+        go(0, 8);
+        QTest::keyClick(&pv, Qt::Key_C);                /* la forma C, aún sin nota */
+        QCOMPARE(pat.rows[0].ch[0].env, 12);
+        QCOMPARE(pat.rows[0].envPeriod, -1);
+        go(0, 6);
+        QTest::keyClick(&pv, Qt::Key_Z);                /* C-4 */
+        QCOMPARE(pat.rows[0].ch[0].note, 36);
+        QVERIFY(env(36, 1, 1) > 0);
+        QCOMPARE(pat.rows[0].envPeriod, env(36, 1, 1));
+        QCOMPARE(pv.envelopeFor(0, 36), env(36, 1, 1));
+        /* Al revés, la forma en una fila que ya tiene nota; con 2:1, el doble. */
+        pv.setAutoEnv(true, 2, 1);
+        go(1, 6);
+        QTest::keyClick(&pv, Qt::Key_Z);
+        QCOMPARE(pat.rows[1].envPeriod, -1);            /* sin forma, no toca nada */
+        go(1, 8);
+        QTest::keyClick(&pv, Qt::Key_C);
+        QCOMPARE(pat.rows[1].envPeriod, env(36, 2, 1));
+        /* Sin ella, nada. */
+        pv.setAutoEnv(false, 1, 1);
+        go(2, 8);
+        QTest::keyClick(&pv, Qt::Key_C);
+        go(2, 6);
+        QTest::keyClick(&pv, Qt::Key_Z);
+        QCOMPARE(pat.rows[2].envPeriod, -1);
+
+        /* Transponer no cambia el periodo; recalcular, sí (con la proporción
+         * de la barra, esté o no puesta la automática), y se deshace. */
+        go(0, 6);
+        QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        pv.transpose(12);
+        QCOMPARE(pat.rows[1].ch[0].note, 48);
+        QCOMPARE(pat.rows[0].envPeriod, env(36, 1, 1));
+        pv.recalcEnvelope();
+        QCOMPARE(pat.rows[0].envPeriod, env(48, 1, 1));
+        QCOMPARE(pat.rows[1].envPeriod, env(48, 1, 1));
+        QVERIFY(said.contains("2"));
+        ed.undo();
+        QCOMPARE(pat.rows[1].envPeriod, env(36, 2, 1));
+        ed.redo();
+
+        /* Interpolar el volumen del canal B, de F en la fila 8 a 3 en la 12. */
+        ed.beginGroup(0);
+        ed.ayEdit(0).rows[8].ch[1].vol = 15;
+        ed.ayEdit(0).rows[12].ch[1].vol = 3;
+        ed.changed(Editor::AyPatternPart);
+        go(8, 19);
+        for (int i = 0; i < 4; i++)
+            QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        pv.interpolate();
+        QCOMPARE(pat.rows[9].ch[1].vol, 12);
+        QCOMPARE(pat.rows[10].ch[1].vol, 9);
+        QCOMPARE(pat.rows[11].ch[1].vol, 6);
+        QCOMPARE(pat.rows[12].ch[1].vol, 3);
+        ed.undo();
+        QCOMPARE(pat.rows[10].ch[1].vol, 0);
+        ed.redo();
+        QCOMPARE(pat.rows[10].ch[1].vol, 9);
+        /* El periodo de la envolvente, hacia abajo. */
+        ed.beginGroup(0);
+        ed.ayEdit(0).rows[20].envPeriod = 0x100;
+        ed.ayEdit(0).rows[24].envPeriod = 0x80;
+        ed.changed(Editor::AyPatternPart);
+        go(20, 0);
+        for (int i = 0; i < 4; i++)
+            QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        pv.interpolate();
+        QCOMPARE(pat.rows[21].envPeriod, 0xE0);
+        QCOMPARE(pat.rows[23].envPeriod, 0xA0);
+        /* Sin valor en un extremo, o en la columna de la nota, lo dice y no hace nada. */
+        Pattern before = pat;
+        said.clear();
+        go(30, 19);
+        for (int i = 0; i < 4; i++)
+            QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        pv.interpolate();
+        QVERIFY(!said.isEmpty());
+        said.clear();
+        go(8, 15);
+        for (int i = 0; i < 4; i++)
+            QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        pv.interpolate();
+        QVERIFY(!said.isEmpty());
+        said.clear();
+        go(8, 19);
+        QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        pv.interpolate();                               /* dos filas: nada que rellenar */
+        QVERIFY(!said.isEmpty());
+        QVERIFY(pat == before);
+
+        /* Expandir y encoger el canal C: tres notas en las filas 40 a 42; la
+         * de en medio lleva envolvente, y su periodo va con ella. */
+        ed.beginGroup(0);
+        for (int i = 0; i < 3; i++)
+            ed.ayEdit(0).rows[size_t(40 + i)].ch[2].note = 50 + i;
+        ed.ayEdit(0).rows[41].ch[2].env = 12;
+        ed.ayEdit(0).rows[41].envPeriod = 0x123;
+        ed.changed(Editor::AyPatternPart);
+        go(40, 24);
+        QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        QTest::keyClick(&pv, Qt::Key_Down, Qt::ShiftModifier);
+        pv.expand();
+        QCOMPARE(pat.rows[40].ch[2].note, 50);
+        QCOMPARE(pat.rows[41].ch[2].note, int(NOTE_NONE));
+        QCOMPARE(pat.rows[42].ch[2].note, 51);
+        QCOMPARE(pat.rows[44].ch[2].note, 52);
+        QCOMPARE(pat.rows[41].envPeriod, -1);
+        QCOMPARE(pat.rows[42].envPeriod, 0x123);
+        QCOMPARE(pat.rows[9].ch[1].vol, 12);            /* las demás pistas, como estaban */
+        pv.shrink();                                    /* lo seleccionado: las filas 40 a 42 */
+        QCOMPARE(pat.rows[40].ch[2].note, 50);
+        QCOMPARE(pat.rows[41].ch[2].note, 51);
+        QCOMPARE(pat.rows[41].envPeriod, 0x123);
+        QCOMPARE(pat.rows[42].ch[2].note, int(NOTE_NONE));
+        QCOMPARE(pat.rows[42].envPeriod, -1);
+        QCOMPARE(pat.rows[44].ch[2].note, 52);          /* fuera de lo seleccionado */
+        ed.undo();
+        QCOMPARE(pat.rows[42].ch[2].note, 51);
+        ed.redo();
+
+        /* Intercambiar el canal C con el B, enteros; el cursor va detrás. */
+        go(0, 24);
+        pv.swapTrack(-1);
+        QCOMPARE(pat.rows[40].ch[1].note, 50);
+        QCOMPARE(pat.rows[41].ch[1].env, 12);
+        QCOMPARE(pat.rows[41].envPeriod, 0x123);
+        QCOMPARE(pat.rows[9].ch[2].vol, 12);
+        QCOMPARE(pat.rows[9].ch[1].vol, 0);
+        QCOMPARE(pv.channel(), 1);
+        /* La envolvente y el ruido no se intercambian con un canal. */
+        before = pat;
+        said.clear();
+        go(0, 6);
+        pv.swapTrack(-1);
+        QVERIFY(!said.isEmpty());
+        QVERIFY(pat == before);
+        pv.swapTrack(1);                                /* el A con el B */
+        QCOMPARE(pat.rows[0].ch[1].note, 48);
+        QCOMPARE(pat.rows[40].ch[0].note, 50);
+
+        /* Cambiar el instrumento 3 por el 7: en la pista del cursor (ahora
+         * el canal B, con las tres notas escritas) y en toda la canción. */
+        QCOMPARE(pv.replaceInstrument(3, 7, PatternView::InTrack), 3);
+        QCOMPARE(pat.rows[0].ch[1].sample, 7);
+        QCOMPARE(pv.replaceInstrument(3, 7, PatternView::InTrack), 0);
+        ed.undo();
+        QCOMPARE(pat.rows[0].ch[1].sample, 3);
+        QCOMPARE(pv.replaceInstrument(3, 9, PatternView::InSong), 3);
+        QCOMPARE(pat.rows[2].ch[1].sample, 9);
+    }
+
+    /* Los instrumentos del AY y los ornamentos (D281): la lista dice lo que
+     * tiene cada uno y cuántas notas lo usan; copiar y pegar, por su texto;
+     * y traer los de otra canción a los huecos vacíos. */
+    void ayInstruments()
+    {
+        Editor ed;
+        Tune t = ed.tune();
+        Sample drum = defaultSample();
+        drum.lines.resize(5, drum.lines[0]);
+        drum.lines[1].setNoiseOn(true);
+        drum.loop = 3;
+        t.ay[0].samples[4] = drum;
+        t.ay[0].ornaments[2].offsets = { 0, 4, 7 };
+        for (int r : { 0, 2, 4 })
+            t.ayPatterns[0][0].rows[size_t(r)].ch[0].sample = 4;
+        t.ayPatterns[0][0].rows[0].ch[1].orn = 2;
+        ed.setTune(t, QString(), FORMAT_ZXM);
+
+        AyList list(AyList::Samples);
+        list.showBank(ed.tune(), 0, true);
+        QCOMPARE(list.count(), SAMPLES - 1);            /* del 1 al V */
+        QVERIFY(list.item(0)->text().startsWith("1"));
+        QVERIFY(list.item(0)->text().contains("1 línea") && list.item(0)->text().contains("sin usar"));
+        QString four = list.item(3)->text();
+        QVERIFY(four.startsWith("4") && four.contains("5 líneas") && four.contains("vuelta 3") && four.contains("ruido"));
+        QVERIFY(four.contains("3 notas"));
+        QVERIFY(list.item(4)->text().contains("vacío"));
+        QVERIFY(list.item(30)->text().startsWith("V"));
+        QVERIFY(AyList::samplePixmap(drum).toImage() != AyList::samplePixmap(Sample()).toImage());
+        QVERIFY(AyList::samplePixmap(drum).toImage() != AyList::samplePixmap(defaultSample()).toImage());
+        list.showBank(ed.tune(), 0, true);              /* otra vez: las mismas filas */
+        QCOMPARE(list.count(), SAMPLES - 1);
+
+        AyList orns(AyList::Ornaments);
+        orns.showBank(ed.tune(), 0, true);
+        QCOMPARE(orns.count(), ORNAMENTS);              /* del 0 al F */
+        QVERIFY(orns.item(2)->text().contains("0 4 7") && orns.item(2)->text().contains("1 nota"));
+        QVERIFY(!orns.item(0)->text().contains("nota"));    /* el 0 no se cuenta */
+        QVERIFY(orns.item(5)->text().contains("vacío"));
+
+        /* Copiar el 4 y pegarlo en el 9: por su texto. Se deshace. */
+        ed.setSample(4);
+        std::string text = ayText(&ed, AyList::Samples);
+        QVERIFY(QString::fromStdString(text).startsWith("[zxv-ay-instrument]"));
+        ed.setSample(9);
+        QCOMPARE(ayPutText(&ed, AyList::Samples, text), 0);
+        QVERIFY(ed.bank().samples[9] == drum);
+        ed.undo();
+        QVERIFY(ed.bank().samples[9].lines.empty());
+        /* Un ornamento no es un instrumento, ni un texto cualquiera: no cambia nada. */
+        ed.setOrnament(2);
+        QCOMPARE(ayPutText(&ed, AyList::Samples, ayText(&ed, AyList::Ornaments)), int(TEXT_OTHER));
+        QCOMPARE(ayPutText(&ed, AyList::Samples, "hola"), int(TEXT_OTHER));
+        QCOMPARE(ayPutText(&ed, AyList::Samples, "[zxv-ay-instrument]\nloop 0\nmal\n"), 3);
+        QVERIFY(ed.bank().samples[9].lines.empty());
+        ed.setOrnament(7);
+        QCOMPARE(ayPutText(&ed, AyList::Ornaments, "[zxv-ay-ornament]\nloop 1\n0 3 7\n"), 0);
+        QCOMPARE(ed.bank().ornaments[7].offsets, std::vector<int>({ 0, 3, 7 }));
+        QCOMPARE(ed.bank().ornaments[7].loop, 1);
+
+        /* De otra canción: el cuadro enseña los que tienen algo, y los
+         * elegidos van a los huecos vacíos, por orden. */
+        Tune other;
+        other.ay[0].samples[2] = drum;
+        other.ay[0].samples[6] = defaultSample();
+        AyImportDialog d(other, AyList::Samples, "otra.pt3");
+        QCOMPARE(d.count(), 3);                         /* el 1 (el de siempre), el 2 y el 6 */
+        QVERIFY(d.picked().empty());
+        d.list()->item(1)->setCheckState(Qt::Checked);
+        d.list()->item(2)->setCheckState(Qt::Checked);
+        QCOMPARE(int(d.picked().size()), 2);
+        QCOMPARE(d.picked()[0].index, 2);
+        int left = -1;
+        std::vector<AyBrought> got = ayBring(&ed, other, AyList::Samples, d.picked(), &left);
+        QCOMPARE(int(got.size()), 2);
+        QCOMPARE(left, 0);
+        QCOMPARE(got[0].from, 2);
+        QCOMPARE(got[0].to, 2);                         /* el 1 y el 4 están ocupados */
+        QCOMPARE(got[1].to, 3);
+        QVERIFY(ed.bank().samples[2] == drum && ed.bank().samples[3] == defaultSample());
+        ed.undo();                                      /* de una vez */
+        QVERIFY(ed.bank().samples[2].lines.empty() && ed.bank().samples[3].lines.empty());
+        /* Sin huecos, no caben. */
+        Tune full = ed.tune();
+        for (int i = 1; i < SAMPLES; i++)
+            full.ay[0].samples[size_t(i)] = defaultSample();
+        full.ay[0].samples[30] = Sample();              /* solo queda el U */
+        ed.setTune(full, QString(), FORMAT_ZXM);
+        got = ayBring(&ed, other, AyList::Samples, d.picked(), &left);
+        QCOMPARE(int(got.size()), 1);
+        QCOMPARE(got[0].to, 30);
+        QCOMPARE(left, 1);
+        got = ayBring(&ed, other, AyList::Samples, d.picked(), &left);
+        QVERIFY(got.empty());
+        QCOMPARE(left, 2);
+        /* Los ornamentos: el 0 no se trae ni se ocupa. */
+        Tune o2;
+        o2.ay[0].ornaments[3].offsets = { 0, 12 };
+        AyImportDialog od(o2, AyList::Ornaments, "otra.pt3");
+        QCOMPARE(od.count(), 1);
+        od.list()->item(0)->setCheckState(Qt::Checked);
+        got = ayBring(&ed, o2, AyList::Ornaments, od.picked(), &left);
+        QCOMPARE(int(got.size()), 1);
+        QCOMPARE(got[0].to, 1);
+        QCOMPARE(ed.bank().ornaments[1].offsets, std::vector<int>({ 0, 12 }));
+    }
+
+    /* Ver lo que suena (D280): el medidor de cada pista, bajo su nombre, y
+     * dejar una pista sola con el botón derecho o desde el cursor. */
+    void levels()
+    {
+        Editor ed;
+        PatternView pv(&ed);
+        pv.resize(700, 500);
+        pv.show();
+        int mask = -1;
+        connect(&pv, &PatternView::mutedChanged, this, [&](int m) { mask = m; });
+        QCOMPARE(pv.allTracks(), 7);                    /* un AY: los canales A, B y C */
+
+        /* El medidor: cambia la cabecera y nada más. */
+        QImage quiet = pv.grab().toImage();
+        uint8_t l[18] = {};
+        l[1] = 200;                                     /* el canal B */
+        pv.setLevels(l, 0);
+        QImage loud = pv.grab().toImage();
+        QVERIFY(quiet != loud);
+        if (qEnvironmentVariableIsSet("ZXV_TEST_SHOT"))         /* para verla */
+            loud.copy(0, 0, 700, 60).save(qEnvironmentVariable("ZXV_TEST_SHOT") + ".medidor.png");
+        int top = 0;
+        while (top < quiet.height() && quiet.copy(0, top, quiet.width(), 1) == loud.copy(0, top, loud.width(), 1))
+            top++;
+        QVERIFY(top > 8 && top < 40);                   /* bajo el nombre de la pista */
+        QVERIFY(quiet.copy(0, 40, 700, 460) == loud.copy(0, 40, 700, 460));
+        pv.setLevels(l, 2);                             /* con la envolvente, de otro color */
+        QVERIFY(pv.grab().toImage() != loud);
+        l[1] = 0;
+        pv.setLevels(l, 0);
+        QVERIFY(pv.grab().toImage() == quiet);
+
+        /* Desde el cursor (en el canal A): callarla, y dejarla sola. */
+        pv.toggleMute();
+        QCOMPARE(pv.muted(), 1);
+        pv.toggleMute();
+        QCOMPARE(pv.muted(), 0);
+        pv.toggleSolo();
+        QCOMPARE(pv.muted(), 6);
+        QCOMPARE(mask, 6);
+        pv.toggleSolo();                                /* otra vez: vuelven todas */
+        QCOMPARE(pv.muted(), 0);
+        /* En la envolvente y el ruido no hay pista que callar: lo dice. */
+        QString said;
+        connect(&pv, &PatternView::message, this, [&](const QString &m) { said = m; });
+        QTest::keyClick(&pv, Qt::Key_Home, Qt::ControlModifier);
+        pv.toggleSolo();
+        QVERIFY(!said.isEmpty());
+        QCOMPARE(pv.muted(), 0);
+
+        /* Con el ratón, en el nombre de la pista: el clic derecho la deja
+         * sola y el izquierdo la calla. El canal C está a la derecha del B. */
+        int xb = -1, xc = -1;
+        for (int x = 0; x < 700 && xc < 0; x += 4) {
+            pv.setMuted(0);
+            QTest::mouseClick(&pv, Qt::LeftButton, Qt::NoModifier, QPoint(x, 6));
+            if (pv.muted() == 2 && xb < 0)
+                xb = x;
+            if (pv.muted() == 4)
+                xc = x;
+        }
+        QVERIFY(xb > 0 && xc > xb);
+        pv.setMuted(0);
+        QTest::mouseClick(&pv, Qt::RightButton, Qt::NoModifier, QPoint(xc, 6));
+        QCOMPARE(pv.muted(), 3);                        /* solo el C */
+        QTest::mouseClick(&pv, Qt::RightButton, Qt::NoModifier, QPoint(xb, 6));
+        QCOMPARE(pv.muted(), 5);                        /* ahora, solo el B */
+        QTest::mouseClick(&pv, Qt::RightButton, Qt::NoModifier, QPoint(xb, 6));
+        QCOMPARE(pv.muted(), 0);
+        QTest::mouseClick(&pv, Qt::LeftButton, Qt::NoModifier, QPoint(xb, 6));
+        QCOMPARE(pv.muted(), 2);
+        /* Una pista callada no marca nada. */
+        QImage mutedQuiet = pv.grab().toImage();
+        l[1] = 200;
+        pv.setLevels(l, 0);
+        QVERIFY(pv.grab().toImage() == mutedQuiet);
+    }
+
+    /* Por encima de la primera fila se ven, atenuadas, las últimas de la
+     * posición anterior (D279); el cursor no pasa a ellas. Y el resalte de
+     * las filas cambia lo que se pinta. */
+    void neighbours()
+    {
+        auto shot = [](bool note, int highlight) {
+            Editor ed;
+            Tune t = ed.tune();
+            t.ayPatterns[0].push_back(Pattern());
+            if (note)
+                t.ayPatterns[0][0].rows[63].ch[0].note = 36;    /* la última fila de la posición 0 */
+            Position p;
+            p.ay = { { 1, -1 } };
+            t.order.push_back(p);
+            ed.setTune(t, QString(), FORMAT_ZXM);
+            ed.setPosition(1);
+            PatternView pv(&ed);
+            pv.resize(700, 500);
+            pv.show();
+            pv.setHighlight(highlight);
+            QTest::keyClick(&pv, Qt::Key_Up);
+            if (pv.row() != 0 || ed.position() != 1)
+                return QImage();
+            return pv.grab().toImage();
+        };
+        QImage empty = shot(false, 4), with = shot(true, 4), three = shot(false, 3);
+        QVERIFY(!empty.isNull() && !with.isNull());
+        if (qEnvironmentVariableIsSet("ZXV_TEST_SHOT"))         /* para verla */
+            with.save(qEnvironmentVariable("ZXV_TEST_SHOT"));
+        QVERIFY(empty != with);
+        QVERIFY(empty != three);
+        QVERIFY(empty == shot(false, 4));
+    }
+
     void notes()
     {
         Editor ed;
@@ -270,6 +675,46 @@ private slots:
         QTest::mouseClick(&v, Qt::LeftButton, Qt::NoModifier, QPoint(4 + 248, 100));
         QVERIFY(start);
         QVERIFY(got >= 490 && got <= 510);
+
+        /* Un trozo (D282): se arrastra con el botón derecho; el izquierdo
+         * sigue siendo el bucle. La vista mide 496 de ancho para 1000 muestras. */
+        int changes = 0;
+        connect(&v, &WaveView::selectionChanged, this, [&] { changes++; });
+        QVERIFY(!v.hasSelection());
+        QImage plain = v.grab().toImage();
+        got = 9999;
+        QTest::mousePress(&v, Qt::RightButton, Qt::NoModifier, QPoint(4 + 100, 100));
+        QTest::mouseMove(&v, QPoint(4 + 200, 100));
+        QMouseEvent drag(QEvent::MouseMove, QPointF(4 + 300, 100), v.mapToGlobal(QPointF(4 + 300, 100)), Qt::NoButton,
+                         Qt::RightButton, Qt::NoModifier);
+        QApplication::sendEvent(&v, &drag);
+        QTest::mouseRelease(&v, Qt::RightButton, Qt::NoModifier, QPoint(4 + 300, 100));
+        QVERIFY(v.hasSelection());
+        QVERIFY(v.selectionFrom() >= 195 && v.selectionFrom() <= 207);
+        QVERIFY(v.selectionTo() >= 598 && v.selectionTo() <= 610);
+        QVERIFY(changes > 0);
+        QCOMPARE(got, uint32_t(9999));                  /* el bucle, sin tocar */
+        QVERIFY(v.grab().toImage() != plain);           /* se ve */
+        /* Hacia atrás, también. */
+        QTest::mousePress(&v, Qt::RightButton, Qt::NoModifier, QPoint(4 + 400, 100));
+        QMouseEvent back(QEvent::MouseMove, QPointF(4 + 50, 100), v.mapToGlobal(QPointF(4 + 50, 100)), Qt::NoButton,
+                         Qt::RightButton, Qt::NoModifier);
+        QApplication::sendEvent(&v, &back);
+        QVERIFY(v.selectionFrom() >= 95 && v.selectionFrom() <= 107 && v.selectionTo() >= 800 && v.selectionTo() <= 812);
+        /* Un clic derecho sin arrastrar lo quita. */
+        QTest::mouseClick(&v, Qt::RightButton, Qt::NoModifier, QPoint(4 + 20, 100));
+        QVERIFY(!v.hasSelection());
+        QVERIFY(v.grab().toImage() == plain);
+        /* Si la muestra cambia de tamaño, el trozo ya no vale. */
+        v.select(100, 300);
+        QVERIFY(v.hasSelection());
+        ed.begin(Editor::Everything);
+        trimWave(ed.tune().waves[0], 100, 300);
+        ed.changed(Editor::Everything);
+        QVERIFY(!v.hasSelection());
+        QCOMPARE(ed.tune().waves[0].len, uint32_t(200));
+        v.select(50, 5000);                             /* dentro de la muestra */
+        QCOMPARE(v.selectionTo(), uint32_t(200));
     }
 
     /* La envolvente: un clic añade un punto, arrastrarlo lo mueve, el botón

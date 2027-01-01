@@ -5,6 +5,8 @@
 #include "song.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 
@@ -637,6 +639,191 @@ long songSteps(const std::vector<uint8_t> &data, long limit)
             return i;
     }
     return limit;
+}
+
+/* --- Un instrumento o un ornamento como texto (D281) --------------------------- */
+
+namespace {
+
+const char SAMPLE_TAG[] = "[zxv-ay-instrument]", ORNAMENT_TAG[] = "[zxv-ay-ornament]";
+
+/* Las líneas del texto, sin los blancos de los lados ni las vacías, con su número. */
+std::vector<std::pair<int, std::string>> textLines(const std::string &text)
+{
+    std::vector<std::pair<int, std::string>> out;
+    int n = 0;
+    size_t i = 0;
+    while (i <= text.size()) {
+        size_t e = text.find('\n', i);
+        if (e == std::string::npos)
+            e = text.size();
+        std::string l = text.substr(i, e - i);
+        n++;
+        size_t a = l.find_first_not_of(" \t\r"), b = l.find_last_not_of(" \t\r");
+        if (a != std::string::npos)
+            out.emplace_back(n, l.substr(a, b - a + 1));
+        i = e + 1;
+    }
+    return out;
+}
+
+std::vector<std::string> words(const std::string &l)
+{
+    std::vector<std::string> out;
+    size_t i = 0;
+    while (i < l.size()) {
+        size_t a = l.find_first_not_of(" \t", i);
+        if (a == std::string::npos)
+            break;
+        size_t b = l.find_first_of(" \t", a);
+        if (b == std::string::npos)
+            b = l.size();
+        out.push_back(l.substr(a, b - a));
+        i = b;
+    }
+    return out;
+}
+
+/* "loop N": la vuelta. */
+bool loopLine(const std::string &l, int &loop)
+{
+    std::vector<std::string> w = words(l);
+    if (w.size() != 2 || w[0] != "loop" || w[1].empty() || w[1].size() > 3)
+        return false;
+    loop = 0;
+    for (char c : w[1]) {
+        if (c < '0' || c > '9')
+            return false;
+        loop = loop * 10 + (c - '0');
+    }
+    return true;
+}
+
+/* Un número con signo y cifras en la base dada, y detrás un carácter de
+ * "tails" (el que sea, en *tail). */
+bool signedField(const std::string &w, int base, int maxDigits, const char *tails, int &value, char &tail)
+{
+    if (w.size() < 3 || (w[0] != '+' && w[0] != '-'))
+        return false;
+    tail = w.back();
+    if (!std::strchr(tails, tail))
+        return false;
+    std::string d = w.substr(1, w.size() - 2);
+    if (d.empty() || int(d.size()) > maxDigits)
+        return false;
+    value = 0;
+    for (char c : d) {
+        int v = c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : c >= 'a' && c <= 'f' ? c - 'a' + 10 : 99;
+        if (v >= base)
+            return false;
+        value = value * base + v;
+    }
+    if (w[0] == '-')
+        value = -value;
+    return true;
+}
+
+}
+
+std::string sampleText(const Sample &s)
+{
+    std::string out = std::string(SAMPLE_TAG) + "\nloop " + std::to_string(s.loop) + "\n";
+    for (const SampleLine &l : s.lines) {
+        char buf[48];
+        int tone = l.tone, shift = l.shift(), slide = l.volSlide();
+        std::snprintf(buf, sizeof buf, "%c%c%c %c%03X%c %c%02X%c %X%c\n", l.toneOn() ? 'T' : 't', l.noiseOn() ? 'N' : 'n',
+                      l.envOn() ? 'E' : 'e', tone < 0 ? '-' : '+', std::abs(tone), l.toneAcc() ? '^' : '.',
+                      shift < 0 ? '-' : '+', std::abs(shift), l.shiftAcc() ? '^' : '.', l.volume(),
+                      slide > 0 ? '+' : slide < 0 ? '-' : '.');
+        out += buf;
+    }
+    return out;
+}
+
+int sampleFromText(const std::string &text, Sample &s)
+{
+    auto lines = textLines(text);
+    if (lines.empty() || lines[0].second != SAMPLE_TAG)
+        return TEXT_OTHER;
+    Sample out;
+    if (lines.size() < 2)
+        return lines[0].first;
+    if (!loopLine(lines[1].second, out.loop))
+        return lines[1].first;
+    for (size_t i = 2; i < lines.size(); i++) {
+        std::vector<std::string> w = words(lines[i].second);
+        int n = lines[i].first, tone = 0, shift = 0;
+        char tacc = 0, sacc = 0;
+        if (int(out.lines.size()) >= MAX_LINES || w.size() != 4 || w[0].size() != 3 || w[3].size() != 2)
+            return n;
+        const char *on = "TNE", *off = "tne";
+        for (int k = 0; k < 3; k++)
+            if (w[0][size_t(k)] != on[k] && w[0][size_t(k)] != off[k])
+                return n;
+        if (!signedField(w[1], 16, 4, ".^", tone, tacc) || !signedField(w[2], 16, 2, ".^", shift, sacc))
+            return n;
+        if (tone < -32768 || tone > 32767)          /* 16 bits, como en el PT3 (el editor escribe hasta FFF) */
+            return n;
+        char v = w[3][0], slide = w[3][1];
+        int vol = v >= '0' && v <= '9' ? v - '0' : v >= 'A' && v <= 'F' ? v - 'A' + 10 : v >= 'a' && v <= 'f' ? v - 'a' + 10 : -1;
+        if (vol < 0 || shift < -16 || shift > 15 || (slide != '.' && slide != '+' && slide != '-'))
+            return n;
+        SampleLine l;
+        l.b0 = 0;
+        l.b1 = 0;
+        l.setToneOn(w[0][0] == 'T');
+        l.setNoiseOn(w[0][1] == 'N');
+        l.setEnvOn(w[0][2] == 'E');
+        l.tone = int16_t(tone);
+        l.setToneAcc(tacc == '^');
+        l.setShift(shift);
+        l.setShiftAcc(sacc == '^');
+        l.setVolume(vol);
+        l.setVolSlide(slide == '+' ? 1 : slide == '-' ? -1 : 0);
+        out.lines.push_back(l);
+    }
+    out.loop = std::clamp(out.loop, 0, std::max(0, int(out.lines.size()) - 1));
+    s = out;
+    return 0;
+}
+
+std::string ornamentText(const Ornament &o)
+{
+    std::string out = std::string(ORNAMENT_TAG) + "\nloop " + std::to_string(o.loop) + "\n";
+    for (size_t i = 0; i < o.offsets.size(); i++)
+        out += std::to_string(o.offsets[i]) + (i + 1 < o.offsets.size() ? (i % 16 == 15 ? "\n" : " ") : "\n");
+    return out;
+}
+
+int ornamentFromText(const std::string &text, Ornament &o)
+{
+    auto lines = textLines(text);
+    if (lines.empty() || lines[0].second != ORNAMENT_TAG)
+        return TEXT_OTHER;
+    Ornament out;
+    if (lines.size() < 2)
+        return lines[0].first;
+    if (!loopLine(lines[1].second, out.loop))
+        return lines[1].first;
+    for (size_t i = 2; i < lines.size(); i++)
+        for (const std::string &w : words(lines[i].second)) {
+            size_t k = w[0] == '-' || w[0] == '+' ? 1 : 0;
+            if (k == w.size() || w.size() - k > 3 || int(out.offsets.size()) >= MAX_LINES)
+                return lines[i].first;
+            int v = 0;
+            for (size_t j = k; j < w.size(); j++) {
+                if (w[j] < '0' || w[j] > '9')
+                    return lines[i].first;
+                v = v * 10 + (w[j] - '0');
+            }
+            v = w[0] == '-' ? -v : v;
+            if (v < -128 || v > 127)                /* un byte con signo, como en el PT3 */
+                return lines[i].first;
+            out.offsets.push_back(v);
+        }
+    out.loop = std::clamp(out.loop, 0, std::max(0, int(out.offsets.size()) - 1));
+    o = out;
+    return 0;
 }
 
 } // namespace trk

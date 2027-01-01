@@ -73,13 +73,13 @@ alargar la canción y, si quieres sonidos grabados, pistas de muestras.
 | Nº | Qué es |
 |---|---|
 | 1 | **Los menús** ([Los menús](#los-menús)) |
-| 2 | **La barra:** tocar la canción, la posición o desde el cursor, parar y seguir lo que suena; y lo que llevan las notas que escribes: la octava, el paso y los instrumentos |
+| 2 | **La barra:** tocar la canción, la posición o desde el cursor, parar y seguir lo que suena; y lo que llevan las notas que escribes: la octava, el paso, los instrumentos y la envolvente automática |
 | 3 | **Las pestañas:** los patrones, los instrumentos AY, los ornamentos, las muestras, los instrumentos de muestras y los efectos AYFX |
 | 4 | **Canción:** el título, el autor, la velocidad, el tempo y cuántos AY y pistas de muestras usa |
 | 5 | **Posiciones:** el orden de la canción; en cada posición, qué patrón toca cada AY y cada pista |
-| 6 | **Las pistas:** el nombre de cada una. Un clic en un nombre la silencia |
+| 6 | **Las pistas:** el nombre de cada una y, debajo, el medidor de lo que suena en ella. Un clic en un nombre la silencia, y un clic derecho la deja sola |
 | 7 | **El patrón:** las filas de la posición, con la del cursor en el centro. Aquí se escribe la música |
-| 8 | **La barra de estado:** dónde está el cursor (o lo que suena) y lo que ocupa la canción |
+| 8 | **La barra de estado:** el nivel de la salida, dónde está el cursor (o lo que suena), lo que dura la canción y lo que ocupa |
 
 ## Los patrones
 
@@ -116,8 +116,68 @@ dos efectos, con la letra y el parámetro del MOD, el S3M y el XM.
   Ctrl+↓, un semitono; con Mayúsculas, una octava). Sin nada seleccionado,
   se transpone la pista.
 - **Supr** borra, **Insert** mete una fila y **Retroceso** la quita.
-- **Silenciar una pista:** un clic en su nombre, en la cabecera.
+- **Silenciar una pista:** un clic en su nombre, en la cabecera; con el
+  botón derecho, se queda sola ([Ver lo que suena](#ver-lo-que-suena)).
 - **Deshacer y rehacer** no tienen límite práctico.
+
+### Ver lo que suena
+
+Desde la 1.4.0:
+
+- **El medidor de cada pista.** Bajo el nombre de cada canal de un AY y de
+  cada pista de muestras hay una barra que marca lo que suena en ella: en un
+  canal de un AY, su volumen; si va con la envolvente, entera y de otro
+  color, porque el volumen lo lleva la envolvente; en una pista de muestras,
+  el volumen de lo que toca. Baja poco a poco, para que se vea, y se mueve
+  también con la nota que suena al escribirla. Una pista silenciada no marca
+  nada.
+- **Dejar una pista sola.** Un clic con el botón derecho en su nombre calla
+  todas las demás; otro en la misma las devuelve. Desde el teclado, con la
+  pista del cursor: **F9** la silencia (o la devuelve) y **Mayús+F9** la
+  deja sola. *Tocar > Que suenen todas* quita todos los silencios.
+- **El tiempo.** La barra de estado dice, parada, lo que dura la canción
+  («dura 1:45») y, mientras suena, por dónde va y lo que dura («0:23 de
+  1:45»). Se mide tocándola por dentro con el mismo reproductor, así que
+  cuenta los cambios de tempo; es una vuelta, hasta donde la canción vuelve
+  a empezar.
+- **El nivel de la salida.** A la izquierda de eso, dos barras: la
+  izquierda y la derecha de lo que sale. Si se ponen **rojas**, la mezcla
+  satura (los dos AY y doce pistas de muestras a la vez pueden pasarse):
+  baja el volumen de alguna pista.
+
+### Escribir más deprisa
+
+Estas ayudas están en el menú **Editar** (desde la 1.4.0). Actúan sobre lo
+seleccionado o, sin nada seleccionado, sobre la pista del cursor entera, y
+se deshacen como todo lo demás.
+
+| Opción | Qué hace |
+|---|---|
+| **Interpolar** (Ctrl+I) | Rellena la columna del cursor entre el valor de la primera fila seleccionada y el de la última, en línea recta: el volumen, el periodo de la envolvente, el ruido o el parámetro de un efecto (las filas de en medio toman el efecto de la primera). Pide tres filas o más, y que las dos de los extremos lleven un valor en esa columna |
+| **Expandir al doble** | Separa las filas al doble, desde la primera seleccionada hasta el final del patrón: lo que iba en filas seguidas queda en una sí y otra no. Lo que ya no cabe se pierde |
+| **Encoger a la mitad** | Se queda con una fila de cada dos de lo seleccionado (la primera, la tercera…) y las junta; las otras se pierden |
+| **Intercambiar con la pista de la izquierda** o **de la derecha** | Cambia las filas con las de la pista de al lado de su misma clase: un canal de un AY con otro del mismo AY, o una pista de muestras con otra. El cursor va con ellas |
+| **Cambiar un instrumento por otro…** | En las notas de lo seleccionado, de la pista del cursor o de toda la canción. Con el cursor en un AY, los instrumentos de ese AY; en una pista de muestras, los de muestras |
+| **Recalcular la envolvente** | Vuelve a poner el periodo de la envolvente de las notas que la llevan, con la proporción de la barra: después de transponer, por ejemplo |
+
+Al mover una nota de un AY que lleva envolvente (al expandir, encoger o
+intercambiar), el periodo de la envolvente de su fila va con ella.
+
+**La envolvente automática.** En un bajo hecho con la envolvente del AY, el
+periodo de la envolvente tiene que ir con la nota. Con **Env. auto** marcado
+en la barra sale solo: al escribir una nota en una celda que ya tiene la
+forma de la envolvente (1-E), o al poner la forma en una fila que ya tiene
+nota, el periodo de esa fila pasa a ser el del tono de la nota, por la
+proporción de al lado y entre 16. Con **1 : 1**, la envolvente suena a la
+altura de la nota en las formas de sierra (8 y C) y una octava por debajo en
+las de triángulo (A y E); **1 : 2** la sube una octava y **2 : 1** la baja.
+Transponer no cambia el periodo: para eso está *Recalcular la envolvente*.
+
+**Las filas vecinas y el resalte.** Por encima de la primera fila se ven,
+atenuadas, las últimas de la posición anterior, y por debajo de la última,
+las primeras de la siguiente. Son solo para verlas: para cambiarlas, ve a su
+posición. *Ver > Resaltar cada* elige cada cuántas filas se resalta una (2,
+3, 4, 6 u 8; de salida, 4): lo recuerda el programa, no la canción.
 
 ### La canción y las posiciones
 
@@ -128,6 +188,7 @@ En el panel **Canción**:
 | Título, Autor | Van en el fichero |
 | Velocidad | Los pasos por fila, de 1 a 255: más, más lento (el «tempo» de Vortex Tracker). De salida, 3 |
 | Tempo | Los pasos por segundo, de 32 a 255: 125 son 50, como en un PT3 (que no tiene otro) |
+| (debajo) | Lo que dan los dos en **pulsos por minuto** (desde la 1.4.0): a 125 y 3, con 4 filas por pulso, 250. Las filas de un pulso son las de *Ver > Resaltar cada* |
 | AY | Los AY que usa la canción: ninguno, uno o los dos (un TurboSound: seis voces) |
 | Pistas de muestras | De 0 a 12. Con ellas, la canción solo se guarda en `.zxm` |
 | AY 1 / AY 2 | Con dos AY: el AY cuya tabla y versión se ven, y cuyos instrumentos y ornamentos se editan |
@@ -139,8 +200,11 @@ En el panel **Posiciones**, la lista del orden y, debajo:
 |---|---|
 | **+** | Añade una posición detrás, con los mismos patrones |
 | **-** | Quita la posición |
+| **▲**, **▼** | Suben y bajan la posición un puesto (desde la 1.4.0). La vuelta va con su posición |
 | **Copia** | Hace una copia del patrón de la pista del cursor en un patrón libre, y lo pone en esta posición: para variar un trozo sin tocar el original |
 | **L** | La canción vuelve a esta posición al acabar |
+| **Nueva** | Añade detrás una posición vacía, con las mismas filas: cada AY, con un patrón libre; las pistas de muestras, sin patrón hasta que escribas en ellas. Para empezar otra parte de la canción (desde la 1.4.0) |
+| **Copia de todo** | Como **Copia**, pero con los patrones de todas las pistas a la vez: para variar una parte entera sin tocar la original (desde la 1.4.0) |
 | Patrón | El patrón de la pista del cursor en esta posición (`--`, ninguno) |
 | Filas | Las filas de la posición, de 1 a 256 |
 
@@ -152,7 +216,7 @@ Un **instrumento AY** dice cómo suena una nota paso a paso (cada paso, 1/50
 de segundo): hasta 64 líneas, con la **vuelta**, la línea a la que vuelve al
 acabar. Hay 31, del 1 al V.
 
-![Los instrumentos AY: los pasos de un instrumento, cómo suena una nota y el piano](../../images/sdk-tracker-ins-es.png)
+![Los instrumentos AY: la lista, los pasos de un instrumento, cómo suena una nota y el piano](../../images/sdk-tracker-ins-es.png)
 
 | Columna | Qué es |
 |---|---|
@@ -172,6 +236,46 @@ o `-` cambian el signo): un arpegio, un trino. Hay 16, hasta 64 líneas cada
 uno, con su vuelta. En su pestaña suena con el instrumento elegido en la
 barra.
 
+### La lista: copiar, guardar y traer de otra canción
+
+A la izquierda de las dos pestañas (desde la 1.4.0) están todos los
+instrumentos del AY, del 1 al V, o todos los ornamentos, del 0 al F: su
+número, un dibujo (el volumen de cada paso de un instrumento: en verde con
+tono, en naranja solo con ruido y en azul con la envolvente; los semitonos
+de un ornamento; una raya marca la vuelta), lo que tiene y en cuántas notas
+de la canción se usa. Los vacíos salen en gris. Un clic elige uno, como el
+número de arriba o el de la barra. Con dos AY, son los del AY elegido en el
+panel **Canción**.
+
+| Botón | Qué hace |
+|---|---|
+| **Copiar** | Deja el elegido en el portapapeles, como texto |
+| **Pegar** | Pone lo copiado en el hueco elegido: en otro número, en el otro AY, en otra canción o en otra ventana del tracker |
+| **Vaciar** | Lo deja sin nada |
+| **Guardar…** | Lo guarda en un fichero: `.zxi` un instrumento y `.zxo` un ornamento |
+| **Cargar…** | Pone en el hueco elegido el de un fichero |
+| **De otra canción…** | Abre un `.zxm` o un PT3, enseña sus instrumentos (o sus ornamentos) y trae los que marques a los huecos vacíos, por orden; dice a cuál ha ido cada uno y, si no caben todos, cuántos se han quedado fuera |
+
+Todo se deshace. Los ficheros son de texto, con las mismas columnas que la
+pestaña, y son lo mismo que va al portapapeles:
+
+```
+[zxv-ay-instrument]
+loop 4
+Tne +000. +00. F.
+TNe +001^ -02. E-
+```
+
+La vuelta y, por cada paso: `T`, `N` y `E` en mayúscula si suenan el tono,
+el ruido y la envolvente; el desplazamiento del tono y el del ruido (o de la
+envolvente), en hexadecimal y con `^` si se acumulan; y el volumen, con `+`
+o `-` si se desliza. Un ornamento (`[zxv-ay-ornament]`) lleva la vuelta y
+sus semitonos, en decimal: `0 4 7`.
+
+Ni el PT3 ni el `.zxm` guardan un nombre para cada instrumento del AY: por
+eso la lista no tiene nombres. El de un instrumento guardado es el de su
+fichero.
+
 ## Las muestras y sus instrumentos
 
 Las pistas de muestras tocan sonidos grabados. Hacen falta dos cosas: la
@@ -184,7 +288,8 @@ muestra suena con cada nota.
   estéreo, con su bucle si lo trae), afinada para que un C-4 suene a la
   altura de la grabación, y hace un instrumento que la toca en todas las
   notas. Si la canción no tenía pistas de muestras, pone una.
-- Se ve la onda, y el bucle se pone con el ratón.
+- Se ve la onda, y el bucle se pone con el ratón. Arrastrando con el botón
+  derecho se selecciona un trozo, para retocarlo (abajo).
 - Una barra dice lo que ocupan las muestras de los **96 KB** de la memoria
   de sonido. Si una no cabe, al importarla se pasa a ADPCM y, si hace
   falta, a la mitad de muestras.
@@ -199,6 +304,31 @@ muestra suena con cada nota.
 | Bucle desde | Se repite mientras suena la nota, desde esa muestra hasta el final |
 | **A la mitad** | La mitad de muestras: ocupa la mitad y suena a la misma altura, con menos agudos |
 | **Quitar** | Quita la muestra; las notas de los instrumentos que la tenían se quedan sin ella |
+
+**Retocar una muestra** (desde la 1.4.0). Estos botones actúan sobre el
+trozo seleccionado en la onda (se arrastra con el botón derecho; un clic
+derecho lo quita) o, sin él, sobre la muestra entera. Todo se deshace.
+
+| Botón | Qué hace |
+|---|---|
+| **Recortar** | Se queda con el trozo seleccionado |
+| **Borrar** | Quita el trozo seleccionado |
+| **Quitar el silencio** | Quita el del principio y el del final de la muestra; si tiene bucle, solo el de antes del bucle |
+| **Normalizar** | Sube el volumen hasta el tope sin saturar |
+| **Fundido de entrada**, **Fundido de salida** | De nada a su volumen, o de su volumen a nada, en línea recta |
+| **Invertir** | La pone del revés. Si el trozo toca lo que se repite, el bucle se quita |
+| **Generar una onda…** | Una muestra nueva sin WAV: un ciclo de seno, sierra, triangular o cuadrada (de 32 muestras, o las que digas), en bucle y afinado para que un C-4 suene a su altura; o ruido. Con ella hace un instrumento que la toca, como al importar |
+| **Exportar WAV…** | Guarda la muestra en un WAV de 16 bits, con su bucle dentro: para retocarla en otro programa y volver a importarla |
+
+- **El bucle va con la muestra.** Al recortar o borrar, sigue en el mismo
+  sonido; si empezaba antes de lo que queda, se repite todo, y si empezaba
+  después, se quita.
+- **Normalizar no recupera calidad.** Una muestra de 8 bits que entró floja
+  tiene ya poco detalle, y al subirla sube también su ruido: mejor
+  importarla de un WAV que ya llegue al tope.
+- **Una muestra en ADPCM** se vuelve a codificar después de cada retoque.
+- La onda se ve entera, a lo ancho: en una muestra larga cada píxel son
+  varias muestras, así que el trozo es aproximado.
 
 **Pestaña Instrumentos de muestras**, como en FastTracker 2. Hay hasta 128,
 y su número es el de la columna del instrumento en el patrón:
@@ -307,6 +437,11 @@ Lo convertido hay que guardarlo como `.zxm`.
 | Subir una octava, Bajar una octava | Ctrl+Mayús+↑, Ctrl+Mayús+↓ | |
 | Insertar una fila | Insert | |
 | Quitar la fila | Retroceso | |
+| Interpolar | Ctrl+I | [Escribir más deprisa](#escribir-más-deprisa) |
+| Expandir al doble, Encoger a la mitad | | |
+| Intercambiar con la pista de la izquierda, de la derecha | | |
+| Cambiar un instrumento por otro... | | |
+| Recalcular la envolvente | | |
 
 **Tocar**
 
@@ -317,9 +452,13 @@ Lo convertido hay que guardarlo como `.zxm`.
 | Desde el cursor | F7 | |
 | Parar | F8 (o Esc) | |
 | Seguir lo que suena | Bloq Despl | El cursor va con lo que suena |
+| Silenciar la pista del cursor | F9 | [Ver lo que suena](#ver-lo-que-suena) |
+| Dejar sola la pista del cursor | Mayús+F9 | |
+| Que suenen todas | | |
 | Octava más alta, Octava más baja | `*` y `/` del teclado numérico | La de las notas que se escriben |
 
-**Ver > Tema:** oscuro o claro; lo recuerda.
+**Ver > Tema:** oscuro o claro; lo recuerda. **Ver > Resaltar cada:** cada
+cuántas filas se resalta una en los patrones (2, 3, 4, 6 u 8).
 
 **Ayuda > Teclas** (F1) enseña un resumen de las teclas, y **Acerca de
 zxv-tracker**, la versión.
@@ -333,6 +472,7 @@ zxv-tracker**, la versión.
 | Instr. AY | El instrumento de las notas que se escriben en los AY (y el que se edita en su pestaña) |
 | Ornamento | El ornamento que se edita, y el que se oye en su pestaña |
 | Instr. muestras | El instrumento de las notas que se escriben en las pistas de muestras |
+| Env. auto y sus dos números | La envolvente automática y su proporción ([Escribir más deprisa](#escribir-más-deprisa)) |
 
 ## Todas las teclas
 
@@ -352,7 +492,9 @@ En los patrones:
 | Supr · Insert · Retroceso | Borrar · meter una fila · quitarla |
 | F5 · F6 · F7 · F8 o Esc | Tocar la canción · la posición · desde el cursor · parar |
 | Bloq Despl | Seguir lo que suena |
+| F9 · Mayús+F9 | Silenciar la pista del cursor · dejarla sola |
 | Ctrl+Z · Ctrl+Y | Deshacer · rehacer |
+| Ctrl+I | Interpolar |
 | F1 | El resumen de las teclas |
 | Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Mayús+S | Nuevo, abrir, guardar y guardar como |
 
@@ -366,7 +508,8 @@ En los instrumentos AY, los ornamentos y los efectos:
 | Las del piano | Tocan el instrumento o el ornamento |
 | Enter | Toca el efecto |
 
-Con el ratón: el volumen se pinta arrastrando por su barra; en las
+Con el ratón: un clic en el nombre de una pista la silencia y un clic
+derecho la deja sola; el volumen se pinta arrastrando por su barra; en las
 envolventes de los instrumentos de muestras, un clic añade un punto,
 arrastrarlo lo mueve y el botón derecho lo quita.
 

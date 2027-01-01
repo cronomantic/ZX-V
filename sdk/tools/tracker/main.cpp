@@ -113,7 +113,12 @@ int main(int argc, char **argv)
         w.showTab(std::clamp(args.value(tab).toInt(), 0, 5));
     if (args.isSet(shot)) {
         QString path = args.value(shot);
-        QTimer::singleShot(300, &w, [&w, path] {
+        /* Con ZXV_TEST_PLAY (los milisegundos), la captura es con la canción
+         * sonando ese tiempo: los medidores y el tiempo (D280). */
+        int playing = qEnvironmentVariableIntValue("ZXV_TEST_PLAY");
+        if (playing > 0)
+            w.playSong();
+        QTimer::singleShot(playing > 0 ? playing : 300, &w, [&w, path] {
             QApplication::exit(w.grab().save(path) ? 0 : 1);
         });
     }

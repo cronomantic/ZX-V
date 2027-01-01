@@ -27,7 +27,7 @@ BASIC or in C, and how to build the real machine.
   tricks work the same, which ones now have a better way and what to do with
   the rest.
 
-## Programming in C
+## Programming in C and assembly
 
 - **[Native programs (SDK)](sdk/README.md)** — the toolchain, your first
   program, graphics, sound, input and files.
@@ -38,6 +38,9 @@ BASIC or in C, and how to build the real machine.
   needs, in C and optional: fixed-point maths, moving through a map,
   keyboard and gamepad, saving, fonts, fades and 3D.
 - **[API reference](sdk/reference.md)** — every function of the SDK.
+- **[System calls in assembly](sdk/assembly.md)** — all 59, with what goes in
+  each register, and recipes: a cursor, moving the screen up, printing a
+  number, saving a file.
 
 ## Tools for the PC
 

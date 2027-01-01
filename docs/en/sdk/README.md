@@ -164,6 +164,7 @@ builds the others, leaving out `files`.
 |---|---|
 | [`hello`](../../../sdk/examples/hello/hello.c) | The first steps: text through the system routines, drawing straight into video memory and a note on the sound chip |
 | [`asmhello`](../../../sdk/examples/asmhello/asmhello.S) | A program in assembly, with no C: the system routines through `ZXV_CALL`, the gamepad register and a system variable ([Writing in assembly](#writing-in-assembly)) |
+| [`asmsprite`](../../../sdk/examples/asmsprite/asmsprite.S) | The graphics engine in assembly: a tile map larger than the screen, a sprite that walks around it and double buffering ([Sprites and maps in assembly](#sprites-and-maps-in-assembly)) |
 | [`graphics`](../../../sdk/examples/graphics/graphics.c) | The graphics engine: a scrolling tile map, bouncing sprites that collide, a spinning polygon, and a rotating "mode 7" floor with scaled sprites, all double-buffered |
 | [`scroll`](../../../sdk/examples/scroll/scroll.c) | Hardware scrolling over a 1024-pixel-wide field, drawing only the column that comes in, and parallax with the line table |
 | [`digital`](../../../sdk/examples/digital/digital.c) | Digitised sound: 8 kHz samples played through the volume of a sound chip channel |
@@ -180,6 +181,7 @@ builds the others, leaving out `files`.
 | [`fases`](../../../sdk/examples/fases) | Banks: two stages, each with its code bank (what moves) and its data bank (the background, in hidden VRAM), loaded from the `.zxv` itself when the stage starts; built with `zxvbanks.py` |
 | [`player`](../../../sdk/examples/player/player.c) | Music and effects with the `zxv_music.h` library: a player for `.zxm`, PT3, TurboSound, PT2, STC, ASC, PSG and VGM modules and AYFX effect banks, with the registers of both AY chips on screen |
 | [`samples`](../../../sdk/examples/samples/samples.c) | The twelve sample channels: a looped sine that moves from one side to the other, a string in 8 bits and in ADPCM (with an IMA encoder you can copy), a chord with all 12 at once, direct mode (the DAC) and interpolation |
+| [`fileman`](../../../sdk/examples/fileman) | **The file manager** of the machine ([how to use it](../machine.md#the-file-manager)): folders with `zxv_dir_open`, copying by reading and writing, moving with `zxv_file_rename`, and the keyboard, the gamepad and the mouse at once. With a text editor (`edit.c`): the text, in the video page that is not shown, and long lines, on several rows |
 | [`gfxedit`](../../../sdk/examples/gfxedit) | **The graphics editor**: sprites, tiles, maps and textures in `.gfx` files, with the mouse ([in the graphics guide](graphics.md#the-graphics-editor-on-the-machine-gfxedit)) |
 
 To run one, the machine loads it from its SD card or from the `EXT:`
@@ -1478,6 +1480,8 @@ void valle_draw(int frame) { ... }
 valle_draw(f);                  /* if the bank isn't there, it loads now */
 ```
 
+![Code banks: the resident part and the banks in the .zxv file, and user RAM with the resident part and the regions they are loaded into](../../images/sdk-code-banks-en.svg)
+
 **It is one program, not several chained programs.** The resident part and
 all the banks are compiled and linked together, and every function and
 variable has its fixed address: a bank is just a piece of the code that is
@@ -1773,12 +1777,93 @@ build it with the same commands as a C file, putting `hello.S` in place of
 you want to return to BASIC. You can of course mix C and assembly files in
 one program.
 
-In assembly, the addresses, numbers and bits of `zxv.h` work, but not the
-macros with C type casts (`ZXV_LANG`, `ZXV_RGB`...): write the value
-instead. The [`asmhello`](../../../sdk/examples/asmhello/asmhello.S)
-example is a whole program in assembly: it greets you in the machine's
-language (the `LANG` system variable) and moves a star with the gamepad (its
-register, `JOY0`) or the cursor keys.
+**What goes in each register** of each call is in [System calls in
+assembly](assembly.md), with all 59 in tables and recipes: a cursor, moving the
+screen up, printing a number, saving a file or using them without `zxv.h`.
+
+If your program is all assembly, you can leave out `zxvlib.c` and also
+`crt0.S`: it then starts at the `_start` label (with `.globl _start`)
+instead of `main`, and this is enough:
+
+```sh
+riscv64-unknown-elf-gcc -march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 \
+    -nostdlib -nostartfiles -static -T $SDK/zxv.ld -Wl,--no-warn-rwx-segments \
+    -I$SDK/include hello.S -o hello.elf
+python3 $SDK/tools/elf2zxv.py hello.elf hello.zxv
+```
+
+Without `crt0.S`, `ZXV_VRAM0_DATA` and `ZXV_VRAM1_DATA` (nothing clears that
+memory) and `zxv_stack_unused` do not work.
+
+**Always link with `zxv.ld`**, without giving the address of the code
+yourself with `-Ttext`. The user RAM starts at `0x2003_4000` and it is all
+yours, but without that script the linker puts the ELF header and padding,
+up to a 4 KB page, before the code. With `-Ttext=0x20034000` that falls
+before the user RAM and `elf2zxv.py` rejects it; with `-Ttext=0x20035000` it
+works, but those 4 KB go in the file and take up memory for nothing (since
+1.4.0, `elf2zxv.py` warns about it).
+
+In assembly, everything in `zxv.h` works: the addresses, the numbers, the
+bits and the macros (`li t0, ZXV_RGB(255, 128, 0)`, `li t2, ZXV_LANG_ES`),
+except `ZXV_VRAM0_DATA` and `ZXV_VRAM1_DATA`, which are C attributes. Up to
+1.3.0, the macros with type casts in C (`ZXV_RGB`, `ZXV_STD_RGB565`,
+`ZXV_LANG`, `ZXV_PALETTE`, `ZXV_SMP_REG` and `ZXV_EV_AY_WRITE`) did not work:
+you had to write the value.
+
+The [`asmhello`](../../../sdk/examples/asmhello/asmhello.S) example is a
+whole program in assembly: it greets you in the machine's language (the
+`LANG` system variable) and moves a star with the gamepad (its register,
+`JOY0`) or the cursor keys.
+
+### Sprites and maps in assembly
+
+The [graphics engine](reference.md#graphics-engine) is used just as from C:
+the arguments go in `a0`–`a7`, in the order of the C function, and the call
+is made with `ZXV_CALL`. Include `zxv_gfx.h` in the `.S` (since 1.4.0): it
+brings its constants, `ZXV_SPR_SIZE` and, for each structure, its size and
+where each field is
+([the table](reference.md#the-structures-in-assembly)):
+
+```asm
+#include "zxv_gfx.h"
+
+    .bss
+    .balign 4
+map:    .skip ZXV_TILEMAP_SIZE          # a zxv_tilemap
+
+    .text
+    la t0, map
+    la t1, cells
+    sw t1, ZXV_TM_CELLS(t0)             # map.cells = cells
+    li t1, 48
+    sh t1, ZXV_TM_W(t0)                 # map.w = 48
+    # ...
+    la a0, map                          # map_draw(&map, 0, 0, 0, 0, 256, 192, ZXV_MAP_ALL)
+    li a1, 0
+    li a2, 0
+    li a3, 0
+    li a4, 0
+    li a5, 256
+    li a6, 192
+    li a7, ZXV_MAP_ALL
+    ZXV_CALL(ZXV_API_MAP_DRAW)
+```
+
+A structure that does not change can be written down, with its fields in
+order:
+
+```asm
+    .section .rodata
+    .balign 4
+bitmap: .word pixels                    # pix
+        .half 8, 16, 16, 0              # stride, w, h, reserved
+```
+
+The [`asmsprite`](../../../sdk/examples/asmsprite/asmsprite.S) example puts it
+all together: a map of 48 × 36 tiles that scrolls, a sprite that walks around
+it with the gamepad or the cursor keys and does not go through walls, and
+double buffering. The graphics and the map are in the file itself, drawn with
+letters.
 
 Because the table is in RAM, a program can replace an entry with its own
 function to intercept a system routine, as people did with the Spectrum's
@@ -1838,7 +1923,7 @@ zxv-cli --sd my_card --gdb 1234 --type 'LOAD "hello"\n'
 In another terminal, open GDB with your program's `.elf`:
 
 ```sh
-riscv64-unknown-elf-gdb hello.elf -ex "target remote :1234"     # or gdb-multiarch
+riscv64-unknown-elf-gdb hello.elf -x sdk/tools/zxv-gdb.py -ex "target remote :1234"     # or gdb-multiarch
 (gdb) break main
 (gdb) continue
 (gdb) next
@@ -1848,9 +1933,15 @@ riscv64-unknown-elf-gdb hello.elf -ex "target remote :1234"     # or gdb-multiar
 - Breakpoints can be set before the program is loaded.
 - To see your variables while stepping, compile with `-Og` instead of
   `-Os`: with `-Os` many of them are "optimized out".
-- `next` over a call to a system routine enters the ROM, which has no
-  symbols; use `finish` to come back, or put a breakpoint on the next
-  line.- An `ebreak` instruction in your code (`__asm__("ebreak")`) stops in the
+- The system routines are in the ROM, which has no symbols. With
+  [`zxv-gdb.py`](reference.md#zxv-gdbpy) (since 1.4.0), `next` steps over a
+  call to one of them and, if you go in with `stepi`, `finish` comes back to
+  your program. Without it, `next` stops inside the ROM: put a
+  one-time breakpoint on the next line (`tbreak 13`) and go on with
+  `continue`. The VS Code extension loads it by itself.
+- In assembly, start the labels inside a routine with `.L` (`.Lloop:`). GDB
+  takes the others for functions, and `next` gets lost when going from one to
+  the next.- An `ebreak` instruction in your code (`__asm__("ebreak")`) stops in the
   debugger. Without a debugger, it stops the program like a crash.
 
 ### Where the time goes

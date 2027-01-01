@@ -13,10 +13,10 @@
  *   Esc             salir
  */
 #include "gfxedit.h"
+#include "zxv_input.h"
 
 #define KEY_ESC     0x1B
 #define KEY_TAB     0x09
-#define KEY_CTRL_Z  0x1A
 
 int es, tab, dirty = 1, modified, color_l = 0, color_r = TRANSP;
 zxv_mouse mouse;
@@ -204,12 +204,16 @@ int main(void)
             edit_mouse();
         }
         int k = zxv_key_get();
-        if (k == KEY_ESC) {
+        /* Ctrl+Z no llega por la cola de teclas (con Ctrl la tecla no da
+         * texto): la da zxv_input_ctrl_key, una vez por frame (D286, D287). */
+        if (zxv_input_ctrl_key() == 'z') {
+            undo();
+        } else if (k == KEY_ESC) {
             quit = lose_changes();
         } else if (k == KEY_TAB) {
             tab = (tab + 1) % N_TABS;
             dirty = 1;
-        } else if (k == 'u' || k == 'U' || k == KEY_CTRL_Z) {
+        } else if (k == 'u' || k == 'U') {
             undo();
         } else if (k >= 0) {
             if (tab == TAB_MAP)

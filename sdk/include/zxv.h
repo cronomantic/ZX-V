@@ -4,12 +4,20 @@
  * Única fuente de verdad compartida por la ROM, el SDK y el emulador (lo
  * que los programas no usan, en zxv_internal.h, D221). Son #define, salvo
  * zxv_stack_unused (solo en C), así que sirve tanto en C (anfitrión y
- * RISC-V) como en ensamblador (preprocesado con cpp; ahí no valen las
- * macros con conversiones de tipo, como ZXV_LANG o ZXV_RGB). Para
+ * RISC-V) como en ensamblador (preprocesado con cpp; ahí no valen
+ * ZXV_VRAM0_DATA ni ZXV_VRAM1_DATA, que son atributos de C). Para
  * ensamblador, además, ZXV_CALL (en los números de la API).
  */
 #ifndef ZXV_H
 #define ZXV_H
+
+/* Una conversión de tipo de C que en ensamblador no está: solo para las
+ * macros de estas cabeceras. */
+#ifdef __ASSEMBLER__
+#define ZXV_CAST(type, v)       (v)
+#else
+#define ZXV_CAST(type, v)       ((type)(v))
+#endif
 
 #define ZXV_SPEC_VERSION        0x00010000u     /* 1.0, congelada (D221); la historia, en spec §11.7 */
 
@@ -120,19 +128,34 @@
  * de valor v en una línea con la tabla t se ve con
  * ZXV_PALETTES[t][ZXV_REMAP_TABLES[t][v]]. */
 #define ZXV_PALETTES            (ZXV_VIDEO_REGS + 0x80u)
-#define ZXV_PALETTE(t)          (ZXV_PALETTES + 32u * (uint32_t)(t))
+#define ZXV_PALETTE(t)          (ZXV_PALETTES + 32u * ZXV_CAST(uint32_t, t))
 /* Un color RGB565 de r, g, b de 0 a 255, con la curva de la salida (spec
  * §4.1): 215 (D7) es el nivel normal, 27 (54 en verde), y de ahí a 255 en
- * línea recta. ZXV_RGB(215, 0, 0) es el rojo de siempre. */
+ * línea recta. ZXV_RGB(215, 0, 0) es el rojo de siempre. El ensamblador no
+ * tiene ?:, pero una comparación cierta vale -1 (todos los bits): dan lo
+ * mismo que en C. */
+#ifdef __ASSEMBLER__
+#define ZXV_TO5(v)              (((((v) * 27 + 107) / 215) & ((v) <= 215)) | \
+                                 ((27 + (((v) - 215) * 4 + 20) / 40) & ((v) > 215)))
+#define ZXV_TO6(v)              (((((v) * 54 + 107) / 215) & ((v) <= 215)) | \
+                                 ((54 + (((v) - 215) * 9 + 20) / 40) & ((v) > 215)))
+#else
 #define ZXV_TO5(v)              ((v) <= 215u ? ((v) * 27u + 107u) / 215u : 27u + (((v) - 215u) * 4u + 20u) / 40u)
 #define ZXV_TO6(v)              ((v) <= 215u ? ((v) * 54u + 107u) / 215u : 54u + (((v) - 215u) * 9u + 20u) / 40u)
-#define ZXV_RGB(r, g, b)        ((uint16_t)((ZXV_TO5((uint32_t)(r)) << 11) | (ZXV_TO6((uint32_t)(g)) << 5) | \
-                                            ZXV_TO5((uint32_t)(b))))
+#endif
+#define ZXV_RGB(r, g, b)        ZXV_CAST(uint16_t, (ZXV_TO5(ZXV_CAST(uint32_t, r)) << 11) | \
+                                                   (ZXV_TO6(ZXV_CAST(uint32_t, g)) << 5) | \
+                                                   ZXV_TO5(ZXV_CAST(uint32_t, b)))
 /* El color de siempre del índice i (spec §4.1), en RGB565. */
+#ifdef __ASSEMBLER__
+#define ZXV_STD_CHAN5(i, bit)   ((27 + (((i) & 8) >> 1)) & (((i) & (bit)) != 0))
+#define ZXV_STD_CHAN6(i)        ((54 + 9 * (((i) & 8) >> 3)) & (((i) & 4) != 0))
+#else
 #define ZXV_STD_CHAN5(i, bit)   (((i) & (bit)) ? (((i) & 8) ? 31u : 27u) : 0u)
-#define ZXV_STD_RGB565(i)       ((uint16_t)((ZXV_STD_CHAN5(i, 2) << 11) | \
-                                            ((((i) & 4) ? (((i) & 8) ? 63u : 54u) : 0u) << 5) | \
-                                            ZXV_STD_CHAN5(i, 1)))
+#define ZXV_STD_CHAN6(i)        (((i) & 4) ? (((i) & 8) ? 63u : 54u) : 0u)
+#endif
+#define ZXV_STD_RGB565(i)       ZXV_CAST(uint16_t, (ZXV_STD_CHAN5(i, 2) << 11) | (ZXV_STD_CHAN6(i) << 5) | \
+                                                   ZXV_STD_CHAN5(i, 1))
 
 #define ZXV_VFLAG_LINETAB       0x01u
 #define ZXV_VFLAG_BLANK         0x02u
@@ -178,6 +201,13 @@
 #define ZXV_I_KEY_TAIL          (ZXV_INPUT_REGS + 0x09u)   /* u8, programa  */
 #define ZXV_I_KEYMAP            (ZXV_INPUT_REGS + 0x10u)   /* 32 x u8       */
 #define ZXV_I_KEY_MODS          (ZXV_INPUT_REGS + 0x30u)   /* u8            */
+/* Los modificadores de KEY_MODS: la tecla de la izquierda o la de la
+ * derecha (los bits de un teclado USB: 0 a 3, las de la izquierda; 4 a 7,
+ * las de la derecha). */
+#define ZXV_MOD_CTRL            0x11u
+#define ZXV_MOD_SHIFT           0x22u
+#define ZXV_MOD_ALT             0x44u                       /* la de la derecha es AltGr */
+#define ZXV_MOD_GUI             0x88u
 #define ZXV_I_KBD_INFO          (ZXV_INPUT_REGS + 0x31u)   /* u8, ZXV_KBD_NONE (D262) */
 #define ZXV_I_JOY0              (ZXV_INPUT_REGS + 0x40u)   /* u16           */
 #define ZXV_I_JOY1              (ZXV_INPUT_REGS + 0x42u)   /* u16           */
@@ -237,7 +267,7 @@
  * bit 31, una escritura en el AY que suena a su hora (reg 0-31, como en la
  * cola del AY). */
 #define ZXV_EV_AY               0x80000000u
-#define ZXV_EV_AY_WRITE(reg, val) (ZXV_EV_AY | ((uint32_t)(reg) & 0xFFu) << 8 | ((uint32_t)(val) & 0xFFu))
+#define ZXV_EV_AY_WRITE(reg, val) (ZXV_EV_AY | ((ZXV_CAST(uint32_t, reg) & 0xFFu) << 8) | (ZXV_CAST(uint32_t, val) & 0xFFu))
 
 /* --- Los canales de muestras (spec §5.6) -------------------------------- */
 /* Doce canales que reproducen muestras de la memoria de sonido (96 KB de
@@ -253,7 +283,7 @@
 #define ZXV_SMP_CHANNELS        12
 #define ZXV_SMP_KEYON_HI        36u     /* para las colas: los canales 8-11 (bits 0-3) del ZXV_SMP_KEYON siguiente */
 #define ZXV_SMP_KEYON           37u     /* para las colas: arranca a la vez los canales 0-7 (bits 0-7) y los de KEYON_HI */
-#define ZXV_SMP_REG(ch, f)      (64u + 8u * (uint32_t)(ch) + (uint32_t)(f))   /* el número para las colas */
+#define ZXV_SMP_REG(ch, f)      (64u + 8u * ZXV_CAST(uint32_t, ch) + ZXV_CAST(uint32_t, f))   /* el número para las colas */
 #define ZXV_SMP_SLOT            0       /* la muestra (0-255) */
 #define ZXV_SMP_VOL             1       /* volumen, 0-64 */
 #define ZXV_SMP_PAN             2       /* panorama: 0 izquierda, 128 centro, 255 derecha */
@@ -302,7 +332,7 @@
 #define ZXV_PREFS_MASK          0x0Fu   /* los bits que pueden tener sentido en una 1.x (los demás, a 0) */
 
 /* El idioma de la máquina: su código ISO 639-1, dos letras minúsculas. */
-#define ZXV_LANG(a, b)          ((uint32_t)(a) | (uint32_t)(b) << 8)
+#define ZXV_LANG(a, b)          (ZXV_CAST(uint32_t, a) | (ZXV_CAST(uint32_t, b) << 8))
 #define ZXV_LANG_EN             ZXV_LANG('e', 'n')
 #define ZXV_LANG_ES             ZXV_LANG('e', 's')
 

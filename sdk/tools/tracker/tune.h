@@ -198,6 +198,59 @@ double waveRate(const Wave &w, int flags);
  * envolventes; da su número (1-), o 0 si ya hay 128. */
 int addInstrument(Tune &t, int wave);
 
+/* Las posiciones (D283). Un patrón libre es uno que no usa ninguna posición
+ * y está vacío; si no hay ninguno, uno nuevo al final (caben 85 por AY y 256
+ * de las pistas de muestras). */
+/* Uno libre del AY "chip" (0 o 1) o, con chip < 0, de las pistas de
+ * muestras; lo crea si hace falta. -1 si no queda. */
+int freePattern(Tune &t, int chip);
+/* Mete la posición "p" detrás de la "after". La vuelta sigue en la suya.
+ * false si ya hay 256. */
+bool insertPosition(Tune &t, int after, const Position &p);
+/* Cambia la posición con la de arriba (dir -1) o la de abajo (1); la vuelta
+ * va con la suya. false en los extremos. */
+bool movePosition(Tune &t, int pos, int dir);
+/* Una posición nueva detrás de "after", con sus filas: cada AY, con un
+ * patrón libre; las pistas de muestras, sin patrón (se les pone al escribir
+ * en ellas). false si no cabe (y no cambia nada). */
+bool newPosition(Tune &t, int after);
+/* Copia cada patrón de la posición a uno libre y lo pone en ella: lo que se
+ * cambie ahí ya no toca a las demás posiciones. Las pistas de muestras que
+ * compartían patrón lo siguen compartiendo. Da cuántos ha copiado, o -1 si
+ * no caben (y no cambia nada). */
+int clonePosition(Tune &t, int pos);
+/* Los pulsos por minuto, a "rowsPerBeat" filas por pulso: el tempo (125 son
+ * 50 pasos por segundo) entre la velocidad (pasos por fila). */
+double tuneBpm(const Tune &t, int rowsPerBeat);
+
+/* Retocar una muestra (D282). Trabajan con sus muestras en 16 bits y la
+ * dejan en su formato (una en ADPCM se vuelve a codificar). El trozo va de
+ * "from" a "to" (sin incluirla), recortado a la muestra. */
+void setWaveSamples(Wave &w, const std::vector<int16_t> &s);    /* otras muestras, con su formato y su afinación */
+/* Se queda con el trozo. El bucle va con la muestra: si empezaba antes del
+ * trozo, se repite todo él; si empezaba después, se quita. */
+void trimWave(Wave &w, uint32_t from, uint32_t to);
+/* Quita el trozo (no deja la muestra vacía: si es todo, no hace nada). */
+void cutWave(Wave &w, uint32_t from, uint32_t to);
+/* Quita el silencio (por debajo de threshold, de 32768) del principio y del
+ * final; con bucle, solo el de antes del bucle. false si no había. */
+bool stripWave(Wave &w, int threshold = 512);
+/* Sube el trozo hasta que su pico llega al tope del formato. false si ya
+ * estaba, o si es todo silencio. */
+bool normalizeWave(Wave &w, uint32_t from, uint32_t to);
+/* Un fundido en línea recta: de entrada (de 0 a su volumen) o de salida. */
+void fadeWave(Wave &w, uint32_t from, uint32_t to, bool in);
+/* Del revés. Si el trozo toca lo que se repite, el bucle se quita. */
+void reverseWave(Wave &w, uint32_t from, uint32_t to);
+/* Una onda hecha: un ciclo de "len" muestras en bucle, afinado para que un
+ * C-4 suene a la altura de un C-4; el ruido, "len" muestras al azar (las
+ * mismas siempre). De 8 bits. */
+enum WaveShape { WAVE_SINE, WAVE_SAW, WAVE_TRIANGLE, WAVE_SQUARE, WAVE_NOISE };
+Wave makeWave(int shape, uint32_t len, int flags);
+/* La muestra como WAV: 16 bits, mono, a la frecuencia de su C-4 y con su
+ * bucle (el bloque smpl): loadWav la lee igual. */
+std::vector<uint8_t> saveWav(const Wave &w, int flags);
+
 } // namespace trk
 
 #endif // ZXV_TRACKER_TUNE_H

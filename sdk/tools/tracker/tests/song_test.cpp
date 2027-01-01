@@ -175,6 +175,65 @@ static void randomSongs()
     }
 }
 
+/* Un instrumento y un ornamento como texto (D281): lo que se escribe se lee
+ * igual, con el formato que dice song.h; y lo que no es eso, se rechaza
+ * diciendo la línea. */
+static void texts()
+{
+    for (int i = 0; i < 200; i++) {
+        Module m = randomModule();
+        for (const Sample &s : m.samples) {
+            Sample back;
+            back.loop = 99;
+            CHECK(sampleFromText(sampleText(s), back) == 0);
+            /* Igual en todo lo que dice algo: el sentido del deslizamiento
+             * del volumen, sin deslizamiento, no se guarda. */
+            CHECK(back.loop == s.loop && back.lines.size() == s.lines.size() && sampleText(back) == sampleText(s));
+            for (size_t k = 0; k < s.lines.size() && k < back.lines.size(); k++) {
+                const SampleLine &a = s.lines[k], &b = back.lines[k];
+                CHECK(a.tone == b.tone && a.b1 == b.b1 && (a.b0 & 0xBF) == (b.b0 & 0xBF));
+                CHECK(a.volSlide() == b.volSlide());
+            }
+        }
+        for (const Ornament &o : m.ornaments) {
+            Ornament back;
+            CHECK(ornamentFromText(ornamentText(o), back) == 0);
+            CHECK(back == o || (o.offsets.empty() && back.offsets.empty()));
+        }
+    }
+    Sample s;
+    CHECK(sampleFromText("[zxv-ay-instrument]\nloop 1\nTne +000. +00. F.\ntNE -01A^ -10^ 3-\n", s) == 0);
+    CHECK(s.loop == 1 && s.lines.size() == 2);
+    CHECK(s.lines[0].toneOn() && !s.lines[0].noiseOn() && !s.lines[0].envOn() && s.lines[0].volume() == 15);
+    CHECK(!s.lines[1].toneOn() && s.lines[1].noiseOn() && s.lines[1].envOn() && s.lines[1].tone == -26);
+    CHECK(s.lines[1].toneAcc() && s.lines[1].shift() == -16 && s.lines[1].shiftAcc());
+    CHECK(s.lines[1].volume() == 3 && s.lines[1].volSlide() == -1);
+    CHECK(sampleText(s) == "[zxv-ay-instrument]\nloop 1\nTne +000. +00. F.\ntNE -01A^ -10^ 3-\n");
+    /* Con los finales de línea de Windows, líneas vacías y blancos. */
+    CHECK(sampleFromText("\r\n  [zxv-ay-instrument]\r\n\r\nloop 0\r\n  Tne +000. +00. F.  \r\n", s) == 0 && s.lines.size() == 1);
+    /* La vuelta, dentro de las líneas. */
+    CHECK(sampleFromText("[zxv-ay-instrument]\nloop 9\nTne +000. +00. F.\n", s) == 0 && s.loop == 0);
+    Sample keep = s;
+    CHECK(sampleFromText("hola", s) == TEXT_OTHER);
+    CHECK(sampleFromText("", s) == TEXT_OTHER);
+    CHECK(sampleFromText("[zxv-ay-ornament]\nloop 0\n0 4 7\n", s) == TEXT_OTHER);
+    CHECK(sampleFromText("[zxv-ay-instrument]\nvuelta 0\n", s) == 2);
+    CHECK(sampleFromText("[zxv-ay-instrument]\nloop 0\nTne +000. +00. F.\nTne +000. +00. G.\n", s) == 4);
+    CHECK(sampleFromText("[zxv-ay-instrument]\nloop 0\nTne +000. +20. F.\n", s) == 3);
+    CHECK(sampleFromText("[zxv-ay-instrument]\nloop 0\nTxe +000. +00. F.\n", s) == 3);
+    CHECK(sampleFromText("[zxv-ay-instrument]\nloop 0\nTne +000. +00.\n", s) == 3);
+    CHECK(s == keep);                               /* si falla, no cambia nada */
+    Ornament o;
+    CHECK(ornamentFromText("[zxv-ay-ornament]\nloop 1\n0 4 7\n-12 +3\n", o) == 0);
+    CHECK(o.loop == 1 && o.offsets == std::vector<int>({ 0, 4, 7, -12, 3 }));
+    CHECK(ornamentText(o) == "[zxv-ay-ornament]\nloop 1\n0 4 7 -12 3\n");
+    Ornament keepO = o;
+    CHECK(ornamentFromText("[zxv-ay-instrument]\nloop 0\n", o) == TEXT_OTHER);
+    CHECK(ornamentFromText("[zxv-ay-ornament]\nloop 0\n0 4 x\n", o) == 3);
+    CHECK(ornamentFromText("[zxv-ay-ornament]\nloop 0\n0 400\n", o) == 3);
+    CHECK(o == keepO);
+}
+
 static std::vector<uint8_t> readFile(const char *path)
 {
     std::vector<uint8_t> v;
@@ -192,6 +251,7 @@ int main(int argc, char **argv)
 {
     if (argc < 2) {
         randomSongs();
+        texts();
         std::printf("%s\n", failures ? "MAL" : "bien");
         return failures ? 1 : 0;
     }

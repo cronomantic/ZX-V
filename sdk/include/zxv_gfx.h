@@ -5,31 +5,51 @@
  * el índice 8 es el transparente. Las funciones dibujan en el destino actual
  * (la página de dibujo, o un bitmap en memoria) y recortan contra su
  * rectángulo de recorte.
+ *
+ * En ensamblador (.S) valen las constantes y, de cada estructura, lo que
+ * ocupa (ZXV_BITMAP_SIZE...) y dónde está cada campo (ZXV_BM_PIX...); las
+ * funciones se llaman con ZXV_CALL (zxv.h). Ejemplo: examples/asmsprite.
  */
 #ifndef ZXV_GFX_H
 #define ZXV_GFX_H
 
-#include <stdint.h>
-
 #include "zxv.h"
+
+#ifndef __ASSEMBLER__
+#include <stdint.h>
+#endif
 
 #define ZXV_TRANSPARENT     8
 #define ZXV_CLEAR           (-1)        /* un papel o un color de fuera que no se pinta */
 
 /* Bitmap: una pantalla, una hoja de sprites o un buffer. */
+#ifndef __ASSEMBLER__
 typedef struct {
     uint8_t *pix;           /* primer píxel, alineado a 4 */
     uint16_t stride;        /* bytes por línea, múltiplo de 4 */
     uint16_t w, h;          /* en píxeles */
     uint16_t reserved;
 } zxv_bitmap;
+#endif
+#define ZXV_BITMAP_SIZE     12          /* zxv_bitmap, para el ensamblador */
+#define ZXV_BM_PIX          0           /* u32: la dirección */
+#define ZXV_BM_STRIDE       4           /* u16 */
+#define ZXV_BM_W            6           /* u16 */
+#define ZXV_BM_H            8           /* u16; detrás, un u16 a 0 */
 
 /* Opciones de gfx_blit, spr_draw y spr_draw_scaled. */
 #define ZXV_FLIP_H          0x01u
 #define ZXV_FLIP_V          0x02u
 #define ZXV_BLIT_TRANSPARENT 0x04u      /* gfx_blit: el 8 no se copia */
 
+/* Lo que ocupa un sprite preparado de w x h: lo que da zxv_spr_prepare con
+ * buf NULL, y lo más que ocupará en cualquier 1.x (D221), así que sirve para
+ * reservar su sitio, alineado a 4:
+ * static uint32_t spr[ZXV_SPR_SIZE(16, 16) / 4]. */
+#define ZXV_SPR_SIZE(w, h)  (8u + ZXV_CAST(uint32_t, h) * ((ZXV_CAST(uint32_t, w) + 7u) / 8u) * 8u)
+
 /* Mapa de tiles. */
+#ifndef __ASSEMBLER__
 typedef struct {
     const uint16_t *cells;  /* celdas, fila a fila */
     uint16_t w, h;          /* en celdas */
@@ -37,6 +57,14 @@ typedef struct {
     uint8_t size;           /* lado del tile: 8 o 16 */
     uint8_t flags;          /* ZXV_MAP_WRAP */
 } zxv_tilemap;
+#endif
+#define ZXV_TILEMAP_SIZE    16          /* zxv_tilemap, para el ensamblador */
+#define ZXV_TM_CELLS        0           /* u32: la dirección */
+#define ZXV_TM_W            4           /* u16 */
+#define ZXV_TM_H            6           /* u16 */
+#define ZXV_TM_TILES        8           /* u32: la dirección */
+#define ZXV_TM_SIZE         12          /* u8: el lado del tile */
+#define ZXV_TM_FLAGS        13          /* u8; detrás, dos bytes de relleno */
 
 #define ZXV_MAP_WRAP        0x01u       /* el mapa se repite */
 
@@ -53,6 +81,7 @@ typedef struct {
 #define ZXV_MAP_FRONT       2           /* solo las celdas con prioridad */
 
 /* Modo 7. */
+#ifndef __ASSEMBLER__
 typedef struct {
     const uint8_t *texels;  /* 1 byte por texel (0-15), fila a fila */
     uint8_t log2size;       /* lado = 2^log2size (de 1 a 10) */
@@ -60,9 +89,17 @@ typedef struct {
     uint8_t out;
     uint8_t flags;          /* ZXV_M7_TRANSPARENT (antes 'reserved', a 0) */
 } zxv_m7tex;
+#endif
+#define ZXV_M7TEX_SIZE      8           /* zxv_m7tex, para el ensamblador */
+#define ZXV_MT_TEXELS       0           /* u32: la dirección */
+#define ZXV_MT_LOG2SIZE     4           /* u8 */
+#define ZXV_MT_WRAP         5           /* u8 */
+#define ZXV_MT_OUT          6           /* u8 */
+#define ZXV_MT_FLAGS        7           /* u8 */
 
 #define ZXV_M7_TRANSPARENT  0x01u       /* el 8 (también 'out') no se dibuja */
 
+#ifndef __ASSEMBLER__
 typedef struct { int32_t u, v, du, dv; } zxv_m7line;   /* coma fija 16.16 */
 
 /* Para m7_affine: girar y ampliar un plano, como la matriz de la SNES. */
@@ -81,8 +118,31 @@ typedef struct {            /* coma fija 16.16 */
     int16_t horizon;        /* línea del destino donde está el horizonte (entera) */
     int16_t reserved;
 } zxv_m7cam;
+#endif
+/* zxv_m7line, zxv_m7aff y zxv_m7cam, para el ensamblador: todo i32, menos el
+ * centro y el horizonte, que son i16. */
+#define ZXV_M7LINE_SIZE     16
+#define ZXV_ML_U            0
+#define ZXV_ML_V            4
+#define ZXV_ML_DU           8
+#define ZXV_ML_DV           12
+#define ZXV_M7AFF_SIZE      24
+#define ZXV_MA_X            0
+#define ZXV_MA_Y            4
+#define ZXV_MA_ANGLE        8
+#define ZXV_MA_ZOOM_X       12
+#define ZXV_MA_ZOOM_Y       16
+#define ZXV_MA_CX           20          /* i16 */
+#define ZXV_MA_CY           22          /* i16 */
+#define ZXV_M7CAM_SIZE      24
+#define ZXV_MC_X            0
+#define ZXV_MC_Y            4
+#define ZXV_MC_HEIGHT       8
+#define ZXV_MC_ANGLE        12
+#define ZXV_MC_FOCAL        16
+#define ZXV_MC_HORIZON      20          /* i16; detrás, un i16 a 0 */
 
-#ifndef ZXV_GFX_NO_API
+#if !defined(ZXV_GFX_NO_API) && !defined(__ASSEMBLER__)
 #include "zxv_api.h"
 
 static inline void zxv_gfx_target(const zxv_bitmap *b)
@@ -93,12 +153,6 @@ static inline void zxv_gfx_clip(int x0, int y0, int x1, int y1)
 { ZXV_API_FN(ZXV_API_GFX_CLIP, void (*)(int, int, int, int))(x0, y0, x1, y1); }
 static inline void zxv_gfx_blit(const zxv_bitmap *src, int sx, int sy, int w, int h, int x, int y, int flags)
 { ZXV_API_FN(ZXV_API_GFX_BLIT, void (*)(const zxv_bitmap *, int, int, int, int, int, int, int))(src, sx, sy, w, h, x, y, flags); }
-/* Lo que ocupa un sprite preparado de w x h: lo que da zxv_spr_prepare con
- * buf NULL, y lo más que ocupará en cualquier 1.x (D221), así que sirve para
- * reservar su sitio, alineado a 4:
- * static uint32_t spr[ZXV_SPR_SIZE(16, 16) / 4]. */
-#define ZXV_SPR_SIZE(w, h)  (8u + (uint32_t)(h) * (((uint32_t)(w) + 7u) / 8u) * 8u)
-
 static inline uint32_t zxv_spr_prepare(const zxv_bitmap *src, int sx, int sy, int w, int h, void *buf)
 { return ZXV_API_FN(ZXV_API_SPR_PREPARE, uint32_t (*)(const zxv_bitmap *, int, int, int, int, void *))(src, sx, sy, w, h, buf); }
 static inline void zxv_spr_draw(const void *spr, int x, int y, int flags, const uint8_t *colors)

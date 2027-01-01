@@ -38,6 +38,7 @@ que necesita. Cada uno tiene su entrada en la
 |---|---|
 | `elf2zxv.py` | Hacer el programa `.zxv` de lo que sale del compilador |
 | `zxvbanks.py`, `zxvbanks-gdb.py` | Compilar y depurar un programa con bancos de código |
+| `zxv-gdb.py` | Depurar con GDB pasando por encima de las rutinas del sistema |
 | `png2gfx.py` | Convertir imágenes PNG en gráficos `.gfx`, sin abrir el editor |
 | `ttf2gfx.py` | Dibujar un rótulo con una fuente TrueType |
 | `fontconv.py` | Convertir fuentes de mapa de bits |

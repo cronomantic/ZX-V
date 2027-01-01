@@ -21,6 +21,7 @@ machine's specification as "spec §N": that is [dev/spec.md](../dev/spec.md)
 | `zxvc.c`, `include/sys/dirent.h` | The standard C library (picolibc) on top of the system routines: files, folders, console, heap and time |
 | `zxv.ld`, `crt0.S` | The linker script and the entry point |
 | `tools/elf2zxv.py` | Turns the ELF into a `.zxv` |
+| `tools/zxv-gdb.py` | For GDB: `next` steps over the system routines, which are in the ROM |
 | `tools/zxvbanks.py`, `zxvbank.c`, `zxvbankcode.c`, `include/zxv_bank.h` | Data and code banks in a `.zxv`: `zxvbanks.py` builds and links the program with its banks; `tools/zxvbanks-gdb.py`, to debug them with GDB |
 | `tools/fontconv.py`, `tools/obj2c.py` | Bitmap fonts (Spectrum, PSF, BDF, `.hex`, raw dumps) and `.obj` models into C for `zxv_font.h` and `zxv_3d.h` |
 | `tools/gfx/` | `zxv-gfx`, the graphics editor for the PC (Qt 6): `cmake -S sdk/tools/gfx -B build-gfx` |
@@ -30,7 +31,7 @@ machine's specification as "spec §N": that is [dev/spec.md](../dev/spec.md)
 | `tools/png2gfx.py` | Turns PNG images into `.gfx` graphics files for BASIC (`LOAD "x" GRAPHICS`) |
 | `tools/ttf2gfx.py` | Titles and logos from TrueType fonts: in C (`zxv_bitmap`), `.gfx` or PNG; needs Pillow. The example games' titles, with `make logos` |
 | `tools/mkweb.py` | Makes a web page with only your game, for itch.io or your website ([docs](../docs/en/sdk/web.md)) |
-| `examples/` | `hello`, `asmhello` (in assembly), `graphics`, `scroll`, `digital`, `files`, `boardtest`, `player` (a music and effects player), `samples` (the sample channels), `fases` (data and code banks) and `gfxedit` (a graphics editor), and eight complete games: `estela` (Estela), `route128` (Route 128), `mine` (The Mine), `street` (Street Justice), `umbra` (Umbra), `keep` (The Keep), `chess` (ZXV Chess, by ximoKom) and `gonesilent` (Gone Silent), each with its README |
+| `examples/` | `hello`, `asmhello` and `asmsprite` (in assembly), `graphics`, `scroll`, `digital`, `files`, `boardtest`, `player` (a music and effects player), `samples` (the sample channels), `fases` (data and code banks), `gfxedit` (a graphics editor) and `fileman` (a file manager), and eight complete games: `estela` (Estela), `route128` (Route 128), `mine` (The Mine), `street` (Street Justice), `umbra` (Umbra), `keep` (The Keep), `chess` (ZXV Chess, by ximoKom) and `gonesilent` (Gone Silent), each with its README |
 
 It needs `riscv64-unknown-elf-gcc`, picolibc for it (only for `files`) and
 Python 3:

@@ -39,11 +39,10 @@ main:
     li a0, 7
     ZXV_CALL(ZXV_API_CLS)               # cls(7)
 
-    /* El idioma: la variable LANG es ZXV_LANG('e','s') = 'e' | 's' << 8
-     * en castellano (ZXV_LANG no vale aquí: lleva conversiones de C). */
+    /* El idioma: la variable LANG es ZXV_LANG_ES en castellano. */
     li t1, ZXV_SV_LANG
     lw t1, 0(t1)
-    li t2, 0x7365
+    li t2, ZXV_LANG_ES
     la a0, msg_en
     bne t1, t2, 1f
     la a0, msg_es

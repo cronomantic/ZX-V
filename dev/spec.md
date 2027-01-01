@@ -770,7 +770,7 @@ interceptar una rutina del sistema, igual que se hacía con los ganchos del Spec
 | 5 | `void set_page(int página)` | Cambia la página visible |
 | 6 | `void cls(int color)` | Borra la página de dibujo y lleva el cursor del texto arriba a la izquierda |
 | 7 | `void plot(int x, int y, int color)` | Dibuja un píxel (origen arriba a la izquierda) |
-| 8 | `void print_char(int c)` | Imprime un carácter (su código Unicode) en la posición del cursor, con los colores de `text_colors`. Dibuja ASCII, `©` y las letras del español de la fuente de la ROM (§7.10); los demás salen como `?` |
+| 8 | `void print_char(int c)` | Imprime un carácter (su código Unicode) en la posición del cursor, con los colores de `text_colors`. Dibuja ASCII, `©` y las letras del español de la fuente de la ROM (§7.10); los demás salen como `?`. Al escribir en la última columna, el cursor se queda detrás de ella: el carácter siguiente sale al principio de la fila de abajo, un salto de línea baja solo una fila y `\b` borra el último de la fila. En la última fila, lo que baja sube la pantalla una fila; un salto de línea, al momento. `text_at`, `cls`, `set_mode` o cambiar de página de dibujo dejan el cursor donde toca sin subirla. Esto, desde ZX-V 1.4.0 (D292, D293); antes, el cursor bajaba (y la pantalla subía) nada más escribir en la última columna |
 | 9 | `void print_str(const char *s)` | Imprime una cadena en UTF-8, como `print_char` |
 | 10 | `int key_get(void)` | Siguiente tecla de la cola, o −1 si está vacía |
 | 11 | `u32 joy_read(int n)` | Estado del mando `n` (0 a 3: `JOY0` a `JOY3`); con otro `n`, 0 |
@@ -1591,10 +1591,12 @@ que promete §11.1:
   juego (D85).
 - Ejemplos en C: `hello`, `graphics`, `scroll`, `digital`, `files`, `boardtest`,
   `samples`, `estela`, `route128`, `mine`, `street`, `umbra`, `keep`,
-  `gonesilent`, `chess`, `player`, `gfxedit` y `fases` (los bancos); en
-  ensamblador, `asmhello`. Todos devuelven 0 al acabar bien.
-- Ensamblador: `zxv.h` vale en los `.S` (salvo las macros con conversiones de
-  tipo de C) y trae `ZXV_CALL(n)`, la llamada a la función *n* por la tabla.
+  `gonesilent`, `chess`, `player`, `gfxedit`, `fileman` (el gestor de
+  ficheros) y `fases` (los bancos); en
+  ensamblador, `asmhello` y `asmsprite`. Todos devuelven 0 al acabar bien.
+- Ensamblador: `zxv.h` vale en los `.S`, con sus macros (D289), y trae
+  `ZXV_CALL(n)`, la llamada a la función *n* por la tabla; `zxv_gfx.h` da ahí
+  sus constantes y los desplazamientos de sus estructuras.
 
 ---
 
@@ -1729,7 +1731,8 @@ firmware de la 1.0.
   formato interno del fichero de actualización. Sus nombres están en
   `zxv_internal.h`, que no es del SDK; en las cabeceras del SDK, las
   guardas, `ZXV_GFX_NO_API`, las cuentas de dentro de `ZXV_RGB` y
-  `ZXV_STD_RGB565` (`ZXV_TO5`, `ZXV_TO6`, `ZXV_STD_CHAN5`) y lo que una
+  `ZXV_STD_RGB565` (`ZXV_TO5`, `ZXV_TO6`, `ZXV_STD_CHAN5`,
+  `ZXV_STD_CHAN6`), `ZXV_CAST` y lo que una
   estructura de una biblioteca guarda para sí (`zxv_input.priv`).
 - **El tiempo**: las cifras de rendimiento (§7.8), la frecuencia de la CPU
   (`CPU_HZ`) y lo que tarda cada instrucción. Una 1.x puede ir más deprisa;

@@ -2616,6 +2616,11 @@ diferencian de `PLOT` y `DRAW` en algunas cosas:
   Una celda con `FLASH` deja de parpadear cuando una de estas órdenes dibuja
   encima.
 
+Con `PRINT AT` y `PLOT`, son tres las formas de decir dónde. El mismo sitio,
+en las tres:
+
+![Las tres formas de decir dónde en el BASIC: las celdas de PRINT AT, los píxeles de PLOT desde abajo y los de los gráficos rápidos desde arriba, con el mismo sitio en las tres](../../images/basic-coordinates-es.svg)
+
 Los sprites, los tiles, los mapas y las texturas se guardan por número en un
 **almacén de gráficos** en la memoria. Se conservan con `RUN`, `CLEAR` y
 `LOAD` (así un cargador puede preparar los gráficos y después cargar el

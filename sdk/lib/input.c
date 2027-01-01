@@ -24,6 +24,7 @@
 #define ZXV_INPUT_KEY_HITS ((const volatile uint8_t *)(uintptr_t)ZXV_I_KEY_HITS)
 #define ZXV_INPUT_JOY_HITS(n) (*(const volatile uint16_t *)(uintptr_t)(ZXV_I_JOY0_HITS + 2u * (unsigned)(n)))
 #define ZXV_INPUT_VERSION() (*(const volatile uint32_t *)(uintptr_t)ZXV_SV_VERSION)
+#define ZXV_INPUT_MODS() (*(const volatile uint8_t *)(uintptr_t)ZXV_I_KEY_MODS)
 #endif
 
 /* Códigos HID (posiciones de un teclado de EE. UU.). */
@@ -174,6 +175,38 @@ int zxv_input_new_key(void)
     }
     armed = 1;
     return found;
+}
+
+/* --- Los atajos (D287) ---------------------------------------------------------- */
+
+int zxv_input_mods(void)
+{
+    return ZXV_INPUT_MODS();
+}
+
+/* Las letras son los códigos HID del 0x04 al 0x1D y las cifras, del 0x1E
+ * (el 1) al 0x27 (el 0): los cinco primeros bytes del mapa. Como
+ * zxv_input_new_key, pero con lo suyo guardado aparte: las dos se pueden
+ * usar a la vez. */
+int zxv_input_ctrl_key(void)
+{
+    static uint8_t prev[5], prev_hits[5];
+    static int armed;
+    int found = 0, hits = ZXV_INPUT_VERSION() >= 0x00000004u;
+    for (int i = 0; i < 5; i++) {
+        uint8_t now = ZXV_INPUT_KEYMAP[i], h = ZXV_INPUT_KEY_HITS[i];
+        uint8_t fresh = (uint8_t)(hits ? h ^ prev_hits[i] : now & ~prev[i]);
+        prev_hits[i] = h;
+        prev[i] = now;
+        for (int b = 0; fresh && !found && b < 8; b++)
+            if ((fresh & (1u << b)) && i * 8 + b >= 0x04)
+                found = i * 8 + b;
+    }
+    int mods = ZXV_INPUT_MODS(), was = armed;
+    armed = 1;
+    if (!was || !found || !(mods & ZXV_MOD_CTRL) || (mods & ZXV_MOD_ALT))
+        return 0;
+    return found <= 0x1D ? 'a' + found - 0x04 : found == 0x27 ? '0' : '1' + found - 0x1E;
 }
 
 /* --- Los nombres --------------------------------------------------------------- */

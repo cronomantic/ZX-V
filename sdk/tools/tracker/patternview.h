@@ -42,6 +42,14 @@ public:
      * de muestras n - 6. */
     int muted() const { return muted_; }
     void setMuted(int mask);
+    /* Ver lo que suena (D280). Lo que suena en cada pista, de 0 a 255, por
+     * su bit de muted(): una barra bajo su nombre; envelope, los canales de
+     * los AY (bits 0-5) que van con la envolvente. */
+    void setLevels(const uint8_t levels[18], int envelope);
+    void toggleMute();                  /* la pista del cursor */
+    void toggleSolo();                  /* la deja sola; si ya lo está, vuelven todas */
+    void soloTrack(int bit);
+    int allTracks() const;              /* los bits de las pistas que hay */
 
     bool hasSelection() const { return selecting_; }
     void copy();
@@ -53,6 +61,24 @@ public:
     void insertRow();                   /* en el grupo del cursor */
     void deleteRow();
 
+    /* Las ayudas para escribir (D279). Actúan sobre lo seleccionado o, sin
+     * nada seleccionado, sobre la pista del cursor entera; lo que hacen (o
+     * por qué no) lo dicen con message(). */
+    void interpolate();                 /* la columna del cursor, de la primera fila seleccionada a la última */
+    void expand();                      /* las filas, al doble de separadas, hasta el final del patrón */
+    void shrink();                      /* una fila de cada dos */
+    void swapTrack(int dir);            /* con la pista de al lado (-1 o 1) de su misma clase */
+    enum Scope { InSelection, InTrack, InSong };
+    bool onSampleTrack() const;         /* el cursor está en una pista de muestras */
+    int replaceInstrument(int from, int to, Scope scope);   /* las notas que ha cambiado */
+    /* La envolvente automática: al escribir una nota en una celda con forma
+     * de envolvente (o la forma en una fila con nota), el periodo de la
+     * envolvente de la fila es el del tono de la nota por num/den y entre 16
+     * (1:1, la envolvente a la altura de la nota en las formas de sierra). */
+    void setAutoEnv(bool on, int num, int den);
+    int envelopeFor(int chip, int note) const;
+    void recalcEnvelope();              /* el de las notas con envolvente, con esa proporción */
+
     QSize sizeHint() const override;
 
 signals:
@@ -62,6 +88,7 @@ signals:
     void stopRequested();           /* Esc sin nada seleccionado */
     void cursorMoved();
     void mutedChanged(int mask);
+    void message(const QString &text);  /* para la barra de estado */
 
 protected:
     void paintEvent(QPaintEvent *) override;
@@ -93,6 +120,14 @@ private:
         int mute;                       /* su bit en muted_, o -1 */
     };
 
+    struct Lane;                        /* las filas de una pista (patternview.cpp) */
+    Lane readLane(int track, int r0, int r1) const;
+    void clearLane(int track, int r0, int r1, const std::vector<int> &together);
+    void writeLane(int track, int r0, const Lane &l);
+    bool hasPattern(int track) const;
+    QRect target() const;               /* lo seleccionado, o la pista del cursor entera */
+    template <class F> void rework(int t0, int t1, int r0, int r1, F f);
+
     void layout();
     int rows() const;
     void moveTo(int row, int stop, bool select);
@@ -115,6 +150,10 @@ private:
     int row_ = 0, stop_ = 0;
     int playRow_ = -1;
     int octave_ = 4, step_ = 1, highlight_ = 4;
+    bool autoEnv_ = false;
+    int envNum_ = 1, envDen_ = 1;
+    uint8_t level_[18] = {};
+    int levelEnv_ = 0;
     bool selecting_ = false;
     int anchorRow_ = 0, anchorTrack_ = 0;
     int previewKey_ = 0;

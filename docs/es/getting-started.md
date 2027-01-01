@@ -185,9 +185,11 @@ CAT "ROM:"
 | `samples.zxv` | Los doce canales de muestras: una nota, una cuerda, un acorde con los doce a la vez y más, cada uno con una tecla |
 | `hello.zxv` | El ejemplo más pequeño de programa nativo |
 | `asmhello.zxv` | Un programa nativo escrito en ensamblador: mueve una estrella con el mando o los cursores |
+| `asmsprite.zxv` | Otro en ensamblador: un pato pasea por un jardín más grande que la pantalla |
 | `boardtest.zxv` | La prueba de la placa: monitor, reloj, tarjeta, teclado, mandos, ratón y sonido, uno a uno |
 | `files.zxv` | Un programa nativo que crea, lee y lista ficheros en la tarjeta SD |
 | `gfxedit.zxv` | Un editor de sprites, tiles y mapas en la propia máquina |
+| `fileman.zxv` | El gestor de ficheros: copia, mueve, renombra y borra en la tarjeta y en las otras unidades, y edita ficheros de texto ([cómo se usa](machine.md#el-gestor-de-ficheros)) |
 | `player.zxv` | Un reproductor de la música (`.zxm`, PT3, VGM...) y los efectos de sonido (AYFX) de la tarjeta |
 | `fases.zxv` | Dos fases de un juego, cada una con su código y su fondo en bancos del propio fichero, que se cargan al llegar a ella |
 

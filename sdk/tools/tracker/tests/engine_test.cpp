@@ -134,6 +134,57 @@ int main()
         std::printf("el PT3: nivel %.0f\n", on);
         CHECK(on > 500 && e.status().regs[0][8] != 0);
     }
+    {
+        /* Ver lo que suena (D280). El nivel de la salida: el pico de cada
+         * lado desde la última vez, y si ha llegado al tope. */
+        Engine e;
+        Engine::Play p;
+        p.data = zxm;
+        CHECK(e.play(p));
+        level(e, Engine::RATE / 10);
+        Engine::Levels l = e.levels();
+        std::printf("el nivel de la salida: %d y %d%s\n", l.peak[0], l.peak[1], l.clipped ? ", satura" : "");
+        CHECK(l.peak[0] > 500 && l.peak[0] < 32767 && l.peak[1] > 500 && !l.clipped);
+        e.stop();
+        level(e, Engine::STEP * 4);
+        e.levels();                                 /* lo de antes ya se ha dicho */
+        level(e, Engine::STEP * 4);
+        l = e.levels();
+        CHECK(l.peak[0] < 20 && l.peak[1] < 20 && !l.clipped);
+        const int16_t quiet[] = { 100, -200, 300, 50 }, top[] = { 100, -200, 32767, 5 }, low[] = { 0, -32768 };
+        Engine::Levels m;
+        Engine::measure(quiet, 2, m);
+        CHECK(m.peak[0] == 300 && m.peak[1] == 200 && !m.clipped);
+        Engine::measure(top, 2, m);
+        CHECK(m.peak[0] == 32767 && m.clipped);
+        Engine::Levels n;
+        Engine::measure(low, 1, n);
+        CHECK(n.peak[1] == 32768 && n.clipped);
+    }
+    {
+        /* Una posición tocada sola es la 0 para el motor: "base" es la suya,
+         * y es la que dice status() (antes, la ventana se iba a la 0). */
+        Engine e;
+        Engine::Play p;
+        p.data = zxm;
+        p.base = 3;
+        CHECK(e.play(p));
+        level(e, Engine::RATE / 4);
+        Engine::Status s = e.status();
+        CHECK(s.pos[0] == 3 && s.row[0] == 4);
+    }
+    {
+        /* Lo que dura la canción y cuándo empieza cada fila: dos posiciones
+         * de 8 filas, a 3 pasos por fila y 50 pasos por segundo. */
+        SongTime t = songTime(zxm);
+        std::printf("la canción dura %.3f s; la fila 2 de la posición 1, en %.3f\n", t.seconds, t.of(1, 2));
+        CHECK(std::fabs(t.seconds - 0.96) < 0.001);
+        CHECK(std::fabs(t.of(0, 0)) < 0.001);
+        CHECK(std::fabs(t.of(0, 4) - 0.24) < 0.001);
+        CHECK(std::fabs(t.of(1, 2) - 0.60) < 0.001);
+        CHECK(t.of(2, 0) < 0 && t.of(0, 8) < 0);
+        CHECK(songTime(std::vector<uint8_t>(16, 0)).seconds == 0);
+    }
     std::printf("%s\n", failures ? "MAL" : "bien");
     return failures ? 1 : 0;
 }

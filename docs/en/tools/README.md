@@ -38,6 +38,7 @@ by itself. Each has its entry in the
 |---|---|
 | `elf2zxv.py` | Making the `.zxv` program out of what the compiler produces |
 | `zxvbanks.py`, `zxvbanks-gdb.py` | Building and debugging a program with code banks |
+| `zxv-gdb.py` | Debugging with GDB, stepping over the system routines |
 | `png2gfx.py` | Converting PNG images into `.gfx` graphics, without opening the editor |
 | `ttf2gfx.py` | Drawing a title with a TrueType font |
 | `fontconv.py` | Converting bitmap fonts |

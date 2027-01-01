@@ -60,6 +60,8 @@ actualizaciones desde la tarjeta) y, en la Pico CPU, la unidad `ROM:`.
 
 ## Cómo se actualiza
 
+![La actualización del firmware: desde la tarjeta o desde el PC por J5 pasa por la pantalla de actualización, que escribe la otra copia de cada Pico y la unidad ROM:; por USB se escribe la flash entera de cada Pico](../../images/hardware-update-es.svg)
+
 **Desde la tarjeta**, sin cable:
 
 1. Baja el `zxv-uf2.zip` nuevo, descomprímelo y copia **`zxv-update.bin`** en
@@ -340,6 +342,8 @@ acepta nada de él, para que nadie más de la red pueda mandarle programas.
    lo ofrece).
 3. Los dos enseñan un **código de seis cifras**. Si es el mismo, pulsa Enter
    en la máquina (Esc si no: alguien podría estar en medio).
+
+![Emparejar un PC por Wi-Fi, paso a paso: la máquina espera, el PC pide emparejarse, los dos enseñan el mismo código y se acepta en la máquina](../../images/hardware-wifi-pair-es.svg)
 
 La máquina recuerda 8 PC (con uno más, olvida el más antiguo); el PC guarda
 sus claves en `zxv-link-net.txt` (en `%APPDATA%\ZX-V` en Windows y en

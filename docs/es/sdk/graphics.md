@@ -79,6 +79,8 @@ bits **bajos** si x es par y en los altos si es impar. Vista en palabras
 de 32 bits, cada palabra tiene 8 píxeles seguidos, el píxel x en los bits
 4·(x mod 8) a 4·(x mod 8)+3.
 
+![Los píxeles en la memoria de vídeo: ocho píxeles de una línea, los cuatro bytes en que se guardan, con el de la izquierda en los bits bajos, y la palabra de 32 bits](../../images/sdk-pixels-es.svg)
+
 ```c
 #include "zxv_api.h"
 
@@ -308,6 +310,8 @@ tiles que necesita el mapa.
   (px, py) del mapa: la forma de saber si hay una pared donde quiere ir tu
   personaje.
 
+![Las capas: el mapa por detrás, los sprites y el mapa por delante, y lo que se ve; y los 16 bits de una celda del mapa](../../images/sdk-layers-es.svg)
+
 ```c
 #include "zxv_gfx.h"
 
@@ -455,6 +459,8 @@ en el modo 1 (48 de borde arriba). En `zxv.h`, `ZXV_FRAME_LINES(modo)` y
 | `ZXV_LT_SCROLL_X` (2) | 16 bits | Scroll horizontal de esta línea | `0xFFFF` |
 | `ZXV_LT_SRC_LINE` (4) | 16 bits | Línea de la página que se ve aquí | `0xFFFF` |
 | 6 | 16 bits | Reservado: escribe 0 | |
+
+![La tabla por línea: una entrada de 8 bytes por cada línea de la imagen, borde incluido, con sus campos, y tres franjas con distinto scroll](../../images/sdk-line-table-es.svg)
 
 La tabla se usa mientras esté a 1 el bit `ZXV_VFLAG_LINETAB` de
 `ZXV_V_FLAGS`. Como la página visible, se lee justo después de cada
@@ -625,6 +631,8 @@ visto desde arriba.
 - `zxv_m7_draw(&textura, líneas, y, n)` dibuja `n` líneas en el destino a
   partir de la línea `y`; `zxv_m7_draw_map(&mapa, líneas, y, n, fuera)`, lo
   mismo con un mapa.
+
+![El modo 7: tres rectas del plano visto desde arriba y las tres líneas de la pantalla que dibuja cada una, bajo el horizonte](../../images/sdk-mode7-es.svg)
 
 ```c
 #include "zxv_gfx.h"

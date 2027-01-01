@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <climits>
 #include <cstring>
+#include <memory>
 
 extern "C" {
 #include "zxm_format.h"
@@ -93,6 +94,7 @@ bool Engine::play(Play p)
         silenceSamples();
     rows_ = std::move(p.rows);
     loop_ = p.loop;
+    base_ = p.base;
     steps_ = 0;
     music_.on = true;
     startAt(p.pos, p.row);
@@ -181,7 +183,7 @@ Engine::Status Engine::status()
     s.sfx = sfx_.p != nullptr;
     s.chips = music_.on && music_.song.chips == 3 ? 2 : 1;
     for (int k = 0; k < 2; k++) {
-        s.pos[k] = pos_[k];
+        s.pos[k] = pos_[k] + (music_.on ? base_ : 0);
         s.row[k] = row_[k];
         std::memcpy(s.regs[k], out_[k].r, 14);
     }
@@ -430,11 +432,71 @@ void Engine::render(int16_t *out, int frames)
             out[(i + k) * 2] = int16_t(buf[k] & 0xFFFF);
             out[(i + k) * 2 + 1] = int16_t(buf[k] >> 16);
         }
+        measure(out + i * 2, run, levels_);
         if (music_.on)
             musicLeft_ -= run;
         fxLeft_ -= run;
         i += run;
     }
+}
+
+/* El pico de cada lado y si alguna muestra está en el tope: la mezcla de la
+ * máquina recorta ahí (aymix_sample_x), así que es que satura. */
+void Engine::measure(const int16_t *out, int frames, Levels &l)
+{
+    for (int i = 0; i < frames * 2; i++) {
+        int v = out[i], a = v < 0 ? -v : v;
+        if (a > l.peak[i & 1])
+            l.peak[i & 1] = a;
+        if (v >= 32767 || v <= -32768)
+            l.clipped = true;
+    }
+}
+
+Engine::Levels Engine::levels()
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    Levels l = levels_;
+    levels_ = Levels();
+    return l;
+}
+
+double SongTime::of(int pos, int row) const
+{
+    if (pos < 0 || pos >= int(at.size()) || row < 0 || row >= int(at[size_t(pos)].size()))
+        return -1;
+    return at[size_t(pos)][size_t(row)];
+}
+
+SongTime songTime(const std::vector<uint8_t> &data, long limit)
+{
+    SongTime t;
+    auto song = std::make_unique<mus_song_t>();
+    auto zxm = std::make_unique<zxm_t>();
+    std::memset(song.get(), 0, sizeof(mus_song_t));
+    std::memset(zxm.get(), 0, sizeof(zxm_t));
+    song->zxm = zxm.get();
+    if (mus_song_init(song.get(), data.data(), uint32_t(data.size())) != ZXV_MUSIC_ZXM)
+        return t;
+    uint64_t us = 0;
+    for (long i = 0; i < limit; i++) {
+        mus_ay_t ay[2];
+        mus_song_step(song.get(), ay);
+        if (mus_song_looped(song.get()))
+            break;
+        if (zxm->tick == 0) {                   /* empieza una fila (como Engine::advance) */
+            size_t pos = size_t(zxm->pos), row = size_t(zxm->row > 0 ? zxm->row - 1 : 0);
+            if (pos >= t.at.size())
+                t.at.resize(pos + 1);
+            if (row >= t.at[pos].size())
+                t.at[pos].resize(row + 1, -1.0f);
+            if (t.at[pos][row] < 0)
+                t.at[pos][row] = float(double(us) / 1e6);
+        }
+        us += mus_song_step_us(song.get());
+    }
+    t.seconds = double(us) / 1e6;
+    return t;
 }
 
 } // namespace trk

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-label="Layers come from the order things are drawn in">
+<defs></defs>
+<rect x="0" y="0" width="1120" height="640" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">Layers come from the order things are drawn in</text>
+<circle cx="52" cy="108" r="12" fill="#00d7d7"/>
+<text x="52" y="113" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#0d1117" text-anchor="middle" font-weight="700">1</text>
+<text x="72" y="114" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="15.5" fill="#00d7d7" font-weight="700">The map, behind</text>
+<text x="40" y="138" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">the cells without priority</text>
+<text x="40" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af">ZXV_MAP_BACK · MAP ..., 1</text>
+<rect x="40" y="178" width="220" height="160" rx="0" fill="#12303a"/>
+<rect x="40" y="298" width="220" height="20" rx="0" fill="#1f7a2a"/>
+<rect x="40" y="318" width="220" height="20" rx="0" fill="#5a4320"/>
+<path d="M60 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M120 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M140 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M160 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M180 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M200 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M220 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M240 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 198 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 218 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 238 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 258 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 278 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 298 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 318 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="178" width="220" height="160" rx="0" fill="none" stroke="#30363d" stroke-width="1.5"/>
+<circle cx="322" cy="108" r="12" fill="#ff6b6b"/>
+<text x="322" y="113" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#0d1117" text-anchor="middle" font-weight="700">2</text>
+<text x="342" y="114" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="15.5" fill="#ff6b6b" font-weight="700">The sprites</text>
+<text x="310" y="138" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">on top of the above</text>
+<text x="310" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af">zxv_spr_draw · SPRITE</text>
+<rect x="310" y="178" width="220" height="160" rx="0" fill="#161b22"/>
+<rect x="409.0" y="258" width="14" height="14" rx="3" fill="#ffd7a8"/>
+<rect x="405.0" y="272" width="22" height="18" rx="2" fill="#d70000"/>
+<rect x="407.0" y="290" width="7" height="8" rx="0" fill="#6ca8ff"/>
+<rect x="418.0" y="290" width="7" height="8" rx="0" fill="#6ca8ff"/>
+<path d="M330 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M350 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M370 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M390 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M430 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M490 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M510 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 198 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 218 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 238 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 258 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 278 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 298 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 318 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="310" y="178" width="220" height="160" rx="0" fill="none" stroke="#30363d" stroke-width="1.5"/>
+<circle cx="592" cy="108" r="12" fill="#00d700"/>
+<text x="592" y="113" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#0d1117" text-anchor="middle" font-weight="700">3</text>
+<text x="612" y="114" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="15.5" fill="#00d700" font-weight="700">The map, in front</text>
+<text x="580" y="138" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">the cells with priority</text>
+<text x="580" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af">ZXV_MAP_FRONT · MAP ..., 2</text>
+<rect x="580" y="178" width="220" height="160" rx="0" fill="#161b22"/>
+<rect x="690.0" y="238" width="20" height="60" rx="0" fill="#8a5a2b"/>
+<rect x="660" y="198" width="80" height="48.0" rx="10" fill="#2fa53c"/>
+<path d="M600 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M620 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M660 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M680 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M700 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M720 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M740 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M760 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M780 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 198 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 218 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 238 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 258 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 278 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 298 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 318 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="580" y="178" width="220" height="160" rx="0" fill="none" stroke="#30363d" stroke-width="1.5"/>
+<text x="860" y="114" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="15.5" fill="#e6edf3" font-weight="700">What is seen</text>
+<text x="860" y="138" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">the character walks behind the tree</text>
+<text x="860" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af"></text>
+<rect x="860" y="178" width="220" height="160" rx="0" fill="#12303a"/>
+<rect x="860" y="298" width="220" height="20" rx="0" fill="#1f7a2a"/>
+<rect x="860" y="318" width="220" height="20" rx="0" fill="#5a4320"/>
+<rect x="959.0" y="258" width="14" height="14" rx="3" fill="#ffd7a8"/>
+<rect x="955.0" y="272" width="22" height="18" rx="2" fill="#d70000"/>
+<rect x="957.0" y="290" width="7" height="8" rx="0" fill="#6ca8ff"/>
+<rect x="968.0" y="290" width="7" height="8" rx="0" fill="#6ca8ff"/>
+<rect x="970.0" y="238" width="20" height="60" rx="0" fill="#8a5a2b"/>
+<rect x="940" y="198" width="80" height="48.0" rx="10" fill="#2fa53c"/>
+<path d="M880 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M920 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M940 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M960 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M980 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1020 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1040 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1060 178 v160" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M860 198 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M860 218 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M860 238 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M860 258 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M860 278 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M860 298 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M860 318 h220" stroke="#ffffff14" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="860" y="178" width="220" height="160" rx="0" fill="none" stroke="#30363d" stroke-width="1.5"/>
+<text x="285.0" y="267.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="26" fill="#9aa4af" text-anchor="middle" font-weight="700">+</text>
+<text x="555.0" y="267.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="26" fill="#9aa4af" text-anchor="middle" font-weight="700">+</text>
+<text x="830.0" y="267.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="26" fill="#9aa4af" text-anchor="middle" font-weight="700">=</text>
+<text x="40" y="386" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">A map cell: 16 bits</text>
+<rect x="40" y="400" width="150" height="46" rx="0" fill="#1d3320" stroke="#00d700" stroke-width="1.5"/>
+<text x="115.0" y="419" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#00d700" text-anchor="middle" font-weight="700">priority</text>
+<text x="115.0" y="437" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bit 15</text>
+<text x="115.0" y="464" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12" fill="#9aa4af" text-anchor="middle">goes in front of the sprites</text>
+<rect x="190" y="400" width="150" height="46" rx="0" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="265.0" y="419" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3" text-anchor="middle" font-weight="700">transparent</text>
+<text x="265.0" y="437" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bit 14</text>
+<text x="265.0" y="464" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12" fill="#9aa4af" text-anchor="middle">colour 8 is not drawn</text>
+<rect x="340" y="400" width="110" height="46" rx="0" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="395.0" y="419" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3" text-anchor="middle" font-weight="700">flip V</text>
+<text x="395.0" y="437" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bit 13</text>
+<rect x="450" y="400" width="110" height="46" rx="0" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="505.0" y="419" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3" text-anchor="middle" font-weight="700">flip H</text>
+<text x="505.0" y="437" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bit 12</text>
+<rect x="560" y="400" width="520" height="46" rx="0" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="820.0" y="419" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#e6edf3" text-anchor="middle" font-weight="700">the tile number</text>
+<text x="820.0" y="437" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 11 to 0</text>
+<text x="820.0" y="464" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12" fill="#9aa4af" text-anchor="middle">0 to 4095</text>
+<circle cx="40" cy="535" r="3" fill="#d7d700"/>
+<text x="52" y="540" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">There are no hardware layers: the engine in the ROM draws everything on the page, and the last thing covers what was there.</text>
+<circle cx="40" cy="559" r="3" fill="#d7d700"/>
+<text x="52" y="564" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">The same map is drawn twice, with a different filter; bit 15 of each cell says in which of the two it comes out.</text>
+<circle cx="40" cy="583" r="3" fill="#d7d700"/>
+<text x="52" y="588" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">A cell in front with empty parts also carries bit 14: without it the tile is opaque and would cover what is underneath.</text>
+</svg>

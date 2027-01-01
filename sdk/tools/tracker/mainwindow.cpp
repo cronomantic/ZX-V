@@ -6,8 +6,11 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCheckBox>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -22,6 +25,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPainter>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSaveFile>
@@ -38,6 +42,7 @@
 #include <algorithm>
 
 #include "audio.h"
+#include "aylist.h"
 #include "channels.h"
 #include "midi.h"
 #include "editor.h"
@@ -51,6 +56,47 @@
 #include "zxv_version.h"
 
 using namespace trk;
+
+/* El nivel de la salida, izquierda y derecha (D280): dos barras en la barra
+ * de estado, que se ponen rojas un momento si la mezcla satura. */
+class LevelMeter : public QWidget
+{
+public:
+    explicit LevelMeter(QWidget *parent = nullptr) : QWidget(parent) { setFixedSize(86, 14); }
+    void feed(const Engine::Levels &l)
+    {
+        int old[2] = { shown_[0], shown_[1] }, was = hot_;
+        for (int i = 0; i < 2; i++)
+            shown_[i] = std::max(l.peak[i], shown_[i] * 7 / 8);     /* baja poco a poco */
+        hot_ = l.clipped ? 40 : std::max(0, hot_ - 1);              /* un segundo en rojo */
+        if (old[0] != shown_[0] || old[1] != shown_[1] || (was > 0) != (hot_ > 0))
+            update();
+    }
+    bool clipped() const { return hot_ > 0; }
+    int level(int side) const { return shown_[side]; }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.fillRect(rect(), QColor(0x1d, 0x1f, 0x26));
+        for (int i = 0; i < 2; i++) {
+            /* Con la raíz: lo flojo también se ve. */
+            double v = std::sqrt(std::min(shown_[i], 32768) / 32768.0);
+            p.fillRect(1, 1 + i * 6, int((width() - 2) * v), 5,
+                       hot_ > 0 ? QColor(0xd0, 0x50, 0x50) : QColor(0x9e, 0xd8, 0x7a));
+        }
+    }
+
+private:
+    int shown_[2] = { 0, 0 }, hot_ = 0;
+};
+
+static QString clockText(double seconds)
+{
+    int t = int(seconds + 0.5);
+    return QStringLiteral("%1:%2").arg(t / 60).arg(t % 60, 2, 10, QChar('0'));
+}
 
 static QSettings *makeSettings(QObject *parent)
 {
@@ -105,8 +151,19 @@ MainWindow::MainWindow(QWidget *parent)
 
     where_ = new QLabel;
     size_ = new QLabel;
+    meter_ = new LevelMeter;
+    meter_->setToolTip(tr("El nivel de la salida, izquierda y derecha. En rojo, la mezcla satura: baja el volumen "
+                          "de alguna pista"));
+    statusBar()->addPermanentWidget(meter_);
     statusBar()->addPermanentWidget(where_);
     statusBar()->addPermanentWidget(size_);
+    /* Lo que dura la canción (D280): se mide un momento después del último cambio. */
+    timeTimer_ = new QTimer(this);
+    timeTimer_->setSingleShot(true);
+    timeTimer_->setInterval(400);
+    connect(timeTimer_, &QTimer::timeout, this, &MainWindow::measureSong);
+    connect(ed_, &Editor::songChanged, timeTimer_, qOverload<>(&QTimer::start));
+    measureSong();
 
     connect(ed_, &Editor::songChanged, this, [this] {
         refreshHeader();
@@ -140,6 +197,15 @@ MainWindow::MainWindow(QWidget *parent)
     octave_->setValue(settings_->value("edit/octave", 4).toInt());
     step_->setValue(settings_->value("edit/step", 1).toInt());
     follow_->setChecked(settings_->value("edit/follow", true).toBool());
+    {   /* Leídos antes de ponerlos: cada uno, al cambiar, guarda los tres. */
+        int num = settings_->value("edit/autoenvNum", 1).toInt(), den = settings_->value("edit/autoenvDen", 1).toInt();
+        bool on = settings_->value("edit/autoenv", false).toBool();
+        envNum_->setValue(num);
+        envDen_->setValue(den);
+        autoEnv_->setChecked(on);
+        applyAutoEnv();
+    }
+    setHighlight(settings_->value("view/highlight", 4).toInt());
     restoreGeometry(settings_->value("window/geometry").toByteArray());
     if (settings_->value("window/geometry").isNull())
         resize(1200, 760);
@@ -208,6 +274,10 @@ QWidget *MainWindow::buildPatternTab()
     form->addRow(tr("Autor"), author_);
     form->addRow(tr("Velocidad"), speed_);
     form->addRow(tr("Tempo"), tempo_);
+    bpm_ = new QLabel;                  /* los pulsos por minuto (D283) */
+    bpm_->setWordWrap(true);
+    bpm_->setToolTip(tr("El tempo y la velocidad, en pulsos por minuto. Las filas de un pulso son las de Ver > Resaltar cada"));
+    form->addRow(bpm_);
     form->addRow(tr("AY"), chips_);
     form->addRow(tr("Pistas de muestras"), smpTracks_);
     form->addRow(chip_);
@@ -257,9 +327,19 @@ QWidget *MainWindow::buildPatternTab()
     };
     button("+", tr("Añadir una posición detrás (con los mismos patrones)"), [this] { addPosition(); });
     button("-", tr("Quitar la posición"), [this] { removePosition(); });
+    button(QStringLiteral("▲"), tr("Subir la posición un puesto"), [this] { moveCurrentPosition(-1); });
+    button(QStringLiteral("▼"), tr("Bajar la posición un puesto"), [this] { moveCurrentPosition(1); });
+    button("L", tr("Que vuelva aquí al acabar"), [this] { setLoop(); });
+    pv->addLayout(pb);
+    /* Otra fila (D283): una posición vacía, y las copias de los patrones. */
+    pb = new QHBoxLayout;
+    button(tr("Nueva"), tr("Una posición nueva detrás, con patrones vacíos: para empezar otra parte"),
+           [this] { addEmptyPosition(); });
     button(tr("Copia"), tr("Una copia del patrón de la pista del cursor, en un patrón libre, en esta posición"),
            [this] { clonePattern(); });
-    button("L", tr("Que vuelva aquí al acabar"), [this] { setLoop(); });
+    button(tr("Copia de todo"), tr("Una copia de los patrones de todas las pistas, en patrones libres, en esta posición: "
+                                   "para variar una parte sin tocar la original"),
+           [this] { cloneAllPatterns(); });
     pv->addLayout(pb);
     auto *pf = new QFormLayout;
     patLabel_ = new QLabel;
@@ -300,6 +380,7 @@ QWidget *MainWindow::buildPatternTab()
     connect(pattern_, &PatternView::stopRequested, this, &MainWindow::stop);
     connect(pattern_, &PatternView::cursorMoved, this, &MainWindow::refreshHeader);
     connect(pattern_, &PatternView::mutedChanged, this, [this](int mask) { engine_.setMute(mask); });
+    connect(pattern_, &PatternView::message, this, &MainWindow::message);
     return w;
 }
 
@@ -329,6 +410,7 @@ void MainWindow::refreshHeader()
         author_->setText(QString::fromLatin1(t.author.c_str()));
     speed_->setValue(t.speed);
     tempo_->setValue(t.tempo);
+    refreshBpm();
     chips_->setCurrentIndex(std::clamp(t.chips, 0, 2));
     smpTracks_->setValue(t.smpTracks);
     chip_->setEnabled(t.chips > 1);
@@ -454,11 +536,67 @@ void MainWindow::addPosition()
     if (int(ed_->tune().order.size()) >= MAX_TUNE_POSITIONS)
         return;
     int p = ed_->position();
-    editHeader([this, p] {
-        std::vector<Position> &o = ed_->tune().order;
-        o.insert(o.begin() + p + 1, o[size_t(p)]);
-    });
+    /* insertPosition lleva la vuelta con su posición (antes, al añadir una
+     * delante de ella, la vuelta pasaba a la anterior). */
+    editHeader([this, p] { insertPosition(ed_->tune(), p, Position(ed_->tune().order[size_t(p)])); });
     ed_->setPosition(p + 1);
+}
+
+/* --- Las posiciones (D283) ------------------------------------------------ */
+
+void MainWindow::moveCurrentPosition(int dir)
+{
+    int p = ed_->position();
+    Tune t = ed_->tune();
+    if (!movePosition(t, p, dir))
+        return;
+    editHeader([this, p, dir] { movePosition(ed_->tune(), p, dir); });
+    ed_->setPosition(p + (dir < 0 ? -1 : 1));
+}
+
+void MainWindow::addEmptyPosition()
+{
+    int p = ed_->position();
+    Tune t = ed_->tune();
+    if (!newPosition(t, p)) {
+        message(tr("No cabe otra posición, o no queda ningún patrón libre."));
+        return;
+    }
+    ed_->begin(Editor::Everything);
+    ed_->tune() = t;
+    ed_->changed(Editor::Everything);
+    ed_->setPosition(p + 1);
+    message(tr("Posición %1, nueva y vacía.").arg(p + 1));
+}
+
+void MainWindow::cloneAllPatterns()
+{
+    Tune t = ed_->tune();
+    int n = clonePosition(t, ed_->position());
+    if (n < 0) {
+        message(tr("No quedan patrones libres para copiarlos todos."));
+        return;
+    }
+    if (!n) {
+        message(tr("La posición no tiene ningún patrón."));
+        return;
+    }
+    ed_->begin(Editor::Everything);
+    ed_->tune() = t;
+    ed_->changed(Editor::Everything);
+    message(tr("Copiados los patrones de la posición %1 (%2).").arg(ed_->position()).arg(n));
+}
+
+/* Los pulsos por minuto de la canción, con las filas por pulso del resalte. */
+void MainWindow::refreshBpm()
+{
+    int rows = settings_->value("view/highlight", 4).toInt();
+    if (rows < 1)
+        rows = 4;
+    double bpm = tuneBpm(ed_->tune(), rows);
+    QString n = std::fabs(bpm - std::round(bpm)) < 0.05 ? QString::number(int(std::round(bpm))) : QString::number(bpm, 'f', 1);
+    n.replace('.', tr(",", "la coma de los decimales"));
+    bpm_->setText(tr("%1 pulsos por minuto, a %2 filas por pulso").arg(n).arg(rows));
 }
 
 void MainWindow::removePosition()
@@ -570,7 +708,13 @@ void MainWindow::setPositionRows(int rows)
 QWidget *MainWindow::buildSampleTab()
 {
     auto *w = new QWidget;
-    auto *lay = new QVBoxLayout(w);
+    auto *outer = new QHBoxLayout(w);
+    sampleList_ = new AyList(AyList::Samples);
+    outer->addWidget(ayPanel(sampleList_));
+    auto *right = new QWidget;
+    outer->addWidget(right, 1);
+    auto *lay = new QVBoxLayout(right);
+    lay->setContentsMargins(0, 0, 0, 0);
     auto *top = new QHBoxLayout;
     sampleNum_ = new QSpinBox;
     sampleNum_->setRange(1, SAMPLES - 1);
@@ -642,7 +786,13 @@ QWidget *MainWindow::buildSampleTab()
 QWidget *MainWindow::buildOrnamentTab()
 {
     auto *w = new QWidget;
-    auto *lay = new QVBoxLayout(w);
+    auto *outer = new QHBoxLayout(w);
+    ornamentList_ = new AyList(AyList::Ornaments);
+    outer->addWidget(ayPanel(ornamentList_));
+    auto *right = new QWidget;
+    outer->addWidget(right, 1);
+    auto *lay = new QVBoxLayout(right);
+    lay->setContentsMargins(0, 0, 0, 0);
     auto *top = new QHBoxLayout;
     ornNum_ = new QSpinBox;
     ornNum_->setRange(0, ORNAMENTS - 1);
@@ -687,6 +837,159 @@ QWidget *MainWindow::buildOrnamentTab()
     return w;
 }
 
+/* --- Los instrumentos del AY y los ornamentos: la lista y sus botones (D281) --- */
+
+QWidget *MainWindow::ayPanel(AyList *list)
+{
+    bool orn = list->kind() == AyList::Ornaments;
+    auto *w = new QWidget;
+    w->setFixedWidth(300);
+    auto *lay = new QVBoxLayout(w);
+    lay->setContentsMargins(0, 0, 0, 0);
+    lay->addWidget(list, 1);
+    auto *grid = new QGridLayout;
+    auto button = [&](const QString &text, const QString &tip, int row, int col, void (MainWindow::*what)(bool)) {
+        auto *b = new QPushButton(text);
+        b->setToolTip(tip);
+        b->setFocusPolicy(Qt::NoFocus);
+        grid->addWidget(b, row, col);
+        connect(b, &QPushButton::clicked, this, [this, what, orn] { (this->*what)(orn); });
+    };
+    button(tr("Copiar"), tr("Al portapapeles, como texto: se pega en otro hueco, en el otro AY o en otra canción"), 0, 0,
+           &MainWindow::ayCopy);
+    button(tr("Pegar"), tr("Lo copiado, en este hueco"), 0, 1, &MainWindow::ayPaste);
+    button(tr("Vaciar"), tr("Lo deja sin nada"), 0, 2, &MainWindow::ayClear);
+    button(tr("Guardar..."), tr("En un fichero de texto"), 1, 0, &MainWindow::aySave);
+    button(tr("Cargar..."), tr("De un fichero, a este hueco"), 1, 1, &MainWindow::ayLoad);
+    button(tr("De otra canción..."), tr("Elige los de otra canción: van a los huecos vacíos"), 1, 2, &MainWindow::ayImport);
+    lay->addLayout(grid);
+    connect(list, &QListWidget::currentRowChanged, this, [this, list, orn](int row) {
+        if (refreshing_ || row < 0)
+            return;
+        orn ? ed_->setOrnament(row + list->first()) : ed_->setSample(row + list->first());
+    });
+    return w;
+}
+
+void MainWindow::ayCopy(bool orn)
+{
+    QApplication::clipboard()->setText(QString::fromStdString(ayText(ed_, orn ? AyList::Ornaments : AyList::Samples)));
+    message(orn ? tr("Ornamento %1 copiado.").arg(AyList::digit(ed_->ornament()))
+                : tr("Instrumento %1 copiado.").arg(AyList::digit(ed_->sample())));
+}
+
+/* Pone en el hueco elegido el instrumento (o el ornamento) que dice el
+ * texto; "from", de dónde viene, para decir lo que falla. */
+bool MainWindow::ayPut(bool orn, const QString &text, const QString &from)
+{
+    int r = ayPutText(ed_, orn ? AyList::Ornaments : AyList::Samples, text.toStdString());
+    if (r == TEXT_OTHER) {
+        message(orn ? tr("%1 no es un ornamento.").arg(from) : tr("%1 no es un instrumento AY.").arg(from));
+        return false;
+    }
+    if (r) {
+        message(tr("%1: la línea %2 está mal.").arg(from).arg(r));
+        return false;
+    }
+    return true;
+}
+
+void MainWindow::ayPaste(bool orn)
+{
+    if (ayPut(orn, QApplication::clipboard()->text(), tr("Lo del portapapeles")))
+        message(orn ? tr("Pegado en el ornamento %1.").arg(AyList::digit(ed_->ornament()))
+                    : tr("Pegado en el instrumento %1.").arg(AyList::digit(ed_->sample())));
+}
+
+void MainWindow::ayClear(bool orn)
+{
+    if (orn) {
+        ed_->begin(Editor::OrnamentPart, ed_->chip(), ed_->ornament());
+        ed_->bank().ornaments[size_t(ed_->ornament())] = Ornament();
+        ed_->changed(Editor::OrnamentPart);
+    } else {
+        ed_->begin(Editor::SamplePart, ed_->chip(), ed_->sample());
+        ed_->bank().samples[size_t(ed_->sample())] = Sample();
+        ed_->changed(Editor::SamplePart);
+    }
+}
+
+void MainWindow::aySave(bool orn)
+{
+    QString dir = settings_->value("files/aydir", settings_->value("files/dir")).toString();
+    QString path = QFileDialog::getSaveFileName(this, orn ? tr("Guardar el ornamento") : tr("Guardar el instrumento"), dir,
+                                                orn ? tr("Ornamento del AY (*.zxo)") : tr("Instrumento del AY (*.zxi)"));
+    if (path.isEmpty())
+        return;
+    if (QFileInfo(path).suffix().isEmpty())
+        path += orn ? ".zxo" : ".zxi";
+    settings_->setValue("files/aydir", QFileInfo(path).absolutePath());
+    std::string text = ayText(ed_, orn ? AyList::Ornaments : AyList::Samples);
+    if (writeAll(path, std::vector<uint8_t>(text.begin(), text.end())))
+        message(tr("Guardado %1").arg(QDir::toNativeSeparators(path)));
+    else
+        QMessageBox::warning(this, tr("Guardar"), tr("No se ha podido guardar %1.").arg(QDir::toNativeSeparators(path)));
+}
+
+void MainWindow::ayLoad(bool orn)
+{
+    QString dir = settings_->value("files/aydir", settings_->value("files/dir")).toString();
+    QString path = QFileDialog::getOpenFileName(this, orn ? tr("Cargar un ornamento") : tr("Cargar un instrumento"), dir,
+                                                orn ? tr("Ornamento del AY (*.zxo);;Todos (*)")
+                                                    : tr("Instrumento del AY (*.zxi);;Todos (*)"));
+    if (path.isEmpty())
+        return;
+    settings_->setValue("files/aydir", QFileInfo(path).absolutePath());
+    bool ok;
+    QByteArray data = readAll(path, &ok);
+    if (!ok) {
+        QMessageBox::warning(this, tr("Abrir"), tr("No se puede abrir %1.").arg(QDir::toNativeSeparators(path)));
+        return;
+    }
+    if (ayPut(orn, QString::fromUtf8(data), QFileInfo(path).fileName()))
+        message(tr("Cargado %1").arg(QFileInfo(path).fileName()));
+}
+
+/* Los de otra canción (un .zxm o un PT3): se eligen en un cuadro y van a
+ * los huecos vacíos del AY que se edita. */
+void MainWindow::ayImport(bool orn)
+{
+    QString path = QFileDialog::getOpenFileName(this, tr("Traer de otra canción"), settings_->value("files/dir").toString(),
+                                                tr("Canciones con AY (*.zxm *.pt3);;Todos (*)"));
+    if (path.isEmpty())
+        return;
+    bool ok;
+    QByteArray data = readAll(path, &ok);
+    Tune t;
+    Warnings w;
+    QString name = QFileInfo(path).fileName();
+    if (!ok || loadTune(std::vector<uint8_t>(data.begin(), data.end()), t, w) != TUNE_OK) {
+        QMessageBox::warning(this, tr("Traer de otra canción"), tr("No se puede abrir %1.").arg(QDir::toNativeSeparators(path)));
+        return;
+    }
+    AyImportDialog d(t, orn ? AyList::Ornaments : AyList::Samples, name, this);
+    if (!d.count()) {
+        QMessageBox::information(this, tr("Traer de otra canción"),
+                                 orn ? tr("%1 no tiene ornamentos.").arg(name) : tr("%1 no tiene instrumentos AY.").arg(name));
+        return;
+    }
+    if (d.exec() != QDialog::Accepted || d.picked().empty())
+        return;
+    int left = 0;
+    std::vector<AyBrought> got = ayBring(ed_, t, orn ? AyList::Ornaments : AyList::Samples, d.picked(), &left);
+    QStringList where;
+    for (const AyBrought &b : got)
+        where << tr("el %1 al %2").arg(AyList::digit(b.from), AyList::digit(b.to));
+    QString said = got.empty() ? tr("No queda ningún hueco vacío.") : tr("Traídos de %1: %2.").arg(name, where.join(", "));
+    if (left && !got.empty())
+        said += QStringLiteral(" ") + tr("%n no ha(n) cabido: no quedan huecos vacíos.", nullptr, left);
+    message(said);
+    if (left)
+        QMessageBox::information(this, tr("Traer de otra canción"), said);
+    if (!got.empty())
+        orn ? ed_->setOrnament(got[0].to) : ed_->setSample(got[0].to);
+}
+
 void MainWindow::resizeSample(int lines)
 {
     ed_->begin(Editor::SamplePart, ed_->chip(), ed_->sample());
@@ -715,6 +1018,8 @@ void MainWindow::refreshSample()
     sampleLen_->setValue(int(s.lines.size()));
     sampleLoop_->setValue(s.loop);
     sampleLoop_->setEnabled(!s.lines.empty());
+    sampleList_->showBank(ed_->tune(), ed_->chip(), true);
+    sampleList_->setCurrentRow(ed_->sample() - sampleList_->first());
     QString chip = ed_->tune().chips > 1 ? tr(" (del AY %1)").arg(ed_->chip() + 1) : QString();
     sampleInfo_->setText(s.lines.empty() ? tr("Este instrumento%1 no tiene nada: elige una plantilla o dale líneas.").arg(chip)
                                          : tr("Toca con el piano de abajo o con el teclado al pulsarlo.%1").arg(chip));
@@ -731,6 +1036,8 @@ void MainWindow::refreshOrnament()
     ornLen_->setValue(int(o.offsets.size()));
     ornLoop_->setValue(o.loop);
     ornLoop_->setEnabled(!o.offsets.empty());
+    ornamentList_->showBank(ed_->tune(), ed_->chip(), true);
+    ornamentList_->setCurrentRow(ed_->ornament() - ornamentList_->first());
     ornInfo_->setText(o.offsets.empty() ? tr("Este ornamento no tiene nada: dale líneas (o pulsa Insert).")
                                         : tr("Suena con el instrumento %1.").arg(ed_->sample()));
     refreshing_ = false;
@@ -761,6 +1068,66 @@ QWidget *MainWindow::buildWaveTab()
            [this] { removeWave(); });
     button(tr("A la mitad"), tr("La mitad de muestras: ocupa la mitad y suena a la misma altura, con menos agudos"), 1, 0,
            [this] { editWave([](Wave &v) { halveWave(v); }); });
+    /* Retocarla (D282): sobre el trozo seleccionado en la onda (se arrastra
+     * con el botón derecho) o, sin él, sobre la muestra entera. */
+    button(tr("Generar una onda..."), tr("Una muestra nueva sin WAV: un ciclo de seno, sierra, triangular o cuadrada, o ruido"),
+           1, 1, [this] { generateWave(); });
+    button(tr("Recortar"), tr("Se queda con el trozo seleccionado"), 2, 0, [this] {
+        if (!waveView_->hasSelection()) {
+            message(tr("Selecciona antes un trozo: arrastra por la onda con el botón derecho."));
+            return;
+        }
+        waveOp([](Wave &v, uint32_t a, uint32_t b) {
+                   uint32_t n = v.len;
+                   trimWave(v, a, b);
+                   return v.len != n;
+               },
+               tr("Recortada."), tr("El trozo es la muestra entera."));
+    });
+    button(tr("Borrar"), tr("Quita el trozo seleccionado"), 2, 1, [this] {
+        if (!waveView_->hasSelection()) {
+            message(tr("Selecciona antes un trozo: arrastra por la onda con el botón derecho."));
+            return;
+        }
+        waveOp([](Wave &v, uint32_t a, uint32_t b) {
+                   uint32_t n = v.len;
+                   cutWave(v, a, b);
+                   return v.len != n;
+               },
+               tr("Trozo borrado."), tr("No se puede borrar la muestra entera: usa Quitar."));
+    });
+    button(tr("Quitar el silencio"), tr("El del principio y el del final (con bucle, solo el de antes del bucle)"), 3, 0, [this] {
+        waveOp([](Wave &v, uint32_t, uint32_t) { return stripWave(v); }, tr("Silencio quitado."),
+               tr("No hay silencio que quitar."));
+    });
+    button(tr("Normalizar"), tr("Sube el volumen hasta el tope sin saturar. No recupera calidad: lo flojo sube con su ruido"),
+           3, 1, [this] {
+               waveOp([](Wave &v, uint32_t a, uint32_t b) { return normalizeWave(v, a, b); }, tr("Normalizada."),
+                      tr("Ya está al tope (o es silencio)."));
+           });
+    button(tr("Fundido de entrada"), tr("De nada a su volumen"), 4, 0, [this] {
+        waveOp([](Wave &v, uint32_t a, uint32_t b) {
+                   fadeWave(v, a, b, true);
+                   return true;
+               },
+               tr("Fundido de entrada."), QString());
+    });
+    button(tr("Fundido de salida"), tr("De su volumen a nada"), 4, 1, [this] {
+        waveOp([](Wave &v, uint32_t a, uint32_t b) {
+                   fadeWave(v, a, b, false);
+                   return true;
+               },
+               tr("Fundido de salida."), QString());
+    });
+    button(tr("Invertir"), tr("Del revés. Si toca lo que se repite, el bucle se quita"), 5, 0, [this] {
+        waveOp([](Wave &v, uint32_t a, uint32_t b) {
+                   reverseWave(v, a, b);
+                   return true;
+               },
+               tr("Invertida."), QString());
+    });
+    button(tr("Exportar WAV..."), tr("La muestra, a un WAV con su bucle: para retocarla fuera y volver a importarla"), 5, 1,
+           [this] { exportWave(); });
     side->addLayout(buttons);
     soundMem_ = new QProgressBar;
     soundMem_->setRange(0, int(SOUND_MEM));
@@ -872,6 +1239,90 @@ void MainWindow::editWave(const std::function<void(Wave &)> &fn)
     ed_->begin(Editor::Everything);
     fn(t.waves[size_t(waveSel_)]);
     ed_->changed(Editor::Everything);
+}
+
+/* Una operación sobre la muestra elegida: en el trozo seleccionado en la
+ * onda o, sin él, entera. fn dice si ha cambiado algo. */
+void MainWindow::waveOp(const std::function<bool(Wave &, uint32_t, uint32_t)> &fn, const QString &done, const QString &nothing)
+{
+    Tune &t = ed_->tune();
+    if (waveSel_ < 0 || waveSel_ >= int(t.waves.size()))
+        return;
+    Wave v = t.waves[size_t(waveSel_)];
+    uint32_t from = waveView_->hasSelection() ? waveView_->selectionFrom() : 0;
+    uint32_t to = waveView_->hasSelection() ? waveView_->selectionTo() : v.len;
+    if (!fn(v, from, to) || v == t.waves[size_t(waveSel_)]) {
+        message(nothing.isEmpty() ? tr("No cambia nada.") : nothing);
+        return;
+    }
+    ed_->begin(Editor::Everything);
+    t.waves[size_t(waveSel_)] = v;
+    ed_->changed(Editor::Everything);
+    message(done);
+}
+
+/* Una muestra nueva sin WAV: un ciclo de una onda en bucle (o ruido), con
+ * un instrumento que la toca, como al importar. */
+void MainWindow::generateWave()
+{
+    QDialog d(this);
+    d.setWindowTitle(tr("Generar una onda"));
+    auto *form = new QFormLayout(&d);
+    auto *shape = new QComboBox;
+    shape->addItems({ tr("Seno"), tr("Sierra"), tr("Triangular"), tr("Cuadrada"), tr("Ruido") });
+    auto *len = new QSpinBox;
+    len->setRange(2, 32768);
+    len->setValue(32);
+    form->addRow(tr("Onda"), shape);
+    form->addRow(tr("Muestras"), len);
+    form->addRow(new QLabel(tr("Un ciclo de esas muestras, en bucle: con más, más fina y más grave se puede tocar.\n"
+                               "El ruido, esas muestras al azar.")));
+    connect(shape, &QComboBox::currentIndexChanged, &d, [len](int i) {
+        if (i == WAVE_NOISE && len->value() < 256)
+            len->setValue(4096);
+        else if (i != WAVE_NOISE && len->value() > 1024)
+            len->setValue(32);
+    });
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+    if (d.exec() != QDialog::Accepted)
+        return;
+    Tune &t = ed_->tune();
+    Wave v = makeWave(shape->currentIndex(), uint32_t(len->value()), t.flags);
+    if (waveBytes(v) > SOUND_MEM - std::min(SOUND_MEM, wavesBytes(t)) || t.waves.size() >= 255) {
+        message(tr("No cabe en la memoria de sonido."));
+        return;
+    }
+    ed_->begin(Editor::Everything);
+    t.waves.push_back(v);
+    int ins = addInstrument(t, int(t.waves.size()) - 1);
+    if (t.smpTracks == 0)
+        t.smpTracks = 1;                /* para poder tocarla */
+    waveSel_ = int(t.waves.size()) - 1;
+    ed_->changed(Editor::Everything);
+    if (ins)
+        instrument_->setValue(ins);
+    message(tr("%1: la muestra %2, el instrumento %3").arg(shape->currentText()).arg(t.waves.size() - 1).arg(ins));
+}
+
+void MainWindow::exportWave()
+{
+    const Tune &t = ed_->tune();
+    if (waveSel_ < 0 || waveSel_ >= int(t.waves.size()))
+        return;
+    QString dir = settings_->value("files/wavdir").toString();
+    QString path = QFileDialog::getSaveFileName(this, tr("Exportar la muestra"), dir, tr("Sonido WAV (*.wav)"));
+    if (path.isEmpty())
+        return;
+    if (QFileInfo(path).suffix().isEmpty())
+        path += ".wav";
+    settings_->setValue("files/wavdir", QFileInfo(path).absolutePath());
+    if (writeAll(path, saveWav(t.waves[size_t(waveSel_)], t.flags)))
+        message(tr("Guardado %1").arg(QDir::toNativeSeparators(path)));
+    else
+        QMessageBox::warning(this, tr("Guardar"), tr("No se ha podido guardar %1.").arg(QDir::toNativeSeparators(path)));
 }
 
 void MainWindow::refreshWaves()
@@ -1536,7 +1987,24 @@ void MainWindow::buildActions()
     QAction *ins = action(tr("Insertar una fila (Insert)"), QKeySequence(), [this] { pattern_->insertRow(); });
     QAction *del = action(tr("Quitar la fila (Retroceso)"), QKeySequence(), [this] { pattern_->deleteRow(); });
     edit->addActions({ ins, del });
-    patternOnly_ = { cut_, copy_, paste_, selectAll_, up, down, up12, down12, ins, del };
+    /* Las ayudas para escribir (D279): sobre lo seleccionado o, sin nada
+     * seleccionado, sobre la pista del cursor. */
+    edit->addSeparator();
+    QAction *interp = action(tr("&Interpolar"), QKeySequence(Qt::CTRL | Qt::Key_I), [this] { pattern_->interpolate(); });
+    QAction *grow = action(tr("E&xpandir al doble"), QKeySequence(), [this] { pattern_->expand(); });
+    QAction *half = action(tr("E&ncoger a la mitad"), QKeySequence(), [this] { pattern_->shrink(); });
+    QAction *swapL = action(tr("Intercambiar con la pista de la i&zquierda"), QKeySequence(),
+                            [this] { pattern_->swapTrack(-1); });
+    QAction *swapR = action(tr("Intercambiar con la pista de la derec&ha"), QKeySequence(),
+                            [this] { pattern_->swapTrack(1); });
+    QAction *repl = action(tr("Cambiar un instr&umento por otro..."), QKeySequence(),
+                           [this] { replaceInstrumentDialog(); });
+    QAction *recalc = action(tr("R&ecalcular la envolvente"), QKeySequence(), [this] { pattern_->recalcEnvelope(); });
+    edit->addActions({ interp, grow, half });
+    edit->addSeparator();
+    edit->addActions({ swapL, swapR, repl, recalc });
+    patternOnly_ = { cut_, copy_, paste_, selectAll_, up, down, up12, down12, ins, del,
+                     interp, grow, half, swapL, swapR, repl, recalc };
 
     QMenu *playMenu = menuBar()->addMenu(tr("&Tocar"));
     QAction *song = action(tr("La &canción"), QKeySequence(Qt::Key_F5), [this] { play(0, 0, false); });
@@ -1549,6 +2017,15 @@ void MainWindow::buildActions()
     playMenu->addActions({ song, pat, from, stopA });
     playMenu->addSeparator();
     playMenu->addAction(follow_);
+    /* Callar una pista o dejarla sola (D280): como el clic y el clic derecho en su nombre. */
+    QAction *muteA = action(tr("Silenciar la pista del cursor"), QKeySequence(Qt::Key_F9),
+                            [this] { pattern_->toggleMute(); });
+    QAction *soloA = action(tr("Dejar sola la pista del cursor"), QKeySequence(Qt::SHIFT | Qt::Key_F9),
+                            [this] { pattern_->toggleSolo(); });
+    QAction *allA = action(tr("Que suenen todas"), QKeySequence(), [this] { pattern_->setMuted(0); });
+    playMenu->addSeparator();
+    playMenu->addActions({ muteA, soloA, allA });
+    patternOnly_ << muteA << soloA;
     QAction *octUp = action(tr("Octava más alta"), QKeySequence(Qt::KeypadModifier | Qt::Key_Asterisk),
                             [this] { octave_->setValue(octave_->value() + 1); });
     QAction *octDown = action(tr("Octava más baja"), QKeySequence(Qt::KeypadModifier | Qt::Key_Slash),
@@ -1568,6 +2045,17 @@ void MainWindow::buildActions()
         themes->addAction(a);
     }
     (currentTheme() == Theme::Dark ? themeDark_ : themeLight_)->setChecked(true);
+    /* Cada cuántas filas se resalta una en los patrones (D279). */
+    QMenu *marks = view->addMenu(tr("&Resaltar cada"));
+    auto *markGroup = new QActionGroup(this);
+    for (int n : { 2, 3, 4, 6, 8 }) {
+        QAction *a = action(tr("%1 filas").arg(n), QKeySequence(), [this, n] { setHighlight(n); });
+        a->setCheckable(true);
+        a->setData(n);
+        markGroup->addAction(a);
+        marks->addAction(a);
+        highlights_.append(a);
+    }
 
     QMenu *help = menuBar()->addMenu(tr("A&yuda"));
     help->addAction(action(tr("&Teclas"), QKeySequence(Qt::Key_F1), [this] { keysHelp(); }));
@@ -1592,6 +2080,28 @@ void MainWindow::buildActions()
     sample_ = spin(tr("Instr. AY"), 1, SAMPLES - 1, tr("El instrumento de las notas que se escriben en los AY"));
     ornament_ = spin(tr("Ornamento"), 0, ORNAMENTS - 1, tr("El ornamento que se edita (y el que se oye en su pestaña)"));
     instrument_ = spin(tr("Instr. muestras"), 1, 128, tr("El instrumento de las notas que se escriben en las pistas de muestras"));
+    /* La envolvente automática (D279). */
+    tb->addSeparator();
+    QString envTip = tr("Al escribir una nota con envolvente en un AY, el periodo de la envolvente sale de la nota: "
+                        "el de su tono, por esta proporción y entre 16");
+    autoEnv_ = new QCheckBox(tr("Env. auto"));
+    autoEnv_->setToolTip(envTip);
+    autoEnv_->setFocusPolicy(Qt::ClickFocus);
+    tb->addWidget(autoEnv_);
+    auto ratio = [&](const QString &label) {
+        auto *s = new QSpinBox;
+        s->setRange(1, 8);
+        s->setToolTip(envTip);
+        s->setFocusPolicy(Qt::ClickFocus);
+        tb->addWidget(new QLabel(label));
+        tb->addWidget(s);
+        return s;
+    };
+    envNum_ = ratio(QStringLiteral(" "));
+    envDen_ = ratio(QStringLiteral(" : "));
+    connect(autoEnv_, &QCheckBox::toggled, this, [this] { applyAutoEnv(); });
+    connect(envNum_, &QSpinBox::valueChanged, this, [this] { applyAutoEnv(); });
+    connect(envDen_, &QSpinBox::valueChanged, this, [this] { applyAutoEnv(); });
     connect(octave_, &QSpinBox::valueChanged, this, [this](int v) {
         pattern_->setOctave(v);
         samplePiano_->setOctave(v);
@@ -1664,8 +2174,12 @@ void MainWindow::showWarnings(const QString &title, const QString &what, const W
 void MainWindow::play(int pos, int row, bool patternOnly)
 {
     Tune t = ed_->tune();
+    int base = 0;
     if (patternOnly) {
-        t.order = { t.order[size_t(std::clamp(pos, 0, int(t.order.size()) - 1))] };
+        /* Para el motor es la posición 0 de una canción de una sola: base
+         * es la suya, y es la que dice por dónde va. */
+        base = std::clamp(pos, 0, int(t.order.size()) - 1);
+        t.order = { t.order[size_t(base)] };
         t.loop = 0;
         pos = 0;
     }
@@ -1678,6 +2192,7 @@ void MainWindow::play(int pos, int row, bool patternOnly)
     }
     p.pos = pos;
     p.row = row;
+    p.base = base;
     engine_.stopPreview();
     playing_ = engine_.play(p);
 }
@@ -1694,22 +2209,66 @@ void MainWindow::stop()
 void MainWindow::tick()
 {
     Engine::Status s = engine_.status();
+    showLevels(s);
     if (!s.playing) {
         if (playing_) {
             playing_ = false;
             pattern_->setPlayRow(-1);
         }
-        where_->setText(tr("Posición %1, fila %2").arg(ed_->position()).arg(pattern_->row()));
+        QString where = tr("Posición %1, fila %2").arg(ed_->position()).arg(pattern_->row());
+        if (songTime_.seconds > 0)
+            where = tr("%1 · dura %2").arg(where, clockText(songTime_.seconds));
+        where_->setText(where);
         return;
     }
     int pos = s.pos[0], row = std::max(0, s.row[0]);
-    where_->setText(tr("Suena: posición %1, fila %2").arg(pos).arg(row));
+    QString where = tr("Suena: posición %1, fila %2").arg(pos).arg(row);
+    double at = songTime_.of(pos, row);
+    if (at >= 0)
+        where = tr("%1 · %2 de %3").arg(where, clockText(at), clockText(songTime_.seconds));
+    where_->setText(where);
     if (follow_->isChecked() && s.row[0] >= 0) {
         if (int(ed_->tune().order.size()) > pos && pos != ed_->position() && !refreshing_)
             ed_->setPosition(pos);
         pattern_->setRow(row);
     }
     pattern_->setPlayRow(pos == ed_->position() ? row : -1);
+}
+
+/* Los medidores (D280): lo que suena en cada pista, sacado de los registros
+ * de los AY y del volumen de los canales de muestras, y el nivel de la
+ * salida. Bajan poco a poco, para que se vean. */
+void MainWindow::showLevels(const Engine::Status &s)
+{
+    uint8_t raw[18] = {};
+    int envelope = 0;
+    for (int k = 0; k < 2; k++)
+        for (int c = 0; c < 3; c++) {
+            uint8_t mix = s.regs[k][7], vol = s.regs[k][8 + c];
+            bool tone = !(mix >> c & 1), noise = !(mix >> (c + 3) & 1);
+            int bit = k * 3 + c;
+            if (vol & 0x10) {                   /* con la envolvente: el volumen lo lleva ella */
+                raw[bit] = 255;
+                envelope |= 1 << bit;
+            } else if (tone || noise) {
+                raw[bit] = uint8_t((vol & 15) * 17);
+            }
+        }
+    for (int t = 0; t < 12; t++)
+        raw[6 + t] = uint8_t(std::min(255, s.smpVol[t] * 255 / 64));
+    for (int i = 0; i < 18; i++)
+        shown_[i] = uint8_t(std::max<int>(raw[i], shown_[i] > 16 ? shown_[i] - 16 : 0));
+    pattern_->setLevels(shown_, envelope);
+    meter_->feed(engine_.levels());
+}
+
+/* Lo que dura la canción y cuándo empieza cada fila: se toca por dentro,
+ * con el mismo reproductor. */
+void MainWindow::measureSong()
+{
+    Warnings w;
+    std::vector<uint8_t> data = saveZxm(ed_->tune(), w);
+    songTime_ = data.empty() ? SongTime() : songTime(data);
 }
 
 void MainWindow::previewCell(const Cell &c, int envPeriod, int chip, int channel)
@@ -1769,6 +2328,7 @@ void MainWindow::newSong()
 {
     stop();
     ed_->setTune(Tune(), QString(), FORMAT_NONE);
+    measureSong();                      /* lo que dura, ya (D280) */
     ed_->setSample(1);
     ed_->setOrnament(0);
 }
@@ -1812,6 +2372,7 @@ bool MainWindow::open(const QString &path, uint64_t channels, bool ask)
     /* Un MOD, un S3M o un XM se convierten: se guardan como .zxm (otro fichero). */
     bool converted = format == FORMAT_MODULE;
     ed_->setTune(t, converted ? QString() : QFileInfo(path).absoluteFilePath(), converted ? FORMAT_NONE : format);
+    measureSong();                      /* lo que dura, ya (D280) */
     if (!converted)
         addRecent(ed_->path());
     message(converted ? tr("Convertido %1: guárdalo como .zxm").arg(QDir::toNativeSeparators(path))
@@ -1880,6 +2441,7 @@ bool MainWindow::openMidi(const QString &path, const std::vector<uint8_t> &bytes
     }
     stop();
     ed_->setTune(t, QString(), FORMAT_NONE);
+    measureSong();                      /* lo que dura, ya (D280) */
     message(tr("Convertido %1: guárdalo como .zxm").arg(QDir::toNativeSeparators(path)));
     showWarnings(tr("Abrir"), tr("Al convertir %1:").arg(name), w);
     return true;
@@ -2178,6 +2740,83 @@ void MainWindow::showTab(int tab)
     tabs_->setCurrentIndex(std::clamp(tab, 0, 5));
 }
 
+void MainWindow::applyAutoEnv()
+{
+    pattern_->setAutoEnv(autoEnv_->isChecked(), envNum_->value(), envDen_->value());
+    settings_->setValue("edit/autoenv", autoEnv_->isChecked());
+    settings_->setValue("edit/autoenvNum", envNum_->value());
+    settings_->setValue("edit/autoenvDen", envDen_->value());
+}
+
+void MainWindow::setHighlight(int rows)
+{
+    bool known = false;
+    for (QAction *a : highlights_)
+        known = known || a->data().toInt() == rows;
+    if (!known)
+        rows = 4;
+    for (QAction *a : highlights_)
+        a->setChecked(a->data().toInt() == rows);
+    pattern_->setHighlight(rows);
+    settings_->setValue("view/highlight", rows);
+    refreshBpm();
+}
+
+/* Cambiar un instrumento por otro en las notas: los de los AY o los de las
+ * pistas de muestras, según dónde esté el cursor. */
+void MainWindow::replaceInstrumentDialog()
+{
+    bool smp = pattern_->onSampleTrack();
+    QDialog d(this);
+    d.setWindowTitle(tr("Cambiar un instrumento por otro"));
+    auto *form = new QFormLayout(&d);
+    form->addRow(new QLabel(smp ? tr("En las pistas de muestras (el número, como en el patrón: en hexadecimal).")
+                                : tr("En los canales del AY del cursor.")));
+    QComboBox *fromAy = nullptr, *toAy = nullptr;
+    QSpinBox *fromSmp = nullptr, *toSmp = nullptr;
+    if (smp) {
+        auto box = [&](int v) {
+            auto *s = new QSpinBox;
+            s->setRange(1, 128);
+            s->setDisplayIntegerBase(16);
+            s->setValue(v);
+            return s;
+        };
+        fromSmp = box(ed_->instrument());
+        toSmp = box(ed_->instrument());
+        form->addRow(tr("Cambiar el"), fromSmp);
+        form->addRow(tr("por el"), toSmp);
+    } else {
+        auto box = [&](int v) {
+            auto *c = new QComboBox;
+            for (int i = 1; i < SAMPLES; i++)
+                c->addItem(QString(QChar("0123456789ABCDEFGHIJKLMNOPQRSTUV"[i])), i);
+            c->setCurrentIndex(std::clamp(v, 1, SAMPLES - 1) - 1);
+            return c;
+        };
+        fromAy = box(ed_->sample());
+        toAy = box(ed_->sample());
+        form->addRow(tr("Cambiar el"), fromAy);
+        form->addRow(tr("por el"), toAy);
+    }
+    auto *where = new QComboBox;
+    where->addItem(tr("Lo seleccionado"), PatternView::InSelection);
+    where->addItem(tr("La pista del cursor"), PatternView::InTrack);
+    where->addItem(tr("Toda la canción"), PatternView::InSong);
+    where->setCurrentIndex(pattern_->hasSelection() ? 0 : 1);
+    form->addRow(tr("En"), where);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+    if (d.exec() != QDialog::Accepted)
+        return;
+    int from = smp ? fromSmp->value() : fromAy->currentData().toInt();
+    int to = smp ? toSmp->value() : toAy->currentData().toInt();
+    int n = pattern_->replaceInstrument(from, to, PatternView::Scope(where->currentData().toInt()));
+    message(n ? tr("Instrumento cambiado en %n nota(s).", nullptr, n) : tr("No hay ninguna nota con ese instrumento."));
+}
+
 void MainWindow::keysHelp()
 {
     QMessageBox::information(
@@ -2193,7 +2832,11 @@ void MainWindow::keysHelp()
            "<p><b>Moverse</b>: flechas, Re Pág y Av Pág, Inicio y Fin; el tabulador, de pista en pista. "
            "Con mayúsculas, se selecciona. Supr borra, Insert mete una fila y Retroceso la quita. Un clic en el "
            "nombre de una pista la silencia.</p>"
-           "<p><b>Tocar</b>: F5 la canción, F6 la posición, F7 desde el cursor; F8 o Esc paran.</p>"));
+           "<p><b>Escribir más deprisa</b> (menú Editar): Ctrl+I interpola la columna del cursor entre la primera "
+           "fila seleccionada y la última; expandir y encoger, intercambiar con la pista de al lado y cambiar un "
+           "instrumento por otro. Con «Env. auto», el periodo de la envolvente sale de la nota.</p>"
+           "<p><b>Tocar</b>: F5 la canción, F6 la posición, F7 desde el cursor; F8 o Esc paran. F9 silencia la "
+           "pista del cursor y Mayús+F9 la deja sola; con el ratón, un clic derecho en su nombre.</p>"));
 }
 
 void MainWindow::setTheme(Theme t)

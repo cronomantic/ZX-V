@@ -2600,6 +2600,11 @@ from `PLOT` and `DRAW` in a few ways:
   does. A cell with `FLASH` stops flashing when one of these commands draws
   over it.
 
+With `PRINT AT` and `PLOT`, that makes three ways to say where. The same
+place, in all three:
+
+![The three ways to say where in BASIC: the cells of PRINT AT, the pixels of PLOT from the bottom and those of the fast graphics from the top, with the same place in all three](../../images/basic-coordinates-en.svg)
+
 Sprites, tiles, maps and textures are kept by number in a **graphics store**
 in memory. They survive `RUN`, `CLEAR` and `LOAD` (so a loader can prepare
 the graphics and then load the game), and `NEW` deletes them. Defining a

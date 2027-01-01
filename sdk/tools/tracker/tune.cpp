@@ -847,4 +847,331 @@ int addInstrument(Tune &t, int wave)
     return int(t.instruments.size());
 }
 
+/* --- Las posiciones (D283) -------------------------------------------------------- */
+
+int freePattern(Tune &t, int chip)
+{
+    bool ay = chip >= 0;
+    size_t pool = ay ? t.ayPatterns[size_t(chip)].size() : t.smpPatterns.size();
+    std::vector<bool> used(pool);
+    for (const Position &p : t.order) {
+        if (ay) {
+            int k = p.ay[size_t(chip)];
+            if (k >= 0 && size_t(k) < pool)
+                used[size_t(k)] = true;
+        } else {
+            for (int k : p.smp)
+                if (k >= 0 && size_t(k) < pool)
+                    used[size_t(k)] = true;
+        }
+    }
+    for (size_t i = 0; i < pool; i++)
+        if (!used[i] && (ay ? t.ayPatterns[size_t(chip)][i].empty() : t.smpPatterns[i] == SmpPattern()))
+            return int(i);
+    if (pool >= size_t(ay ? MAX_PATTERNS : 256))
+        return -1;
+    if (ay)
+        t.ayPatterns[size_t(chip)].resize(pool + 1);
+    else
+        t.smpPatterns.resize(pool + 1);
+    return int(pool);
+}
+
+bool insertPosition(Tune &t, int after, const Position &p)
+{
+    if (int(t.order.size()) >= MAX_TUNE_POSITIONS)
+        return false;
+    after = std::clamp(after, -1, int(t.order.size()) - 1);
+    t.order.insert(t.order.begin() + after + 1, p);
+    if (t.loop > after)
+        t.loop++;
+    return true;
+}
+
+bool movePosition(Tune &t, int pos, int dir)
+{
+    int other = pos + (dir < 0 ? -1 : 1);
+    if (pos < 0 || other < 0 || pos >= int(t.order.size()) || other >= int(t.order.size()))
+        return false;
+    std::swap(t.order[size_t(pos)], t.order[size_t(other)]);
+    if (t.loop == pos)
+        t.loop = other;
+    else if (t.loop == other)
+        t.loop = pos;
+    return true;
+}
+
+bool newPosition(Tune &t, int after)
+{
+    if (t.order.empty() || int(t.order.size()) >= MAX_TUNE_POSITIONS)
+        return false;
+    after = std::clamp(after, 0, int(t.order.size()) - 1);
+    Tune out = t;
+    Position p;
+    p.rows = out.order[size_t(after)].rows;
+    p.ay = { { -1, -1 } };
+    /* Puesta ya, para que el patrón que se da a un AY cuente como usado. */
+    if (!insertPosition(out, after, p))
+        return false;
+    for (int c = 0; c < out.chips && c < 2; c++) {
+        int k = freePattern(out, c);
+        if (k < 0)
+            return false;
+        out.ayPatterns[size_t(c)][size_t(k)].rows.assign(size_t(p.rows), Row());
+        out.order[size_t(after) + 1].ay[size_t(c)] = k;
+    }
+    t = out;
+    return true;
+}
+
+int clonePosition(Tune &t, int pos)
+{
+    if (pos < 0 || pos >= int(t.order.size()))
+        return -1;
+    Tune out = t;
+    int count = 0;
+    for (int c = 0; c < out.chips && c < 2; c++) {
+        int from = out.order[size_t(pos)].ay[size_t(c)];
+        if (from < 0 || from >= int(out.ayPatterns[size_t(c)].size()))
+            continue;
+        Pattern copy = out.ayPatterns[size_t(c)][size_t(from)];
+        int k = freePattern(out, c);
+        if (k < 0)
+            return -1;
+        out.ayPatterns[size_t(c)][size_t(k)] = copy;
+        out.order[size_t(pos)].ay[size_t(c)] = k;
+        count++;
+    }
+    std::map<int, int> made;                /* las pistas que compartían patrón, el mismo nuevo */
+    for (int tr = 0; tr < out.smpTracks && tr < SMP_TRACKS; tr++) {
+        int from = out.order[size_t(pos)].smp[size_t(tr)];
+        if (from < 0 || from >= int(out.smpPatterns.size()))
+            continue;
+        auto it = made.find(from);
+        if (it == made.end()) {
+            SmpPattern copy = out.smpPatterns[size_t(from)];
+            /* Mientras se busca, la pista aún apunta al viejo: el libre es otro. */
+            int k = freePattern(out, -1);
+            if (k < 0)
+                return -1;
+            out.smpPatterns[size_t(k)] = copy;
+            it = made.emplace(from, k).first;
+            count++;
+        }
+        out.order[size_t(pos)].smp[size_t(tr)] = it->second;
+    }
+    t = out;
+    return count;
+}
+
+double tuneBpm(const Tune &t, int rowsPerBeat)
+{
+    return t.tempo * 0.4 * 60.0 / (std::max(1, t.speed) * std::max(1, rowsPerBeat));
+}
+
+/* --- Retocar una muestra (D282) -------------------------------------------------- */
+
+void setWaveSamples(Wave &w, const std::vector<int16_t> &s)
+{
+    bool looped = w.loop < w.len;
+    w.len = uint32_t(s.size());
+    if (!looped || w.loop >= w.len)
+        w.loop = w.len;
+    if (w.format == 0) {
+        w.data.resize(w.len);
+        for (uint32_t i = 0; i < w.len; i++)
+            w.data[i] = uint8_t(int8_t(std::clamp((s[i] + 128) >> 8, -128, 127)));
+    } else {
+        w.data.assign((w.len + 63) / 64 * 36, 0);
+        if (w.len)
+            smp_adpcm_encode(s.data(), w.len, w.data.data());
+    }
+}
+
+namespace {
+
+/* El trozo, dentro de la muestra; false si no queda nada. */
+bool range(const Wave &w, uint32_t &from, uint32_t &to)
+{
+    to = std::min(to, w.len);
+    from = std::min(from, to);
+    return to > from;
+}
+
+}
+
+void trimWave(Wave &w, uint32_t from, uint32_t to)
+{
+    if (!range(w, from, to) || (from == 0 && to == w.len))
+        return;
+    std::vector<int16_t> s = waveSamples(w);
+    bool looped = w.loop < w.len;
+    uint32_t loop = w.loop;
+    std::vector<int16_t> keep(s.begin() + from, s.begin() + to);
+    w.loop = w.len;                         /* setWaveSamples: sin bucle, hasta ponérselo */
+    setWaveSamples(w, keep);
+    if (looped && loop < to)
+        w.loop = loop > from ? loop - from : 0;
+}
+
+void cutWave(Wave &w, uint32_t from, uint32_t to)
+{
+    if (!range(w, from, to) || (from == 0 && to == w.len))
+        return;
+    std::vector<int16_t> s = waveSamples(w);
+    bool looped = w.loop < w.len;
+    uint32_t loop = w.loop, n = to - from;
+    s.erase(s.begin() + from, s.begin() + to);
+    w.loop = w.len;
+    setWaveSamples(w, s);
+    if (looped) {
+        uint32_t l = loop < from ? loop : loop >= to ? loop - n : from;
+        w.loop = l < w.len ? l : w.len;
+    }
+}
+
+bool stripWave(Wave &w, int threshold)
+{
+    std::vector<int16_t> s = waveSamples(w);
+    if (s.empty())
+        return false;
+    bool looped = w.loop < w.len;
+    uint32_t first = 0, last = w.len, stop = looped ? w.loop : w.len;
+    while (first < stop && std::abs(int(s[first])) < threshold)
+        first++;
+    if (!looped)
+        while (last > first + 1 && std::abs(int(s[last - 1])) < threshold)
+            last--;
+    if (first >= last)                      /* todo silencio: se queda como está */
+        return false;
+    if (first == 0 && last == w.len)
+        return false;
+    trimWave(w, first, last);
+    return true;
+}
+
+bool normalizeWave(Wave &w, uint32_t from, uint32_t to)
+{
+    if (!range(w, from, to))
+        return false;
+    std::vector<int16_t> s = waveSamples(w);
+    int peak = 0, top = w.format == 0 ? 127 * 256 : 32767;
+    for (uint32_t i = from; i < to; i++)
+        peak = std::max(peak, std::abs(int(s[i])));
+    if (peak == 0 || peak >= top)
+        return false;
+    for (uint32_t i = from; i < to; i++)
+        s[i] = int16_t(std::clamp(int(std::lround(double(s[i]) * top / peak)), -32768, 32767));
+    setWaveSamples(w, s);
+    return true;
+}
+
+void fadeWave(Wave &w, uint32_t from, uint32_t to, bool in)
+{
+    if (!range(w, from, to))
+        return;
+    std::vector<int16_t> s = waveSamples(w);
+    uint32_t n = to - from;
+    for (uint32_t i = 0; i < n; i++) {
+        double g = n > 1 ? double(in ? i : n - 1 - i) / (n - 1) : 0.0;
+        s[from + i] = int16_t(std::lround(s[from + i] * g));
+    }
+    setWaveSamples(w, s);
+}
+
+void reverseWave(Wave &w, uint32_t from, uint32_t to)
+{
+    if (!range(w, from, to))
+        return;
+    std::vector<int16_t> s = waveSamples(w);
+    std::reverse(s.begin() + from, s.begin() + to);
+    if (w.loop < w.len && to > w.loop)
+        w.loop = w.len;
+    setWaveSamples(w, s);
+}
+
+Wave makeWave(int shape, uint32_t len, int flags)
+{
+    len = std::clamp<uint32_t>(len, 2, SOUND_MEM);
+    std::vector<int16_t> s(len);
+    const double top = 120 * 256;
+    const double pi = 3.14159265358979323846;   /* M_PI no está en MSVC */
+    uint32_t seed = 0x2026;
+    for (uint32_t i = 0; i < len; i++) {
+        double x = double(i) / len, v = 0;
+        switch (shape) {
+        case WAVE_SAW: v = 2 * x - 1; break;
+        case WAVE_TRIANGLE: v = x < 0.25 ? 4 * x : x < 0.75 ? 2 - 4 * x : 4 * x - 4; break;
+        case WAVE_SQUARE: v = x < 0.5 ? 1 : -1; break;
+        case WAVE_NOISE:
+            seed = seed * 1664525u + 1013904223u;
+            v = double(int32_t(seed >> 8 & 0xFFFF) - 32768) / 32768.0;
+            break;
+        default: v = std::sin(x * 2 * pi); break;
+        }
+        s[i] = int16_t(std::lround(v * top));
+    }
+    Wave w;
+    w.loop = 0;
+    w.len = 1;                              /* con bucle, para setWaveSamples */
+    setWaveSamples(w, s);
+    w.loop = 0;
+    /* Un ciclo por nota: a 261,63 Hz por ciclo, el C-4. El ruido, a 22.050 Hz. */
+    tuneTo(w, shape == WAVE_NOISE ? 22050.0 : 261.6256 * len, flags);
+    return w;
+}
+
+std::vector<uint8_t> saveWav(const Wave &w, int flags)
+{
+    std::vector<int16_t> s = waveSamples(w);
+    bool looped = w.loop < w.len;
+    uint32_t rate = uint32_t(std::clamp(std::lround(waveRate(w, flags)), 1L, 1000000L));
+    uint32_t dataLen = uint32_t(s.size()) * 2, smpl = looped ? 8 + 36 + 24 : 0;
+    std::vector<uint8_t> out;
+    auto u32 = [&](uint32_t v) {
+        for (int i = 0; i < 4; i++)
+            out.push_back(uint8_t(v >> (i * 8)));
+    };
+    auto u16 = [&](uint32_t v) {
+        out.push_back(uint8_t(v));
+        out.push_back(uint8_t(v >> 8));
+    };
+    auto tag = [&](const char *t) { out.insert(out.end(), t, t + 4); };
+    tag("RIFF");
+    u32(4 + 8 + 16 + 8 + dataLen + smpl);
+    tag("WAVE");
+    tag("fmt ");
+    u32(16);
+    u16(1);                                 /* PCM */
+    u16(1);                                 /* mono */
+    u32(rate);
+    u32(rate * 2);
+    u16(2);
+    u16(16);
+    tag("data");
+    u32(dataLen);
+    for (int16_t v : s)
+        u16(uint16_t(v));
+    if (looped) {
+        tag("smpl");
+        u32(36 + 24);
+        u32(0);                             /* fabricante, producto */
+        u32(0);
+        u32(uint32_t(1000000000.0 / rate)); /* el periodo de una muestra, en ns */
+        u32(60);                            /* la nota: un C-4 */
+        u32(0);
+        u32(0);                             /* SMPTE */
+        u32(0);
+        u32(1);                             /* un bucle */
+        u32(0);
+        u32(0);                             /* el bucle: su número, hacia delante... */
+        u32(0);
+        u32(w.loop);                        /* ...desde y hasta (incluida) */
+        u32(w.len - 1);
+        u32(0);
+        u32(0);                             /* sin fin */
+    }
+    return out;
+}
+
 } // namespace trk

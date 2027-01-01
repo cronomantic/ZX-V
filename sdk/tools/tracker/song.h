@@ -156,6 +156,27 @@ std::vector<uint8_t> previewModule(const Module &m, const Cell &c, int envPeriod
 Sample defaultSample();
 Ornament defaultOrnament();
 
+/* Un instrumento del AY (un sample) o un ornamento como texto, para
+ * copiarlo, pegarlo y guardarlo en un fichero (D281). La primera línea dice
+ * qué es; luego la vuelta y, de un instrumento, una línea por paso con las
+ * columnas de su pestaña:
+ *
+ *   [zxv-ay-instrument]            [zxv-ay-ornament]
+ *   loop 4                         loop 0
+ *   Tne +000. +00. F.              0 4 7
+ *   TnE +001^ -02. E-
+ *
+ * T, N y E en mayúscula, con tono, ruido y envolvente; el tono y el
+ * desplazamiento del ruido o de la envolvente, en hexadecimal y con ^ si se
+ * acumulan; el volumen, con + o - si se desliza. Los semitonos del
+ * ornamento, en decimal. Al leer: 0 si es eso; TEXT_OTHER si el texto es
+ * otra cosa; o el número de la línea que está mal (desde 1). */
+constexpr int TEXT_OTHER = -1;
+std::string sampleText(const Sample &s);
+int sampleFromText(const std::string &text, Sample &s);
+std::string ornamentText(const Ornament &o);
+int ornamentFromText(const std::string &text, Ornament &o);
+
 } // namespace trk
 
 #endif // ZXV_TRACKER_SONG_H

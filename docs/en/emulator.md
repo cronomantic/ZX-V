@@ -459,7 +459,7 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--turbo` | Unlimited CPU speed |
 | `--cpu-hz N` | Emulated processor speed in Hz (default 144000000) |
 | `--clock DATE` | The clock: `host` (your PC's time, the default), `"2026-01-31 12:00:00"` (that time at start-up, then running), or `off` (no time until a program sets it) |
-| `--type TEXT` | Type TEXT at start-up. `\n` or `{ENTER}` is Enter; also `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`; `{WAIT n}` waits n frames, `{RESET}` presses Ctrl+Alt+Del, `{MOUSE dx,dy,buttons,wheel}` moves the mouse dx and dy pixels, leaves its buttons like that (those of [`MOUSE 2`](basic/reference.md#mouse): 1 left, 2 right, 4 middle; without them, released) and turns the wheel that many steps (up is positive; without them, none) and `{JOY bits}` holds gamepad 1 with those buttons (those of [`JOY`](basic/reference.md#joy)) until the next `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` pushes it right for one second; `{JOYn bits}` does the same with the gamepad of `JOY n` (0 to 3): `{JOY2 16}` |
+| `--type TEXT` | Type TEXT at start-up. `\n` or `{ENTER}` is Enter; also `{ESC}`, `{TAB}`, `{BS}`, `{DEL}`, `{UP}`, `{DOWN}`, `{LEFT}`, `{RIGHT}`, `{HOME}`, `{END}`, `{PGUP}`, `{PGDN}`, `{F1}`...`{F12}`, `{CTRL+END}`, `{SHIFT+UP}`, `{CTRL+S}` (Ctrl or Shift with one of those keys, or with a letter or a digit); `{WAIT n}` waits n frames, `{RESET}` presses Ctrl+Alt+Del, `{MOUSE dx,dy,buttons,wheel}` moves the mouse dx and dy pixels, leaves its buttons like that (those of [`MOUSE 2`](basic/reference.md#mouse): 1 left, 2 right, 4 middle; without them, released) and turns the wheel that many steps (up is positive; without them, none) and `{JOY bits}` holds gamepad 1 with those buttons (those of [`JOY`](basic/reference.md#joy)) until the next `{JOY}`: `{JOY 1}{WAIT 60}{JOY 0}` pushes it right for one second; `{JOYn bits}` does the same with the gamepad of `JOY n` (0 to 3): `{JOY2 16}` |
 | `--paste FILE` | Type the contents of a text file (a BASIC listing, for example) after `--type`, much faster than key by key |
 | `--load-snapshot F.zxvs` | Start from a snapshot |
 | `--save-snapshot F.zxvs` | Save a snapshot at the end (`zxv-cli`) |
@@ -469,7 +469,7 @@ all; the window ones, such as `--scale`, `--border` and `--no-sound`, only
 | `--wav F.wav` | Record the sound to a WAV file |
 | `--video F.webm` | Record the screen with its border and the sound to a WebM video, from the start (in `zxv-cli`, until `--frames`). Since 1.0 |
 | `--strict` | Strict mode: warn about anything the real machine would not allow |
-| `--version` | Print the ZX-V version (`ZX-V 1.3.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
+| `--version` | Print the ZX-V version (`ZX-V 1.4.0`) and exit. On Windows `zxv` has no console: its version is in **Help > About ZX-V** |
 
 The rest are for programmers (the [SDK guide](sdk/README.md#debugging)
 tells how to debug):

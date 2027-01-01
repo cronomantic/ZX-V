@@ -117,6 +117,8 @@ Layers come from the order of drawing: a typical game draws the background of
 the map, then the sprites, then the parts of the map marked as *in front*,
 which can cover the sprites (a tree the player walks behind, for example).
 
+![Layers: the map behind, the sprites and the map in front, and what is seen; and the 16 bits of a map cell](../images/sdk-layers-en.svg)
+
 All this is available from BASIC ([the BASIC reference](basic/reference.md))
 and from C ([the SDK](sdk/README.md)).
 
@@ -304,6 +306,138 @@ and symbols; capitals and small letters count as the same name. Folders are
 separated with `/`.
 
 ![The three drives, SD:, ROM: and EXT:, and loading from the PC through J5 or over Wi-Fi](../images/machine-drives-en.svg)
+
+### The file manager
+
+To copy, move, rename and delete without typing commands, the machine
+comes with a **file manager** (since 1.4.0), which holds a
+[text editor and a viewer](#the-text-editor-and-the-viewer): `LOAD "ROM:fileman"`, or
+choose it in the Loader, on the `ROM:` drive.
+
+![The file manager: the list of a folder on the card, with two files marked and the menu open](../images/fileman-en.png)
+
+It is a list like the Loader's: the path at the top, folders first, on the
+right the size of each file and, at the foot, where you are ("1 TO 42 OF
+61", with arrows if there is more) and what you have copied to paste. The bar
+at the bottom counts what is marked. It starts in screen **mode 1**, like the
+editor and the Loader (64 columns, with small letters: long names fit and
+more files are in view); the **Mode 0** option of the menu switches it to 32
+columns, with letters twice as large, for a TV or from far away, and in mode
+0 the same option is called **Mode 1**. Above the root of a drive is the list of
+the three (`SD:`, `ROM:` and `EXT:`); if one cannot be opened it says why
+(there is no card, `EXT:` has no server) and the others can still be used.
+
+| | Keyboard | Gamepad | Mouse |
+|---|---|---|---|
+| Moving (left and right, a page at a time) | The arrow keys | The D-pad | The wheel |
+| Open a folder; mark or unmark a file | Enter | Button 1 | A click |
+| The folder above | Esc | Button 2 | A click on `../` |
+| The menu | Tab | Button 3 (or Start) | The right button |
+
+The mouse has no pointer: what it points at is the highlighted line. With the
+arrow keys or the D-pad, the first file comes after the last one, and the
+other way round. Above the bottom bar, the help names the keys of whatever you
+are using.
+
+You work with a **clipboard**: mark the files (or leave a folder
+highlighted), choose **Copy** or **Move** in the menu, go to the destination
+folder and choose **Paste here**.
+
+| In the menu | What it does |
+|---|---|
+| Copy, Move | Keep what is marked (or, if nothing is, what is highlighted) to paste it |
+| Paste here | Copies or moves it to this folder, with a bar that shows the progress (Esc or button 2 cancel it). Folders, with everything in them. If a file already exists it asks: replace it, replace all, skip it or cancel. The one being replaced stays there until the copy is complete |
+| Delete | Deletes what is marked or highlighted, after saying how many files and folders there are and asking. Esc or button 2 stop it; what is already deleted does not come back |
+| Rename, New folder | Ask for the name: type it or, with the gamepad or the mouse, write it with the on-screen keyboard |
+| New file | Asks for the name and opens the [text editor](#the-text-editor-and-the-viewer) with an empty file, which does not exist until you save it |
+| Edit | Opens the highlighted file in the text editor |
+| View | Shows the highlighted file byte by byte, without changing it |
+| Mark all, Unmark all | Every file and folder in the list |
+| Mode 0 (or Mode 1) | Changes the screen mode: large or small letters |
+| Exit | Back to BASIC |
+
+- **`ROM:` is read-only:** you can copy from it, but not paste, delete or
+  rename on it.
+- **Moving** within the same drive is instant; to another drive, it copies
+  and then deletes the original (that last part cannot be cancelled).
+- **If something fails halfway** (there is no room left, you pull the card
+  out, `EXT:` is cut off) or you cancel it, the originals stay whole, and so
+  does the file that was going to be replaced. To do that, the copy is written
+  to a separate file (`fileman.tmp`, in the destination folder) and only takes
+  its place at the end: replacing a file needs room for both at once.
+- A folder cannot be pasted inside itself.
+- **It does not run programs** (that is what the Loader is for), and it does
+  not show the date of the files or the free space on the card.
+- A folder shows its first 511 files; if there are more, it says so. Copying,
+  moving or deleting the whole folder does take them all.
+- The files the system does not list (with accents in the name, hidden) do not
+  appear here either: a folder that holds one cannot be deleted ("the folder
+  is not empty").
+
+#### The text editor and the viewer
+
+**Edit** opens the highlighted file in a text editor: some notes, the data
+of a game, a BASIC program saved as text (`.bas`). **New file** starts one.
+
+![The text editor of the file manager, with three rows selected and a long line that goes on in the row below](../images/fileman-edit-en.png)
+
+It looks like the BASIC editor. The bar at the bottom has the name of the
+file, with a `*` in front if it has unsaved changes; the line and column of
+the cursor; and, in mode 1, the size of the text. **A line longer than the screen goes on in the row below**, as in
+the BASIC editor, and up and down move through those rows. It works in both
+screen modes: 64 letters per row in mode 1 and 32 in mode 0.
+
+| | Keyboard | Gamepad | Mouse |
+|---|---|---|---|
+| Move the cursor | The arrows; Home and End, to the start and the end of the row (with Ctrl, of the text); Page Up and Page Down | The d-pad | A click takes it to that letter; the wheel, up and down |
+| Write | The keys; Enter, Backspace and Del | Button 1 opens the on-screen keyboard, to write a piece; **New line** and **Delete back**, in the menu | **Write...**, in the menu |
+| Select | Shift with the keys that move; Ctrl+A, everything | **Select from here**, in the menu, and move the cursor | The same |
+| Copy, cut and paste | Ctrl+C, Ctrl+X and Ctrl+V | In the menu | In the menu |
+| Undo | Ctrl+Z | In the menu | In the menu |
+| Find; find again | Ctrl+F; F3 or Ctrl+N | In the menu | In the menu |
+| Go to a line | Ctrl+L | In the menu | In the menu |
+| Save | Ctrl+S | In the menu | In the menu |
+| The menu | Tab | Button 3 (or Start) | The right button |
+| Exit | Esc | Button 2 | **Exit**, in the menu |
+
+The mouse has no pointer: the letter it points at is shown in another
+colour. What you type with something selected replaces it. Find ignores
+case, goes on from the start when it reaches the end and leaves what it
+found selected. When you exit with unsaved changes it asks: save, do not
+save or keep editing. What you copied is kept when you open another file:
+that is how you take a piece from one to another.
+
+- **Up to 96 KB** per file. A larger one, or one that is not text (with a
+  zero byte), does not open in the editor: look at it with **View**.
+- `ñ`, `ç`, `¿` and `¡` are written with their own keys. **Accented vowels
+  cannot be typed** (on the machine, the accent and the letter give the
+  plain letter), but those the text already has are shown and kept. The
+  text is saved in UTF-8, like `.bas` files. A letter the machine does not
+  have (an emoji, another alphabet) shows as a gap, but is kept when you
+  save. Find only takes plain letters.
+- Line endings are saved as they were: Windows ones stay Windows ones.
+- A tab shows as a space and is kept, but cannot be typed: Tab opens the
+  menu.
+- **Undo** remembers the latest changes (16 KB): a larger piece deleted in
+  one go cannot be recovered. And up to 16 KB are copied or cut at a time.
+- When saving, it first writes a separate file (`fileman.tmp`, in the same
+  folder) and, if that went well, puts it in the place of the original: if
+  it fails halfway (the card is full, or you pull it out), the old one stays
+  as it was and the text, on the screen.
+- If you pulled the card out while it was saving or copying, a `fileman.tmp`
+  may be left, whole or halfway: look at it before deleting it. The file
+  manager does not touch it: if there is one already, its own is called
+  `fileman2.tmp`, `fileman3.tmp`...
+- On `ROM:` you can open a file to read it, but not save it.
+
+**View** shows any file byte by byte, without changing it: on the left, the
+position (in hexadecimal); in the middle, the bytes; on the right, the
+letters. Twelve bytes per row in mode 1 and six in mode 0. Up and down move
+one row; left and right (or Page Up and Page Down), one page; Home and End,
+to the start and the end; Tab or button 3 change the mode; and Esc, Enter or
+buttons 1 and 2 go back to the list.
+
+Its code is in [`sdk/examples/fileman`](../../sdk/examples/fileman).
 
 ### File types
 
