@@ -63,9 +63,34 @@
       <h1>Lo nuevo de ZX-V.</h1>
       <p>Las versiones nuevas y las noticias del proyecto, de lo más nuevo a lo más antiguo. <a class="rss" href="feed.xml">Síguelas por RSS</a></p>
     </div>
-<article class="release" id="v1.3.0" style="--c: var(--red)">
+<article class="release" id="v1.4.0" style="--c: var(--red)">
   <div class="when">
-    <a class="ver" href="#v1.3.0">v1.3.0</a><span class="latest">La última</span>
+    <a class="ver" href="#v1.4.0">v1.4.0</a><span class="latest">La última</span>
+    <time datetime="2027-01-01">1 de enero de 2027</time>
+  </div>
+  <div class="what">
+    <h2>ZX-V 1.4.0 pone en la propia máquina un gestor de ficheros con editor de texto, hace el tracker mucho más cómodo para escribir música, abre el motor gráfico al ensamblador y deja que un programa llene una fila entera, o la pantalla entera, como en el Spectrum</h2>
+<ul>
+<li><strong>Un gestor de ficheros en la máquina (<code>fileman</code>)</strong>: copiar, mover, renombrar y borrar ficheros y carpetas entre la tarjeta, la unidad ROM y el PC sin teclear órdenes, con el teclado, el mando o el ratón (<a href="https://zx-v.org/docs/es/machine.html#el-gestor-de-ficheros">cómo</a>). Se elige en el Cargador, en la unidad <code>ROM:</code>, o con <code>LOAD "ROM:fileman"</code>. Dentro lleva: - <strong>Un editor de texto</strong>, para ficheros de hasta 96 KB: seleccionar, copiar, cortar y pegar, deshacer, buscar e ir a una línea. - <strong>Un visor</strong> que enseña cualquier fichero byte a byte, en hexadecimal.</li>
+<li><strong>El tracker (<code>zxv-tracker</code>)</strong>, repasado de principio a fin (<a href="https://zx-v.org/docs/es/tools/tracker.html">su manual</a>): - <strong>Patrones</strong>: la envolvente sigue sola a la nota, interpolar, expandir y encoger, intercambiar dos pistas, cambiar un instrumento por otro, resaltar filas, y las filas de las posiciones vecinas a la vista. - <strong>Mientras suena</strong>: un medidor por pista, el nivel de la salida con aviso cuando satura, el tiempo, y dejar una pista sola con el botón derecho. - <strong>Instrumentos del AY y ornamentos</strong>: todos en una lista con su dibujo; se copian y se pegan de una canción a otra, se guardan en un fichero o se traen de otra canción. - <strong>Muestras</strong>: recortar, borrar un trozo, quitar el silencio, normalizar, fundidos de entrada y de salida, invertir, generar una onda sin un WAV y exportar a WAV. - <strong>La canción</strong>: mover posiciones, añadir una vacía, copiar una entera, y los pulsos por minuto a la vista.</li>
+<li><strong>Ensamblador</strong>: - <strong><a href="https://zx-v.org/docs/es/sdk/assembly.html">Las llamadas del sistema en ensamblador</a></strong>, una página nueva: las 59, con lo que va en cada registro, y recetas listas para copiar (un terminal con cursor, subir la pantalla, escribir un número, guardar un fichero, un sprite). - <code>zxv_gfx.h</code> y todas las macros de <code>zxv.h</code> valen ya en un <code>.S</code>, y un ejemplo nuevo, <code>asmsprite</code>, mueve un sprite por un mapa de tiles. - <code>zxv-gdb.py</code>, para depurar con GDB en la línea de órdenes: <code>next</code> pasa por encima de las llamadas a la ROM y <code>finish</code> vuelve de ellas. - <code>elf2zxv.py</code> explica qué pasa cuando el programa se ha enlazado sin <code>zxv.ld</code>, que ocupaba 4 KB para nada.</li>
+<li><strong>Atajos con Ctrl en tus programas</strong>: <code>zxv_input_ctrl_key</code> y <code>zxv_input_mods</code>, en la biblioteca de entrada del SDK (<a href="https://zx-v.org/docs/es/sdk/libraries.html#zxv_input_ctrl_key">cómo</a>).</li>
+<li><strong>Nueve diagramas más</strong> en la documentación.</li>
+</ul>
+<p>Defectos corregidos:</p>
+<ul>
+<li><strong>El texto de los programas nativos al llenar una fila</strong> (<code>zxv_print_char</code>, <code>zxv_print_str</code>): al escribir en la última columna bajaba en el acto, así que un salto de línea tras una fila llena dejaba una línea en blanco, y la última casilla de la pantalla no se podía usar sin que subiera todo. Ahora espera al carácter siguiente, como en el Spectrum y en el BASIC.</li>
+<li><strong>Las carpetas con muchos ficheros en la placa</strong>: a partir de unos doscientos, listarlas tardaba cada vez más; una de 400 tardaba más de 20 segundos, y ahora uno.</li>
+<li><strong>Ctrl+Z en <code>gfxedit</code></strong>, el editor de gráficos de la máquina, no deshacía.</li>
+<li><strong>En <code>zxv-tracker</code></strong>, tocar una posición sola que no fuera la primera llevaba el editor a la posición 0, y añadir una posición delante de la de la vuelta movía la vuelta.</li>
+</ul>
+<p>Los programas de la 1.0 a la 1.3 funcionan tal cual, con una cosa que mirar: un programa nativo que escribe una fila llena y después un salto de línea pierde la línea en blanco que salía detrás. <a href="https://zx-v.org/docs/es/sdk/reference.html#zxv_print_char-zxv_print_str">La referencia</a> dice cómo escribirlo para que salga igual en cualquier versión. En la placa, el cambio del texto y las carpetas grandes necesitan el firmware de esta versión.</p>
+    <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.4.0">Descargas de la v1.4.0 →</a></p>
+  </div>
+</article>
+<article class="release" id="v1.3.0" style="--c: var(--yellow)">
+  <div class="when">
+    <a class="ver" href="#v1.3.0">v1.3.0</a>
     <time datetime="2026-12-28">28 de diciembre de 2026</time>
   </div>
   <div class="what">
@@ -100,7 +125,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.3.0">Descargas de la v1.3.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.2.0" style="--c: var(--yellow)">
+<article class="release" id="v1.2.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v1.2.0">v1.2.0</a>
     <time datetime="2026-12-21">21 de diciembre de 2026</time>
@@ -122,7 +147,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.2.0">Descargas de la v1.2.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.1.0" style="--c: var(--green)">
+<article class="release" id="v1.1.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v1.1.0">v1.1.0</a>
     <time datetime="2026-12-19">19 de diciembre de 2026</time>
@@ -155,7 +180,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.1.0">Descargas de la v1.1.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.0.1" style="--c: var(--cyan)">
+<article class="release" id="v1.0.1" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v1.0.1">v1.0.1</a>
     <time datetime="2026-12-12">12 de diciembre de 2026</time>
@@ -170,7 +195,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.1">Descargas de la v1.0.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v1.0.0" style="--c: var(--red)">
+<article class="release" id="v1.0.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v1.0.0">v1.0.0</a>
     <time datetime="2026-12-11">11 de diciembre de 2026</time>
@@ -190,7 +215,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v1.0.0">Descargas de la v1.0.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.13.0" style="--c: var(--yellow)">
+<article class="release" id="v0.13.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.13.0">v0.13.0</a>
     <time datetime="2026-12-05">5 de diciembre de 2026</time>
@@ -213,7 +238,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.13.0">Descargas de la v0.13.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.12.0" style="--c: var(--green)">
+<article class="release" id="v0.12.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.12.0">v0.12.0</a>
     <time datetime="2026-11-26">26 de noviembre de 2026</time>
@@ -238,7 +263,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.12.0">Descargas de la v0.12.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.11.0" style="--c: var(--cyan)">
+<article class="release" id="v0.11.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.11.0">v0.11.0</a>
     <time datetime="2026-11-24">24 de noviembre de 2026</time>
@@ -262,7 +287,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.11.0">Descargas de la v0.11.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.10.0" style="--c: var(--red)">
+<article class="release" id="v0.10.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.10.0">v0.10.0</a>
     <time datetime="2026-11-22">22 de noviembre de 2026</time>
@@ -285,7 +310,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.10.0">Descargas de la v0.10.0 →</a></p>
   </div>
 </article>
-<article class="release" id="2026-11-19-las-placas" style="--c: var(--yellow)">
+<article class="release" id="2026-11-19-las-placas" style="--c: var(--green)">
   <div class="when">
     <a class="kind" href="#2026-11-19-las-placas">Noticia</a>
     <time datetime="2026-11-19">19 de noviembre de 2026</time>
@@ -299,7 +324,7 @@
 <p>Si quieres montar una, <a href="https://zx-v.org/docs/es/hardware/board.html">la guía de la placa</a> tiene los ficheros para JLCPCB, la lista de piezas y cómo poner las Pico.</p>
   </div>
 </article>
-<article class="release" id="v0.9.0" style="--c: var(--green)">
+<article class="release" id="v0.9.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.9.0">v0.9.0</a>
     <time datetime="2026-11-04">4 de noviembre de 2026</time>
@@ -313,7 +338,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.9.0">Descargas de la v0.9.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.8.0" style="--c: var(--cyan)">
+<article class="release" id="v0.8.0" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.8.0">v0.8.0</a>
     <time datetime="2026-11-04">4 de noviembre de 2026</time>
@@ -329,7 +354,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.8.0">Descargas de la v0.8.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.2" style="--c: var(--red)">
+<article class="release" id="v0.7.2" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.7.2">v0.7.2</a>
     <time datetime="2026-11-02">2 de noviembre de 2026</time>
@@ -343,7 +368,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.2">Descargas de la v0.7.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.1" style="--c: var(--yellow)">
+<article class="release" id="v0.7.1" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.7.1">v0.7.1</a>
     <time datetime="2026-11-01">1 de noviembre de 2026</time>
@@ -357,7 +382,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.1">Descargas de la v0.7.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.7.0" style="--c: var(--green)">
+<article class="release" id="v0.7.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.7.0">v0.7.0</a>
     <time datetime="2026-10-31">31 de octubre de 2026</time>
@@ -376,7 +401,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.7.0">Descargas de la v0.7.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.2" style="--c: var(--cyan)">
+<article class="release" id="v0.6.2" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.6.2">v0.6.2</a>
     <time datetime="2026-10-30">30 de octubre de 2026</time>
@@ -392,7 +417,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.2">Descargas de la v0.6.2 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.1" style="--c: var(--red)">
+<article class="release" id="v0.6.1" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.6.1">v0.6.1</a>
     <time datetime="2026-10-30">30 de octubre de 2026</time>
@@ -409,7 +434,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.1">Descargas de la v0.6.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.6.0" style="--c: var(--yellow)">
+<article class="release" id="v0.6.0" style="--c: var(--green)">
   <div class="when">
     <a class="ver" href="#v0.6.0">v0.6.0</a>
     <time datetime="2026-10-30">30 de octubre de 2026</time>
@@ -427,7 +452,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.6.0">Descargas de la v0.6.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.5.0" style="--c: var(--green)">
+<article class="release" id="v0.5.0" style="--c: var(--cyan)">
   <div class="when">
     <a class="ver" href="#v0.5.0">v0.5.0</a>
     <time datetime="2026-10-29">29 de octubre de 2026</time>
@@ -447,7 +472,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.5.0">Descargas de la v0.5.0 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.1" style="--c: var(--cyan)">
+<article class="release" id="v0.4.1" style="--c: var(--red)">
   <div class="when">
     <a class="ver" href="#v0.4.1">v0.4.1</a>
     <time datetime="2026-10-28">28 de octubre de 2026</time>
@@ -461,7 +486,7 @@
     <p class="get"><a href="https://github.com/cronomantic/ZX-V/releases/tag/v0.4.1">Descargas de la v0.4.1 →</a></p>
   </div>
 </article>
-<article class="release" id="v0.4.0" style="--c: var(--red)">
+<article class="release" id="v0.4.0" style="--c: var(--yellow)">
   <div class="when">
     <a class="ver" href="#v0.4.0">v0.4.0</a>
     <time datetime="2026-10-28">28 de octubre de 2026</time>
