@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-label="The pixels in video memory: 4 bits each, two per byte">
+<defs><marker id="f0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d70000"/></marker><marker id="f1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d7d700"/></marker><marker id="f2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d700"/></marker><marker id="f3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d7d7"/></marker><marker id="f4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b3bff"/></marker><marker id="f5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d700d7"/></marker><marker id="f6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffff00"/></marker><marker id="f7" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d7d7d7"/></marker></defs>
+<rect x="0" y="0" width="1120" height="640" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">The pixels in video memory: 4 bits each, two per byte</text>
+<text x="60" y="100" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">The first 8 pixels of a line, with their colour (0 to F)</text>
+<rect x="60" y="116" width="64" height="64" rx="4" fill="#d70000" stroke="#30363d" stroke-width="1.5"/>
+<text x="92.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text>
+<text x="92.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 0</text>
+<rect x="148" y="116" width="64" height="64" rx="4" fill="#d7d700" stroke="#30363d" stroke-width="1.5"/>
+<text x="180.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#0d1117" text-anchor="middle" font-weight="700">6</text>
+<text x="180.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 1</text>
+<rect x="236" y="116" width="64" height="64" rx="4" fill="#00d700" stroke="#30363d" stroke-width="1.5"/>
+<text x="268.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#0d1117" text-anchor="middle" font-weight="700">4</text>
+<text x="268.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 2</text>
+<rect x="324" y="116" width="64" height="64" rx="4" fill="#00d7d7" stroke="#30363d" stroke-width="1.5"/>
+<text x="356.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#0d1117" text-anchor="middle" font-weight="700">5</text>
+<text x="356.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 3</text>
+<rect x="412" y="116" width="64" height="64" rx="4" fill="#3b3bff" stroke="#30363d" stroke-width="1.5"/>
+<text x="444.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text>
+<text x="444.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 4</text>
+<rect x="500" y="116" width="64" height="64" rx="4" fill="#d700d7" stroke="#30363d" stroke-width="1.5"/>
+<text x="532.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text>
+<text x="532.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 5</text>
+<rect x="588" y="116" width="64" height="64" rx="4" fill="#ffff00" stroke="#30363d" stroke-width="1.5"/>
+<text x="620.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#0d1117" text-anchor="middle" font-weight="700">E</text>
+<text x="620.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 6</text>
+<rect x="676" y="116" width="64" height="64" rx="4" fill="#d7d7d7" stroke="#30363d" stroke-width="1.5"/>
+<text x="708.0" y="158" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="24" fill="#0d1117" text-anchor="middle" font-weight="700">7</text>
+<text x="708.0" y="198" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af" text-anchor="middle">x = 7</text>
+<rect x="60" y="278" width="152" height="78" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<path d="M136.0 278 v78" stroke="#30363d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 7-4</text>
+<rect x="81.0" y="306" width="34" height="30" rx="4" fill="#d7d700"/>
+<text x="98.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#0d1117" text-anchor="middle" font-weight="700">6</text>
+<text x="98.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">odd x</text>
+<text x="174.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 3-0</text>
+<rect x="157.0" y="306" width="34" height="30" rx="4" fill="#d70000"/>
+<text x="174.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text>
+<text x="174.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">even x</text>
+<text x="136.0" y="378" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700">byte 0 = 0x62</text>
+<path d="M92.0 206 L174.0 275" stroke="#d70000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<path d="M180.0 206 L98.0 275" stroke="#d7d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f1)"/>
+<rect x="236" y="278" width="152" height="78" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<path d="M312.0 278 v78" stroke="#30363d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="274.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 7-4</text>
+<rect x="257.0" y="306" width="34" height="30" rx="4" fill="#00d7d7"/>
+<text x="274.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#0d1117" text-anchor="middle" font-weight="700">5</text>
+<text x="274.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">odd x</text>
+<text x="350.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 3-0</text>
+<rect x="333.0" y="306" width="34" height="30" rx="4" fill="#00d700"/>
+<text x="350.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#0d1117" text-anchor="middle" font-weight="700">4</text>
+<text x="350.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">even x</text>
+<text x="312.0" y="378" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700">byte 1 = 0x54</text>
+<path d="M268.0 206 L350.0 275" stroke="#00d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f2)"/>
+<path d="M356.0 206 L274.0 275" stroke="#00d7d7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f3)"/>
+<rect x="412" y="278" width="152" height="78" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<path d="M488.0 278 v78" stroke="#30363d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="450.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 7-4</text>
+<rect x="433.0" y="306" width="34" height="30" rx="4" fill="#d700d7"/>
+<text x="450.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text>
+<text x="450.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">odd x</text>
+<text x="526.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 3-0</text>
+<rect x="509.0" y="306" width="34" height="30" rx="4" fill="#3b3bff"/>
+<text x="526.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text>
+<text x="526.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">even x</text>
+<text x="488.0" y="378" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700">byte 2 = 0x39</text>
+<path d="M444.0 206 L526.0 275" stroke="#3b3bff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f4)"/>
+<path d="M532.0 206 L450.0 275" stroke="#d700d7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f5)"/>
+<rect x="588" y="278" width="152" height="78" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<path d="M664.0 278 v78" stroke="#30363d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="626.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 7-4</text>
+<rect x="609.0" y="306" width="34" height="30" rx="4" fill="#d7d7d7"/>
+<text x="626.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#0d1117" text-anchor="middle" font-weight="700">7</text>
+<text x="626.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">odd x</text>
+<text x="702.0" y="298" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" fill="#9aa4af" text-anchor="middle">bits 3-0</text>
+<rect x="685.0" y="306" width="34" height="30" rx="4" fill="#ffff00"/>
+<text x="702.0" y="328" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="18" fill="#0d1117" text-anchor="middle" font-weight="700">E</text>
+<text x="702.0" y="350" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="middle">even x</text>
+<text x="664.0" y="378" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700">byte 3 = 0x7E</text>
+<path d="M620.0 206 L702.0 275" stroke="#ffff00" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f6)"/>
+<path d="M708.0 206 L626.0 275" stroke="#d7d7d7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f7)"/>
+<text x="800" y="296" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">The bytes, in memory order</text>
+<text x="800" y="324" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#d7d700">The pixel on the left goes in the low bits:</text>
+<text x="800" y="342" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13.5" fill="#d7d700">colours 2 and 6 are stored as 0x62.</text>
+<text x="60" y="422" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">The same 4 bytes, read as a 32-bit word</text>
+<rect x="60" y="440" width="330" height="50" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="78" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#9aa4af">0x</text>
+<text x="122" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#d7d7d7" font-weight="700">7</text>
+<text x="152" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#ffff00" font-weight="700">E</text>
+<text x="182" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#d700d7" font-weight="700">3</text>
+<text x="212" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#7d7dff" font-weight="700">9</text>
+<text x="242" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#00d7d7" font-weight="700">5</text>
+<text x="272" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#00d700" font-weight="700">4</text>
+<text x="302" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#d7d700" font-weight="700">6</text>
+<text x="332" y="473" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="22" fill="#d70000" font-weight="700">2</text>
+<text x="410" y="462" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">pixel 0 is the rightmost digit: pixel x, in bits 4·(x mod 8) to 4·(x mod 8)+3</text>
+<text x="410" y="484" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" fill="#00d7d7">byte = page + y × bytes_per_line + x / 2</text>
+<circle cx="40" cy="543" r="3" fill="#d7d700"/>
+<text x="52" y="548" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">A line is 128 bytes in mode 0 (256 pixels) and 256 in mode 1 (512). Lines go in order, with no attributes.</text>
+<circle cx="40" cy="567" r="3" fill="#d7d700"/>
+<text x="52" y="572" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Sprites, tiles and bitmaps use this same format: an 8 × 8 tile is 32 bytes.</text>
+<circle cx="40" cy="591" r="3" fill="#d7d700"/>
+<text x="52" y="596" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Mode 7 textures do not: they have one byte per texel.</text>
+</svg>

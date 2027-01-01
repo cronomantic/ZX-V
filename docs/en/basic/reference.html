@@ -49,7 +49,7 @@
 <li><a href="spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="../sdk/index.html">Native programs (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="../sdk/libraries.html">The SDK libraries</a>
 </li>
 <li><a href="../sdk/reference.html">API reference</a>
+</li>
+<li><a href="../sdk/assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -3741,6 +3743,9 @@ from <code>PLOT</code> and <code>DRAW</code> in a few ways:</p>
   does. A cell with <code>FLASH</code> stops flashing when one of these commands draws
   over it.</li>
 </ul>
+<p>With <code>PRINT AT</code> and <code>PLOT</code>, that makes three ways to say where. The same
+place, in all three:</p>
+<p><a href="../../images/basic-coordinates-en.svg"><img alt="The three ways to say where in BASIC: the cells of PRINT AT, the pixels of PLOT from the bottom and those of the fast graphics from the top, with the same place in all three" src="../../images/basic-coordinates-en.svg" /></a></p>
 <p>Sprites, tiles, maps and textures are kept by number in a <strong>graphics store</strong>
 in memory. They survive <code>RUN</code>, <code>CLEAR</code> and <code>LOAD</code> (so a loader can prepare
 the graphics and then load the game), and <code>NEW</code> deletes them. Defining a

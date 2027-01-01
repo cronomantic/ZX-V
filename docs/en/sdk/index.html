@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="index.html" class="aqui">Native programs (SDK)</a>
 <ul>
@@ -58,6 +58,8 @@
 <li><a href="libraries.html">The SDK libraries</a>
 </li>
 <li><a href="reference.html">API reference</a>
+</li>
+<li><a href="assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -259,6 +261,10 @@ builds the others, leaving out <code>files</code>.</p>
 <td>A program in assembly, with no C: the system routines through <code>ZXV_CALL</code>, the gamepad register and a system variable (<a href="#writing-in-assembly">Writing in assembly</a>)</td>
 </tr>
 <tr>
+<td><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmsprite/asmsprite.S"><code>asmsprite</code></a></td>
+<td>The graphics engine in assembly: a tile map larger than the screen, a sprite that walks around it and double buffering (<a href="#sprites-and-maps-in-assembly">Sprites and maps in assembly</a>)</td>
+</tr>
+<tr>
 <td><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/graphics/graphics.c"><code>graphics</code></a></td>
 <td>The graphics engine: a scrolling tile map, bouncing sprites that collide, a spinning polygon, and a rotating "mode 7" floor with scaled sprites, all double-buffered</td>
 </tr>
@@ -321,6 +327,10 @@ builds the others, leaving out <code>files</code>.</p>
 <tr>
 <td><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/samples/samples.c"><code>samples</code></a></td>
 <td>The twelve sample channels: a looped sine that moves from one side to the other, a string in 8 bits and in ADPCM (with an IMA encoder you can copy), a chord with all 12 at once, direct mode (the DAC) and interpolation</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/fileman"><code>fileman</code></a></td>
+<td><strong>The file manager</strong> of the machine (<a href="../machine.html#the-file-manager">how to use it</a>): folders with <code>zxv_dir_open</code>, copying by reading and writing, moving with <code>zxv_file_rename</code>, and the keyboard, the gamepad and the mouse at once. With a text editor (<code>edit.c</code>): the text, in the video page that is not shown, and long lines, on several rows</td>
 </tr>
 <tr>
 <td><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/gfxedit"><code>gfxedit</code></a></td>
@@ -1695,6 +1705,7 @@ void valle_draw(int frame) { ... }
 /* main.c: the resident part, always there */
 valle_draw(f);                  /* if the bank isn't there, it loads now */
 </code></pre>
+<p><a href="../../images/sdk-code-banks-en.svg"><img alt="Code banks: the resident part and the banks in the .zxv file, and user RAM with the resident part and the regions they are loaded into" src="../../images/sdk-code-banks-en.svg" /></a></p>
 <p><strong>It is one program, not several chained programs.</strong> The resident part and
 all the banks are compiled and linked together, and every function and
 variable has its fixed address: a bank is just a piece of the code that is
@@ -2007,12 +2018,78 @@ build it with the same commands as a C file, putting <code>hello.S</code> in pla
 <code>hello.c</code>. As in C, keep <code>s0</code>–<code>s11</code> and the stack aligned to 16 bytes if
 you want to return to BASIC. You can of course mix C and assembly files in
 one program.</p>
-<p>In assembly, the addresses, numbers and bits of <code>zxv.h</code> work, but not the
-macros with C type casts (<code>ZXV_LANG</code>, <code>ZXV_RGB</code>...): write the value
-instead. The <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmhello/asmhello.S"><code>asmhello</code></a>
-example is a whole program in assembly: it greets you in the machine's
-language (the <code>LANG</code> system variable) and moves a star with the gamepad (its
-register, <code>JOY0</code>) or the cursor keys.</p>
+<p><strong>What goes in each register</strong> of each call is in <a href="assembly.html">System calls in
+assembly</a>, with all 59 in tables and recipes: a cursor, moving the
+screen up, printing a number, saving a file or using them without <code>zxv.h</code>.</p>
+<p>If your program is all assembly, you can leave out <code>zxvlib.c</code> and also
+<code>crt0.S</code>: it then starts at the <code>_start</code> label (with <code>.globl _start</code>)
+instead of <code>main</code>, and this is enough:</p>
+<pre><code class="language-sh">riscv64-unknown-elf-gcc -march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 \
+    -nostdlib -nostartfiles -static -T $SDK/zxv.ld -Wl,--no-warn-rwx-segments \
+    -I$SDK/include hello.S -o hello.elf
+python3 $SDK/tools/elf2zxv.py hello.elf hello.zxv
+</code></pre>
+<p>Without <code>crt0.S</code>, <code>ZXV_VRAM0_DATA</code> and <code>ZXV_VRAM1_DATA</code> (nothing clears that
+memory) and <code>zxv_stack_unused</code> do not work.</p>
+<p><strong>Always link with <code>zxv.ld</code></strong>, without giving the address of the code
+yourself with <code>-Ttext</code>. The user RAM starts at <code>0x2003_4000</code> and it is all
+yours, but without that script the linker puts the ELF header and padding,
+up to a 4 KB page, before the code. With <code>-Ttext=0x20034000</code> that falls
+before the user RAM and <code>elf2zxv.py</code> rejects it; with <code>-Ttext=0x20035000</code> it
+works, but those 4 KB go in the file and take up memory for nothing (since
+1.4.0, <code>elf2zxv.py</code> warns about it).</p>
+<p>In assembly, everything in <code>zxv.h</code> works: the addresses, the numbers, the
+bits and the macros (<code>li t0, ZXV_RGB(255, 128, 0)</code>, <code>li t2, ZXV_LANG_ES</code>),
+except <code>ZXV_VRAM0_DATA</code> and <code>ZXV_VRAM1_DATA</code>, which are C attributes. Up to
+1.3.0, the macros with type casts in C (<code>ZXV_RGB</code>, <code>ZXV_STD_RGB565</code>,
+<code>ZXV_LANG</code>, <code>ZXV_PALETTE</code>, <code>ZXV_SMP_REG</code> and <code>ZXV_EV_AY_WRITE</code>) did not work:
+you had to write the value.</p>
+<p>The <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmhello/asmhello.S"><code>asmhello</code></a> example is a
+whole program in assembly: it greets you in the machine's language (the
+<code>LANG</code> system variable) and moves a star with the gamepad (its register,
+<code>JOY0</code>) or the cursor keys.</p>
+<h3 id="sprites-and-maps-in-assembly">Sprites and maps in assembly<a class="ancla" href="#sprites-and-maps-in-assembly" aria-hidden="true">#</a></h3>
+<p>The <a href="reference.html#graphics-engine">graphics engine</a> is used just as from C:
+the arguments go in <code>a0</code>–<code>a7</code>, in the order of the C function, and the call
+is made with <code>ZXV_CALL</code>. Include <code>zxv_gfx.h</code> in the <code>.S</code> (since 1.4.0): it
+brings its constants, <code>ZXV_SPR_SIZE</code> and, for each structure, its size and
+where each field is
+(<a href="reference.html#the-structures-in-assembly">the table</a>):</p>
+<pre><code class="language-asm">#include &quot;zxv_gfx.h&quot;
+
+    .bss
+    .balign 4
+map:    .skip ZXV_TILEMAP_SIZE          # a zxv_tilemap
+
+    .text
+    la t0, map
+    la t1, cells
+    sw t1, ZXV_TM_CELLS(t0)             # map.cells = cells
+    li t1, 48
+    sh t1, ZXV_TM_W(t0)                 # map.w = 48
+    # ...
+    la a0, map                          # map_draw(&amp;map, 0, 0, 0, 0, 256, 192, ZXV_MAP_ALL)
+    li a1, 0
+    li a2, 0
+    li a3, 0
+    li a4, 0
+    li a5, 256
+    li a6, 192
+    li a7, ZXV_MAP_ALL
+    ZXV_CALL(ZXV_API_MAP_DRAW)
+</code></pre>
+<p>A structure that does not change can be written down, with its fields in
+order:</p>
+<pre><code class="language-asm">    .section .rodata
+    .balign 4
+bitmap: .word pixels                    # pix
+        .half 8, 16, 16, 0              # stride, w, h, reserved
+</code></pre>
+<p>The <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmsprite/asmsprite.S"><code>asmsprite</code></a> example puts it
+all together: a map of 48 × 36 tiles that scrolls, a sprite that walks around
+it with the gamepad or the cursor keys and does not go through walls, and
+double buffering. The graphics and the map are in the file itself, drawn with
+letters.</p>
 <p>Because the table is in RAM, a program can replace an entry with its own
 function to intercept a system routine, as people did with the Spectrum's
 hooks.</p>
@@ -2051,7 +2128,7 @@ Debug menu in <code>zxv</code>); the machine waits, stopped, until GDB connects:
 <pre><code class="language-sh">zxv-cli --sd my_card --gdb 1234 --type 'LOAD &quot;hello&quot;\n'
 </code></pre>
 <p>In another terminal, open GDB with your program's <code>.elf</code>:</p>
-<pre><code class="language-sh">riscv64-unknown-elf-gdb hello.elf -ex &quot;target remote :1234&quot;     # or gdb-multiarch
+<pre><code class="language-sh">riscv64-unknown-elf-gdb hello.elf -x sdk/tools/zxv-gdb.py -ex &quot;target remote :1234&quot;     # or gdb-multiarch
 (gdb) break main
 (gdb) continue
 (gdb) next
@@ -2061,9 +2138,15 @@ Debug menu in <code>zxv</code>); the machine waits, stopped, until GDB connects:
 <li>Breakpoints can be set before the program is loaded.</li>
 <li>To see your variables while stepping, compile with <code>-Og</code> instead of
   <code>-Os</code>: with <code>-Os</code> many of them are "optimized out".</li>
-<li><code>next</code> over a call to a system routine enters the ROM, which has no
-  symbols; use <code>finish</code> to come back, or put a breakpoint on the next
-  line.- An <code>ebreak</code> instruction in your code (<code>__asm__("ebreak")</code>) stops in the
+<li>The system routines are in the ROM, which has no symbols. With
+  <a href="reference.html#zxv-gdbpy"><code>zxv-gdb.py</code></a> (since 1.4.0), <code>next</code> steps over a
+  call to one of them and, if you go in with <code>stepi</code>, <code>finish</code> comes back to
+  your program. Without it, <code>next</code> stops inside the ROM: put a
+  one-time breakpoint on the next line (<code>tbreak 13</code>) and go on with
+  <code>continue</code>. The VS Code extension loads it by itself.</li>
+<li>In assembly, start the labels inside a routine with <code>.L</code> (<code>.Lloop:</code>). GDB
+  takes the others for functions, and <code>next</code> gets lost when going from one to
+  the next.- An <code>ebreak</code> instruction in your code (<code>__asm__("ebreak")</code>) stops in the
   debugger. Without a debugger, it stops the program like a crash.</li>
 </ul>
 <h3 id="where-the-time-goes">Where the time goes<a class="ancla" href="#where-the-time-goes" aria-hidden="true">#</a></h3>

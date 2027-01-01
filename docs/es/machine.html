@@ -49,7 +49,7 @@
 <li><a href="basic/spectrum.html">Si vienes del Spectrum</a>
 </li>
 </ul>
-<p>Programar en C</p>
+<p>Programar en C y en ensamblador</p>
 <ul>
 <li><a href="sdk/index.html">Programas nativos (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="sdk/libraries.html">Las bibliotecas del SDK</a>
 </li>
 <li><a href="sdk/reference.html">Referencia de la API</a>
+</li>
+<li><a href="sdk/assembly.html">Las llamadas del sistema en ensamblador</a>
 </li>
 </ul>
 <p>Herramientas para el PC</p>
@@ -322,6 +324,7 @@ dibuja todo en la página, muy deprisa. Sabe dibujar:</p>
 del mapa, luego los sprites y luego las partes del mapa marcadas como
 <em>delante</em>, que pueden tapar a los sprites (un árbol por detrás del que pasa el
 jugador, por ejemplo).</p>
+<p><a href="../images/sdk-layers-es.svg"><img alt="Las capas: el mapa por detrás, los sprites y el mapa por delante, y lo que se ve; y los 16 bits de una celda del mapa" src="../images/sdk-layers-es.svg" /></a></p>
 <p>Todo esto se puede usar desde el BASIC (<a href="basic/reference.html">la referencia del
 BASIC</a>) y desde C (<a href="sdk/index.html">el SDK</a>).</p>
 <h3 id="el-campo-virtual-y-el-scroll">El campo virtual y el scroll<a class="ancla" href="#el-campo-virtual-y-el-scroll" aria-hidden="true">#</a></h3>
@@ -529,6 +532,254 @@ la tarjeta.</p>
 tildes, cifras y signos; las mayúsculas y las minúsculas cuentan como el mismo
 nombre. Las carpetas se separan con <code>/</code>.</p>
 <p><a href="../images/machine-drives-es.svg"><img alt="Las tres unidades, SD:, ROM: y EXT:, y la carga desde el PC por J5 o por Wi-Fi" src="../images/machine-drives-es.svg" /></a></p>
+<h3 id="el-gestor-de-ficheros">El gestor de ficheros<a class="ancla" href="#el-gestor-de-ficheros" aria-hidden="true">#</a></h3>
+<p>Para copiar, mover, renombrar y borrar sin teclear órdenes, la máquina trae
+un <strong>gestor de ficheros</strong> (desde la 1.4.0): <code>LOAD "ROM:fileman"</code>, o elígelo
+en el Cargador, en la unidad <code>ROM:</code>. Lleva dentro un
+<a href="#el-editor-de-texto-y-el-visor">editor de texto y un visor</a>.</p>
+<p><img alt="El gestor de ficheros: la lista de una carpeta de la tarjeta, con dos ficheros marcados y el menú abierto" src="../images/fileman-es.png" /></p>
+<p>Es una lista como la del Cargador: la ruta arriba, las carpetas primero, a
+la derecha lo que ocupa cada fichero y, al pie, por dónde vas («1 A 42 DE
+61», con flechas si hay más) y lo que has copiado para pegar. La barra de
+abajo cuenta lo marcado. Empieza en el <strong>modo 1</strong> de la
+pantalla, como el editor y el Cargador (64 columnas, con letra pequeña: caben
+los nombres largos y más ficheros a la vista); la opción <strong>Modo 0</strong> del menú
+lo pasa a 32 columnas, con letra del doble de grande, para una tele o desde
+lejos, y en el modo 0 la misma opción se llama <strong>Modo 1</strong>. Por encima de la raíz de una unidad
+está la lista de las tres (<code>SD:</code>, <code>ROM:</code> y <code>EXT:</code>); si una no se puede
+abrir, dice por qué (no hay tarjeta, <code>EXT:</code> no tiene servidor) y las demás
+se siguen pudiendo usar.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Teclado</th>
+<th>Mando</th>
+<th>Ratón</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moverse (izquierda y derecha, de página en página)</td>
+<td>Las flechas</td>
+<td>La cruceta</td>
+<td>La rueda</td>
+</tr>
+<tr>
+<td>Entrar en una carpeta; marcar o desmarcar un fichero</td>
+<td>Enter</td>
+<td>Botón 1</td>
+<td>Un clic</td>
+</tr>
+<tr>
+<td>La carpeta de arriba</td>
+<td>Esc</td>
+<td>Botón 2</td>
+<td>Un clic en <code>../</code></td>
+</tr>
+<tr>
+<td>El menú</td>
+<td>Tab</td>
+<td>Botón 3 (o Start)</td>
+<td>El botón derecho</td>
+</tr>
+</tbody>
+</table>
+<p>El ratón no tiene puntero: lo que señala es la línea resaltada. Con las
+flechas o la cruceta, después del último fichero viene el primero, y al revés.
+Encima de la barra de abajo, la ayuda dice las teclas de lo que estés usando.</p>
+<p>Se trabaja con un <strong>portapapeles</strong>: marca los ficheros (o deja resaltada una
+carpeta), elige <strong>Copiar</strong> o <strong>Mover</strong> en el menú, ve a la carpeta de
+destino y elige <strong>Pegar aquí</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>En el menú</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copiar, Mover</td>
+<td>Guardan lo marcado (o, si no hay nada marcado, lo resaltado) para pegarlo</td>
+</tr>
+<tr>
+<td>Pegar aquí</td>
+<td>Lo copia o lo mueve a esta carpeta, con una barra que dice cómo va (Esc o el botón 2 lo cancelan). Las carpetas, con todo lo que llevan. Si un fichero ya existe, pregunta: sustituirlo, sustituir todos, saltarlo o cancelar. El que se sustituye sigue ahí hasta que la copia está entera</td>
+</tr>
+<tr>
+<td>Borrar</td>
+<td>Borra lo marcado o lo resaltado, después de decir cuántos ficheros y carpetas son y de preguntar. Esc o el botón 2 lo paran; lo ya borrado no vuelve</td>
+</tr>
+<tr>
+<td>Renombrar, Carpeta nueva</td>
+<td>Piden el nombre: se teclea o, con el mando o el ratón, se escribe con el teclado de la pantalla</td>
+</tr>
+<tr>
+<td>Fichero nuevo</td>
+<td>Pide el nombre y abre el <a href="#el-editor-de-texto-y-el-visor">editor de texto</a> con un fichero vacío, que no existe hasta que lo guardas</td>
+</tr>
+<tr>
+<td>Editar</td>
+<td>Abre en el editor de texto el fichero resaltado</td>
+</tr>
+<tr>
+<td>Ver</td>
+<td>Enseña el fichero resaltado byte a byte, sin cambiarlo</td>
+</tr>
+<tr>
+<td>Marcar todo, Desmarcar todo</td>
+<td>Todos los ficheros y las carpetas de la lista</td>
+</tr>
+<tr>
+<td>Modo 0 (o Modo 1)</td>
+<td>Cambia de modo de pantalla: letra grande o pequeña</td>
+</tr>
+<tr>
+<td>Salir</td>
+<td>Vuelve al BASIC</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>ROM:</code> es de solo lectura:</strong> se copia desde ella, pero no se pega, se
+  borra ni se renombra en ella.</li>
+<li><strong>Mover</strong> dentro de la misma unidad es instantáneo; a otra unidad, copia y
+  después borra el original (eso último ya no se puede cancelar).</li>
+<li><strong>Si algo falla a medias</strong> (no queda sitio, sacas la tarjeta, <code>EXT:</code> se
+  corta) o lo cancelas, los originales siguen enteros, y el fichero que se iba
+  a sustituir, también. Para eso, la copia se escribe aparte (<code>fileman.tmp</code>,
+  en la carpeta de destino) y solo al acabar ocupa su sitio: para sustituir un
+  fichero hace falta sitio para los dos a la vez.</li>
+<li>Una carpeta no se puede pegar dentro de sí misma.</li>
+<li><strong>No lanza programas</strong> (para eso está el Cargador), y no enseña la fecha
+  de los ficheros ni lo que queda libre en la tarjeta.</li>
+<li>En una carpeta se ven los 511 primeros ficheros; si hay más, lo dice. Copiar,
+  mover o borrar la carpeta entera sí los lleva todos.</li>
+<li>Los ficheros que el sistema no enseña (con tildes en el nombre, ocultos)
+  tampoco salen aquí: una carpeta que tenga alguno no se puede borrar («la
+  carpeta no está vacía»).</li>
+</ul>
+<h4 id="el-editor-de-texto-y-el-visor">El editor de texto y el visor<a class="ancla" href="#el-editor-de-texto-y-el-visor" aria-hidden="true">#</a></h4>
+<p><strong>Editar</strong> abre el fichero resaltado en un editor de texto: unas notas, los
+datos de un juego, un programa de BASIC guardado como texto (<code>.bas</code>).
+<strong>Fichero nuevo</strong> empieza uno.</p>
+<p><img alt="El editor de texto del gestor de ficheros, con tres filas seleccionadas y una línea larga que sigue en la fila de abajo" src="../images/fileman-edit-es.png" /></p>
+<p>Se parece al editor del BASIC. En la barra de abajo están el nombre del
+fichero, con un <code>*</code> delante si tiene cambios sin guardar; la línea y la
+columna del cursor; y, en el modo 1, lo que ocupa el texto.
+<strong>Una línea más larga que la pantalla sigue en la fila de abajo</strong>, como en
+el editor del BASIC, y arriba y abajo se mueven por esas filas. Funciona en
+los dos modos de pantalla: 64 letras por fila en el 1 y 32 en el 0.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Teclado</th>
+<th>Mando</th>
+<th>Ratón</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mover el cursor</td>
+<td>Las flechas; Inicio y Fin, al principio y al final de la fila (con Ctrl, del texto); Re Pág y Av Pág</td>
+<td>La cruceta</td>
+<td>Un clic lo lleva a esa letra; la rueda, arriba y abajo</td>
+</tr>
+<tr>
+<td>Escribir</td>
+<td>Las teclas; Enter, Retroceso y Supr</td>
+<td>El botón 1 abre el teclado de la pantalla, para escribir un trozo; <strong>Línea nueva</strong> y <strong>Borrar atrás</strong>, en el menú</td>
+<td><strong>Escribir...</strong>, en el menú</td>
+</tr>
+<tr>
+<td>Seleccionar</td>
+<td>Mayúsculas con las teclas de moverse; Ctrl+A, todo</td>
+<td><strong>Seleccionar desde aquí</strong>, en el menú, y mover el cursor</td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Copiar, cortar y pegar</td>
+<td>Ctrl+C, Ctrl+X y Ctrl+V</td>
+<td>En el menú</td>
+<td>En el menú</td>
+</tr>
+<tr>
+<td>Deshacer</td>
+<td>Ctrl+Z</td>
+<td>En el menú</td>
+<td>En el menú</td>
+</tr>
+<tr>
+<td>Buscar; buscar otra vez</td>
+<td>Ctrl+F; F3 o Ctrl+N</td>
+<td>En el menú</td>
+<td>En el menú</td>
+</tr>
+<tr>
+<td>Ir a una línea</td>
+<td>Ctrl+L</td>
+<td>En el menú</td>
+<td>En el menú</td>
+</tr>
+<tr>
+<td>Guardar</td>
+<td>Ctrl+S</td>
+<td>En el menú</td>
+<td>En el menú</td>
+</tr>
+<tr>
+<td>El menú</td>
+<td>Tab</td>
+<td>Botón 3 (o Start)</td>
+<td>El botón derecho</td>
+</tr>
+<tr>
+<td>Salir</td>
+<td>Esc</td>
+<td>Botón 2</td>
+<td><strong>Salir</strong>, en el menú</td>
+</tr>
+</tbody>
+</table>
+<p>El ratón no tiene puntero: la letra que señala se ve de otro color. Lo que
+se teclea con algo seleccionado lo sustituye. Buscar no distingue mayúsculas
+de minúsculas, sigue por el principio al llegar al final y deja lo
+encontrado seleccionado. Al salir con cambios sin guardar, pregunta:
+guardar, no guardar o seguir editando. Lo copiado se conserva al abrir otro
+fichero: sirve para llevar un trozo de uno a otro.</p>
+<ul>
+<li><strong>Hasta 96 KB</strong> por fichero. Uno mayor, o uno que no es texto (con un byte
+  a cero), no se abre en el editor: se mira con <strong>Ver</strong>.</li>
+<li>La eñe, la ce con cedilla, <code>¿</code> y <code>¡</code> se escriben con sus teclas. <strong>Las
+  vocales con tilde no se pueden teclear</strong> (en la máquina, el acento y la
+  letra dan la letra sola), pero las que ya tenga el texto se ven y se
+  conservan. El texto se guarda en UTF-8, como los <code>.bas</code>. Una letra que la
+  máquina no tiene (un emoji, otro alfabeto) se ve como un hueco, pero se
+  conserva al guardar. Buscar solo admite letras sin tilde.</li>
+<li>Los finales de línea se guardan como estaban: los de Windows siguen siendo
+  de Windows.</li>
+<li>Un tabulador se ve como un espacio y se conserva, pero no se puede
+  teclear: Tab abre el menú.</li>
+<li><strong>Deshacer</strong> recuerda los últimos cambios (16 KB): un trozo mayor borrado
+  de una vez no se recupera. Y se copian o se cortan hasta 16 KB de una vez.</li>
+<li>Al guardar, escribe primero un fichero aparte (<code>fileman.tmp</code>, en la misma
+  carpeta) y, si ha ido bien, lo pone en el sitio del original: si falla a
+  medias (la tarjeta llena, o la sacas), el de antes sigue como estaba y el
+  texto, en la pantalla.</li>
+<li>Si has sacado la tarjeta mientras se guardaba o se copiaba, puede quedar un
+  <code>fileman.tmp</code>, entero o a medias: míralo antes de borrarlo. El gestor no lo
+  toca: si ya hay uno, el suyo se llama <code>fileman2.tmp</code>, <code>fileman3.tmp</code>...</li>
+<li>En <code>ROM:</code> se puede abrir un fichero para leerlo, pero no guardarlo.</li>
+</ul>
+<p><strong>Ver</strong> enseña cualquier fichero byte a byte, sin cambiarlo: a la izquierda,
+la posición (en hexadecimal); en el centro, los bytes; a la derecha, las
+letras. Doce bytes por fila en el modo 1 y seis en el 0. Arriba y abajo
+mueven una fila; izquierda y derecha (o Re Pág y Av Pág), una página; Inicio
+y Fin, al principio y al final; Tab o el botón 3 cambian de modo; y Esc,
+Enter o los botones 1 y 2 vuelven a la lista.</p>
+<p>Su código está en <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/fileman"><code>sdk/examples/fileman</code></a>.</p>
 <h3 id="los-tipos-de-fichero">Los tipos de fichero<a class="ancla" href="#los-tipos-de-fichero" aria-hidden="true">#</a></h3>
 <table>
 <thead>

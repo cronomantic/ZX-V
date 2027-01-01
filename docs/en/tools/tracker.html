@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="../sdk/index.html">Native programs (SDK)</a>
 </li>
@@ -56,6 +56,8 @@
 <li><a href="../sdk/libraries.html">The SDK libraries</a>
 </li>
 <li><a href="../sdk/reference.html">API reference</a>
+</li>
+<li><a href="../sdk/assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -184,7 +186,7 @@ longer and, if you want recorded sounds, sample tracks.</p>
 </tr>
 <tr>
 <td>2</td>
-<td><strong>The bar:</strong> play the song, the position or from the cursor, stop and follow what plays; and what the notes you write carry: the octave, the step and the instruments</td>
+<td><strong>The bar:</strong> play the song, the position or from the cursor, stop and follow what plays; and what the notes you write carry: the octave, the step, the instruments and the automatic envelope</td>
 </tr>
 <tr>
 <td>3</td>
@@ -200,7 +202,7 @@ longer and, if you want recorded sounds, sample tracks.</p>
 </tr>
 <tr>
 <td>6</td>
-<td><strong>The tracks:</strong> the name of each one. A click on a name mutes it</td>
+<td><strong>The tracks:</strong> the name of each one and, below it, the meter of what plays on it. A click on a name mutes it, and a right click leaves it alone</td>
 </tr>
 <tr>
 <td>7</td>
@@ -208,7 +210,7 @@ longer and, if you want recorded sounds, sample tracks.</p>
 </tr>
 <tr>
 <td>8</td>
-<td><strong>The status bar:</strong> where the cursor is (or what is playing) and how much the song takes</td>
+<td><strong>The status bar:</strong> the output level, where the cursor is (or what is playing), how long the song lasts and how much it takes</td>
 </tr>
 </tbody>
 </table>
@@ -276,9 +278,90 @@ two effects, with the letter and the parameter of MOD, S3M and XM.</p>
   a semitone; with Shift, an octave). With nothing selected, the track is
   transposed.</li>
 <li><strong>Del</strong> clears, <strong>Insert</strong> inserts a row and <strong>Backspace</strong> removes it.</li>
-<li><strong>Muting a track:</strong> a click on its name, in the header.</li>
+<li><strong>Muting a track:</strong> a click on its name, in the header; with the right
+  button, it is left alone (<a href="#seeing-what-plays">Seeing what plays</a>).</li>
 <li><strong>Undo and redo</strong> have no practical limit.</li>
 </ul>
+<h3 id="seeing-what-plays">Seeing what plays<a class="ancla" href="#seeing-what-plays" aria-hidden="true">#</a></h3>
+<p>Since 1.4.0:</p>
+<ul>
+<li><strong>The meter of each track.</strong> Under the name of each AY channel and each
+  sample track there is a bar that shows what plays on it: on an AY channel,
+  its volume; if it uses the envelope, full and in another colour, because
+  the envelope carries the volume; on a sample track, the volume of what it
+  plays. It falls little by little, so that it can be seen, and it also
+  moves with the note that sounds as you write it. A muted track shows
+  nothing.</li>
+<li><strong>Soloing a track.</strong> A click with the right button on its name mutes all
+  the others; another one on the same track brings them back. From the
+  keyboard, with the cursor's track: <strong>F9</strong> mutes it (or brings it back) and
+  <strong>Shift+F9</strong> leaves it alone. <em>Play &gt; Unmute all</em> removes every mute.</li>
+<li><strong>The time.</strong> The status bar says, when stopped, how long the song lasts
+  ("lasts 1:45") and, while it plays, where it is and how long it lasts
+  ("0:23 of 1:45"). It is measured by playing it inside with the same
+  player, so it counts the tempo changes; it is one pass, up to where the
+  song starts again.</li>
+<li><strong>The output level.</strong> To the left of that, two bars: the left and the
+  right of what comes out. If they turn <strong>red</strong>, the mix is clipping (the
+  two AYs and twelve sample tracks together can go too far): lower the
+  volume of some track.</li>
+</ul>
+<h3 id="writing-faster">Writing faster<a class="ancla" href="#writing-faster" aria-hidden="true">#</a></h3>
+<p>These aids are in the <strong>Edit</strong> menu (since 1.4.0). They act on the
+selection or, with nothing selected, on the whole track the cursor is in,
+and they are undone like everything else.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Interpolate</strong> (Ctrl+I)</td>
+<td>Fills the cursor's column between the value of the first selected row and that of the last, in a straight line: the volume, the envelope period, the noise or an effect's parameter (the rows in between take the effect of the first). It needs three rows or more, and a value in that column in both end rows</td>
+</tr>
+<tr>
+<td><strong>Expand to double</strong></td>
+<td>Spreads the rows twice as far apart, from the first selected one to the end of the pattern: what was on consecutive rows ends up on every other row. What no longer fits is lost</td>
+</tr>
+<tr>
+<td><strong>Shrink to half</strong></td>
+<td>Keeps one row in two of the selection (the first, the third…) and puts them together; the others are lost</td>
+</tr>
+<tr>
+<td><strong>Swap with the track on the left</strong> or <strong>on the right</strong></td>
+<td>Exchanges the rows with those of the next track of its own kind: a channel of an AY with another of the same AY, or a sample track with another. The cursor goes with them</td>
+</tr>
+<tr>
+<td><strong>Change one instrument for another…</strong></td>
+<td>In the notes of the selection, of the cursor's track or of the whole song. With the cursor on an AY, that AY's instruments; on a sample track, the sample instruments</td>
+</tr>
+<tr>
+<td><strong>Recalculate the envelope</strong></td>
+<td>Sets again the envelope period of the notes that have one, with the ratio in the bar: after transposing, for example</td>
+</tr>
+</tbody>
+</table>
+<p>When an AY note that has an envelope is moved (by expanding, shrinking or
+swapping), the envelope period of its row goes with it.</p>
+<p><strong>The automatic envelope.</strong> In a bass made with the AY's envelope, the
+envelope period has to follow the note. With <strong>Auto env.</strong> ticked in the
+bar it comes by itself: when you write a note in a cell that already has
+the envelope shape (1-E), or set the shape on a row that already has a
+note, the period of that row becomes the tone period of the note, times the
+ratio next to it and divided by 16. With <strong>1 : 1</strong>, the envelope sounds at
+the pitch of the note in the sawtooth shapes (8 and C) and an octave below
+in the triangle ones (A and E); <strong>1 : 2</strong> raises it an octave and <strong>2 : 1</strong>
+lowers it. Transposing does not change the period: that is what
+<em>Recalculate the envelope</em> is for.</p>
+<p><strong>The neighbouring rows and the highlight.</strong> Above the first row you see,
+dimmed, the last rows of the previous position, and below the last one, the
+first rows of the next. They are only to be seen: to change them, go to
+their position. <em>View &gt; Highlight every</em> chooses how often a row is
+highlighted (2, 3, 4, 6 or 8; 4 by default): the program remembers it, not
+the song.</p>
 <h3 id="the-song-and-the-positions">The song and the positions<a class="ancla" href="#the-song-and-the-positions" aria-hidden="true">#</a></h3>
 <p>In the <strong>Song</strong> panel:</p>
 <table>
@@ -300,6 +383,10 @@ two effects, with the letter and the parameter of MOD, S3M and XM.</p>
 <tr>
 <td>Tempo</td>
 <td>The steps per second, 32 to 255: 125 is 50, as in a PT3 (which has no other)</td>
+</tr>
+<tr>
+<td>(below)</td>
+<td>What the two give in <strong>beats per minute</strong> (since 1.4.0): at 125 and 3, with 4 rows per beat, 250. The rows of a beat are those of <em>View &gt; Highlight every</em></td>
 </tr>
 <tr>
 <td>AY</td>
@@ -337,12 +424,24 @@ two effects, with the letter and the parameter of MOD, S3M and XM.</p>
 <td>Removes the position</td>
 </tr>
 <tr>
+<td><strong>▲</strong>, <strong>▼</strong></td>
+<td>Move the position up and down one place (since 1.4.0). The loop mark goes with its position</td>
+</tr>
+<tr>
 <td><strong>Copy</strong></td>
 <td>Makes a copy of the pattern of the cursor's track in a free pattern, and puts it in this position: to vary a passage without touching the original</td>
 </tr>
 <tr>
 <td><strong>L</strong></td>
 <td>The song goes back to this position at the end</td>
+</tr>
+<tr>
+<td><strong>New</strong></td>
+<td>Adds an empty position after this one, with the same rows: each AY, with a free pattern; the sample tracks, with no pattern until you write on them. To start another part of the song (since 1.4.0)</td>
+</tr>
+<tr>
+<td><strong>Copy all</strong></td>
+<td>Like <strong>Copy</strong>, but with the patterns of all the tracks at once: to vary a whole part without touching the original (since 1.4.0)</td>
 </tr>
 <tr>
 <td>Pattern</td>
@@ -359,7 +458,7 @@ two effects, with the letter and the parameter of MOD, S3M and XM.</p>
 <p>An <strong>AY instrument</strong> says how a note sounds step by step (each step, 1/50 of
 a second): up to 64 lines, with the <strong>loop</strong>, the line it goes back to at
 the end. There are 31, 1 to V.</p>
-<p><a href="../../images/sdk-tracker-ins-en.png"><img alt="AY instruments: the steps of an instrument, what a note sounds like and the piano" src="../../images/sdk-tracker-ins-en.png" /></a></p>
+<p><a href="../../images/sdk-tracker-ins-en.png"><img alt="AY instruments: the list, the steps of an instrument, what a note sounds like and the piano" src="../../images/sdk-tracker-ins-en.png" /></a></p>
 <table>
 <thead>
 <tr>
@@ -397,6 +496,63 @@ the end. There are 31, 1 to V.</p>
 (<code>+</code> or <code>-</code> change the sign): an arpeggio, a trill. There are 16, up to 64
 lines each, with their loop. On its tab it sounds with the instrument chosen
 on the bar.</p>
+<h3 id="the-list-copying-saving-and-bringing-from-another-song">The list: copying, saving and bringing from another song<a class="ancla" href="#the-list-copying-saving-and-bringing-from-another-song" aria-hidden="true">#</a></h3>
+<p>On the left of both tabs (since 1.4.0) are all the AY instruments, 1 to V,
+or all the ornaments, 0 to F: its number, a drawing (the volume of each step
+of an instrument: green with tone, orange with noise only and blue with the
+envelope; the semitones of an ornament; a line marks the loop), what it has
+and in how many notes of the song it is used. The empty ones are grey. A
+click chooses one, like the number above or the one on the bar. With two
+AYs, they are those of the AY chosen in the <strong>Song</strong> panel.</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Copy</strong></td>
+<td>Puts the chosen one on the clipboard, as text</td>
+</tr>
+<tr>
+<td><strong>Paste</strong></td>
+<td>Puts what was copied into the chosen slot: another number, the other AY, another song or another tracker window</td>
+</tr>
+<tr>
+<td><strong>Clear</strong></td>
+<td>Leaves it empty</td>
+</tr>
+<tr>
+<td><strong>Save…</strong></td>
+<td>Saves it to a file: <code>.zxi</code> for an instrument and <code>.zxo</code> for an ornament</td>
+</tr>
+<tr>
+<td><strong>Load…</strong></td>
+<td>Puts the one in a file into the chosen slot</td>
+</tr>
+<tr>
+<td><strong>From another song…</strong></td>
+<td>Opens a <code>.zxm</code> or a PT3, shows its instruments (or its ornaments) and brings the ones you tick to the empty slots, in order; it says where each one went and, if they do not all fit, how many were left out</td>
+</tr>
+</tbody>
+</table>
+<p>Everything can be undone. The files are text, with the same columns as the
+tab, and they are the same thing that goes to the clipboard:</p>
+<pre><code>[zxv-ay-instrument]
+loop 4
+Tne +000. +00. F.
+TNe +001^ -02. E-
+</code></pre>
+<p>The loop and, for each step: <code>T</code>, <code>N</code> and <code>E</code> in upper case if the tone,
+the noise and the envelope sound; the offset of the tone and that of the
+noise (or the envelope), in hexadecimal and with <code>^</code> if they accumulate; and
+the volume, with <code>+</code> or <code>-</code> if it slides. An ornament (<code>[zxv-ay-ornament]</code>)
+has the loop and its semitones, in decimal: <code>0 4 7</code>.</p>
+<p>Neither the PT3 nor the <code>.zxm</code> keeps a name for each AY instrument: that is
+why the list has no names. The name of a saved instrument is that of its
+file.</p>
 <h2 id="samples-and-their-instruments">Samples and their instruments<a class="ancla" href="#samples-and-their-instruments" aria-hidden="true">#</a></h2>
 <p>Sample tracks play recorded sounds. Two things are needed: the <strong>sample</strong>
 (the recording) and a <strong>sample instrument</strong> that says which sample sounds
@@ -407,7 +563,8 @@ with each note.</p>
   stereo, with its loop if it has one), tuned so that a C-4 sounds at the
   pitch of the recording, and makes an instrument that plays it on every
   note. If the song had no sample tracks, it adds one.</li>
-<li>You see the wave, and the loop is set with the mouse.</li>
+<li>You see the wave, and the loop is set with the mouse. Dragging with the
+  right button selects a part, to edit it (below).</li>
 <li>A bar tells how much the samples take of the <strong>96 KB</strong> of sound memory. If
   one does not fit, on import it is turned into ADPCM and, if need be,
   halved.</li>
@@ -454,6 +611,62 @@ with each note.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Editing a sample</strong> (since 1.4.0). These buttons act on the part selected
+on the wave (drag with the right button; a right click removes it) or,
+without one, on the whole sample. Everything can be undone.</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trim</strong></td>
+<td>Keeps the selected part</td>
+</tr>
+<tr>
+<td><strong>Delete</strong></td>
+<td>Removes the selected part</td>
+</tr>
+<tr>
+<td><strong>Strip silence</strong></td>
+<td>Removes the silence at the start and at the end of the sample; if it has a loop, only what comes before the loop</td>
+</tr>
+<tr>
+<td><strong>Normalize</strong></td>
+<td>Raises the volume to the top without clipping</td>
+</tr>
+<tr>
+<td><strong>Fade in</strong>, <strong>Fade out</strong></td>
+<td>From nothing to its volume, or from its volume to nothing, in a straight line</td>
+</tr>
+<tr>
+<td><strong>Reverse</strong></td>
+<td>Turns it backwards. If the part touches what repeats, the loop is removed</td>
+</tr>
+<tr>
+<td><strong>Generate a wave…</strong></td>
+<td>A new sample without a WAV: one cycle of sine, sawtooth, triangle or square (32 samples, or as many as you say), looped and tuned so that a C-4 sounds at its pitch; or noise. It makes an instrument that plays it, as when importing</td>
+</tr>
+<tr>
+<td><strong>Export WAV…</strong></td>
+<td>Saves the sample to a 16-bit WAV, with its loop inside: to edit it in another program and import it again</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The loop goes with the sample.</strong> When trimming or deleting, it stays on
+  the same sound; if it started before what is left, everything repeats, and
+  if it started after, it is removed.</li>
+<li><strong>Normalizing does not recover quality.</strong> An 8-bit sample that came in
+  quiet already has little detail, and raising it raises its noise too:
+  better to import it from a WAV that already reaches the top.</li>
+<li><strong>A sample in ADPCM</strong> is encoded again after each edit.</li>
+<li>The wave is shown whole, across the width: in a long sample each pixel is
+  several samples, so the part is approximate.</li>
+</ul>
 <p><strong>The Sample instruments tab</strong>, as in FastTracker 2. There are up to 128,
 and their number is the one in the instrument column of the pattern:</p>
 <ul>
@@ -638,6 +851,31 @@ files:</p>
 <td>Backspace</td>
 <td></td>
 </tr>
+<tr>
+<td>Interpolate</td>
+<td>Ctrl+I</td>
+<td><a href="#writing-faster">Writing faster</a></td>
+</tr>
+<tr>
+<td>Expand to double, Shrink to half</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Swap with the track on the left, on the right</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Change one instrument for another...</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Recalculate the envelope</td>
+<td></td>
+<td></td>
+</tr>
 </tbody>
 </table>
 <p><strong>Play</strong></p>
@@ -676,13 +914,29 @@ files:</p>
 <td>The cursor goes with what is playing</td>
 </tr>
 <tr>
+<td>Mute the cursor's track</td>
+<td>F9</td>
+<td><a href="#seeing-what-plays">Seeing what plays</a></td>
+</tr>
+<tr>
+<td>Solo the cursor's track</td>
+<td>Shift+F9</td>
+<td></td>
+</tr>
+<tr>
+<td>Unmute all</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
 <td>Higher octave, Lower octave</td>
 <td><code>*</code> and <code>/</code> on the numeric keypad</td>
 <td>That of the notes you write</td>
 </tr>
 </tbody>
 </table>
-<p><strong>View &gt; Theme:</strong> dark or light; it remembers it.</p>
+<p><strong>View &gt; Theme:</strong> dark or light; it remembers it. <strong>View &gt; Highlight
+every:</strong> how often a row is highlighted in the patterns (2, 3, 4, 6 or 8).</p>
 <p><strong>Help &gt; Keys</strong> (F1) shows a summary of the keys, and <strong>About zxv-tracker</strong>,
 the version.</p>
 <h2 id="the-bar">The bar<a class="ancla" href="#the-bar" aria-hidden="true">#</a></h2>
@@ -713,6 +967,10 @@ the version.</p>
 <tr>
 <td>Sample instr.</td>
 <td>The instrument of the notes you write on the sample tracks</td>
+</tr>
+<tr>
+<td>Auto env. and its two numbers</td>
+<td>The automatic envelope and its ratio (<a href="#writing-faster">Writing faster</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -775,8 +1033,16 @@ the version.</p>
 <td>Follow what plays</td>
 </tr>
 <tr>
+<td>F9 · Shift+F9</td>
+<td>Mute the cursor's track · leave it alone</td>
+</tr>
+<tr>
 <td>Ctrl+Z · Ctrl+Y</td>
 <td>Undo · redo</td>
+</tr>
+<tr>
+<td>Ctrl+I</td>
+<td>Interpolate</td>
 </tr>
 <tr>
 <td>F1</td>
@@ -819,7 +1085,8 @@ the version.</p>
 </tr>
 </tbody>
 </table>
-<p>With the mouse: the volume is painted by dragging along its bar; in the
+<p>With the mouse: a click on a track's name mutes it and a right click
+leaves it alone; the volume is painted by dragging along its bar; in the
 envelopes of the sample instruments, a click adds a point, dragging moves it
 and the right button removes it.</p>
 <h2 id="from-the-command-line">From the command line<a class="ancla" href="#from-the-command-line" aria-hidden="true">#</a></h2>

@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="index.html">Native programs (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 </ul>
 </li>
 <li><a href="reference.html">API reference</a>
+</li>
+<li><a href="assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -1840,6 +1842,11 @@ void game(void)
 the key just pressed and <a href="#zxv_input_key_name"><code>zxv_input_key_name</code></a> its
 name. The map is data: it can be copied, changed and saved with
 <a href="#zxv_save_write"><code>zxv_save_write</code></a>.</p>
+<p><strong>The shortcuts of an editor</strong> (Ctrl+S, Ctrl+Z...):
+<a href="#zxv_input_ctrl_key"><code>zxv_input_ctrl_key</code></a> gives the letter or digit just
+pressed with Ctrl. It is needed because a letter pressed with Ctrl does not
+enter the key queue: <a href="reference.html#zxv_key_get"><code>zxv_key_get</code></a> does not
+give it.</p>
 <p><strong>Presses during a long frame.</strong> With a ROM of specification 0.4 or
 later, a key or button pressed and released between two calls to
 <code>zxv_input_update</code> (while the game loads something or prepares a level,
@@ -1849,7 +1856,8 @@ With an older one, only what is still held when it is called counts.</p>
 <p><strong>Since:</strong> SDK 0.11.0; <code>ZXV_INPUT_FIRE4</code>, <code>ZXV_INPUT_L</code>, <code>ZXV_INPUT_R</code> and
 gamepads 2 and 3, since 0.12.0 (and with a ROM of specification 0.3);
 presses during a long frame and <code>zxv_input_key_pressed</code>, since 0.13.0
-(with a ROM of specification 0.4).</p>
+(with a ROM of specification 0.4); <code>zxv_input_mods</code> and
+<code>zxv_input_ctrl_key</code>, since 1.4.0 (with any ROM).</p>
 <h3 id="zxv_input_actions-zxv_input_keys"><code>ZXV_INPUT_ACTIONS</code>, <code>ZXV_INPUT_KEYS</code><a class="ancla" href="#zxv_input_actions-zxv_input_keys" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">#define ZXV_INPUT_ACTIONS  32
 #define ZXV_INPUT_KEYS     3
@@ -2397,6 +2405,118 @@ void redefine(zxv_input_map *m, int a)
 </code></pre>
 <p><strong>See also:</strong> <a href="#zxv_input_key_name"><code>zxv_input_key_name</code></a>,
 <a href="#zxv_input_key_down"><code>zxv_input_key_down</code></a>.</p>
+<h3 id="zxv_input_mods"><code>zxv_input_mods</code><a class="ancla" href="#zxv_input_mods" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">int zxv_input_mods(void);
+</code></pre>
+<p>The modifiers held now: what the
+<a href="reference.html#input-registers"><code>ZXV_I_KEY_MODS</code></a> register holds.</p>
+<p><strong>Returns:</strong> a bit mask. Each constant (from <code>zxv.h</code>) stands for the left
+key and the right one:</p>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+<th>Keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ZXV_MOD_CTRL</code></td>
+<td>0x11</td>
+<td>Ctrl</td>
+</tr>
+<tr>
+<td><code>ZXV_MOD_SHIFT</code></td>
+<td>0x22</td>
+<td>Shift</td>
+</tr>
+<tr>
+<td><code>ZXV_MOD_ALT</code></td>
+<td>0x44</td>
+<td>Alt; the right one (0x40) is Alt Gr</td>
+</tr>
+<tr>
+<td><code>ZXV_MOD_GUI</code></td>
+<td>0x88</td>
+<td>Windows</td>
+</tr>
+</tbody>
+</table>
+<p>Bits 0 to 3 are the left keys and bits 4 to 7, the right ones:
+<code>zxv_input_mods() &amp; 0x40</code> is Alt Gr alone.</p>
+<p><strong>Errors:</strong> none.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-c">#include &quot;zxv_api.h&quot;
+#include &quot;zxv_input.h&quot;
+
+/* An arrow moves the cursor; with Shift, it also selects. */
+void arrow(int key)
+{
+    int select = (zxv_input_mods() &amp; ZXV_MOD_SHIFT) != 0;
+    move_cursor(key, select);
+}
+</code></pre>
+<p>Look at the modifiers in the same frame in which you read the key: they are
+those of now, not those of when it was pressed.</p>
+<p><strong>Since:</strong> SDK 1.4.0 (with any ROM).</p>
+<p><strong>See also:</strong> <a href="#zxv_input_ctrl_key"><code>zxv_input_ctrl_key</code></a>,
+<a href="#zxv_input_key_down"><code>zxv_input_key_down</code></a>.</p>
+<h3 id="zxv_input_ctrl_key"><code>zxv_input_ctrl_key</code><a class="ancla" href="#zxv_input_ctrl_key" aria-hidden="true">#</a></h3>
+<pre><code class="language-c">int zxv_input_ctrl_key(void);
+</code></pre>
+<p>The letter or digit pressed <strong>with Ctrl</strong> since the previous call: for the
+shortcuts of an editor (Ctrl+S, Ctrl+Z, Ctrl+1...). Call it once per frame.</p>
+<p>It is needed because with Ctrl held a key types nothing, and what types
+nothing does not enter the key queue:
+<a href="reference.html#zxv_key_get"><code>zxv_key_get</code></a> gives nothing for Ctrl+S.</p>
+<ul>
+<li>The first time it is called (in the whole program) it only takes note of
+  what is already held and gives 0.</li>
+<li><strong>Holding it does not repeat:</strong> one press, once. To undo three times you
+  press three times.</li>
+<li><strong>With Alt also held it does not count:</strong> Alt Gr (to type <code>@</code> or <code>€</code>)
+  sometimes arrives as Ctrl + Alt.</li>
+<li>With Shift also held it does count (Ctrl+Shift+Z gives <code>'z'</code>): look at
+  <a href="#zxv_input_mods"><code>zxv_input_mods</code></a> if you want to tell them apart.</li>
+<li><strong>Letters and digits only</strong> (the digits of the top row, not those of the
+  numeric keypad): they are in the same place on the three keyboards of the
+  machine. Symbols change place and are not given.</li>
+<li>With specification 0.4, a key pressed and already released between two
+  calls also counts, if Ctrl is still held when you call. There is a single
+  state for the whole program, separate from that of
+  <a href="#zxv_input_new_key"><code>zxv_input_new_key</code></a>: both can be used.</li>
+</ul>
+<p><strong>Returns:</strong> the letter, always in lower case (<code>'a'</code> to <code>'z'</code>), or the
+digit (<code>'0'</code> to <code>'9'</code>); if there are several at once, the one with the
+lowest HID code (letters, in alphabetical order, before digits). 0 if there
+is none.</p>
+<p><strong>Errors:</strong> none.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-c">#include &quot;zxv_api.h&quot;
+#include &quot;zxv_input.h&quot;
+
+void editor(void)
+{
+    zxv_input_ctrl_key();                       /* forgets what was already held */
+    for (;;) {
+        zxv_wait_vblank();
+        switch (zxv_input_ctrl_key()) {         /* once per frame */
+        case 's': save(); break;
+        case 'z': undo(); break;
+        case 'q': return;
+        }
+        int k = zxv_key_get();                  /* the rest, through the queue */
+        if (k &gt;= 32 &amp;&amp; k &lt; 127)
+            type(k);
+    }
+}
+</code></pre>
+<p><strong>Since:</strong> SDK 1.4.0 (with any ROM; with one older than specification 0.4,
+only what is still held when it is called counts).</p>
+<p><strong>See also:</strong> <a href="#zxv_input_mods"><code>zxv_input_mods</code></a>,
+<a href="#zxv_input_new_key"><code>zxv_input_new_key</code></a>,
+<a href="reference.html#zxv_key_get"><code>zxv_key_get</code></a>.</p>
 <h3 id="zxv_input_key_name"><code>zxv_input_key_name</code><a class="ancla" href="#zxv_input_key_name" aria-hidden="true">#</a></h3>
 <pre><code class="language-c">const char *zxv_input_key_name(int hid);
 </code></pre>

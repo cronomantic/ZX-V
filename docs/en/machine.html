@@ -49,7 +49,7 @@
 <li><a href="basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="sdk/index.html">Native programs (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="sdk/libraries.html">The SDK libraries</a>
 </li>
 <li><a href="sdk/reference.html">API reference</a>
+</li>
+<li><a href="sdk/assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -319,6 +321,7 @@ everything into the page, very quickly. It can draw:</p>
 <p>Layers come from the order of drawing: a typical game draws the background of
 the map, then the sprites, then the parts of the map marked as <em>in front</em>,
 which can cover the sprites (a tree the player walks behind, for example).</p>
+<p><a href="../images/sdk-layers-en.svg"><img alt="Layers: the map behind, the sprites and the map in front, and what is seen; and the 16 bits of a map cell" src="../images/sdk-layers-en.svg" /></a></p>
 <p>All this is available from BASIC (<a href="basic/reference.html">the BASIC reference</a>)
 and from C (<a href="sdk/index.html">the SDK</a>).</p>
 <h3 id="the-virtual-playfield-and-scrolling">The virtual playfield and scrolling<a class="ancla" href="#the-virtual-playfield-and-scrolling" aria-hidden="true">#</a></h3>
@@ -521,6 +524,252 @@ enters the <code>ROM:</code> drive and <code>CD "SD:"</code> goes back to the ca
 and symbols; capitals and small letters count as the same name. Folders are
 separated with <code>/</code>.</p>
 <p><a href="../images/machine-drives-en.svg"><img alt="The three drives, SD:, ROM: and EXT:, and loading from the PC through J5 or over Wi-Fi" src="../images/machine-drives-en.svg" /></a></p>
+<h3 id="the-file-manager">The file manager<a class="ancla" href="#the-file-manager" aria-hidden="true">#</a></h3>
+<p>To copy, move, rename and delete without typing commands, the machine
+comes with a <strong>file manager</strong> (since 1.4.0), which holds a
+<a href="#the-text-editor-and-the-viewer">text editor and a viewer</a>: <code>LOAD "ROM:fileman"</code>, or
+choose it in the Loader, on the <code>ROM:</code> drive.</p>
+<p><img alt="The file manager: the list of a folder on the card, with two files marked and the menu open" src="../images/fileman-en.png" /></p>
+<p>It is a list like the Loader's: the path at the top, folders first, on the
+right the size of each file and, at the foot, where you are ("1 TO 42 OF
+61", with arrows if there is more) and what you have copied to paste. The bar
+at the bottom counts what is marked. It starts in screen <strong>mode 1</strong>, like the
+editor and the Loader (64 columns, with small letters: long names fit and
+more files are in view); the <strong>Mode 0</strong> option of the menu switches it to 32
+columns, with letters twice as large, for a TV or from far away, and in mode
+0 the same option is called <strong>Mode 1</strong>. Above the root of a drive is the list of
+the three (<code>SD:</code>, <code>ROM:</code> and <code>EXT:</code>); if one cannot be opened it says why
+(there is no card, <code>EXT:</code> has no server) and the others can still be used.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Keyboard</th>
+<th>Gamepad</th>
+<th>Mouse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moving (left and right, a page at a time)</td>
+<td>The arrow keys</td>
+<td>The D-pad</td>
+<td>The wheel</td>
+</tr>
+<tr>
+<td>Open a folder; mark or unmark a file</td>
+<td>Enter</td>
+<td>Button 1</td>
+<td>A click</td>
+</tr>
+<tr>
+<td>The folder above</td>
+<td>Esc</td>
+<td>Button 2</td>
+<td>A click on <code>../</code></td>
+</tr>
+<tr>
+<td>The menu</td>
+<td>Tab</td>
+<td>Button 3 (or Start)</td>
+<td>The right button</td>
+</tr>
+</tbody>
+</table>
+<p>The mouse has no pointer: what it points at is the highlighted line. With the
+arrow keys or the D-pad, the first file comes after the last one, and the
+other way round. Above the bottom bar, the help names the keys of whatever you
+are using.</p>
+<p>You work with a <strong>clipboard</strong>: mark the files (or leave a folder
+highlighted), choose <strong>Copy</strong> or <strong>Move</strong> in the menu, go to the destination
+folder and choose <strong>Paste here</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>In the menu</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copy, Move</td>
+<td>Keep what is marked (or, if nothing is, what is highlighted) to paste it</td>
+</tr>
+<tr>
+<td>Paste here</td>
+<td>Copies or moves it to this folder, with a bar that shows the progress (Esc or button 2 cancel it). Folders, with everything in them. If a file already exists it asks: replace it, replace all, skip it or cancel. The one being replaced stays there until the copy is complete</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Deletes what is marked or highlighted, after saying how many files and folders there are and asking. Esc or button 2 stop it; what is already deleted does not come back</td>
+</tr>
+<tr>
+<td>Rename, New folder</td>
+<td>Ask for the name: type it or, with the gamepad or the mouse, write it with the on-screen keyboard</td>
+</tr>
+<tr>
+<td>New file</td>
+<td>Asks for the name and opens the <a href="#the-text-editor-and-the-viewer">text editor</a> with an empty file, which does not exist until you save it</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Opens the highlighted file in the text editor</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Shows the highlighted file byte by byte, without changing it</td>
+</tr>
+<tr>
+<td>Mark all, Unmark all</td>
+<td>Every file and folder in the list</td>
+</tr>
+<tr>
+<td>Mode 0 (or Mode 1)</td>
+<td>Changes the screen mode: large or small letters</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td>Back to BASIC</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>ROM:</code> is read-only:</strong> you can copy from it, but not paste, delete or
+  rename on it.</li>
+<li><strong>Moving</strong> within the same drive is instant; to another drive, it copies
+  and then deletes the original (that last part cannot be cancelled).</li>
+<li><strong>If something fails halfway</strong> (there is no room left, you pull the card
+  out, <code>EXT:</code> is cut off) or you cancel it, the originals stay whole, and so
+  does the file that was going to be replaced. To do that, the copy is written
+  to a separate file (<code>fileman.tmp</code>, in the destination folder) and only takes
+  its place at the end: replacing a file needs room for both at once.</li>
+<li>A folder cannot be pasted inside itself.</li>
+<li><strong>It does not run programs</strong> (that is what the Loader is for), and it does
+  not show the date of the files or the free space on the card.</li>
+<li>A folder shows its first 511 files; if there are more, it says so. Copying,
+  moving or deleting the whole folder does take them all.</li>
+<li>The files the system does not list (with accents in the name, hidden) do not
+  appear here either: a folder that holds one cannot be deleted ("the folder
+  is not empty").</li>
+</ul>
+<h4 id="the-text-editor-and-the-viewer">The text editor and the viewer<a class="ancla" href="#the-text-editor-and-the-viewer" aria-hidden="true">#</a></h4>
+<p><strong>Edit</strong> opens the highlighted file in a text editor: some notes, the data
+of a game, a BASIC program saved as text (<code>.bas</code>). <strong>New file</strong> starts one.</p>
+<p><img alt="The text editor of the file manager, with three rows selected and a long line that goes on in the row below" src="../images/fileman-edit-en.png" /></p>
+<p>It looks like the BASIC editor. The bar at the bottom has the name of the
+file, with a <code>*</code> in front if it has unsaved changes; the line and column of
+the cursor; and, in mode 1, the size of the text. <strong>A line longer than the screen goes on in the row below</strong>, as in
+the BASIC editor, and up and down move through those rows. It works in both
+screen modes: 64 letters per row in mode 1 and 32 in mode 0.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Keyboard</th>
+<th>Gamepad</th>
+<th>Mouse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Move the cursor</td>
+<td>The arrows; Home and End, to the start and the end of the row (with Ctrl, of the text); Page Up and Page Down</td>
+<td>The d-pad</td>
+<td>A click takes it to that letter; the wheel, up and down</td>
+</tr>
+<tr>
+<td>Write</td>
+<td>The keys; Enter, Backspace and Del</td>
+<td>Button 1 opens the on-screen keyboard, to write a piece; <strong>New line</strong> and <strong>Delete back</strong>, in the menu</td>
+<td><strong>Write...</strong>, in the menu</td>
+</tr>
+<tr>
+<td>Select</td>
+<td>Shift with the keys that move; Ctrl+A, everything</td>
+<td><strong>Select from here</strong>, in the menu, and move the cursor</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Copy, cut and paste</td>
+<td>Ctrl+C, Ctrl+X and Ctrl+V</td>
+<td>In the menu</td>
+<td>In the menu</td>
+</tr>
+<tr>
+<td>Undo</td>
+<td>Ctrl+Z</td>
+<td>In the menu</td>
+<td>In the menu</td>
+</tr>
+<tr>
+<td>Find; find again</td>
+<td>Ctrl+F; F3 or Ctrl+N</td>
+<td>In the menu</td>
+<td>In the menu</td>
+</tr>
+<tr>
+<td>Go to a line</td>
+<td>Ctrl+L</td>
+<td>In the menu</td>
+<td>In the menu</td>
+</tr>
+<tr>
+<td>Save</td>
+<td>Ctrl+S</td>
+<td>In the menu</td>
+<td>In the menu</td>
+</tr>
+<tr>
+<td>The menu</td>
+<td>Tab</td>
+<td>Button 3 (or Start)</td>
+<td>The right button</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td>Esc</td>
+<td>Button 2</td>
+<td><strong>Exit</strong>, in the menu</td>
+</tr>
+</tbody>
+</table>
+<p>The mouse has no pointer: the letter it points at is shown in another
+colour. What you type with something selected replaces it. Find ignores
+case, goes on from the start when it reaches the end and leaves what it
+found selected. When you exit with unsaved changes it asks: save, do not
+save or keep editing. What you copied is kept when you open another file:
+that is how you take a piece from one to another.</p>
+<ul>
+<li><strong>Up to 96 KB</strong> per file. A larger one, or one that is not text (with a
+  zero byte), does not open in the editor: look at it with <strong>View</strong>.</li>
+<li><code>ñ</code>, <code>ç</code>, <code>¿</code> and <code>¡</code> are written with their own keys. <strong>Accented vowels
+  cannot be typed</strong> (on the machine, the accent and the letter give the
+  plain letter), but those the text already has are shown and kept. The
+  text is saved in UTF-8, like <code>.bas</code> files. A letter the machine does not
+  have (an emoji, another alphabet) shows as a gap, but is kept when you
+  save. Find only takes plain letters.</li>
+<li>Line endings are saved as they were: Windows ones stay Windows ones.</li>
+<li>A tab shows as a space and is kept, but cannot be typed: Tab opens the
+  menu.</li>
+<li><strong>Undo</strong> remembers the latest changes (16 KB): a larger piece deleted in
+  one go cannot be recovered. And up to 16 KB are copied or cut at a time.</li>
+<li>When saving, it first writes a separate file (<code>fileman.tmp</code>, in the same
+  folder) and, if that went well, puts it in the place of the original: if
+  it fails halfway (the card is full, or you pull it out), the old one stays
+  as it was and the text, on the screen.</li>
+<li>If you pulled the card out while it was saving or copying, a <code>fileman.tmp</code>
+  may be left, whole or halfway: look at it before deleting it. The file
+  manager does not touch it: if there is one already, its own is called
+  <code>fileman2.tmp</code>, <code>fileman3.tmp</code>...</li>
+<li>On <code>ROM:</code> you can open a file to read it, but not save it.</li>
+</ul>
+<p><strong>View</strong> shows any file byte by byte, without changing it: on the left, the
+position (in hexadecimal); in the middle, the bytes; on the right, the
+letters. Twelve bytes per row in mode 1 and six in mode 0. Up and down move
+one row; left and right (or Page Up and Page Down), one page; Home and End,
+to the start and the end; Tab or button 3 change the mode; and Esc, Enter or
+buttons 1 and 2 go back to the list.</p>
+<p>Its code is in <a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/fileman"><code>sdk/examples/fileman</code></a>.</p>
 <h3 id="file-types">File types<a class="ancla" href="#file-types" aria-hidden="true">#</a></h3>
 <table>
 <thead>

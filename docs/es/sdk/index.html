@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
 </li>
 </ul>
-<p>Programar en C</p>
+<p>Programar en C y en ensamblador</p>
 <ul>
 <li><a href="index.html" class="aqui">Programas nativos (SDK)</a>
 <ul>
@@ -58,6 +58,8 @@
 <li><a href="libraries.html">Las bibliotecas del SDK</a>
 </li>
 <li><a href="reference.html">Referencia de la API</a>
+</li>
+<li><a href="assembly.html">Las llamadas del sistema en ensamblador</a>
 </li>
 </ul>
 <p>Herramientas para el PC</p>
@@ -264,6 +266,10 @@ tiene; el kit para Windows sí), <code>make</code> lo dice y compila los demás,
 <td>Un programa en ensamblador, sin C: las rutinas del sistema con <code>ZXV_CALL</code>, el registro del mando y una variable del sistema (<a href="#programar-en-ensamblador">Programar en ensamblador</a>)</td>
 </tr>
 <tr>
+<td><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmsprite/asmsprite.S"><code>asmsprite</code></a></td>
+<td>El motor gráfico en ensamblador: un mapa de tiles más grande que la pantalla, un sprite que anda por él y doble buffer (<a href="#sprites-y-mapas-en-ensamblador">Sprites y mapas en ensamblador</a>)</td>
+</tr>
+<tr>
 <td><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/graphics/graphics.c"><code>graphics</code></a></td>
 <td>El motor gráfico: un mapa de tiles que se desplaza, sprites que rebotan y chocan, un polígono que gira y un suelo en «modo 7» con sprites escalados, todo con doble buffer</td>
 </tr>
@@ -326,6 +332,10 @@ tiene; el kit para Windows sí), <code>make</code> lo dice y compila los demás,
 <tr>
 <td><a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/samples/samples.c"><code>samples</code></a></td>
 <td>Los doce canales de muestras: un seno en bucle que va de un lado al otro, una cuerda en 8 bits y en ADPCM (con un codificador IMA que se puede copiar), un acorde con los 12 a la vez, el modo directo (el DAC) y la interpolación</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/fileman"><code>fileman</code></a></td>
+<td><strong>El gestor de ficheros</strong> de la máquina (<a href="../machine.html#el-gestor-de-ficheros">cómo se usa</a>): las carpetas con <code>zxv_dir_open</code>, copiar leyendo y escribiendo, mover con <code>zxv_file_rename</code>, y el teclado, el mando y el ratón a la vez. Con un editor de texto (<code>edit.c</code>): el texto, en la página de vídeo que no se enseña, y las líneas largas, en varias filas</td>
 </tr>
 <tr>
 <td><a href="https://github.com/cronomantic/ZX-V/tree/main/sdk/examples/gfxedit"><code>gfxedit</code></a></td>
@@ -1706,6 +1716,7 @@ void valle_draw(int frame) { ... }
 /* main.c: lo residente, lo que está siempre */
 valle_draw(f);                  /* si el banco no está, se carga ahora */
 </code></pre>
+<p><a href="../../images/sdk-code-banks-es.svg"><img alt="Los bancos de código: la parte residente y los bancos en el fichero .zxv, y la RAM de usuario con la parte residente y las zonas donde se cargan" src="../../images/sdk-code-banks-es.svg" /></a></p>
 <p><strong>Es un solo programa, no varios programas encadenados.</strong> La parte residente
 y todos los bancos se compilan y se enlazan juntos, y cada función y cada
 variable tiene su dirección fija: un banco es solo un trozo del código que
@@ -2022,13 +2033,76 @@ preprocesador de C) y compílalo con las mismas órdenes que un fichero de C,
 poniendo <code>hello.S</code> en lugar de <code>hello.c</code>. Como en C, conserva <code>s0</code>–<code>s11</code> y
 la pila alineada a 16 bytes si quieres volver al BASIC. Por supuesto,
 puedes mezclar ficheros de C y de ensamblador en un mismo programa.</p>
-<p>En ensamblador, de <code>zxv.h</code> valen las direcciones, los números y los bits,
-pero no las macros que llevan conversiones de tipo de C (<code>ZXV_LANG</code>,
-<code>ZXV_RGB</code>...): ahí se pone el valor. El ejemplo
-<a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmhello/asmhello.S"><code>asmhello</code></a> es un programa
-entero en ensamblador: saluda en el idioma de la máquina (la variable del
-sistema <code>LANG</code>) y mueve una estrella con el mando (su registro, <code>JOY0</code>) o con
-los cursores.</p>
+<p><strong>Qué va en cada registro</strong> de cada llamada está en <a href="assembly.html">Las llamadas del sistema
+en ensamblador</a>, con las 59 en tablas y recetas: un cursor, subir
+la pantalla, escribir un número, guardar un fichero o usarlas sin <code>zxv.h</code>.</p>
+<p>Si tu programa es solo de ensamblador, puedes dejar fuera <code>zxvlib.c</code> y
+también <code>crt0.S</code>: entonces empieza en la etiqueta <code>_start</code> (con
+<code>.globl _start</code>) en vez de en <code>main</code>, y esto basta:</p>
+<pre><code class="language-sh">riscv64-unknown-elf-gcc -march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb -mabi=ilp32 \
+    -nostdlib -nostartfiles -static -T $SDK/zxv.ld -Wl,--no-warn-rwx-segments \
+    -I$SDK/include hello.S -o hello.elf
+python3 $SDK/tools/elf2zxv.py hello.elf hello.zxv
+</code></pre>
+<p>Sin <code>crt0.S</code> no valen <code>ZXV_VRAM0_DATA</code> y <code>ZXV_VRAM1_DATA</code> (nadie pone a cero
+esa memoria) ni <code>zxv_stack_unused</code>.</p>
+<p><strong>Enlaza siempre con <code>zxv.ld</code></strong>, sin decir tú la dirección del código con
+<code>-Ttext</code>. La RAM de usuario empieza en <code>0x2003_4000</code> y es tuya entera, pero
+sin ese script el enlazador pone delante del código la cabecera del ELF y
+relleno, hasta una página de 4 KB. Con <code>-Ttext=0x20034000</code>, eso cae antes de
+la RAM de usuario y <code>elf2zxv.py</code> no lo admite; con <code>-Ttext=0x20035000</code>
+funciona, pero esos 4 KB van en el fichero y ocupan memoria para nada (desde
+la 1.4.0, <code>elf2zxv.py</code> lo avisa).</p>
+<p>En ensamblador vale todo lo de <code>zxv.h</code>: las direcciones, los números, los
+bits y las macros (<code>li t0, ZXV_RGB(255, 128, 0)</code>, <code>li t2, ZXV_LANG_ES</code>),
+menos <code>ZXV_VRAM0_DATA</code> y <code>ZXV_VRAM1_DATA</code>, que son atributos de C. Hasta la
+1.3.0 no valían las macros que en C llevan conversiones de tipo (<code>ZXV_RGB</code>,
+<code>ZXV_STD_RGB565</code>, <code>ZXV_LANG</code>, <code>ZXV_PALETTE</code>, <code>ZXV_SMP_REG</code> y
+<code>ZXV_EV_AY_WRITE</code>): había que poner el valor.</p>
+<p>El ejemplo <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmhello/asmhello.S"><code>asmhello</code></a> es un
+programa entero en ensamblador: saluda en el idioma de la máquina (la
+variable del sistema <code>LANG</code>) y mueve una estrella con el mando (su registro,
+<code>JOY0</code>) o con los cursores.</p>
+<h3 id="sprites-y-mapas-en-ensamblador">Sprites y mapas en ensamblador<a class="ancla" href="#sprites-y-mapas-en-ensamblador" aria-hidden="true">#</a></h3>
+<p>El <a href="reference.html#motor-gráfico">motor gráfico</a> se usa igual que desde C: los
+argumentos van en <code>a0</code>–<code>a7</code>, en el orden de la función de C, y la llamada, con
+<code>ZXV_CALL</code>. Incluye <code>zxv_gfx.h</code> en el <code>.S</code> (desde la 1.4.0): trae sus
+constantes, <code>ZXV_SPR_SIZE</code> y, de cada estructura, lo que ocupa y dónde está
+cada campo
+(<a href="reference.html#las-estructuras-en-ensamblador">la tabla</a>):</p>
+<pre><code class="language-asm">#include &quot;zxv_gfx.h&quot;
+
+    .bss
+    .balign 4
+map:    .skip ZXV_TILEMAP_SIZE          # un zxv_tilemap
+
+    .text
+    la t0, map
+    la t1, cells
+    sw t1, ZXV_TM_CELLS(t0)             # map.cells = cells
+    li t1, 48
+    sh t1, ZXV_TM_W(t0)                 # map.w = 48
+    # ...
+    la a0, map                          # map_draw(&amp;map, 0, 0, 0, 0, 256, 192, ZXV_MAP_ALL)
+    li a1, 0
+    li a2, 0
+    li a3, 0
+    li a4, 0
+    li a5, 256
+    li a6, 192
+    li a7, ZXV_MAP_ALL
+    ZXV_CALL(ZXV_API_MAP_DRAW)
+</code></pre>
+<p>Una estructura que no cambia puede ir escrita, con sus campos en orden:</p>
+<pre><code class="language-asm">    .section .rodata
+    .balign 4
+bitmap: .word pixels                    # pix
+        .half 8, 16, 16, 0              # stride, w, h, reserved
+</code></pre>
+<p>El ejemplo <a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmsprite/asmsprite.S"><code>asmsprite</code></a> lo junta
+todo: un mapa de 48 × 36 tiles que se desplaza, un sprite que anda por él con
+el mando o los cursores y no atraviesa los muros, y doble buffer. Los
+gráficos y el mapa están en el propio fichero, dibujados con letras.</p>
 <p>Como la tabla está en la RAM, un programa puede cambiar una entrada por una
 función suya para interceptar una rutina del sistema, como se hacía con los
 ganchos del Spectrum.</p>
@@ -2070,7 +2144,7 @@ conecte:</p>
 <pre><code class="language-sh">zxv-cli --sd mi_tarjeta --gdb 1234 --type 'LOAD &quot;hello&quot;\n'
 </code></pre>
 <p>En otra terminal, abre GDB con el <code>.elf</code> de tu programa:</p>
-<pre><code class="language-sh">riscv64-unknown-elf-gdb hello.elf -ex &quot;target remote :1234&quot;     # o gdb-multiarch
+<pre><code class="language-sh">riscv64-unknown-elf-gdb hello.elf -x sdk/tools/zxv-gdb.py -ex &quot;target remote :1234&quot;     # o gdb-multiarch
 (gdb) break main
 (gdb) continue
 (gdb) next
@@ -2080,9 +2154,15 @@ conecte:</p>
 <li>Los puntos de ruptura se pueden poner antes de cargar el programa.</li>
 <li>Para ver tus variables paso a paso, compila con <code>-Og</code> en vez de <code>-Os</code>:
   con <code>-Os</code> muchas salen como «optimized out».</li>
-<li><code>next</code> sobre una llamada a una rutina del sistema entra en la ROM, que no
-  tiene símbolos; usa <code>finish</code> para volver, o pon un punto de ruptura en la
-  línea siguiente.- Una instrucción <code>ebreak</code> en tu código (<code>__asm__("ebreak")</code>) para en el
+<li>Las rutinas del sistema están en la ROM, que no tiene símbolos. Con
+  <a href="reference.html#zxv-gdbpy"><code>zxv-gdb.py</code></a> (desde la 1.4.0), <code>next</code> pasa por
+  encima de una llamada a una de ellas y, si entras con <code>stepi</code>, <code>finish</code>
+  vuelve a tu programa. Sin él, <code>next</code> se queda parado dentro de la
+  ROM: pon un punto de ruptura de una vez en la línea siguiente (<code>tbreak 13</code>)
+  y sigue con <code>continue</code>. La extensión de VS Code lo carga sola.</li>
+<li>En ensamblador, empieza por <code>.L</code> las etiquetas de dentro de una rutina
+  (<code>.Lbucle:</code>). GDB toma las demás por funciones, y <code>next</code> se pierde al pasar
+  de una a otra.- Una instrucción <code>ebreak</code> en tu código (<code>__asm__("ebreak")</code>) para en el
   depurador. Sin depurador, para el programa como un fallo.</li>
 </ul>
 <h3 id="dónde-se-va-el-tiempo">Dónde se va el tiempo<a class="ancla" href="#dónde-se-va-el-tiempo" aria-hidden="true">#</a></h3>

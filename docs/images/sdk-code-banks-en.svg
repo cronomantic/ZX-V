@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-label="Code banks: the whole program is not in RAM at once">
+<defs><marker id="f0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d700"/></marker><marker id="f1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d787d7"/></marker></defs>
+<rect x="0" y="0" width="1120" height="640" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">Code banks: the whole program is not in RAM at once</text>
+<text x="40" y="112" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">The .zxv file</text>
+<rect x="40" y="126" width="250" height="84" rx="0" fill="#161b22" stroke="#00d7d7" stroke-width="1.5"/>
+<text x="54" y="152" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#00d7d7" font-weight="700">The resident part</text>
+<text x="54" y="174" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">main.c, the libraries</text>
+<text x="54" y="190" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">and the bridges</text>
+<rect x="40" y="210" width="250" height="50" rx="0" fill="#161b22" stroke="#00d700" stroke-width="1.5"/>
+<text x="54" y="240" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#00d700" font-weight="700">bank valle</text>
+<text x="276" y="240" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af" text-anchor="end">region 0</text>
+<rect x="40" y="260" width="250" height="50" rx="0" fill="#161b22" stroke="#00d700" stroke-width="1.5"/>
+<text x="54" y="290" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#00d700" font-weight="700">bank espacio</text>
+<text x="276" y="290" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af" text-anchor="end">region 0</text>
+<rect x="40" y="310" width="250" height="50" rx="0" fill="#161b22" stroke="#d787d7" stroke-width="1.5"/>
+<text x="54" y="340" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" fill="#d787d7" font-weight="700">bank tienda</text>
+<text x="276" y="340" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af" text-anchor="end">region 1</text>
+<rect x="40" y="360" width="250" height="44" rx="0" fill="#161b22" stroke="#30363d" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="54" y="387" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#9aa4af">data banks</text>
+<text x="480" y="112" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">User RAM</text>
+<rect x="480" y="126" width="300" height="96" rx="0" fill="#12303a" stroke="#00d7d7" stroke-width="1.5"/>
+<text x="494" y="150" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#00d7d7" font-weight="700">The resident part</text>
+<text x="494" y="174" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">always there: the code, the bridges</text>
+<text x="494" y="190" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">and everyone's variables</text>
+<rect x="480" y="222" width="300" height="70" rx="0" fill="#161b22" stroke="#00d700" stroke-width="1.5"/>
+<text x="494" y="246" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#00d700" font-weight="700">Region 0</text>
+<text x="494" y="266" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">valle or espacio: they take turns</text>
+<rect x="480" y="292" width="300" height="50" rx="0" fill="#161b22" stroke="#d787d7" stroke-width="1.5"/>
+<text x="494" y="316" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#d787d7" font-weight="700">Region 1</text>
+<text x="570" y="316" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#9aa4af">tienda</text>
+<rect x="480" y="342" width="300" height="34" rx="0" fill="#21262d" stroke="#30363d" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="494" y="364" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">free</text>
+<rect x="480" y="376" width="300" height="28" rx="0" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="494" y="395" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">the stack</text>
+<text x="796" y="262.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">a region is as large as its largest bank</text>
+<path d="M290 235 C380 235 390 245.0 472 245.0" stroke="#00d700" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<path d="M290 285 C380 285 390 269.0 472 269.0" stroke="#00d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#f0)"/>
+<path d="M290 335 C380 335 390 317.0 472 317.0" stroke="#d787d7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#f1)"/>
+<rect x="40" y="440" width="190" height="40" rx="6" fill="#161b22" stroke="#d7d700" stroke-width="1.5"/>
+<text x="135" y="466" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14.5" fill="#d7d700" text-anchor="middle" font-weight="700">valle_draw(f);</text>
+<text x="250" y="444" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#e6edf3">1  main calls valle_draw: it goes to its bridge</text>
+<text x="250" y="461" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#e6edf3">2  the bridge sees valle is not in region 0 and loads it from the .zxv</text>
+<text x="250" y="478" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#e6edf3">3  it jumps to the function; if the bank was already there, it loads nothing</text>
+<circle cx="40" cy="551" r="3" fill="#d7d700"/>
+<text x="52" y="556" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">It is a single program: everything is linked together and each function has its fixed address. zxvbanks.py makes the bridges.</text>
+<circle cx="40" cy="575" r="3" fill="#d7d700"/>
+<text x="52" y="580" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">The banks of one region take turns; those of different regions can be loaded at the same time.</text>
+<circle cx="40" cy="599" r="3" fill="#d7d700"/>
+<text x="52" y="604" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">A bank's variables start again each time it is loaded; those of the resident part last and belong to everyone.</text>
+</svg>

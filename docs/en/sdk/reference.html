@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="index.html">Native programs (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="reference.html" class="aqui">API reference</a>
 <ul>
 </ul>
+</li>
+<li><a href="assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -161,7 +163,7 @@ reference: <a href="libraries.html">The SDK libraries</a>.</p>
 <tbody>
 <tr>
 <td><code>include/zxv.h</code></td>
-<td>Addresses, registers and constants of the machine, as <code>#define</code>, so it also works in assembly (<code>.S</code> files); and, outside assembly, <a href="#zxv_stack_unused"><code>zxv_stack_unused</code></a></td>
+<td>Addresses, registers and constants of the machine, as <code>#define</code>, so it also works in assembly (<code>.S</code> files), macros included since 1.4.0; and, outside assembly, <a href="#zxv_stack_unused"><code>zxv_stack_unused</code></a></td>
 </tr>
 <tr>
 <td><code>include/zxv_api.h</code></td>
@@ -169,7 +171,7 @@ reference: <a href="libraries.html">The SDK libraries</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_gfx.h</code></td>
-<td>The <a href="#graphics-engine">graphics engine</a>: types, constants and functions. Includes <code>zxv_api.h</code> (define <code>ZXV_GFX_NO_API</code> first to get only the types and constants)</td>
+<td>The <a href="#graphics-engine">graphics engine</a>: types, constants and functions. Includes <code>zxv_api.h</code> (define <code>ZXV_GFX_NO_API</code> first to get only the types and constants). In assembly it gives the constants and <a href="#the-structures-in-assembly">where each field is</a>, since 1.4.0</td>
 </tr>
 <tr>
 <td><code>include/zxv_page.h</code></td>
@@ -193,7 +195,7 @@ reference: <a href="libraries.html">The SDK libraries</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_version.h</code></td>
-<td>The ZX-V version this SDK was released with (<code>ZXV_RELEASE</code>, for example <code>"1.3.0"</code>, and <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> and <code>_PATCH</code>); see <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
+<td>The ZX-V version this SDK was released with (<code>ZXV_RELEASE</code>, for example <code>"1.4.0"</code>, and <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> and <code>_PATCH</code>); see <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
 </tr>
 <tr>
 <td><code>include/sys/dirent.h</code></td>
@@ -245,6 +247,10 @@ reference: <a href="libraries.html">The SDK libraries</a>.</p>
 <tr>
 <td><code>tools/zxvbanks-gdb.py</code></td>
 <td>For GDB: loads and drops the symbols of each code bank as the banks are loaded on the machine</td>
+</tr>
+<tr>
+<td><code>tools/zxv-gdb.py</code></td>
+<td>For GDB: <code>next</code> steps over the system routines, which are in the ROM</td>
 </tr>
 <tr>
 <td><code>tools/png2gfx.py</code></td>
@@ -483,7 +489,7 @@ headers longer than 72 bytes); 0.4, that of 0.13.0; 0.3, that of 0.12.0;
 0.2, that of 0.11.0; 0.1, that of the earlier ones. What 1.0 has, every
 1.x has.</p>
 <p><strong>The ZX-V version is not this.</strong> <code>ZXV_RELEASE</code> (from <code>zxv_version.h</code>, for
-example <code>"1.3.0"</code>) is the version of the ZX-V programs (the ROM, the
+example <code>"1.4.0"</code>) is the version of the ZX-V programs (the ROM, the
 emulator and the firmware, which are released together) this SDK came out
 with. It is a fixed string compiled into your program: it does not say
 which ROM the machine has, and many ZX-V versions meet the same
@@ -524,7 +530,7 @@ if (zxv_api_version() &gt;= 2)         /* specification 0.2 or later */
 </tr>
 <tr>
 <td><code>ZXV_RELEASE</code></td>
-<td><code>"1.3.0"</code></td>
+<td><code>"1.4.0"</code></td>
 <td>ZX-V version the SDK came out with, in <code>zxv_version.h</code> (with <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code>, <code>_PATCH</code>)</td>
 </tr>
 </tbody>
@@ -711,6 +717,44 @@ void zxv_print_str(const char *s);
 cells of 8 × 8 pixels, with the colours of <code>zxv_text_colors</code>, and move the
 cursor past it. At the end of a line they carry on in the next one, and
 when the text goes past the last row, the screen scrolls up one row.</p>
+<p>When you write to the <strong>last column</strong>, the cursor stays past it until the next
+character, as on the Spectrum and in the machine's BASIC:</p>
+<table>
+<thead>
+<tr>
+<th>After filling a row</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Another character</td>
+<td>It comes out at the start of the next row</td>
+</tr>
+<tr>
+<td><code>'\n'</code> or <code>'\r'</code></td>
+<td>Goes down one row, not two: no blank line is left</td>
+</tr>
+<tr>
+<td><code>'\b'</code></td>
+<td>Deletes the last character of the row</td>
+</tr>
+<tr>
+<td><code>zxv_text_at</code></td>
+<td>The cursor goes where you say</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is the same: you can <strong>fill the whole screen</strong>, and it does not
+scroll until the next character. A <code>'\n'</code> on the last row scrolls at once,
+whatever column the cursor is in.</p>
+<blockquote>
+<p>Up to 1.3.0, the cursor went down as soon as you wrote to the last column: a
+<code>'\n'</code> after a full row left a blank line, and writing to the last cell of the
+screen scrolled it. For your program to look the same on a machine that has
+not been updated, do not put a <code>'\n'</code> after a full row or write to the last
+cell.</p>
+</blockquote>
 <p><strong>Parameters</strong></p>
 <table>
 <thead>
@@ -760,7 +804,7 @@ when the text goes past the last row, the screen scrolls up one row.</p>
 </tr>
 <tr>
 <td><code>'\b'</code></td>
-<td>Deletes the previous character and moves back (in column 0, nothing)</td>
+<td>Deletes the previous character of the row and moves back (in column 0, nothing)</td>
 </tr>
 <tr>
 <td>Any other (<code>'\t'</code>, other control characters, other letters)</td>
@@ -824,7 +868,9 @@ another cell.</p>
 </table>
 <p>A position off the screen is not an error: what falls outside is not
 drawn, and if the cursor is below the last row, the next character
-scrolls the screen up and carries on in the last row.</p>
+scrolls the screen up and carries on in the last row. If you have just filled a
+row, <code>zxv_text_at</code> also stops the next character from going down or scrolling
+the screen.</p>
 <p>Every program starts with black on white (0 and 7) and the cursor at the
 top left, whatever the previous one left: the ROM sets them like that when
 it loads each <code>.zxv</code>. <code>zxv_cls</code> and <code>zxv_set_mode</code> also put the cursor back
@@ -1026,6 +1072,13 @@ that type, Enter, Backspace, Tab, Delete, End, Page Down and the cursors.
 Accented letters cannot be typed: the accent and the letter give the plain
 letter. Ctrl+Alt+Delete never arrives (it restarts the machine), nor does
 Ctrl+Alt+F12 (the board's diagnostics page).</p>
+<p><strong>With Ctrl or Alt held, a key that types does not enter the queue</strong>: with
+them it types nothing (Alt Gr does type: <code>@</code>, <code>€</code>...). Ctrl+S or Ctrl+Z
+give no code: for shortcuts, use
+<a href="libraries.html#zxv_input_ctrl_key"><code>zxv_input_ctrl_key</code></a>. Keys that do not
+type (the cursors, Home, F1...) do enter with Ctrl or Shift, with their
+usual code: the modifiers are looked at separately, with
+<a href="libraries.html#zxv_input_mods"><code>zxv_input_mods</code></a>.</p>
 <p><strong>Errors:</strong> none.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-c">int k;
@@ -4710,6 +4763,54 @@ bytes (an array of <code>uint32_t</code> always is).</p>
 line), one after another in <code>tiles</code>: tile <em>n</em> starts at <code>tiles + n·32</code> or
 <code>tiles + n·128</code>. A map cell is a 16-bit number with the tile number and
 its attributes (the <code>ZXV_CELL_*</code> constants, below).</p>
+<h4 id="the-structures-in-assembly">The structures in assembly<a class="ancla" href="#the-structures-in-assembly" aria-hidden="true">#</a></h4>
+<p><code>zxv_gfx.h</code> can be included in a <code>.S</code> (since 1.4.0) and gives, for each
+structure, its size in bytes and the offset of each field. The size of each
+field is that of its type above: write pointers and <code>int32_t</code> with <code>sw</code>, the
+16-bit ones with <code>sh</code> and the 8-bit ones with <code>sb</code>. The <code>reserved</code> ones, 0.
+The structure, aligned to 4. See
+<a href="index.html#sprites-and-maps-in-assembly">Sprites and maps in assembly</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Size</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zxv_bitmap</code></td>
+<td><code>ZXV_BITMAP_SIZE</code> (12)</td>
+<td><code>ZXV_BM_PIX</code> (0), <code>ZXV_BM_STRIDE</code> (4), <code>ZXV_BM_W</code> (6), <code>ZXV_BM_H</code> (8)</td>
+</tr>
+<tr>
+<td><code>zxv_tilemap</code></td>
+<td><code>ZXV_TILEMAP_SIZE</code> (16)</td>
+<td><code>ZXV_TM_CELLS</code> (0), <code>ZXV_TM_W</code> (4), <code>ZXV_TM_H</code> (6), <code>ZXV_TM_TILES</code> (8), <code>ZXV_TM_SIZE</code> (12), <code>ZXV_TM_FLAGS</code> (13)</td>
+</tr>
+<tr>
+<td><code>zxv_m7tex</code></td>
+<td><code>ZXV_M7TEX_SIZE</code> (8)</td>
+<td><code>ZXV_MT_TEXELS</code> (0), <code>ZXV_MT_LOG2SIZE</code> (4), <code>ZXV_MT_WRAP</code> (5), <code>ZXV_MT_OUT</code> (6), <code>ZXV_MT_FLAGS</code> (7)</td>
+</tr>
+<tr>
+<td><code>zxv_m7line</code></td>
+<td><code>ZXV_M7LINE_SIZE</code> (16)</td>
+<td><code>ZXV_ML_U</code> (0), <code>ZXV_ML_V</code> (4), <code>ZXV_ML_DU</code> (8), <code>ZXV_ML_DV</code> (12)</td>
+</tr>
+<tr>
+<td><code>zxv_m7aff</code></td>
+<td><code>ZXV_M7AFF_SIZE</code> (24)</td>
+<td><code>ZXV_MA_X</code> (0), <code>ZXV_MA_Y</code> (4), <code>ZXV_MA_ANGLE</code> (8), <code>ZXV_MA_ZOOM_X</code> (12), <code>ZXV_MA_ZOOM_Y</code> (16), <code>ZXV_MA_CX</code> (20), <code>ZXV_MA_CY</code> (22)</td>
+</tr>
+<tr>
+<td><code>zxv_m7cam</code></td>
+<td><code>ZXV_M7CAM_SIZE</code> (24)</td>
+<td><code>ZXV_MC_X</code> (0), <code>ZXV_MC_Y</code> (4), <code>ZXV_MC_HEIGHT</code> (8), <code>ZXV_MC_ANGLE</code> (12), <code>ZXV_MC_FOCAL</code> (16), <code>ZXV_MC_HORIZON</code> (20)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="graphics-engine-constants">Graphics engine constants<a class="ancla" href="#graphics-engine-constants" aria-hidden="true">#</a></h3>
 <table>
 <thead>
@@ -7325,7 +7426,7 @@ The picture sizes: <code>ZXV_MODE0_W</code> × <code>ZXV_MODE0_H</code> (256 × 
 <td><code>ZXV_I_KEY_MODS</code></td>
 <td>0x30</td>
 <td>8 bits</td>
-<td>Modifiers: bits 0–3 left Ctrl, Shift, Alt and GUI; bits 4–7, the same on the right</td>
+<td>Modifiers: bits 0–3 left Ctrl, Shift, Alt and GUI; bits 4–7, the same on the right. Both of each: <code>ZXV_MOD_CTRL</code> (0x11), <code>ZXV_MOD_SHIFT</code> (0x22), <code>ZXV_MOD_ALT</code> (0x44) and <code>ZXV_MOD_GUI</code> (0x88), since SDK 1.4.0</td>
 </tr>
 <tr>
 <td><code>ZXV_I_KBD_INFO</code></td>
@@ -7944,7 +8045,8 @@ entry and casts it to a function pointer of that type. In assembly:</p>
     jalr t0
 </code></pre>
 <p>which is what the <code>ZXV_CALL(n)</code> macro of <code>zxv.h</code> writes in a <code>.S</code> file:
-<code>ZXV_CALL(ZXV_API_CLS)</code>.</p>
+<code>ZXV_CALL(ZXV_API_CLS)</code>. What goes in each register, call by call, is in
+<a href="assembly.html">System calls in assembly</a>.</p>
 <table>
 <thead>
 <tr>
@@ -8930,7 +9032,10 @@ ELF is not 32-bit RISC-V, if the program does not fit in the user RAM, if
 the load address is not aligned to 4 or the entry point is not in the
 image, if there are initialised data in the hidden VRAM, if the program
 uses the hidden VRAM and <code>--mode</code> is 1, or if there are more than 4096
-banks.</p>
+banks. It warns, and still writes the file, if the program starts with the
+ELF header, which takes up memory for nothing: this happens when linking
+without <code>zxv.ld</code> (see
+<a href="index.html#writing-in-assembly">Writing in assembly</a>). Since 1.4.0.</p>
 <h3 id="zxvbankspy"><code>zxvbanks.py</code><a class="ancla" href="#zxvbankspy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/zxvbanks.py -o OUTPUT.zxv [--cc GCC] [--cflags &quot;...&quot;] [--sdk FOLDER]
         RESIDENT.c ... --code NAME[@REGION]=A.c,B.c ... [--bank NAME=FILE ...]
@@ -9027,6 +9132,23 @@ bank stays pending until it is loaded and stops only in it, and <code>bt</code>,
 <code>FUNCTION.puente</code>. It adds the <code>zxvbanks</code> command, which shows the banks
 and which ones are loaded. With a program without code banks it does
 nothing.</p>
+<h3 id="zxv-gdbpy"><code>zxv-gdb.py</code><a class="ancla" href="#zxv-gdbpy" aria-hidden="true">#</a></h3>
+<pre><code class="language-sh">gdb-multiarch game.elf -x sdk/tools/zxv-gdb.py -ex &quot;target remote :1234&quot;
+</code></pre>
+<p>A GDB script (or, once inside, <code>source sdk/tools/zxv-gdb.py</code>) so that it knows
+how to come back from the system routines (<code>zxv_cls</code>, <code>ZXV_CALL</code>...). They are
+in the ROM, and GDB does not have its symbols: without it, <code>next</code> over a call
+stops inside the ROM and <code>finish</code> does not know how to come back. With it,
+<code>next</code> goes on to the next line, <code>finish</code> comes back and <code>bt</code> shows who
+called.</p>
+<p>GDB knows it from the return address (<code>ra</code>), which is right on entering the
+routine. If you stop the machine in the middle of one, <code>ra</code> may have changed,
+and then <code>bt</code> may not reach your program.</p>
+<p>It works in C and in assembly, and together with
+<a href="#zxvbanks-gdbpy"><code>zxvbanks-gdb.py</code></a> (with another <code>-x</code>). It needs a GDB with
+Python, like the ones in the usual packages. The VS Code extension loads it by
+itself.</p>
+<p><strong>Since:</strong> 1.4.0.</p>
 <h3 id="png2gfxpy"><code>png2gfx.py</code><a class="ancla" href="#png2gfxpy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/png2gfx.py OUTPUT.gfx COMMAND...
 python3 sdk/tools/png2gfx.py --list FILE.gfx
@@ -9715,7 +9837,11 @@ notice:</p>
 </tr>
 <tr>
 <td>The arithmetic inside <code>ZXV_RGB</code> and <code>ZXV_STD_RGB565</code></td>
-<td><code>ZXV_TO5</code>, <code>ZXV_TO6</code>, <code>ZXV_STD_CHAN5</code> (use the outer macros)</td>
+<td><code>ZXV_TO5</code>, <code>ZXV_TO6</code>, <code>ZXV_STD_CHAN5</code>, <code>ZXV_STD_CHAN6</code> (use the outer macros)</td>
+</tr>
+<tr>
+<td>The type cast in the macros, which is not there in assembly</td>
+<td><code>ZXV_CAST</code></td>
 </tr>
 </tbody>
 </table>
@@ -9723,8 +9849,7 @@ notice:</p>
 <code>ZXV_DBGC_...</code>, <code>ZXV_DBGS_...</code>, <code>ZXV_DBGR_...</code> and <code>ZXV_DBGO_...</code>) is
 public, in its version 2: the specification describes it (§8.2), for anyone
 writing a debugger. Programs do not use it.</p>
-<nav class="pasos"><a class="anterior" href="libraries.html"><small>Previous</small>← The SDK libraries</a><a class="siguiente" href="../tools/index.html"><small>Next</small>The PC
-tools →</a></nav>
+<nav class="pasos"><a class="anterior" href="libraries.html"><small>Previous</small>← The SDK libraries</a><a class="siguiente" href="assembly.html"><small>Next</small>System calls in assembly →</a></nav>
 <footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
 </main>
 </div>

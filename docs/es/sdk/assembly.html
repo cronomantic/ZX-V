@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las llamadas del sistema en ensamblador · ZX-V</title>
+<meta name="description" content="Las 59 rutinas que la ROM de ZX-V ofrece a los programas, con el registro en el que va cada dato. La referencia las cuenta a fondo, con sus funciones de C…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="Las llamadas del sistema en ensamblador · ZX-V">
+<meta property="og:description" content="Las 59 rutinas que la ROM de ZX-V ofrece a los programas, con el registro en el que va cada dato. La referencia las cuenta a fondo, con sus funciones de C…">
+<meta property="og:url" content="https://zx-v.org/docs/es/sdk/assembly.html">
+<meta property="og:image" content="https://zx-v.org/img/og-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Índice" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentación</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/es/">Web</a>
+<a class="ir" href="../../en/sdk/assembly.html" hreflang="en" lang="en">English</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Pruébalo en el navegador</a>
+</header>
+<div class="marco">
+<aside>
+<p>Para empezar</p>
+<ul>
+<li><a href="../getting-started.html">Primeros pasos</a>
+</li>
+<li><a href="../emulator.html">El emulador</a>
+</li>
+<li><a href="../machine.html">La máquina</a>
+</li>
+</ul>
+<p>Programar en BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Aprende BASIC</a>
+</li>
+<li><a href="../basic/editor.html">El editor</a>
+</li>
+<li><a href="../basic/reference.html">Referencia del BASIC</a>
+</li>
+<li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
+</li>
+</ul>
+<p>Programar en C y en ensamblador</p>
+<ul>
+<li><a href="index.html">Programas nativos (SDK)</a>
+</li>
+<li><a href="graphics.html">Gráficos</a>
+</li>
+<li><a href="libraries.html">Las bibliotecas del SDK</a>
+</li>
+<li><a href="reference.html">Referencia de la API</a>
+</li>
+<li><a href="assembly.html" class="aqui">Las llamadas del sistema en ensamblador</a>
+<ul>
+</ul>
+</li>
+</ul>
+<p>Herramientas para el PC</p>
+<ul>
+<li><a href="../tools/index.html">Las herramientas del
+PC</a>
+</li>
+<li><a href="../tools/gfx.html">El editor de gráficos, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">El tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">El depurador de <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">El depurador del BASIC</a>
+</li>
+<li><a href="index.html#el-formato-propio-zxm-y-zxv-music">El conversor de música, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-comprobar-listados">El comprobador de listados, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#la-tarjeta-sd">Las imágenes de tarjeta, <code>sdimg</code></a>
+</li>
+<li><a href="../tools/link.html">La carga remota, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-desde-el-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#cargar-programas-por-wi-fi-pico-2-w">por
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#la-unidad-ext">unidad <code>EXT:</code></a>
+</li>
+<li><a href="web.html">Publicar tu juego en la web</a>
+</li>
+</ul>
+<p>Compilar BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>La máquina real</p>
+<ul>
+<li><a href="../hardware/index.html">Construir el hardware</a>
+</li>
+<li><a href="../hardware/board.html">La placa</a>
+</li>
+<li><a href="../hardware/board-rev1.html">La revisión 1 de la placa</a>
+</li>
+<li><a href="../hardware/firmware.html">El firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">En una protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">El protocolo</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="las-llamadas-del-sistema-en-ensamblador">Las llamadas del sistema en ensamblador</h1>
+<p>Las 59 rutinas que la ROM de ZX-V ofrece a los programas, con el registro en
+el que va cada dato. La <a href="reference.html">referencia</a> las cuenta a fondo, con sus
+funciones de C; aquí está lo que necesitas para llamarlas desde un <code>.S</code>, y las
+preguntas que salen al empezar: dónde está el cursor, cómo se sube la pantalla,
+cómo se escribe un número.</p>
+<p>Para compilar y ejecutar tu primer programa, empieza por
+<a href="index.html#programar-en-ensamblador">Programar en ensamblador</a>.</p>
+<p><strong>Contenido</strong></p>
+<ul>
+<li><a href="#cómo-se-llama-a-una-rutina">Cómo se llama a una rutina</a></li>
+<li><a href="#sin-las-cabeceras-del-sdk">Sin las cabeceras del SDK</a></li>
+<li><a href="#las-llamadas">Las llamadas</a>: <a href="#sistema-y-tiempo">sistema y tiempo</a>,
+  <a href="#pantalla-y-texto">pantalla y texto</a>, <a href="#teclado-y-mandos">teclado y mandos</a>,
+  <a href="#sonido">sonido</a>, <a href="#ficheros">ficheros</a>, <a href="#carpetas">carpetas</a>,
+  <a href="#reloj-e-idioma">reloj e idioma</a>,
+  <a href="#terminar-y-ejecutar-otros">terminar y ejecutar otros</a>, <a href="#dibujo">dibujo</a>,
+  <a href="#sprites-y-mapas">sprites y mapas</a>, <a href="#modo-7">modo 7</a></li>
+<li><a href="#lo-que-se-hace-sin-llamada">Lo que se hace sin llamada</a></li>
+<li><a href="#recetas">Recetas</a>: <a href="#escribir-en-una-posición">escribir en una posición</a>,
+  <a href="#escribir-un-número">un número</a>,
+  <a href="#un-cursor-y-un-terminal">un cursor y un terminal</a>,
+  <a href="#subir-la-pantalla">subir la pantalla</a>,
+  <a href="#si-una-tecla-está-pulsada">si una tecla está pulsada</a>,
+  <a href="#guardar-y-cargar-un-fichero">guardar y cargar un fichero</a>,
+  <a href="#dibujar-un-sprite">dibujar un sprite</a></li>
+</ul>
+<h2 id="cómo-se-llama-a-una-rutina">Cómo se llama a una rutina<a class="ancla" href="#cómo-se-llama-a-una-rutina" aria-hidden="true">#</a></h2>
+<p>Pon los datos en <code>a0</code>, <code>a1</code>, <code>a2</code>... y usa <code>ZXV_CALL</code> con el número de la
+rutina. El resultado, si lo hay, vuelve en <code>a0</code>:</p>
+<pre><code class="language-asm">    li a0, 10                       # columna
+    li a1, 5                        # fila
+    ZXV_CALL(ZXV_API_TEXT_AT)
+</code></pre>
+<p><code>ZXV_CALL</code> y las constantes están en <code>zxv.h</code> (<code>zxv_gfx.h</code>, que la incluye, trae
+además las del motor gráfico). La macro lee la dirección de la rutina en la
+tabla de <code>0x2000_0000</code> y salta a ella.</p>
+<p><strong>Qué registros se pierden.</strong> Una rutina puede cambiar los de la izquierda
+aunque no los use para nada que te interese:</p>
+<table>
+<thead>
+<tr>
+<th>Se pierden en cada llamada</th>
+<th>Se conservan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a0</code>–<code>a7</code>, <code>t0</code>–<code>t6</code>, <code>ra</code></td>
+<td><code>s0</code>–<code>s11</code>, <code>sp</code>, <code>gp</code>, <code>tp</code></td>
+</tr>
+</tbody>
+</table>
+<p>De ahí salen tres reglas:</p>
+<ul>
+<li>Lo que tengas que recordar de una llamada a la siguiente (la columna, un
+  contador), en un registro <code>s</code> o en la memoria.</li>
+<li>Los datos se ponen otra vez en cada llamada: <code>a0</code> y <code>a1</code> no siguen valiendo lo
+  mismo después.</li>
+<li>Una rutina tuya que llama a otra guarda <code>ra</code> en la pila al entrar y lo
+  recupera antes de <code>ret</code>. Si usa registros <code>s</code>, también. La pila se mueve de 16
+  en 16 bytes.</li>
+</ul>
+<p><strong>Los errores.</strong> Las llamadas que pueden fallar devuelven en <code>a0</code> un número
+negativo: basta un <code>bltz a0, ...</code>. Cuáles son, en
+<a href="reference.html#códigos-de-error">Códigos de error</a>.</p>
+<p><strong>Los textos</strong> van en UTF-8 y acaban en un byte a cero: escríbelos con <code>.asciz</code>
+y ponlos en <code>.section .rodata</code>, no entre el código: un texto de longitud impar
+descoloca las instrucciones de detrás, y algunos enlazadores dan un error
+(<code>can't relax section</code>).</p>
+<p><strong>Las direcciones</strong> de datos de 32 bits tienen que ser múltiplos de 4, y las de
+16, de 2. Con un <code>lw</code> desalineado, el programa se para: pon <code>.balign 4</code> antes de
+tus tablas.</p>
+<h2 id="sin-las-cabeceras-del-sdk">Sin las cabeceras del SDK<a class="ancla" href="#sin-las-cabeceras-del-sdk" aria-hidden="true">#</a></h2>
+<p>Si prefieres no usar <code>zxv.h</code>, solo te hace falta la macro. Los números son los
+de las tablas de abajo:</p>
+<pre><code class="language-asm">    .macro ZXV_CALL n
+    lui  t0, 0x20000                # la tabla, en 0x20000000
+    lw   t0, 4*(\n)(t0)             # la dirección de la rutina n
+    jalr t0
+    .endm
+
+    .text
+    .globl _start
+_start:
+    addi sp, sp, -16
+    sw   ra, 12(sp)
+
+    li   a0, 7                      # borra la pantalla en blanco
+    ZXV_CALL 6
+    li   a0, 12                     # columna 12, fila 10
+    li   a1, 10
+    ZXV_CALL 54
+    la   a0, hola
+    ZXV_CALL 9                      # escribe el texto
+espera:
+    ZXV_CALL 1                      # espera al frame siguiente
+    ZXV_CALL 10                     # a0 = tecla, o -1
+    bltz a0, espera
+
+    li   a0, 0                      # vuelve al BASIC: todo bien
+    lw   ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
+    .section .rodata
+hola:
+    .asciz &quot;¡Hola!&quot;
+</code></pre>
+<p><strong>Enlaza con <code>zxv.ld</code></strong> también en este caso. Tu programa empieza en
+<code>0x2003_4000</code>, y toda la memoria desde ahí es tuya. Si das tú la dirección, con
+<code>-Ttext</code>, el enlazador puede poner delante hasta 4 KB de cabecera y relleno, y
+parece que esa zona no se pueda usar: no está reservada, la ocupa tu propio
+fichero. Las órdenes, en
+<a href="index.html#programar-en-ensamblador">Programar en ensamblador</a>.</p>
+<h2 id="las-llamadas">Las llamadas<a class="ancla" href="#las-llamadas" aria-hidden="true">#</a></h2>
+<p>En la columna <strong>Entra</strong>, cada registro lleva el nombre que tiene ese dato en la
+referencia, a la que lleva el enlace de cada llamada. Una raya en <strong>Devuelve</strong>
+quiere decir que <code>a0</code> no trae nada útil.</p>
+<p>Están en todas las máquinas, menos las marcadas con (0.2), que llegaron con esa
+versión de la especificación, y la 55, que llegó con la ROM 0.6.0. Llamar a una
+que tu ROM no tenga no hace nada, y devuelve un número negativo.</p>
+<h3 id="sistema-y-tiempo">Sistema y tiempo<a class="ancla" href="#sistema-y-tiempo" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><a href="reference.html#zxv_api_version"><code>ZXV_API_VERSION</code></a></td>
+<td>La versión de la máquina</td>
+<td>–</td>
+<td><code>mayor &lt;&lt; 16 \| menor</code>: <code>0x10000</code> es la 1.0</td>
+</tr>
+<tr>
+<td>1</td>
+<td><a href="reference.html#zxv_wait_vblank"><code>ZXV_API_WAIT_VBLANK</code></a></td>
+<td>Espera al frame siguiente (60 por segundo)</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="reference.html#zxv_set_frame_hook"><code>ZXV_API_SET_FRAME_HOOK</code></a></td>
+<td>Pone una rutina tuya que se llama en cada frame</td>
+<td><code>a0</code> = <code>fn</code>: su dirección; 0 la quita</td>
+<td>–</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="reference.html#zxv_time_us"><code>ZXV_API_TIME_US</code></a></td>
+<td>El tiempo en microsegundos</td>
+<td>–</td>
+<td>El contador, de 32 bits sin signo</td>
+</tr>
+</tbody>
+</table>
+<p>La rutina de la llamada 2 acaba en <code>ret</code> y conserva los registros <code>s</code>, como
+cualquier otra; los demás puede usarlos. Va en una interrupción: que sea breve
+y que no use la llamada 1.</p>
+<h3 id="pantalla-y-texto">Pantalla y texto<a class="ancla" href="#pantalla-y-texto" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td><a href="reference.html#zxv_set_mode"><code>ZXV_API_SET_MODE</code></a></td>
+<td>Cambia de modo y borra la pantalla</td>
+<td><code>a0</code> = <code>mode</code>: 0 (256 × 192) o 1 (512 × 384)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="reference.html#zxv_set_page"><code>ZXV_API_SET_PAGE</code></a></td>
+<td>Elige la página que se ve</td>
+<td><code>a0</code> = <code>page</code>: 0 o 1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="reference.html#zxv_cls"><code>ZXV_API_CLS</code></a></td>
+<td>Borra la página de dibujo y lleva el cursor arriba a la izquierda</td>
+<td><code>a0</code> = <code>color</code>: 0–15</td>
+<td>–</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="reference.html#zxv_plot"><code>ZXV_API_PLOT</code></a></td>
+<td>Pinta un píxel</td>
+<td><code>a0</code> = <code>x</code><br><code>a1</code> = <code>y</code><br><code>a2</code> = <code>color</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="reference.html#zxv_print_char-zxv_print_str"><code>ZXV_API_PRINT_CHAR</code></a></td>
+<td>Escribe un carácter y avanza el cursor</td>
+<td><code>a0</code> = <code>c</code>: su código. 10 o 13, fila siguiente; 8, borra el anterior</td>
+<td>–</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="reference.html#zxv_print_char-zxv_print_str"><code>ZXV_API_PRINT_STR</code></a></td>
+<td>Escribe un texto</td>
+<td><code>a0</code> = <code>s</code>: su dirección</td>
+<td>–</td>
+</tr>
+<tr>
+<td>53</td>
+<td><a href="reference.html#zxv_text_colors-zxv_text_at"><code>ZXV_API_TEXT_COLORS</code></a></td>
+<td>Los colores del texto</td>
+<td><code>a0</code> = <code>ink</code>: la tinta<br><code>a1</code> = <code>paper</code>: el papel</td>
+<td>–</td>
+</tr>
+<tr>
+<td>54</td>
+<td><a href="reference.html#zxv_text_colors-zxv_text_at"><code>ZXV_API_TEXT_AT</code></a></td>
+<td>Lleva el cursor a una casilla</td>
+<td><code>a0</code> = <code>col</code>: 0–31 (0–63 en el modo 1)<br><code>a1</code> = <code>row</code>: 0–23 (0–47)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p><strong>No hay una llamada que diga dónde está el cursor</strong>, solo la que lo pone: ver
+<a href="#un-cursor-y-un-terminal">Un cursor y un terminal</a>.</p>
+<h3 id="teclado-y-mandos">Teclado y mandos<a class="ancla" href="#teclado-y-mandos" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td><a href="reference.html#zxv_key_get"><code>ZXV_API_KEY_GET</code></a></td>
+<td>La siguiente tecla pulsada; no espera</td>
+<td>–</td>
+<td>Su código, o −1 si no hay ninguna</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="reference.html#zxv_joy_read"><code>ZXV_API_JOY_READ</code></a></td>
+<td>Los botones de un mando</td>
+<td><code>a0</code> = <code>n</code>: 0–3</td>
+<td>Un bit por botón, a 1 los pulsados</td>
+</tr>
+</tbody>
+</table>
+<p>Los códigos de las teclas que más se usan:</p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Tecla</th>
+<th>Código</th>
+<th>Tecla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13</td>
+<td>Enter</td>
+<td><code>0xF04F</code></td>
+<td>→</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Retroceso</td>
+<td><code>0xF050</code></td>
+<td>←</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Tab</td>
+<td><code>0xF051</code></td>
+<td>↓</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Esc</td>
+<td><code>0xF052</code></td>
+<td>↑</td>
+</tr>
+</tbody>
+</table>
+<p>Las que escriben dan el código de su carácter (<code>'a'</code>, <code>'A'</code>, <code>0xF1</code> la <code>ñ</code>). Los
+botones del mando: derecha 1, izquierda 2, abajo 4, arriba 8 y fuego 1, 16; los
+demás, en <a href="reference.html#zxv_joy_read">su ficha</a>.</p>
+<h3 id="sonido">Sonido<a class="ancla" href="#sonido" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td><a href="reference.html#zxv_ay_write"><code>ZXV_API_AY_WRITE</code></a></td>
+<td>Escribe en un registro del chip de sonido</td>
+<td><code>a0</code> = <code>reg</code>: 0–15 el primer AY, 16–31 el segundo<br><code>a1</code> = <code>val</code>: 0–255</td>
+<td>–</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="reference.html#zxv_beeper_event"><code>ZXV_API_BEEPER_EVENT</code></a></td>
+<td>Mueve el altavoz</td>
+<td><code>a0</code> = <code>level</code>: 0 abajo, otro valor arriba</td>
+<td>–</td>
+</tr>
+<tr>
+<td>51</td>
+<td><a href="reference.html#zxv_ay_event"><code>ZXV_API_AY_EVENT</code></a></td>
+<td>Como la 12, a una hora</td>
+<td><code>a0</code> = <code>t_us</code>: la hora, con el reloj de la llamada 3<br><code>a1</code> = <code>reg</code><br><code>a2</code> = <code>val</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>55</td>
+<td><a href="reference.html#zxv_beeper_event_at"><code>ZXV_API_BEEPER_EVENT_AT</code></a></td>
+<td>Como la 13, a una hora</td>
+<td><code>a0</code> = <code>t_us</code><br><code>a1</code> = <code>level</code></td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ficheros">Ficheros<a class="ancla" href="#ficheros" aria-hidden="true">#</a></h3>
+<p>Los nombres son textos acabados en cero, como <code>"SD:datos.bin"</code> o <code>"datos.bin"</code>
+(en la unidad y la carpeta actuales; ver <a href="reference.html#rutas">Rutas</a>).</p>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14</td>
+<td><a href="reference.html#zxv_file_open"><code>ZXV_API_FILE_OPEN</code></a></td>
+<td>Abre un fichero</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>flags</code>: la suma de leer 1, escribir 2, crear 4, vaciar 8 y añadir 16</td>
+<td>El número del fichero, o un error</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="reference.html#zxv_file_read-zxv_file_write"><code>ZXV_API_FILE_READ</code></a></td>
+<td>Lee</td>
+<td><code>a0</code> = <code>f</code>: su número<br><code>a1</code> = <code>buf</code>: adónde<br><code>a2</code> = <code>n</code>: cuántos bytes</td>
+<td>Los bytes leídos (0 al final), o un error</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="reference.html#zxv_file_read-zxv_file_write"><code>ZXV_API_FILE_WRITE</code></a></td>
+<td>Escribe</td>
+<td><code>a0</code> = <code>f</code><br><code>a1</code> = <code>buf</code>: desde dónde<br><code>a2</code> = <code>n</code></td>
+<td>Los bytes escritos, o un error</td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="reference.html#zxv_file_close"><code>ZXV_API_FILE_CLOSE</code></a></td>
+<td>Cierra</td>
+<td><code>a0</code> = <code>f</code></td>
+<td>0, o un error</td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="reference.html#zxv_file_load"><code>ZXV_API_FILE_LOAD</code></a></td>
+<td>Carga un fichero entero, sin abrirlo</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>addr</code>: adónde<br><code>a2</code> = <code>max</code>: el sitio que hay</td>
+<td>Su tamaño, o un error</td>
+</tr>
+<tr>
+<td>21</td>
+<td><a href="reference.html#zxv_file_seek"><code>ZXV_API_FILE_SEEK</code></a></td>
+<td>Cambia la posición</td>
+<td><code>a0</code> = <code>f</code><br><code>a1</code> = <code>off</code>: cuánto, con signo<br><code>a2</code> = <code>whence</code>: 0 desde el principio, 1 desde donde está, 2 desde el final</td>
+<td>La posición nueva, o un error</td>
+</tr>
+<tr>
+<td>22</td>
+<td><a href="reference.html#zxv_file_stat"><code>ZXV_API_FILE_STAT</code></a></td>
+<td>Los datos de un fichero o una carpeta</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>e</code>: 72 bytes tuyos</td>
+<td>0, o un error</td>
+</tr>
+<tr>
+<td>23</td>
+<td><a href="reference.html#zxv_file_remove-zxv_file_rename"><code>ZXV_API_FILE_REMOVE</code></a></td>
+<td>Borra un fichero o una carpeta vacía</td>
+<td><code>a0</code> = <code>name</code></td>
+<td>0, o un error</td>
+</tr>
+<tr>
+<td>24</td>
+<td><a href="reference.html#zxv_file_remove-zxv_file_rename"><code>ZXV_API_FILE_RENAME</code></a></td>
+<td>Cambia el nombre o mueve</td>
+<td><code>a0</code> = <code>from</code><br><code>a1</code> = <code>to</code></td>
+<td>0, o un error</td>
+</tr>
+</tbody>
+</table>
+<p>Los 72 bytes de las llamadas 22 y 29: el nombre, acabado en cero, al principio;
+el tamaño, 32 bits en el 64 (<code>ZXV_DE_SIZE</code>); y los atributos, 32 bits en el 68
+(<code>ZXV_DE_ATTR</code>), con el bit 0 a 1 si es una carpeta.</p>
+<h3 id="carpetas">Carpetas<a class="ancla" href="#carpetas" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25</td>
+<td><a href="reference.html#zxv_dir_make"><code>ZXV_API_DIR_MAKE</code></a></td>
+<td>Crea una carpeta</td>
+<td><code>a0</code> = <code>name</code></td>
+<td>0, o un error</td>
+</tr>
+<tr>
+<td>26</td>
+<td><a href="reference.html#zxv_dir_change"><code>ZXV_API_DIR_CHANGE</code></a></td>
+<td>Cambia la carpeta actual</td>
+<td><code>a0</code> = <code>name</code></td>
+<td>0, o un error</td>
+</tr>
+<tr>
+<td>27</td>
+<td><a href="reference.html#zxv_dir_current"><code>ZXV_API_DIR_CURRENT</code></a></td>
+<td>Dice cuál es la actual</td>
+<td><code>a0</code> = <code>buf</code>: adónde<br><code>a1</code> = <code>len</code>: el sitio que hay; con 256 cabe siempre</td>
+<td>La longitud, o un error</td>
+</tr>
+<tr>
+<td>28</td>
+<td><a href="reference.html#zxv_dir_open"><code>ZXV_API_DIR_OPEN</code></a></td>
+<td>Abre una carpeta para ver lo que tiene</td>
+<td><code>a0</code> = <code>name</code>: 0, la actual</td>
+<td>El número de la carpeta, o un error</td>
+</tr>
+<tr>
+<td>29</td>
+<td><a href="reference.html#zxv_dir_read"><code>ZXV_API_DIR_READ</code></a></td>
+<td>Lo siguiente que hay en ella</td>
+<td><code>a0</code> = <code>d</code>: su número<br><code>a1</code> = <code>e</code>: 72 bytes tuyos</td>
+<td>1, 0 si no queda nada, o un error</td>
+</tr>
+<tr>
+<td>30</td>
+<td><a href="reference.html#zxv_dir_close"><code>ZXV_API_DIR_CLOSE</code></a></td>
+<td>Cierra la carpeta</td>
+<td><code>a0</code> = <code>d</code></td>
+<td>0, o un error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reloj-e-idioma">Reloj e idioma<a class="ancla" href="#reloj-e-idioma" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48</td>
+<td><a href="reference.html#zxv_clock_get-zxv_clock_set"><code>ZXV_API_CLOCK_GET</code></a></td>
+<td>La fecha y la hora</td>
+<td><code>a0</code> = <code>c</code>: 8 bytes tuyos</td>
+<td>0, o un error si el reloj no está en hora</td>
+</tr>
+<tr>
+<td>49</td>
+<td><a href="reference.html#zxv_clock_get-zxv_clock_set"><code>ZXV_API_CLOCK_SET</code></a></td>
+<td>Pone el reloj en hora</td>
+<td><code>a0</code> = <code>c</code>: los 8 bytes</td>
+<td>0, o un error</td>
+</tr>
+<tr>
+<td>50</td>
+<td><a href="reference.html#zxv_lang_get-zxv_lang_set"><code>ZXV_API_LANG_SET</code></a></td>
+<td>Cambia el idioma de la máquina</td>
+<td><code>a0</code> = <code>lang</code>: dos letras; <code>0x7365</code> es «es» y <code>0x6E65</code>, «en»</td>
+<td>0, o un error</td>
+</tr>
+</tbody>
+</table>
+<p>Los 8 bytes: el año (16 bits), el mes, el día, la hora, los minutos, los
+segundos y el día de la semana (1, lunes). El idioma se lee sin llamada, en
+<code>0x2000_0720</code> (32 bits).</p>
+<h3 id="terminar-y-ejecutar-otros">Terminar y ejecutar otros<a class="ancla" href="#terminar-y-ejecutar-otros" aria-hidden="true">#</a></h3>
+<p>Lo normal es terminar con <code>ret</code>, con 0 en <code>a0</code> y los registros <code>s</code> y la pila como
+al empezar. Estas dos primeras valen desde cualquier sitio, también desde dentro
+de una rutina.</p>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19</td>
+<td><a href="reference.html#zxv_exit_to_basic"><code>ZXV_API_EXIT_TO_BASIC</code></a></td>
+<td>Termina el programa</td>
+<td><code>a0</code> = <code>code</code>: 0 si todo ha ido bien</td>
+<td>No vuelve</td>
+</tr>
+<tr>
+<td>20</td>
+<td><a href="reference.html#zxv_report_error"><code>ZXV_API_REPORT_ERROR</code></a></td>
+<td>Termina con un mensaje tuyo</td>
+<td><code>a0</code> = <code>code</code><br><code>a1</code> = <code>msg</code>: el texto</td>
+<td>No vuelve</td>
+</tr>
+<tr>
+<td>31</td>
+<td><a href="reference.html#zxv_exec"><code>ZXV_API_ZXV_EXEC</code></a></td>
+<td>Ejecuta otro programa</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>result</code>: 4 bytes tuyos, para lo que devuelva</td>
+<td>0, o un error si no se ha podido</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dibujo">Dibujo<a class="ancla" href="#dibujo" aria-hidden="true">#</a></h3>
+<p>Las coordenadas son números con signo: lo que cae fuera se recorta.</p>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32</td>
+<td><a href="reference.html#zxv_gfx_target"><code>ZXV_API_GFX_TARGET</code></a></td>
+<td>Dibuja en un bitmap en vez de en la pantalla</td>
+<td><code>a0</code> = <code>b</code>: 0, la página de dibujo</td>
+<td>–</td>
+</tr>
+<tr>
+<td>33</td>
+<td><a href="reference.html#zxv_gfx_draw_page"><code>ZXV_API_GFX_DRAW_PAGE</code></a></td>
+<td>Elige la página en la que se dibuja y se escribe</td>
+<td><code>a0</code> = <code>page</code>: 0 o 1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>34</td>
+<td><a href="reference.html#zxv_gfx_clip"><code>ZXV_API_GFX_CLIP</code></a></td>
+<td>No pinta fuera de un rectángulo</td>
+<td><code>a0</code> = <code>x0</code><br><code>a1</code> = <code>y0</code><br><code>a2</code> = <code>x1</code><br><code>a3</code> = <code>y1</code>: la esquina de abajo a la derecha, sin incluirla</td>
+<td>–</td>
+</tr>
+<tr>
+<td>43</td>
+<td><a href="reference.html#zxv_gfx_line"><code>ZXV_API_GFX_LINE</code></a></td>
+<td>Una línea</td>
+<td><code>a0</code> = <code>x0</code><br><code>a1</code> = <code>y0</code><br><code>a2</code> = <code>x1</code><br><code>a3</code> = <code>y1</code><br><code>a4</code> = <code>c</code>: el color</td>
+<td>–</td>
+</tr>
+<tr>
+<td>44</td>
+<td><a href="reference.html#zxv_gfx_rect"><code>ZXV_API_GFX_RECT</code></a></td>
+<td>Un rectángulo relleno</td>
+<td><code>a0</code> = <code>x</code><br><code>a1</code> = <code>y</code><br><code>a2</code> = <code>w</code>: el ancho<br><code>a3</code> = <code>h</code>: el alto<br><code>a4</code> = <code>c</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>45</td>
+<td><a href="reference.html#zxv_gfx_tri"><code>ZXV_API_GFX_TRI</code></a></td>
+<td>Un triángulo relleno</td>
+<td><code>a0</code> = <code>p</code>: 6 números de 16 bits, x e y de cada vértice<br><code>a1</code> = <code>c</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>46</td>
+<td><a href="reference.html#zxv_gfx_poly"><code>ZXV_API_GFX_POLY</code></a></td>
+<td>Un polígono relleno</td>
+<td><code>a0</code> = <code>p</code>: los vértices, igual<br><code>a1</code> = <code>n</code>: cuántos, 3–64<br><code>a2</code> = <code>c</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>47</td>
+<td><a href="reference.html#zxv_gfx_circle"><code>ZXV_API_GFX_CIRCLE</code></a></td>
+<td>Un círculo</td>
+<td><code>a0</code> = <code>x</code><br><code>a1</code> = <code>y</code><br><code>a2</code> = <code>r</code>: el radio<br><code>a3</code> = <code>c</code><br><code>a4</code> = <code>fill</code>: 0, solo el borde</td>
+<td>–</td>
+</tr>
+<tr>
+<td>56</td>
+<td><a href="reference.html#zxv_gfx_pattern"><code>ZXV_API_GFX_PATTERN</code></a> (0.2)</td>
+<td>Rellena las figuras con una trama</td>
+<td><code>a0</code> = <code>pat</code>: 8 bytes, uno por fila; 0, color liso<br><code>a1</code> = <code>paper</code>: el otro color, o −1 para no pintarlo</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sprites-y-mapas">Sprites y mapas<a class="ancla" href="#sprites-y-mapas" aria-hidden="true">#</a></h3>
+<p>Las estructuras (<code>zxv_bitmap</code>, <code>zxv_tilemap</code>) van por su dirección; dónde está
+cada campo, en <a href="reference.html#las-estructuras-en-ensamblador">Las estructuras en
+ensamblador</a>.</p>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>35</td>
+<td><a href="reference.html#zxv_gfx_blit"><code>ZXV_API_GFX_BLIT</code></a></td>
+<td>Copia un trozo de un bitmap: de (<code>sx</code>, <code>sy</code>), con ancho <code>w</code> y alto <code>h</code>, a (<code>x</code>, <code>y</code>)</td>
+<td><code>a0</code> = <code>src</code><br><code>a1</code> = <code>sx</code><br><code>a2</code> = <code>sy</code><br><code>a3</code> = <code>w</code><br><code>a4</code> = <code>h</code><br><code>a5</code> = <code>x</code><br><code>a6</code> = <code>y</code><br><code>a7</code> = <code>flags</code>: 1 y 2, espejos; 4, sin el color 8</td>
+<td>–</td>
+</tr>
+<tr>
+<td>36</td>
+<td><a href="reference.html#zxv_spr_prepare"><code>ZXV_API_SPR_PREPARE</code></a></td>
+<td>Prepara un sprite con un trozo de un bitmap: desde (<code>sx</code>, <code>sy</code>), con ancho <code>w</code> y alto <code>h</code></td>
+<td><code>a0</code> = <code>src</code><br><code>a1</code> = <code>sx</code><br><code>a2</code> = <code>sy</code><br><code>a3</code> = <code>w</code><br><code>a4</code> = <code>h</code><br><code>a5</code> = <code>buf</code>: dónde lo deja; 0, solo dice lo que ocupa</td>
+<td>Los bytes que ocupa, o 0 si no se puede</td>
+</tr>
+<tr>
+<td>37</td>
+<td><a href="reference.html#zxv_spr_draw"><code>ZXV_API_SPR_DRAW</code></a></td>
+<td>Dibuja un sprite</td>
+<td><code>a0</code> = <code>spr</code><br><code>a1</code> = <code>x</code><br><code>a2</code> = <code>y</code><br><code>a3</code> = <code>flags</code>: espejos<br><code>a4</code> = <code>colors</code>: 16 bytes para cambiar los colores, o 0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>52</td>
+<td><a href="reference.html#zxv_spr_draw_scaled"><code>ZXV_API_SPR_DRAW_SCALED</code></a></td>
+<td>Lo dibuja con otro tamaño</td>
+<td><code>a0</code> = <code>spr</code><br><code>a1</code> = <code>x</code><br><code>a2</code> = <code>y</code><br><code>a3</code> = <code>w</code><br><code>a4</code> = <code>h</code><br><code>a5</code> = <code>flags</code><br><code>a6</code> = <code>colors</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>38</td>
+<td><a href="reference.html#zxv_spr_collide"><code>ZXV_API_SPR_COLLIDE</code></a></td>
+<td>Dice si dos sprites se tocan</td>
+<td><code>a0</code> = <code>a</code>: uno<br><code>a1</code> = <code>ax</code><br><code>a2</code> = <code>ay</code><br><code>a3</code> = <code>b</code>: el otro<br><code>a4</code> = <code>bx</code><br><code>a5</code> = <code>by</code></td>
+<td>1 si se tocan, 0 si no</td>
+</tr>
+<tr>
+<td>39</td>
+<td><a href="reference.html#zxv_map_draw"><code>ZXV_API_MAP_DRAW</code></a></td>
+<td>Dibuja un trozo de un mapa de tiles: lo que hay desde (<code>mx</code>, <code>my</code>), en un rectángulo de la pantalla</td>
+<td><code>a0</code> = <code>m</code><br><code>a1</code> = <code>mx</code><br><code>a2</code> = <code>my</code><br><code>a3</code> = <code>x</code><br><code>a4</code> = <code>y</code><br><code>a5</code> = <code>w</code><br><code>a6</code> = <code>h</code><br><code>a7</code> = <code>filter</code>: 0, todas las celdas</td>
+<td>–</td>
+</tr>
+<tr>
+<td>40</td>
+<td><a href="reference.html#zxv_map_cell"><code>ZXV_API_MAP_CELL</code></a></td>
+<td>Qué celda hay en un punto del mapa</td>
+<td><code>a0</code> = <code>m</code><br><code>a1</code> = <code>px</code><br><code>a2</code> = <code>py</code></td>
+<td>La celda</td>
+</tr>
+</tbody>
+</table>
+<h3 id="modo-7">Modo 7<a class="ancla" href="#modo-7" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>N.º</th>
+<th>Constante</th>
+<th>Qué hace</th>
+<th>Entra</th>
+<th>Devuelve en <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>41</td>
+<td><a href="reference.html#zxv_m7_draw"><code>ZXV_API_M7_DRAW</code></a></td>
+<td>Dibuja un plano con una textura</td>
+<td><code>a0</code> = <code>t</code>: la textura<br><code>a1</code> = <code>l</code>: las líneas<br><code>a2</code> = <code>y</code>: la primera<br><code>a3</code> = <code>n</code>: cuántas</td>
+<td>–</td>
+</tr>
+<tr>
+<td>42</td>
+<td><a href="reference.html#zxv_m7_camera"><code>ZXV_API_M7_CAMERA</code></a></td>
+<td>Calcula las líneas para una cámara</td>
+<td><code>a0</code> = <code>l</code>: dónde las deja<br><code>a1</code> = <code>n</code><br><code>a2</code> = <code>c</code>: la cámara</td>
+<td>–</td>
+</tr>
+<tr>
+<td>57</td>
+<td><a href="reference.html#zxv_m7_draw_map"><code>ZXV_API_M7_DRAW_MAP</code></a> (0.2)</td>
+<td>Dibuja un plano con un mapa de tiles</td>
+<td><code>a0</code> = <code>m</code><br><code>a1</code> = <code>l</code><br><code>a2</code> = <code>y</code><br><code>a3</code> = <code>n</code><br><code>a4</code> = <code>out</code>: el color de fuera, o −1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>58</td>
+<td><a href="reference.html#zxv_m7_affine"><code>ZXV_API_M7_AFFINE</code></a> (0.2)</td>
+<td>Calcula las líneas para girar y ampliar</td>
+<td><code>a0</code> = <code>l</code>: dónde las deja<br><code>a1</code> = <code>n</code><br><code>a2</code> = <code>a</code>: el giro</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lo-que-se-hace-sin-llamada">Lo que se hace sin llamada<a class="ancla" href="#lo-que-se-hace-sin-llamada" aria-hidden="true">#</a></h2>
+<p>Muchas cosas no tienen rutina porque basta con leer o escribir en una
+dirección. Las más útiles:</p>
+<table>
+<thead>
+<tr>
+<th>Dirección</th>
+<th>Constante</th>
+<th>Con</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x2000_0402</code></td>
+<td><code>ZXV_V_BORDER</code></td>
+<td><code>sb</code></td>
+<td>El color del borde</td>
+</tr>
+<tr>
+<td><code>0x2000_0404</code></td>
+<td><code>ZXV_V_SCROLL_X</code></td>
+<td><code>sh</code></td>
+<td>Qué columna de la página sale a la izquierda</td>
+</tr>
+<tr>
+<td><code>0x2000_0406</code></td>
+<td><code>ZXV_V_SCROLL_Y</code></td>
+<td><code>sh</code></td>
+<td>Qué línea de la página sale arriba</td>
+</tr>
+<tr>
+<td><code>0x2000_0480</code></td>
+<td><code>ZXV_PALETTES</code></td>
+<td><code>sh</code></td>
+<td>Los 16 colores, de 16 bits cada uno</td>
+</tr>
+<tr>
+<td><code>0x2000_0510</code></td>
+<td><code>ZXV_I_KEYMAP</code></td>
+<td><code>lbu</code></td>
+<td>Las teclas que están pulsadas ahora, un bit cada una</td>
+</tr>
+<tr>
+<td><code>0x2000_0540</code></td>
+<td><code>ZXV_I_JOY0</code></td>
+<td><code>lhu</code></td>
+<td>El mando 1, con los bits de la llamada 11</td>
+</tr>
+<tr>
+<td><code>0x2000_0548</code></td>
+<td><code>ZXV_I_MOUSE_X</code></td>
+<td><code>lh</code></td>
+<td>Cuánto se ha movido el ratón; el eje y, en el 54A</td>
+</tr>
+<tr>
+<td><code>0x2000_0700</code></td>
+<td><code>ZXV_SV_FRAMES</code></td>
+<td><code>lw</code></td>
+<td>Cuántos frames han pasado</td>
+</tr>
+<tr>
+<td><code>0x2000_0720</code></td>
+<td><code>ZXV_SV_LANG</code></td>
+<td><code>lw</code></td>
+<td>El idioma de la máquina</td>
+</tr>
+<tr>
+<td><code>0x2000_4000</code></td>
+<td><code>ZXV_VRAM0_BASE</code></td>
+<td><code>sw</code>, <code>sb</code></td>
+<td>La página de vídeo 0</td>
+</tr>
+<tr>
+<td><code>0x2001_C000</code></td>
+<td><code>ZXV_VRAM1_BASE</code></td>
+<td><code>sw</code>, <code>sb</code></td>
+<td>La página de vídeo 1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>La memoria de vídeo.</strong> Cada byte son dos píxeles: el de la izquierda, en los 4
+bits bajos. No hay atributos: cada píxel tiene su color.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Modo 0</th>
+<th>Modo 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Casillas de texto</td>
+<td>32 × 24</td>
+<td>64 × 48</td>
+</tr>
+<tr>
+<td>Bytes por línea de píxeles</td>
+<td>128</td>
+<td>256</td>
+</tr>
+<tr>
+<td>Bytes por fila de texto</td>
+<td>1.024</td>
+<td>2.048</td>
+</tr>
+<tr>
+<td>Final de la página 0</td>
+<td><code>0x2000_A000</code></td>
+<td><code>0x2001_C000</code></td>
+</tr>
+</tbody>
+</table>
+<p>El píxel (x, y) está en <code>página + y × bytes por línea + x / 2</code>. Todos los
+registros, en la referencia: <a href="reference.html#registros-de-vídeo">vídeo</a>,
+<a href="reference.html#registros-de-entrada">entrada</a>,
+<a href="reference.html#registros-de-sonido">sonido</a> y
+<a href="reference.html#variables-del-sistema">variables del sistema</a>.</p>
+<h2 id="recetas">Recetas<a class="ancla" href="#recetas" aria-hidden="true">#</a></h2>
+<p>Son rutinas para copiar en tu programa y llamar con <code>call</code>. Usan los nombres de
+<code>zxv.h</code>; sin las cabeceras, pon los números de las tablas.</p>
+<h3 id="escribir-en-una-posición">Escribir en una posición<a class="ancla" href="#escribir-en-una-posición" aria-hidden="true">#</a></h3>
+<pre><code class="language-asm"># Escribe un texto en una casilla: a0 = columna, a1 = fila, a2 = texto.
+print_at:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw s0, 8(sp)
+    mv s0, a2                       # a2 se pierde en la llamada
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    mv a0, s0
+    ZXV_CALL(ZXV_API_PRINT_STR)
+    lw s0, 8(sp)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<h3 id="escribir-un-número">Escribir un número<a class="ancla" href="#escribir-un-número" aria-hidden="true">#</a></h3>
+<p>No hay una llamada para esto: se sacan las cifras dividiendo entre 10, de la
+última a la primera.</p>
+<pre><code class="language-asm"># Escribe en decimal el número de a0, sin signo.
+print_num:
+    addi sp, sp, -32
+    sw ra, 28(sp)
+    addi t1, sp, 16                 # las cifras, de atrás adelante
+    sb zero, 0(t1)
+    li t2, 10
+.Lcifra:
+    remu t3, a0, t2
+    divu a0, a0, t2
+    addi t3, t3, '0'
+    addi t1, t1, -1
+    sb t3, 0(t1)
+    bnez a0, .Lcifra
+    mv a0, t1
+    ZXV_CALL(ZXV_API_PRINT_STR)
+    lw ra, 28(sp)
+    addi sp, sp, 32
+    ret
+</code></pre>
+<h3 id="un-cursor-y-un-terminal">Un cursor y un terminal<a class="ancla" href="#un-cursor-y-un-terminal" aria-hidden="true">#</a></h3>
+<p>La máquina no dice dónde va a salir el carácter siguiente. Lleva tú la columna y
+la fila, y coloca el texto con la llamada 54 antes de cada carácter. Así, además,
+puedes dibujar un cursor en esa casilla: un espacio con los colores cambiados.</p>
+<p>Este programa entero es un terminal: escribe lo que tecleas en el modo 1, con
+cursor, Enter y Retroceso, y sube la pantalla al llegar abajo. Esc vuelve al
+BASIC.</p>
+<pre><code class="language-asm">#include &quot;zxv.h&quot;
+
+#define MODE    1
+#define COLS    64                  /* en el modo 0: 32 y 24 */
+#define ROWS    48
+
+    .text
+    .globl _start
+_start:
+    li a0, MODE
+    ZXV_CALL(ZXV_API_SET_MODE)
+    li s0, 0                        # s0 = columna
+    li s1, 0                        # s1 = fila
+
+.Lotra:
+    li a0, 7                        # el cursor: tinta blanca, papel negro
+    li a1, 0
+    call casilla
+.Lespera:
+    ZXV_CALL(ZXV_API_WAIT_VBLANK)
+    ZXV_CALL(ZXV_API_KEY_GET)
+    bltz a0, .Lespera
+    mv s2, a0                       # s2 = la tecla
+    li a0, 0                        # quita el cursor: negra sobre blanco
+    li a1, 7
+    call casilla
+
+    li t0, 27
+    beq s2, t0, .Lsalir
+    li t0, 13
+    beq s2, t0, .Lbaja
+    li t0, 8
+    beq s2, t0, .Lborra
+    li t0, ' '
+    bltu s2, t0, .Lotra             # otras teclas que no escriben
+    li t0, 0xF000
+    bgeu s2, t0, .Lotra             # los cursores, F1...
+
+    mv a0, s0
+    mv a1, s1
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    mv a0, s2
+    ZXV_CALL(ZXV_API_PRINT_CHAR)
+    addi s0, s0, 1
+    li t0, COLS
+    bne s0, t0, .Lotra              # si la fila está llena, a la siguiente
+.Lbaja:
+    li s0, 0
+    addi s1, s1, 1
+    li t0, ROWS
+    bne s1, t0, .Lotra
+    addi s1, s1, -1                 # era la última: sube la pantalla
+    li a0, 0
+    mv a1, s1
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    li a0, 10
+    ZXV_CALL(ZXV_API_PRINT_CHAR)
+    j .Lotra
+.Lborra:
+    beqz s0, .Lotra                 # al principio de la fila, nada
+    addi s0, s0, -1                 # el cursor tapa la letra
+    j .Lotra
+.Lsalir:
+    li a0, 0
+    ZXV_CALL(ZXV_API_EXIT_TO_BASIC)
+
+# Llena la casilla (s0, s1): a0 = tinta, a1 = papel.
+casilla:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    ZXV_CALL(ZXV_API_TEXT_COLORS)
+    mv a0, s0
+    mv a1, s1
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    li a0, ' '
+    ZXV_CALL(ZXV_API_PRINT_CHAR)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<p><strong>La última columna.</strong> Al escribir en ella, el texto no baja todavía: espera al
+carácter siguiente, como en el Spectrum. Por eso puedes llenar la pantalla
+entera, hasta la última casilla, sin que suba.</p>
+<blockquote>
+<p>Hasta la 1.3.0, escribir en la última casilla de la pantalla sí la subía. En
+una máquina sin actualizar, este terminal la subiría al llegar ahí el cursor:
+si quieres que valga también en ellas, pon <code>COLS</code> a 63.</p>
+</blockquote>
+<h3 id="subir-la-pantalla">Subir la pantalla<a class="ancla" href="#subir-la-pantalla" aria-hidden="true">#</a></h3>
+<p>Hay tres formas, de la más fácil a la más rápida:</p>
+<p><strong>1. Que lo haga la ROM.</strong> Un salto de línea (el código 10, con la llamada 8) con
+el cursor en la última fila sube toda la pantalla y deja la de abajo en blanco,
+con el color del papel. Es lo que hace el terminal de arriba.</p>
+<p><strong>2. Moviendo la memoria de vídeo.</strong> Sirve para dejar filas quietas, como una
+barra de estado. Los números son los del modo 0; los del modo 1, en la tabla.</p>
+<pre><code class="language-asm"># Sube una fila de texto la pantalla del modo 0 (página 0).
+scroll_up:
+    li t0, 0x20004000               # la fila 0
+    li t1, 0x20004400               # la fila 1
+    li t2, 0x2000A000               # el final de la pantalla
+.Lcopia:
+    lw t3, 0(t1)
+    lw t4, 4(t1)
+    lw t5, 8(t1)
+    lw t6, 12(t1)
+    sw t3, 0(t0)
+    sw t4, 4(t0)
+    sw t5, 8(t0)
+    sw t6, 12(t0)
+    addi t1, t1, 16
+    addi t0, t0, 16
+    bltu t1, t2, .Lcopia
+    li t3, 0x77777777               # borra la última, en blanco (7)
+.Llimpia:
+    sw t3, 0(t0)
+    addi t0, t0, 4
+    bltu t0, t2, .Llimpia
+    ret
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Modo 0</th>
+<th>Modo 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La fila 0</td>
+<td><code>0x2000_4000</code></td>
+<td><code>0x2000_4000</code></td>
+</tr>
+<tr>
+<td>La fila 1</td>
+<td><code>0x2000_4400</code></td>
+<td><code>0x2000_4800</code></td>
+</tr>
+<tr>
+<td>El final</td>
+<td><code>0x2000_A000</code></td>
+<td><code>0x2001_C000</code></td>
+</tr>
+<tr>
+<td>La fila <em>n</em></td>
+<td><code>0x2000_4000 + n × 1024</code></td>
+<td><code>0x2000_4000 + n × 2048</code></td>
+</tr>
+</tbody>
+</table>
+<p>Para mover solo unas filas, cambia las tres direcciones: la primera, la
+siguiente y el final de la última.</p>
+<p><strong>3. Sin copiar nada.</strong> El registro <code>ZXV_V_SCROLL_Y</code> dice qué línea de la página
+sale arriba. Súmale 8 y la imagen sube una fila. Da la vuelta: la fila que sale
+por arriba aparece abajo, así que hay que borrarla.</p>
+<pre><code class="language-asm"># Sube una fila la imagen del modo 0 (página 0) sin mover la memoria.
+scroll_hw:
+    li t0, ZXV_V_SCROLL_Y
+    lhu t1, 0(t0)
+    slli t2, t1, 7                  # la fila que sale por arriba:
+    li t3, ZXV_VRAM0_BASE           # línea x 128 bytes
+    add t2, t2, t3
+    addi t1, t1, 8
+    li t3, 192
+    bltu t1, t3, .Lvale
+    li t1, 0                        # detrás de la línea 191, la 0
+.Lvale:
+    sh t1, 0(t0)
+    li t4, 1024                     # bórrala: ahora es la de abajo
+    add t4, t4, t2
+    li t3, 0x77777777
+.Lfila:
+    sw t3, 0(t2)
+    addi t2, t2, 4
+    bltu t2, t4, .Lfila
+    ret
+</code></pre>
+<p>En el modo 1, 384 en vez de 192, 2048 en vez de 1024 y <code>slli</code> de 8. Desde
+entonces, la fila <em>f</em> de la pantalla es la <code>(f + scroll / 8) mod 24</code> para la
+llamada 54 (<code>mod 48</code> en el modo 1). No la mezcles con la primera forma, que
+mueve la página entera.</p>
+<p><strong>Cuándo hacerlo.</strong> Justo después de la llamada 1, el sistema aún está leyendo la
+pantalla (hasta 1,5 ms en el modo 0 y 6 ms en el modo 1). Si la mueves entonces,
+puede verse un frame a medio mover; al siguiente ya sale bien. Para un juego, usa
+<a href="graphics.html#las-páginas-y-el-doble-buffer">dos páginas</a>.</p>
+<h3 id="si-una-tecla-está-pulsada">Si una tecla está pulsada<a class="ancla" href="#si-una-tecla-está-pulsada" aria-hidden="true">#</a></h3>
+<p>La llamada 10 da las teclas según se pulsan, que es lo que quieres para escribir.
+Para mover algo mientras se mantiene una, mira si está pulsada ahora. Aquí las
+teclas van por su código HID, que es la parte de abajo de los códigos de los
+cursores: <code>0x4F</code> →, <code>0x50</code> ←, <code>0x51</code> ↓, <code>0x52</code> ↑, <code>0x2C</code> espacio, de <code>0x04</code> (A) a
+<code>0x1D</code> (Z).</p>
+<pre><code class="language-asm"># a0 = código HID de una tecla. Devuelve en a0 1 si está pulsada, 0 si no.
+key_down:
+    li t0, ZXV_I_KEYMAP             # 32 bytes, un bit por tecla
+    srli t1, a0, 3
+    add t0, t0, t1
+    lbu t0, 0(t0)
+    andi a0, a0, 7
+    srl a0, t0, a0
+    andi a0, a0, 1
+    ret
+</code></pre>
+<h3 id="guardar-y-cargar-un-fichero">Guardar y cargar un fichero<a class="ancla" href="#guardar-y-cargar-un-fichero" aria-hidden="true">#</a></h3>
+<p>Para cargar uno entero basta la llamada 18. Para escribir hay que abrirlo,
+escribir y cerrarlo, y mirar si algo ha fallado: puede no haber tarjeta.</p>
+<pre><code class="language-asm"># Guarda a2 bytes desde a1 en el fichero a0 (lo crea, o lo cambia entero).
+# Devuelve en a0 los bytes escritos, o un error negativo.
+save_file:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw s0, 8(sp)
+    sw s1, 4(sp)
+    sw s2, 0(sp)
+    mv s0, a1                       # s0 = desde dónde
+    mv s1, a2                       # s1 = cuántos
+    li a1, ZXV_O_WRITE | ZXV_O_CREATE | ZXV_O_TRUNC
+    ZXV_CALL(ZXV_API_FILE_OPEN)
+    bltz a0, .Lfin                  # no se ha podido abrir
+    mv s2, a0                       # s2 = el número del fichero
+    mv a1, s0
+    mv a2, s1
+    ZXV_CALL(ZXV_API_FILE_WRITE)
+    mv s1, a0                       # lo escrito, o el error
+    mv a0, s2
+    ZXV_CALL(ZXV_API_FILE_CLOSE)
+    bltz a0, .Lfin                  # también puede fallar al cerrar
+    mv a0, s1
+.Lfin:
+    lw s2, 0(sp)
+    lw s1, 4(sp)
+    lw s0, 8(sp)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
+# Carga el fichero a0 en a1, donde caben a2 bytes.
+# Devuelve en a0 su tamaño, o un error negativo.
+load_file:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    ZXV_CALL(ZXV_API_FILE_LOAD)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<p>Si devuelve menos bytes de los que pediste guardar, la tarjeta está llena. Un
+fichero abierto sigue abierto hasta que lo cierras: hay sitio para 8.</p>
+<h3 id="dibujar-un-sprite">Dibujar un sprite<a class="ancla" href="#dibujar-un-sprite" aria-hidden="true">#</a></h3>
+<p>Un sprite se prepara una vez, al empezar, y se dibuja cuantas veces haga falta. En
+el dibujo, el color 8 es el transparente. Hay que incluir <code>zxv_gfx.h</code>, que en un
+<code>.S</code> vale desde la 1.4.0.</p>
+<pre><code class="language-asm">    .section .rodata
+    .balign 4
+bola:                               # 8 x 8: 4 bytes por fila, el píxel
+    .word 0x88AAAA88                # de la izquierda en la cifra de la
+    .word 0x8AAAAAA8                # derecha; A = rojo vivo, 8 = nada
+    .word 0xAAAAFFAA
+    .word 0xAAAAFFAA
+    .word 0xAAAAAAAA
+    .word 0xAAAAAAAA
+    .word 0x8AAAAAA8
+    .word 0x88AAAA88
+bitmap:                             # un zxv_bitmap
+    .word bola
+    .half 4, 8, 8, 0                # bytes por fila, ancho, alto y un 0
+
+    .bss
+    .balign 4
+sprite:
+    .skip ZXV_SPR_SIZE(8, 8)
+
+    .text
+# Prepara el sprite. Una vez, al empezar.
+ball_init:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    la a0, bitmap
+    li a1, 0                        # desde la esquina del dibujo
+    li a2, 0
+    li a3, 8                        # ancho y alto
+    li a4, 8
+    la a5, sprite
+    ZXV_CALL(ZXV_API_SPR_PREPARE)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
+# Lo dibuja en a0 = x, a1 = y.
+ball_draw:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    mv a2, a1
+    mv a1, a0
+    la a0, sprite
+    li a3, 0                        # sin espejos
+    li a4, 0                        # con sus colores
+    ZXV_CALL(ZXV_API_SPR_DRAW)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<p>Para moverlo hay que volver a dibujar el fondo en cada frame: el ejemplo
+<a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmsprite/asmsprite.S"><code>asmsprite</code></a> lo hace con un mapa y
+doble buffer, y
+<a href="index.html#sprites-y-mapas-en-ensamblador">Sprites y mapas en ensamblador</a>
+explica cómo rellenar sus estructuras.</p>
+<nav class="pasos"><a class="anterior" href="reference.html"><small>Anterior</small>← Referencia de la API</a><a class="siguiente" href="../tools/index.html"><small>Siguiente</small>Las herramientas del
+PC →</a></nav>
+<footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

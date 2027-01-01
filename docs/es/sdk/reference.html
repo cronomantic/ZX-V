@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
 </li>
 </ul>
-<p>Programar en C</p>
+<p>Programar en C y en ensamblador</p>
 <ul>
 <li><a href="index.html">Programas nativos (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="reference.html" class="aqui">Referencia de la API</a>
 <ul>
 </ul>
+</li>
+<li><a href="assembly.html">Las llamadas del sistema en ensamblador</a>
 </li>
 </ul>
 <p>Herramientas para el PC</p>
@@ -161,7 +163,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 <tbody>
 <tr>
 <td><code>include/zxv.h</code></td>
-<td>Direcciones, registros y constantes de la máquina, con <code>#define</code>, así que sirve también en ensamblador (ficheros <code>.S</code>); y, fuera del ensamblador, <a href="#zxv_stack_unused"><code>zxv_stack_unused</code></a></td>
+<td>Direcciones, registros y constantes de la máquina, con <code>#define</code>, así que sirve también en ensamblador (ficheros <code>.S</code>), con sus macros desde la 1.4.0; y, fuera del ensamblador, <a href="#zxv_stack_unused"><code>zxv_stack_unused</code></a></td>
 </tr>
 <tr>
 <td><code>include/zxv_api.h</code></td>
@@ -169,7 +171,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_gfx.h</code></td>
-<td>El <a href="#motor-gráfico">motor gráfico</a>: tipos, constantes y funciones. Incluye <code>zxv_api.h</code> (define <code>ZXV_GFX_NO_API</code> antes para tener solo los tipos y las constantes)</td>
+<td>El <a href="#motor-gráfico">motor gráfico</a>: tipos, constantes y funciones. Incluye <code>zxv_api.h</code> (define <code>ZXV_GFX_NO_API</code> antes para tener solo los tipos y las constantes). En ensamblador da las constantes y <a href="#las-estructuras-en-ensamblador">dónde está cada campo</a>, desde la 1.4.0</td>
 </tr>
 <tr>
 <td><code>include/zxv_page.h</code></td>
@@ -193,7 +195,7 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 </tr>
 <tr>
 <td><code>include/zxv_version.h</code></td>
-<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.3.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
+<td>La versión de ZX-V con la que se publicó este SDK (<code>ZXV_RELEASE</code>, por ejemplo <code>"1.4.0"</code>, y <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code> y <code>_PATCH</code>); ver <a href="#zxv_api_version"><code>zxv_api_version</code></a></td>
 </tr>
 <tr>
 <td><code>include/sys/dirent.h</code></td>
@@ -245,6 +247,10 @@ propia referencia: <a href="libraries.html">Las bibliotecas del SDK</a>.</p>
 <tr>
 <td><code>tools/zxvbanks-gdb.py</code></td>
 <td>Para GDB: carga y quita los símbolos de cada banco de código según se cargan en la máquina</td>
+</tr>
+<tr>
+<td><code>tools/zxv-gdb.py</code></td>
+<td>Para GDB: <code>next</code> pasa por encima de las rutinas del sistema, que están en la ROM</td>
 </tr>
 <tr>
 <td><code>tools/png2gfx.py</code></td>
@@ -486,7 +492,7 @@ hay y cabeceras de <code>.zxv</code> de más de 72 bytes); la 0.4, la de la 0.13
 0.3, la de la 0.12.0; la 0.2, la de la 0.11.0; la 0.1, la de las
 anteriores. Lo que tiene la 1.0 lo tienen todas las 1.x.</p>
 <p><strong>La versión de ZX-V no es esto.</strong> <code>ZXV_RELEASE</code> (de <code>zxv_version.h</code>, por
-ejemplo <code>"1.3.0"</code>) es la versión de los programas de ZX-V (la ROM, el
+ejemplo <code>"1.4.0"</code>) es la versión de los programas de ZX-V (la ROM, el
 emulador y el firmware, que se publican juntos) con la que salió este SDK.
 Es un texto fijo que se compila dentro de tu programa: no dice qué ROM
 tiene la máquina, y muchas versiones de ZX-V cumplen la misma
@@ -528,7 +534,7 @@ if (zxv_api_version() &gt;= 2)         /* especificación 0.2 o posterior */
 </tr>
 <tr>
 <td><code>ZXV_RELEASE</code></td>
-<td><code>"1.3.0"</code></td>
+<td><code>"1.4.0"</code></td>
 <td>Versión de ZX-V con la que salió el SDK, en <code>zxv_version.h</code> (con <code>ZXV_VERSION_MAJOR</code>, <code>_MINOR</code>, <code>_PATCH</code>)</td>
 </tr>
 </tbody>
@@ -716,6 +722,44 @@ dibujo, en celdas de 8 × 8 píxeles, con los colores de <code>zxv_text_colors</
 y llevan el cursor detrás. Al llegar al final de la línea siguen en la
 siguiente, y cuando el texto pasa de la última fila, la pantalla sube una
 fila.</p>
+<p>Al escribir en la <strong>última columna</strong>, el cursor se queda detrás de ella hasta
+el carácter siguiente, como en el Spectrum y en el BASIC de la máquina:</p>
+<table>
+<thead>
+<tr>
+<th>Tras llenar una fila</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Otro carácter</td>
+<td>Sale al principio de la fila siguiente</td>
+</tr>
+<tr>
+<td><code>'\n'</code> o <code>'\r'</code></td>
+<td>Baja una fila, no dos: no queda una línea en blanco</td>
+</tr>
+<tr>
+<td><code>'\b'</code></td>
+<td>Borra el último carácter de la fila</td>
+</tr>
+<tr>
+<td><code>zxv_text_at</code></td>
+<td>El cursor va a donde digas</td>
+</tr>
+</tbody>
+</table>
+<p>En la última fila es igual: puedes <strong>llenar la pantalla entera</strong> y no sube
+hasta el carácter siguiente. Un <code>'\n'</code> en la última fila la sube al momento,
+esté el cursor en la columna que esté.</p>
+<blockquote>
+<p>Hasta la 1.3.0, el cursor bajaba nada más escribir en la última columna: un
+<code>'\n'</code> detrás de una fila llena dejaba una línea en blanco, y escribir en la
+última casilla de la pantalla la subía. Para que tu programa salga igual en
+una máquina sin actualizar, no pongas un <code>'\n'</code> tras una fila llena ni
+escribas en la última casilla.</p>
+</blockquote>
 <p><strong>Parámetros</strong></p>
 <table>
 <thead>
@@ -765,7 +809,7 @@ fila.</p>
 </tr>
 <tr>
 <td><code>'\b'</code></td>
-<td>Borra el carácter anterior y retrocede (en la columna 0, nada)</td>
+<td>Borra el carácter anterior de la fila y retrocede (en la columna 0, nada)</td>
 </tr>
 <tr>
 <td>Cualquier otro (<code>'\t'</code>, otros controles, otras letras)</td>
@@ -829,7 +873,9 @@ otra celda.</p>
 </table>
 <p>Una posición fuera de la pantalla no es un error: lo que cae fuera no se
 dibuja, y si el cursor está por debajo de la última fila, el carácter
-siguiente hace subir la pantalla y sigue en la última.</p>
+siguiente hace subir la pantalla y sigue en la última. Si acabas de llenar una
+fila, <code>zxv_text_at</code> evita también que el carácter siguiente baje o suba la
+pantalla.</p>
 <p>Cada programa empieza con negro sobre blanco (0 y 7) y el cursor arriba a
 la izquierda, deje lo que deje el anterior: la ROM los pone así al cargar
 cada <code>.zxv</code>. <code>zxv_cls</code> y <code>zxv_set_mode</code> también llevan el cursor arriba a
@@ -1030,6 +1076,13 @@ segundo): las que escriben, Enter, Retroceso, Tab, Supr, Fin, Av Pág y los
 cursores. Las letras con tilde no se pueden teclear: el acento y la letra
 dan la letra sola. Ctrl+Alt+Supr no llega nunca (reinicia la máquina), ni
 Ctrl+Alt+F12 (la página de diagnóstico de la placa).</p>
+<p><strong>Con Ctrl o Alt pulsada, una tecla que escribe no entra en la cola</strong>: con
+ellas no escribe nada (Alt Gr sí escribe: <code>@</code>, <code>€</code>...). Ctrl+S o Ctrl+Z no
+dan ningún código: para los atajos, usa
+<a href="libraries.html#zxv_input_ctrl_key"><code>zxv_input_ctrl_key</code></a>. Las teclas que no
+escriben (los cursores, Inicio, F1...) sí entran con Ctrl o con Mayúsculas,
+con su código de siempre: los modificadores se miran aparte, con
+<a href="libraries.html#zxv_input_mods"><code>zxv_input_mods</code></a>.</p>
 <p><strong>Errores:</strong> ninguno.</p>
 <p><strong>Ejemplo</strong></p>
 <pre><code class="language-c">int k;
@@ -4712,6 +4765,54 @@ lo está siempre).</p>
 línea), seguidos en <code>tiles</code>: el tile <em>n</em> empieza en <code>tiles + n·32</code> o
 <code>tiles + n·128</code>. Una celda del mapa es un número de 16 bits con el número
 de tile y sus atributos (las constantes <code>ZXV_CELL_*</code>, abajo).</p>
+<h4 id="las-estructuras-en-ensamblador">Las estructuras en ensamblador<a class="ancla" href="#las-estructuras-en-ensamblador" aria-hidden="true">#</a></h4>
+<p><code>zxv_gfx.h</code> se puede incluir en un <code>.S</code> (desde la 1.4.0) y da, de cada
+estructura, los bytes que ocupa y el desplazamiento de cada campo. El tamaño
+de cada campo es el de su tipo de arriba: se escriben con <code>sw</code> los punteros y
+los <code>int32_t</code>, con <code>sh</code> los de 16 bits y con <code>sb</code> los de 8. Los <code>reserved</code>,
+a 0. La estructura, alineada a 4. Ver
+<a href="index.html#sprites-y-mapas-en-ensamblador">Sprites y mapas en ensamblador</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Estructura</th>
+<th>Ocupa</th>
+<th>Campos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zxv_bitmap</code></td>
+<td><code>ZXV_BITMAP_SIZE</code> (12)</td>
+<td><code>ZXV_BM_PIX</code> (0), <code>ZXV_BM_STRIDE</code> (4), <code>ZXV_BM_W</code> (6), <code>ZXV_BM_H</code> (8)</td>
+</tr>
+<tr>
+<td><code>zxv_tilemap</code></td>
+<td><code>ZXV_TILEMAP_SIZE</code> (16)</td>
+<td><code>ZXV_TM_CELLS</code> (0), <code>ZXV_TM_W</code> (4), <code>ZXV_TM_H</code> (6), <code>ZXV_TM_TILES</code> (8), <code>ZXV_TM_SIZE</code> (12), <code>ZXV_TM_FLAGS</code> (13)</td>
+</tr>
+<tr>
+<td><code>zxv_m7tex</code></td>
+<td><code>ZXV_M7TEX_SIZE</code> (8)</td>
+<td><code>ZXV_MT_TEXELS</code> (0), <code>ZXV_MT_LOG2SIZE</code> (4), <code>ZXV_MT_WRAP</code> (5), <code>ZXV_MT_OUT</code> (6), <code>ZXV_MT_FLAGS</code> (7)</td>
+</tr>
+<tr>
+<td><code>zxv_m7line</code></td>
+<td><code>ZXV_M7LINE_SIZE</code> (16)</td>
+<td><code>ZXV_ML_U</code> (0), <code>ZXV_ML_V</code> (4), <code>ZXV_ML_DU</code> (8), <code>ZXV_ML_DV</code> (12)</td>
+</tr>
+<tr>
+<td><code>zxv_m7aff</code></td>
+<td><code>ZXV_M7AFF_SIZE</code> (24)</td>
+<td><code>ZXV_MA_X</code> (0), <code>ZXV_MA_Y</code> (4), <code>ZXV_MA_ANGLE</code> (8), <code>ZXV_MA_ZOOM_X</code> (12), <code>ZXV_MA_ZOOM_Y</code> (16), <code>ZXV_MA_CX</code> (20), <code>ZXV_MA_CY</code> (22)</td>
+</tr>
+<tr>
+<td><code>zxv_m7cam</code></td>
+<td><code>ZXV_M7CAM_SIZE</code> (24)</td>
+<td><code>ZXV_MC_X</code> (0), <code>ZXV_MC_Y</code> (4), <code>ZXV_MC_HEIGHT</code> (8), <code>ZXV_MC_ANGLE</code> (12), <code>ZXV_MC_FOCAL</code> (16), <code>ZXV_MC_HORIZON</code> (20)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="constantes-del-motor-gráfico">Constantes del motor gráfico<a class="ancla" href="#constantes-del-motor-gráfico" aria-hidden="true">#</a></h3>
 <table>
 <thead>
@@ -7323,7 +7424,7 @@ los primeros 24.576 bytes de cada página con <code>ZXV_VSIZE_SCREEN</code>, y e
 <td><code>ZXV_I_KEY_MODS</code></td>
 <td>0x30</td>
 <td>8 bits</td>
-<td>Modificadores: bits 0–3 Ctrl, Mayús, Alt y GUI izquierdas; bits 4–7, los mismos a la derecha</td>
+<td>Modificadores: bits 0–3 Ctrl, Mayús, Alt y GUI izquierdas; bits 4–7, los mismos a la derecha. Las dos de cada uno: <code>ZXV_MOD_CTRL</code> (0x11), <code>ZXV_MOD_SHIFT</code> (0x22), <code>ZXV_MOD_ALT</code> (0x44) y <code>ZXV_MOD_GUI</code> (0x88), desde el SDK 1.4.0</td>
 </tr>
 <tr>
 <td><code>ZXV_I_KBD_INFO</code></td>
@@ -7940,7 +8041,8 @@ ensamblador:</p>
     jalr t0
 </code></pre>
 <p>que es lo que escribe la macro <code>ZXV_CALL(n)</code> de <code>zxv.h</code> en un fichero <code>.S</code>:
-<code>ZXV_CALL(ZXV_API_CLS)</code>.</p>
+<code>ZXV_CALL(ZXV_API_CLS)</code>. Lo que va en cada registro, llamada por llamada, está
+en <a href="assembly.html">Las llamadas del sistema en ensamblador</a>.</p>
 <table>
 <thead>
 <tr>
@@ -8925,7 +9027,11 @@ los saca del propio ELF (las secciones <code>.zxvbank.ZONA.NOMBRE</code> que dej
 de RISC-V de 32 bits, si el programa no cabe en la RAM de usuario, si la
 dirección de carga no está alineada a 4 o el punto de entrada no está en la
 imagen, si hay datos con valor inicial en la VRAM oculta, si el programa
-usa la VRAM oculta y <code>--mode</code> es 1, o si hay más de 4096 bancos.</p>
+usa la VRAM oculta y <code>--mode</code> es 1, o si hay más de 4096 bancos. Avisa, y
+escribe el fichero igualmente, si el programa empieza con la cabecera del
+ELF, que ocupa memoria para nada: pasa al enlazar sin <code>zxv.ld</code> (ver
+<a href="index.html#programar-en-ensamblador">Programar en ensamblador</a>). Desde la
+1.4.0.</p>
 <h3 id="zxvbankspy"><code>zxvbanks.py</code><a class="ancla" href="#zxvbankspy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/zxvbanks.py -o SALIDA.zxv [--cc GCC] [--cflags &quot;...&quot;] [--sdk CARPETA]
         RESIDENTE.c ... --code NOMBRE[@ZONA]=A.c,B.c ... [--bank NOMBRE=FICHERO ...]
@@ -9020,6 +9126,22 @@ banco queda pendiente hasta que se carga y para solo en él, y <code>bt</code>, 
 y <code>print</code> van con lo que hay de verdad. Los puentes se llaman
 <code>FUNCIÓN.puente</code>. Añade la orden <code>zxvbanks</code>, que enseña los bancos y
 cuáles están cargados. Con un programa sin bancos de código no hace nada.</p>
+<h3 id="zxv-gdbpy"><code>zxv-gdb.py</code><a class="ancla" href="#zxv-gdbpy" aria-hidden="true">#</a></h3>
+<pre><code class="language-sh">gdb-multiarch juego.elf -x sdk/tools/zxv-gdb.py -ex &quot;target remote :1234&quot;
+</code></pre>
+<p>Un guion de GDB (o, ya dentro, <code>source sdk/tools/zxv-gdb.py</code>) para que sepa
+volver de las rutinas del sistema (<code>zxv_cls</code>, <code>ZXV_CALL</code>...). Están en la ROM,
+y GDB no tiene sus símbolos: sin él, <code>next</code> sobre una llamada se queda parado
+dentro de la ROM y <code>finish</code> no sabe volver. Con él, <code>next</code> sigue en la línea
+siguiente, <code>finish</code> vuelve y <code>bt</code> enseña quién llamó.</p>
+<p>GDB lo sabe por la dirección de vuelta (<code>ra</code>), que vale al entrar en la
+rutina. Si paras la máquina en mitad de una, <code>ra</code> puede haber cambiado, y
+entonces <code>bt</code> puede no llegar a tu programa.</p>
+<p>Vale en C y en ensamblador, y a la vez que
+<a href="#zxvbanks-gdbpy"><code>zxvbanks-gdb.py</code></a> (con otro <code>-x</code>). Necesita un GDB con
+Python, como los de los paquetes habituales. La extensión de VS Code lo carga
+sola.</p>
+<p><strong>Desde:</strong> 1.4.0.</p>
 <h3 id="png2gfxpy"><code>png2gfx.py</code><a class="ancla" href="#png2gfxpy" aria-hidden="true">#</a></h3>
 <pre><code class="language-sh">python3 sdk/tools/png2gfx.py SALIDA.gfx ORDEN...
 python3 sdk/tools/png2gfx.py --list FICHERO.gfx
@@ -9710,7 +9832,11 @@ pueden cambiar sin aviso:</p>
 </tr>
 <tr>
 <td>Las cuentas de dentro de <code>ZXV_RGB</code> y <code>ZXV_STD_RGB565</code></td>
-<td><code>ZXV_TO5</code>, <code>ZXV_TO6</code>, <code>ZXV_STD_CHAN5</code> (usa las macros de fuera)</td>
+<td><code>ZXV_TO5</code>, <code>ZXV_TO6</code>, <code>ZXV_STD_CHAN5</code>, <code>ZXV_STD_CHAN6</code> (usa las macros de fuera)</td>
+</tr>
+<tr>
+<td>La conversión de tipo de las macros, que en ensamblador no está</td>
+<td><code>ZXV_CAST</code></td>
 </tr>
 </tbody>
 </table>
@@ -9718,8 +9844,7 @@ pueden cambiar sin aviso:</p>
 <code>ZXV_DBGC_...</code>, <code>ZXV_DBGS_...</code>, <code>ZXV_DBGR_...</code> y <code>ZXV_DBGO_...</code>) sí es
 público, en su versión 2: lo describe la especificación (§8.2), para quien
 escriba un depurador. Los programas no lo usan.</p>
-<nav class="pasos"><a class="anterior" href="libraries.html"><small>Anterior</small>← Las bibliotecas del SDK</a><a class="siguiente" href="../tools/index.html"><small>Siguiente</small>Las herramientas del
-PC →</a></nav>
+<nav class="pasos"><a class="anterior" href="libraries.html"><small>Anterior</small>← Las bibliotecas del SDK</a><a class="siguiente" href="assembly.html"><small>Siguiente</small>Las llamadas del sistema en ensamblador →</a></nav>
 <footer>Esta documentación tiene licencia <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; sus ejemplos de código son de dominio público (CC0).</footer>
 </main>
 </div>

@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Si vienes del Spectrum</a>
 </li>
 </ul>
-<p>Programar en C</p>
+<p>Programar en C y en ensamblador</p>
 <ul>
 <li><a href="../sdk/index.html">Programas nativos (SDK)</a>
 </li>
@@ -56,6 +56,8 @@
 <li><a href="../sdk/libraries.html">Las bibliotecas del SDK</a>
 </li>
 <li><a href="../sdk/reference.html">Referencia de la API</a>
+</li>
+<li><a href="../sdk/assembly.html">Las llamadas del sistema en ensamblador</a>
 </li>
 </ul>
 <p>Herramientas para el PC</p>
@@ -170,6 +172,7 @@ Antes de COBS, en little endian:</p>
 </tr>
 </tbody>
 </table>
+<p><a href="../../images/hardware-frame-es.svg"><img alt="Una trama del protocolo: los ceros que la separan, los bytes en COBS y, antes de COBS, el canal, el tipo, el número, los datos y el CRC-32; y una petición con su respuesta" src="../../images/hardware-frame-es.svg" /></a></p>
 <p>Una trama con el CRC mal, cortada o más larga de lo que cabe se tira sin
 contestar: quien pidió repite la petición cuando se le acaba la espera.</p>
 <p><strong>Las respuestas</strong> empiezan siempre por un <strong>estado</strong> (i32): 0 o más, bien

@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="../sdk/index.html">Native programs (SDK)</a>
 </li>
@@ -56,6 +56,8 @@
 <li><a href="../sdk/libraries.html">The SDK libraries</a>
 </li>
 <li><a href="../sdk/reference.html">API reference</a>
+</li>
+<li><a href="../sdk/assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -185,6 +187,7 @@ card), and on the CPU Pico the <code>ROM:</code> drive.</p>
   computer through the USB cable (<a href="protoboard.html#power">On a protoboard</a>).</li>
 </ul>
 <h2 id="updating">Updating<a class="ancla" href="#updating" aria-hidden="true">#</a></h2>
+<p><a href="../../images/hardware-update-en.svg"><img alt="The firmware update: from the card or from the PC through J5 it goes through the update screen, which writes the other copy of each Pico and the ROM: drive; by USB the whole flash of each Pico is written" src="../../images/hardware-update-en.svg" /></a></p>
 <p><strong>From the card</strong>, with no cable:</p>
 <ol>
 <li>Download the new <code>zxv-uf2.zip</code>, unzip it and copy <strong><code>zxv-update.bin</code></strong> to
@@ -437,6 +440,7 @@ nothing from it, so that nobody else on the network can send it programs.</p>
 <li>Both show a <strong>six-digit code</strong>. If it is the same, press Enter on the
    machine (Esc if not: someone could be in the middle).</li>
 </ol>
+<p><a href="../../images/hardware-wifi-pair-en.svg"><img alt="Pairing a PC over Wi-Fi, step by step: the machine waits, the PC asks to pair, both show the same code and it is accepted on the machine" src="../../images/hardware-wifi-pair-en.svg" /></a></p>
 <p>The machine remembers 8 PCs (one more forgets the oldest); the PC keeps its
 keys in <code>zxv-link-net.txt</code> (in <code>%APPDATA%\ZX-V</code> on Windows and
 <code>~/.config/ZX-V</code> elsewhere).</p>

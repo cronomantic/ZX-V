@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-label="Tres formas de decir dónde en el BASIC (modo 0)">
+<defs><marker id="f0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d7d7"/></marker><marker id="f1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d7d700"/></marker><marker id="f2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00d700"/></marker></defs>
+<rect x="0" y="0" width="1120" height="640" rx="10" fill="#0d1117"/>
+<rect x="24" y="22" width="22" height="5" rx="0" fill="#d70000"/>
+<rect x="46" y="22" width="22" height="5" rx="0" fill="#d7d700"/>
+<rect x="68" y="22" width="22" height="5" rx="0" fill="#00d700"/>
+<rect x="90" y="22" width="22" height="5" rx="0" fill="#00d7d7"/>
+<text x="24" y="58" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="21" fill="#e6edf3" font-weight="700">Tres formas de decir dónde en el BASIC (modo 0)</text>
+<text x="48" y="106" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="16" fill="#00d7d7" font-weight="700">PRINT AT fila, columna</text>
+<text x="48" y="126" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#e6edf3">celdas de 8 × 8 píxeles, desde arriba</text>
+<text x="48" y="144" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">también SCREEN$ y ATTR</text>
+<rect x="48" y="176" width="320.0" height="240.0" rx="2" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<rect x="48" y="396.0" width="320.0" height="20.0" rx="0" fill="#21262d"/>
+<path d="M58.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M78.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M88.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M108.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M118.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M128.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M138.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M148.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M158.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M168.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M178.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M188.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M198.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M208.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M218.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M228.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M238.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M248.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M258.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M268.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M278.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M288.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M298.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M308.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M318.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M328.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M338.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M348.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M358.0 176 v240.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 186.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 196.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 206.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 216.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 226.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 236.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 246.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 256.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 266.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 276.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 286.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 296.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 306.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 316.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 326.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 336.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 346.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 356.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 366.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 376.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 386.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 396.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 406.0 h320.0" stroke="#21262d" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48" y="176" width="320.0" height="240.0" rx="2" fill="none" stroke="#30363d" stroke-width="1.5"/>
+<rect x="148.0" y="226.0" width="10.0" height="10.0" rx="0" fill="#00d7d7"/>
+<text x="166.0" y="235.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#00d7d7" font-weight="700">AT 5,10</text>
+<circle cx="48" cy="176" r="5" fill="#00d7d7"/>
+<path d="M48 176 L362.0 176" stroke="#00d7d7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<path d="M48 176 L48 390.0" stroke="#00d7d7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f0)"/>
+<text x="58" y="194" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#00d7d7">columna 0 a 31</text>
+<text x="58" y="384.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#00d7d7">fila 0 a 21</text>
+<text x="360.0" y="411.25" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="end">la parte inferior: 2 filas</text>
+<text x="400" y="106" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="16" fill="#d7d700" font-weight="700">PLOT x, y</text>
+<text x="400" y="126" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#e6edf3">píxeles, con el (0, 0) abajo a la izquierda</text>
+<text x="400" y="144" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">también DRAW, CIRCLE y POINT</text>
+<rect x="400" y="176" width="320.0" height="240.0" rx="2" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<rect x="400" y="396.0" width="320.0" height="20.0" rx="0" fill="#21262d"/>
+<rect x="400" y="176" width="320.0" height="240.0" rx="2" fill="none" stroke="#30363d" stroke-width="1.5"/>
+<rect x="500.0" y="226.0" width="10.0" height="10.0" rx="0" fill="#d7d700"/>
+<text x="518.0" y="235.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#d7d700" font-weight="700">PLOT 80,135</text>
+<circle cx="400" cy="396.0" r="5" fill="#d7d700"/>
+<path d="M400 396.0 L714.0 396.0" stroke="#d7d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f1)"/>
+<path d="M400 396.0 L400 182" stroke="#d7d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f1)"/>
+<text x="410" y="387.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#d7d700">x 0 a 255</text>
+<text x="410" y="196" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#d7d700">y 0 a 175</text>
+<text x="712.0" y="411.25" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="end">la parte inferior: 2 filas</text>
+<text x="752" y="106" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="16" fill="#00d700" font-weight="700">SPRITE, BOX, MAP...</text>
+<text x="752" y="126" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="13" fill="#e6edf3">píxeles, con el (0, 0) arriba a la izquierda</text>
+<text x="752" y="144" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="12.5" fill="#9aa4af">los gráficos rápidos y el ratón</text>
+<rect x="752" y="176" width="320.0" height="240.0" rx="2" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<rect x="752" y="396.0" width="320.0" height="20.0" rx="0" fill="#21262d"/>
+<rect x="752" y="176" width="320.0" height="240.0" rx="2" fill="none" stroke="#30363d" stroke-width="1.5"/>
+<rect x="852.0" y="226.0" width="10.0" height="10.0" rx="0" fill="#00d700"/>
+<text x="870.0" y="235.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#00d700" font-weight="700">BOX 2,80,40,8,8</text>
+<circle cx="752" cy="176" r="5" fill="#00d700"/>
+<path d="M752 176 L1066.0 176" stroke="#00d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f2)"/>
+<path d="M752 176 L752 410.0" stroke="#00d700" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#f2)"/>
+<text x="762" y="194" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#00d700">x 0 a 255</text>
+<text x="762" y="404.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" fill="#00d700">y 0 a 191</text>
+<text x="1064.0" y="411.25" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="11.5" fill="#9aa4af" text-anchor="end">la parte inferior: 2 filas</text>
+<text x="48" y="462.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3" font-weight="700">El cuadrado marca el mismo sitio en los tres. Para pasar de una forma a otra:</text>
+<text x="64" y="488.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" fill="#e6edf3">x = columna × 8</text>
+<text x="300" y="488.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" fill="#00d7d7">y desde arriba = fila × 8</text>
+<text x="600" y="488.0" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" fill="#d7d700">y de PLOT = 175 − y desde arriba</text>
+<circle cx="52" cy="525.0" r="3" fill="#d7d700"/>
+<text x="64" y="530.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">PLOT cuenta desde abajo, como en el Spectrum, y no llega a las dos filas de la parte inferior.</text>
+<circle cx="52" cy="547.0" r="3" fill="#d7d700"/>
+<text x="64" y="552.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">Los gráficos rápidos cuentan desde arriba y usan la página entera; pueden salirse de ella sin dar un informe.</text>
+<circle cx="52" cy="569.0" r="3" fill="#d7d700"/>
+<text x="64" y="574.0" font-family="'Space Grotesk', system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#e6edf3">En el modo 1 las celdas siguen siendo de 8 × 8: filas 0 a 45 y columnas 0 a 63; PLOT, x 0 a 511 e y 0 a 367 (367 − y desde arriba).</text>
+</svg>

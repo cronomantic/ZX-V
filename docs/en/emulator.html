@@ -49,7 +49,7 @@
 <li><a href="basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="sdk/index.html">Native programs (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="sdk/libraries.html">The SDK libraries</a>
 </li>
 <li><a href="sdk/reference.html">API reference</a>
+</li>
+<li><a href="sdk/assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -930,7 +932,7 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 </tr>
 <tr>
 <td><code>--type TEXT</code></td>
-<td>Type TEXT at start-up. <code>\n</code> or <code>{ENTER}</code> is Enter; also <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>; <code>{WAIT n}</code> waits n frames, <code>{RESET}</code> presses Ctrl+Alt+Del, <code>{MOUSE dx,dy,buttons,wheel}</code> moves the mouse dx and dy pixels, leaves its buttons like that (those of <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 left, 2 right, 4 middle; without them, released) and turns the wheel that many steps (up is positive; without them, none) and <code>{JOY bits}</code> holds gamepad 1 with those buttons (those of <a href="basic/reference.html#joy"><code>JOY</code></a>) until the next <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> pushes it right for one second; <code>{JOYn bits}</code> does the same with the gamepad of <code>JOY n</code> (0 to 3): <code>{JOY2 16}</code></td>
+<td>Type TEXT at start-up. <code>\n</code> or <code>{ENTER}</code> is Enter; also <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>, <code>{CTRL+S}</code> (Ctrl or Shift with one of those keys, or with a letter or a digit); <code>{WAIT n}</code> waits n frames, <code>{RESET}</code> presses Ctrl+Alt+Del, <code>{MOUSE dx,dy,buttons,wheel}</code> moves the mouse dx and dy pixels, leaves its buttons like that (those of <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 left, 2 right, 4 middle; without them, released) and turns the wheel that many steps (up is positive; without them, none) and <code>{JOY bits}</code> holds gamepad 1 with those buttons (those of <a href="basic/reference.html#joy"><code>JOY</code></a>) until the next <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> pushes it right for one second; <code>{JOYn bits}</code> does the same with the gamepad of <code>JOY n</code> (0 to 3): <code>{JOY2 16}</code></td>
 </tr>
 <tr>
 <td><code>--paste FILE</code></td>
@@ -970,7 +972,7 @@ all; the window ones, such as <code>--scale</code>, <code>--border</code> and <c
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Print the ZX-V version (<code>ZX-V 1.3.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
+<td>Print the ZX-V version (<code>ZX-V 1.4.0</code>) and exit. On Windows <code>zxv</code> has no console: its version is in <strong>Help &gt; About ZX-V</strong></td>
 </tr>
 </tbody>
 </table>

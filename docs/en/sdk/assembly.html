@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System calls in assembly · ZX-V</title>
+<meta name="description" content="The 59 routines the ZX-V ROM offers to programs, with the register each piece of data goes in. The reference covers them in depth, with their C functions…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZX-V">
+<meta property="og:title" content="System calls in assembly · ZX-V">
+<meta property="og:description" content="The 59 routines the ZX-V ROM offers to programs, with the register each piece of data goes in. The reference covers them in depth, with their C functions…">
+<meta property="og:url" content="https://zx-v.org/docs/en/sdk/assembly.html">
+<meta property="og:image" content="https://zx-v.org/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body>
+<header>
+<button type="button" id="menu" aria-label="Contents" onclick="document.body.classList.toggle('abierto')">&#9776;</button>
+<a class="marca" href="../index.html"><svg class="logo" viewBox="-2 -2 216 86" role="img" aria-label="ZX-V"><g fill="currentColor"><polygon points="0,0 44,0 44,11 15,49 44,49 44,60 0,60 0,49 29,11 0,11"/><polygon points="56,0 69,0 78,20 87,0 100,0 85,30 100,60 87,60 78,40 69,60 56,60 71,30"/><rect x="120" y="25" width="28" height="11"/><polygon points="168,0 181,0 190,44 199,0 212,0 197,60 183,60"/></g><rect x="0" y="72" width="53" height="9" fill="#d70000"/><rect x="53" y="72" width="53" height="9" fill="#d7d700"/><rect x="106" y="72" width="53" height="9" fill="#00d700"/><rect x="159" y="72" width="53" height="9" fill="#00d7d7"/></svg></a>
+<span class="seccion">Documentation</span>
+<span class="hueco"></span>
+<a class="ir sitio" href="https://zx-v.org/">Website</a>
+<a class="ir" href="../../es/sdk/assembly.html" hreflang="es" lang="es">Español</a>
+<a class="ir web" href="https://zx-v.org/emulator/">Try it in your browser</a>
+</header>
+<div class="marco">
+<aside>
+<p>Start here</p>
+<ul>
+<li><a href="../getting-started.html">Getting started</a>
+</li>
+<li><a href="../emulator.html">The emulator</a>
+</li>
+<li><a href="../machine.html">The machine</a>
+</li>
+</ul>
+<p>Programming in BASIC</p>
+<ul>
+<li><a href="../basic/index.html">Learn BASIC</a>
+</li>
+<li><a href="../basic/editor.html">The editor</a>
+</li>
+<li><a href="../basic/reference.html">BASIC reference</a>
+</li>
+<li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
+</li>
+</ul>
+<p>Programming in C and assembly</p>
+<ul>
+<li><a href="index.html">Native programs (SDK)</a>
+</li>
+<li><a href="graphics.html">Graphics</a>
+</li>
+<li><a href="libraries.html">The SDK libraries</a>
+</li>
+<li><a href="reference.html">API reference</a>
+</li>
+<li><a href="assembly.html" class="aqui">System calls in assembly</a>
+<ul>
+</ul>
+</li>
+</ul>
+<p>Tools for the PC</p>
+<ul>
+<li><a href="../tools/index.html">The PC
+tools</a>
+</li>
+<li><a href="../tools/gfx.html">The graphics editor, <code>zxv-gfx</code></a>
+</li>
+<li><a href="../tools/tracker.html">The tracker, <code>zxv-tracker</code></a>
+</li>
+<li><a href="../tools/debugger.html">The debugger of <code>zxv</code></a>
+</li>
+<li><a href="../tools/basic-debugger.html">The BASIC debugger</a>
+</li>
+<li><a href="index.html#the-own-format-zxm-and-zxv-music">The music converter, <code>zxv-music</code></a>
+</li>
+<li><a href="../emulator.html#zxv-check-checking-listings">The listing checker, <code>zxv-check</code></a>
+</li>
+<li><a href="../emulator.html#the-sd-card">Card images, <code>sdimg</code></a>
+</li>
+<li><a href="../tools/link.html">Remote loading, <code>zxv-link-gui</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-from-the-pc-j5"><code>zxv-link</code></a>
+</li>
+<li><a href="../hardware/firmware.html#loading-programs-over-wi-fi-pico-2-w">over
+  Wi-Fi</a>
+</li>
+<li><a href="../hardware/firmware.html#the-ext-drive"><code>EXT:</code> drive</a>
+</li>
+<li><a href="web.html">Publishing your game on the web</a>
+</li>
+</ul>
+<p>Compiling BASIC</p>
+<ul>
+<li><a href="../zxbasic.html">ZX Basic</a>
+</li>
+</ul>
+<p>The real machine</p>
+<ul>
+<li><a href="../hardware/index.html">Build the hardware</a>
+</li>
+<li><a href="../hardware/board.html">The board</a>
+</li>
+<li><a href="../hardware/board-rev1.html">Revision 1 of the board</a>
+</li>
+<li><a href="../hardware/firmware.html">The firmware</a>
+</li>
+<li><a href="../hardware/protoboard.html">On a protoboard</a>
+</li>
+<li><a href="../hardware/protocol.html">The protocol</a>
+</li>
+</ul>
+</aside>
+<main>
+<h1 id="system-calls-in-assembly">System calls in assembly</h1>
+<p>The 59 routines the ZX-V ROM offers to programs, with the register each piece
+of data goes in. The <a href="reference.html">reference</a> covers them in depth, with their C
+functions; here is what you need to call them from a <code>.S</code>, and the questions that
+come up at the start: where the cursor is, how to move the screen up, how to
+print a number.</p>
+<p>To build and run your first program, start with
+<a href="index.html#writing-in-assembly">Writing in assembly</a>.</p>
+<p><strong>Contents</strong></p>
+<ul>
+<li><a href="#how-to-call-a-routine">How to call a routine</a></li>
+<li><a href="#without-the-sdk-headers">Without the SDK headers</a></li>
+<li><a href="#the-calls">The calls</a>: <a href="#system-and-time">system and time</a>,
+  <a href="#screen-and-text">screen and text</a>,
+  <a href="#keyboard-and-gamepads">keyboard and gamepads</a>, <a href="#sound">sound</a>,
+  <a href="#files">files</a>, <a href="#folders">folders</a>,
+  <a href="#clock-and-language">clock and language</a>,
+  <a href="#ending-and-running-others">ending and running others</a>, <a href="#drawing">drawing</a>,
+  <a href="#sprites-and-maps">sprites and maps</a>, <a href="#mode-7">mode 7</a></li>
+<li><a href="#what-needs-no-call">What needs no call</a></li>
+<li><a href="#recipes">Recipes</a>: <a href="#printing-at-a-position">printing at a position</a>,
+  <a href="#printing-a-number">a number</a>,
+  <a href="#a-cursor-and-a-terminal">a cursor and a terminal</a>,
+  <a href="#moving-the-screen-up">moving the screen up</a>,
+  <a href="#whether-a-key-is-down">whether a key is down</a>,
+  <a href="#saving-and-loading-a-file">saving and loading a file</a>,
+  <a href="#drawing-a-sprite">drawing a sprite</a></li>
+</ul>
+<h2 id="how-to-call-a-routine">How to call a routine<a class="ancla" href="#how-to-call-a-routine" aria-hidden="true">#</a></h2>
+<p>Put the data in <code>a0</code>, <code>a1</code>, <code>a2</code>... and use <code>ZXV_CALL</code> with the number of the
+routine. The result, if there is one, comes back in <code>a0</code>:</p>
+<pre><code class="language-asm">    li a0, 10                       # column
+    li a1, 5                        # row
+    ZXV_CALL(ZXV_API_TEXT_AT)
+</code></pre>
+<p><code>ZXV_CALL</code> and the constants are in <code>zxv.h</code> (<code>zxv_gfx.h</code>, which includes it, also
+brings those of the graphics engine). The macro reads the address of the routine
+from the table at <code>0x2000_0000</code> and jumps to it.</p>
+<p><strong>Which registers are lost.</strong> A routine may change the ones on the left, whatever
+it does:</p>
+<table>
+<thead>
+<tr>
+<th>Lost in every call</th>
+<th>Kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a0</code>–<code>a7</code>, <code>t0</code>–<code>t6</code>, <code>ra</code></td>
+<td><code>s0</code>–<code>s11</code>, <code>sp</code>, <code>gp</code>, <code>tp</code></td>
+</tr>
+</tbody>
+</table>
+<p>Three rules follow from that:</p>
+<ul>
+<li>Whatever you have to remember from one call to the next (the column, a counter)
+  goes in an <code>s</code> register or in memory.</li>
+<li>The data is set again for every call: <code>a0</code> and <code>a1</code> do not have the same value
+  afterwards.</li>
+<li>A routine of yours that calls another one keeps <code>ra</code> on the stack when it starts
+  and gets it back before <code>ret</code>. If it uses <code>s</code> registers, those too. The stack
+  moves in steps of 16 bytes.</li>
+</ul>
+<p><strong>Errors.</strong> The calls that can fail return a negative number in <code>a0</code>: a
+<code>bltz a0, ...</code> is enough. The list is in
+<a href="reference.html#error-codes">Error codes</a>.</p>
+<p><strong>Texts</strong> are in UTF-8 and end in a zero byte: write them with <code>.asciz</code>
+and put them in <code>.section .rodata</code>, not among the code: a text with an odd length
+misaligns the instructions after it, and some linkers give an error
+(<code>can't relax section</code>).</p>
+<p><strong>The addresses</strong> of 32-bit data must be multiples of 4, and those of 16-bit data,
+of 2. A misaligned <code>lw</code> stops the program: put <code>.balign 4</code> before your tables.</p>
+<h2 id="without-the-sdk-headers">Without the SDK headers<a class="ancla" href="#without-the-sdk-headers" aria-hidden="true">#</a></h2>
+<p>If you would rather not use <code>zxv.h</code>, the macro is all you need. The numbers are
+the ones in the tables below:</p>
+<pre><code class="language-asm">    .macro ZXV_CALL n
+    lui  t0, 0x20000                # the table, at 0x20000000
+    lw   t0, 4*(\n)(t0)             # the address of routine n
+    jalr t0
+    .endm
+
+    .text
+    .globl _start
+_start:
+    addi sp, sp, -16
+    sw   ra, 12(sp)
+
+    li   a0, 7                      # clear the screen to white
+    ZXV_CALL 6
+    li   a0, 12                     # column 12, row 10
+    li   a1, 10
+    ZXV_CALL 54
+    la   a0, hello
+    ZXV_CALL 9                      # print the text
+wait:
+    ZXV_CALL 1                      # wait for the next frame
+    ZXV_CALL 10                     # a0 = key, or -1
+    bltz a0, wait
+
+    li   a0, 0                      # back to BASIC: all went well
+    lw   ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
+    .section .rodata
+hello:
+    .asciz &quot;Hello!&quot;
+</code></pre>
+<p><strong>Link with <code>zxv.ld</code></strong> here too. Your program starts at <code>0x2003_4000</code>, and all the
+memory from there on is yours. If you give the address yourself, with <code>-Ttext</code>,
+the linker may put up to 4 KB of header and padding in front, and that area looks
+as if it could not be used: it is not reserved, your own file takes it up. The
+commands are in <a href="index.html#writing-in-assembly">Writing in assembly</a>.</p>
+<h2 id="the-calls">The calls<a class="ancla" href="#the-calls" aria-hidden="true">#</a></h2>
+<p>In the <strong>Takes</strong> column, each register has the name that piece of data has in the
+reference, which is where the link of each call goes. A dash in <strong>Returns</strong> means
+that <code>a0</code> brings nothing useful.</p>
+<p>They are in every machine, except the ones marked (0.2), which came with that
+version of the specification, and 55, which came with ROM 0.6.0. Calling one that
+your ROM does not have does nothing, and returns a negative number.</p>
+<h3 id="system-and-time">System and time<a class="ancla" href="#system-and-time" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><a href="reference.html#zxv_api_version"><code>ZXV_API_VERSION</code></a></td>
+<td>The version of the machine</td>
+<td>–</td>
+<td><code>major &lt;&lt; 16 \| minor</code>: <code>0x10000</code> is 1.0</td>
+</tr>
+<tr>
+<td>1</td>
+<td><a href="reference.html#zxv_wait_vblank"><code>ZXV_API_WAIT_VBLANK</code></a></td>
+<td>Waits for the next frame (60 per second)</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="reference.html#zxv_set_frame_hook"><code>ZXV_API_SET_FRAME_HOOK</code></a></td>
+<td>Sets a routine of yours that is called in every frame</td>
+<td><code>a0</code> = <code>fn</code>: its address; 0 removes it</td>
+<td>–</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="reference.html#zxv_time_us"><code>ZXV_API_TIME_US</code></a></td>
+<td>The time in microseconds</td>
+<td>–</td>
+<td>The counter, 32 bits, unsigned</td>
+</tr>
+</tbody>
+</table>
+<p>The routine of call 2 ends in <code>ret</code> and keeps the <code>s</code> registers, like any other;
+it may use the rest. It runs in an interrupt: keep it short, and do not use call 1
+in it.</p>
+<h3 id="screen-and-text">Screen and text<a class="ancla" href="#screen-and-text" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td><a href="reference.html#zxv_set_mode"><code>ZXV_API_SET_MODE</code></a></td>
+<td>Changes the mode and clears the screen</td>
+<td><code>a0</code> = <code>mode</code>: 0 (256 × 192) or 1 (512 × 384)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="reference.html#zxv_set_page"><code>ZXV_API_SET_PAGE</code></a></td>
+<td>Chooses the page that is shown</td>
+<td><code>a0</code> = <code>page</code>: 0 or 1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="reference.html#zxv_cls"><code>ZXV_API_CLS</code></a></td>
+<td>Clears the drawing page and takes the cursor to the top left</td>
+<td><code>a0</code> = <code>color</code>: 0–15</td>
+<td>–</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="reference.html#zxv_plot"><code>ZXV_API_PLOT</code></a></td>
+<td>Draws a pixel</td>
+<td><code>a0</code> = <code>x</code><br><code>a1</code> = <code>y</code><br><code>a2</code> = <code>color</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="reference.html#zxv_print_char-zxv_print_str"><code>ZXV_API_PRINT_CHAR</code></a></td>
+<td>Prints a character and moves the cursor on</td>
+<td><code>a0</code> = <code>c</code>: its code. 10 or 13, next row; 8 deletes the previous one</td>
+<td>–</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="reference.html#zxv_print_char-zxv_print_str"><code>ZXV_API_PRINT_STR</code></a></td>
+<td>Prints a text</td>
+<td><code>a0</code> = <code>s</code>: its address</td>
+<td>–</td>
+</tr>
+<tr>
+<td>53</td>
+<td><a href="reference.html#zxv_text_colors-zxv_text_at"><code>ZXV_API_TEXT_COLORS</code></a></td>
+<td>The colours of the text</td>
+<td><code>a0</code> = <code>ink</code><br><code>a1</code> = <code>paper</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>54</td>
+<td><a href="reference.html#zxv_text_colors-zxv_text_at"><code>ZXV_API_TEXT_AT</code></a></td>
+<td>Takes the cursor to a cell</td>
+<td><code>a0</code> = <code>col</code>: 0–31 (0–63 in mode 1)<br><code>a1</code> = <code>row</code>: 0–23 (0–47)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p><strong>There is no call that tells you where the cursor is</strong>, only the one that sets
+it: see <a href="#a-cursor-and-a-terminal">A cursor and a terminal</a>.</p>
+<h3 id="keyboard-and-gamepads">Keyboard and gamepads<a class="ancla" href="#keyboard-and-gamepads" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td><a href="reference.html#zxv_key_get"><code>ZXV_API_KEY_GET</code></a></td>
+<td>The next key pressed; it does not wait</td>
+<td>–</td>
+<td>Its code, or −1 if there is none</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="reference.html#zxv_joy_read"><code>ZXV_API_JOY_READ</code></a></td>
+<td>The buttons of a gamepad</td>
+<td><code>a0</code> = <code>n</code>: 0–3</td>
+<td>One bit per button, 1 if pressed</td>
+</tr>
+</tbody>
+</table>
+<p>The codes of the most used keys:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Key</th>
+<th>Code</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13</td>
+<td>Enter</td>
+<td><code>0xF04F</code></td>
+<td>→</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Backspace</td>
+<td><code>0xF050</code></td>
+<td>←</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Tab</td>
+<td><code>0xF051</code></td>
+<td>↓</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Esc</td>
+<td><code>0xF052</code></td>
+<td>↑</td>
+</tr>
+</tbody>
+</table>
+<p>The ones that type give the code of their character (<code>'a'</code>, <code>'A'</code>, <code>0xF1</code> for
+<code>ñ</code>). The buttons of the gamepad: right 1, left 2, down 4, up 8 and fire 1, 16;
+the others are in <a href="reference.html#zxv_joy_read">its entry</a>.</p>
+<h3 id="sound">Sound<a class="ancla" href="#sound" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td><a href="reference.html#zxv_ay_write"><code>ZXV_API_AY_WRITE</code></a></td>
+<td>Writes to a register of the sound chip</td>
+<td><code>a0</code> = <code>reg</code>: 0–15 the first AY, 16–31 the second<br><code>a1</code> = <code>val</code>: 0–255</td>
+<td>–</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="reference.html#zxv_beeper_event"><code>ZXV_API_BEEPER_EVENT</code></a></td>
+<td>Moves the speaker</td>
+<td><code>a0</code> = <code>level</code>: 0 low, anything else high</td>
+<td>–</td>
+</tr>
+<tr>
+<td>51</td>
+<td><a href="reference.html#zxv_ay_event"><code>ZXV_API_AY_EVENT</code></a></td>
+<td>Like 12, at a given time</td>
+<td><code>a0</code> = <code>t_us</code>: the time, on the clock of call 3<br><code>a1</code> = <code>reg</code><br><code>a2</code> = <code>val</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>55</td>
+<td><a href="reference.html#zxv_beeper_event_at"><code>ZXV_API_BEEPER_EVENT_AT</code></a></td>
+<td>Like 13, at a given time</td>
+<td><code>a0</code> = <code>t_us</code><br><code>a1</code> = <code>level</code></td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h3 id="files">Files<a class="ancla" href="#files" aria-hidden="true">#</a></h3>
+<p>Names are texts that end in zero, such as <code>"SD:data.bin"</code> or <code>"data.bin"</code> (on the
+current drive and folder; see <a href="reference.html#paths">Paths</a>).</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14</td>
+<td><a href="reference.html#zxv_file_open"><code>ZXV_API_FILE_OPEN</code></a></td>
+<td>Opens a file</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>flags</code>: the sum of read 1, write 2, create 4, empty it 8 and append 16</td>
+<td>The number of the file, or an error</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="reference.html#zxv_file_read-zxv_file_write"><code>ZXV_API_FILE_READ</code></a></td>
+<td>Reads</td>
+<td><code>a0</code> = <code>f</code>: its number<br><code>a1</code> = <code>buf</code>: where to<br><code>a2</code> = <code>n</code>: how many bytes</td>
+<td>The bytes read (0 at the end), or an error</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="reference.html#zxv_file_read-zxv_file_write"><code>ZXV_API_FILE_WRITE</code></a></td>
+<td>Writes</td>
+<td><code>a0</code> = <code>f</code><br><code>a1</code> = <code>buf</code>: where from<br><code>a2</code> = <code>n</code></td>
+<td>The bytes written, or an error</td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="reference.html#zxv_file_close"><code>ZXV_API_FILE_CLOSE</code></a></td>
+<td>Closes</td>
+<td><code>a0</code> = <code>f</code></td>
+<td>0, or an error</td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="reference.html#zxv_file_load"><code>ZXV_API_FILE_LOAD</code></a></td>
+<td>Loads a whole file, without opening it</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>addr</code>: where to<br><code>a2</code> = <code>max</code>: the room there is</td>
+<td>Its size, or an error</td>
+</tr>
+<tr>
+<td>21</td>
+<td><a href="reference.html#zxv_file_seek"><code>ZXV_API_FILE_SEEK</code></a></td>
+<td>Changes the position</td>
+<td><code>a0</code> = <code>f</code><br><code>a1</code> = <code>off</code>: how much, signed<br><code>a2</code> = <code>whence</code>: 0 from the start, 1 from where it is, 2 from the end</td>
+<td>The new position, or an error</td>
+</tr>
+<tr>
+<td>22</td>
+<td><a href="reference.html#zxv_file_stat"><code>ZXV_API_FILE_STAT</code></a></td>
+<td>The details of a file or folder</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>e</code>: 72 bytes of yours</td>
+<td>0, or an error</td>
+</tr>
+<tr>
+<td>23</td>
+<td><a href="reference.html#zxv_file_remove-zxv_file_rename"><code>ZXV_API_FILE_REMOVE</code></a></td>
+<td>Deletes a file or an empty folder</td>
+<td><code>a0</code> = <code>name</code></td>
+<td>0, or an error</td>
+</tr>
+<tr>
+<td>24</td>
+<td><a href="reference.html#zxv_file_remove-zxv_file_rename"><code>ZXV_API_FILE_RENAME</code></a></td>
+<td>Renames or moves</td>
+<td><code>a0</code> = <code>from</code><br><code>a1</code> = <code>to</code></td>
+<td>0, or an error</td>
+</tr>
+</tbody>
+</table>
+<p>The 72 bytes of calls 22 and 29: the name, ending in zero, at the start; the size,
+32 bits at 64 (<code>ZXV_DE_SIZE</code>); and the attributes, 32 bits at 68 (<code>ZXV_DE_ATTR</code>),
+with bit 0 set if it is a folder.</p>
+<h3 id="folders">Folders<a class="ancla" href="#folders" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25</td>
+<td><a href="reference.html#zxv_dir_make"><code>ZXV_API_DIR_MAKE</code></a></td>
+<td>Creates a folder</td>
+<td><code>a0</code> = <code>name</code></td>
+<td>0, or an error</td>
+</tr>
+<tr>
+<td>26</td>
+<td><a href="reference.html#zxv_dir_change"><code>ZXV_API_DIR_CHANGE</code></a></td>
+<td>Changes the current folder</td>
+<td><code>a0</code> = <code>name</code></td>
+<td>0, or an error</td>
+</tr>
+<tr>
+<td>27</td>
+<td><a href="reference.html#zxv_dir_current"><code>ZXV_API_DIR_CURRENT</code></a></td>
+<td>Tells which one is the current one</td>
+<td><code>a0</code> = <code>buf</code>: where to<br><code>a1</code> = <code>len</code>: the room there is; 256 is always enough</td>
+<td>The length, or an error</td>
+</tr>
+<tr>
+<td>28</td>
+<td><a href="reference.html#zxv_dir_open"><code>ZXV_API_DIR_OPEN</code></a></td>
+<td>Opens a folder to see what is in it</td>
+<td><code>a0</code> = <code>name</code>: 0, the current one</td>
+<td>The number of the folder, or an error</td>
+</tr>
+<tr>
+<td>29</td>
+<td><a href="reference.html#zxv_dir_read"><code>ZXV_API_DIR_READ</code></a></td>
+<td>The next thing in it</td>
+<td><code>a0</code> = <code>d</code>: its number<br><code>a1</code> = <code>e</code>: 72 bytes of yours</td>
+<td>1, 0 if nothing is left, or an error</td>
+</tr>
+<tr>
+<td>30</td>
+<td><a href="reference.html#zxv_dir_close"><code>ZXV_API_DIR_CLOSE</code></a></td>
+<td>Closes the folder</td>
+<td><code>a0</code> = <code>d</code></td>
+<td>0, or an error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="clock-and-language">Clock and language<a class="ancla" href="#clock-and-language" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48</td>
+<td><a href="reference.html#zxv_clock_get-zxv_clock_set"><code>ZXV_API_CLOCK_GET</code></a></td>
+<td>The date and the time</td>
+<td><code>a0</code> = <code>c</code>: 8 bytes of yours</td>
+<td>0, or an error if the clock is not set</td>
+</tr>
+<tr>
+<td>49</td>
+<td><a href="reference.html#zxv_clock_get-zxv_clock_set"><code>ZXV_API_CLOCK_SET</code></a></td>
+<td>Sets the clock</td>
+<td><code>a0</code> = <code>c</code>: the 8 bytes</td>
+<td>0, or an error</td>
+</tr>
+<tr>
+<td>50</td>
+<td><a href="reference.html#zxv_lang_get-zxv_lang_set"><code>ZXV_API_LANG_SET</code></a></td>
+<td>Changes the language of the machine</td>
+<td><code>a0</code> = <code>lang</code>: two letters; <code>0x7365</code> is "es" and <code>0x6E65</code>, "en"</td>
+<td>0, or an error</td>
+</tr>
+</tbody>
+</table>
+<p>The 8 bytes: the year (16 bits), the month, the day, the hour, the minutes, the
+seconds and the day of the week (1 is Monday). The language is read without a call,
+at <code>0x2000_0720</code> (32 bits).</p>
+<h3 id="ending-and-running-others">Ending and running others<a class="ancla" href="#ending-and-running-others" aria-hidden="true">#</a></h3>
+<p>The usual way to end is <code>ret</code>, with 0 in <code>a0</code> and the <code>s</code> registers and the stack
+as they were at the start. These first two work from anywhere, also from inside a
+routine.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19</td>
+<td><a href="reference.html#zxv_exit_to_basic"><code>ZXV_API_EXIT_TO_BASIC</code></a></td>
+<td>Ends the program</td>
+<td><code>a0</code> = <code>code</code>: 0 if all went well</td>
+<td>Does not return</td>
+</tr>
+<tr>
+<td>20</td>
+<td><a href="reference.html#zxv_report_error"><code>ZXV_API_REPORT_ERROR</code></a></td>
+<td>Ends with a message of yours</td>
+<td><code>a0</code> = <code>code</code><br><code>a1</code> = <code>msg</code>: the text</td>
+<td>Does not return</td>
+</tr>
+<tr>
+<td>31</td>
+<td><a href="reference.html#zxv_exec"><code>ZXV_API_ZXV_EXEC</code></a></td>
+<td>Runs another program</td>
+<td><code>a0</code> = <code>name</code><br><code>a1</code> = <code>result</code>: 4 bytes of yours, for what it returns</td>
+<td>0, or an error if it could not run</td>
+</tr>
+</tbody>
+</table>
+<h3 id="drawing">Drawing<a class="ancla" href="#drawing" aria-hidden="true">#</a></h3>
+<p>Coordinates are signed numbers: what falls outside is clipped.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32</td>
+<td><a href="reference.html#zxv_gfx_target"><code>ZXV_API_GFX_TARGET</code></a></td>
+<td>Draws in a bitmap instead of on the screen</td>
+<td><code>a0</code> = <code>b</code>: 0, the drawing page</td>
+<td>–</td>
+</tr>
+<tr>
+<td>33</td>
+<td><a href="reference.html#zxv_gfx_draw_page"><code>ZXV_API_GFX_DRAW_PAGE</code></a></td>
+<td>Chooses the page for drawing and printing</td>
+<td><code>a0</code> = <code>page</code>: 0 or 1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>34</td>
+<td><a href="reference.html#zxv_gfx_clip"><code>ZXV_API_GFX_CLIP</code></a></td>
+<td>Draws nothing outside a rectangle</td>
+<td><code>a0</code> = <code>x0</code><br><code>a1</code> = <code>y0</code><br><code>a2</code> = <code>x1</code><br><code>a3</code> = <code>y1</code>: the bottom right corner, not included</td>
+<td>–</td>
+</tr>
+<tr>
+<td>43</td>
+<td><a href="reference.html#zxv_gfx_line"><code>ZXV_API_GFX_LINE</code></a></td>
+<td>A line</td>
+<td><code>a0</code> = <code>x0</code><br><code>a1</code> = <code>y0</code><br><code>a2</code> = <code>x1</code><br><code>a3</code> = <code>y1</code><br><code>a4</code> = <code>c</code>: the colour</td>
+<td>–</td>
+</tr>
+<tr>
+<td>44</td>
+<td><a href="reference.html#zxv_gfx_rect"><code>ZXV_API_GFX_RECT</code></a></td>
+<td>A filled rectangle</td>
+<td><code>a0</code> = <code>x</code><br><code>a1</code> = <code>y</code><br><code>a2</code> = <code>w</code>: the width<br><code>a3</code> = <code>h</code>: the height<br><code>a4</code> = <code>c</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>45</td>
+<td><a href="reference.html#zxv_gfx_tri"><code>ZXV_API_GFX_TRI</code></a></td>
+<td>A filled triangle</td>
+<td><code>a0</code> = <code>p</code>: 6 numbers of 16 bits, x and y of each vertex<br><code>a1</code> = <code>c</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>46</td>
+<td><a href="reference.html#zxv_gfx_poly"><code>ZXV_API_GFX_POLY</code></a></td>
+<td>A filled polygon</td>
+<td><code>a0</code> = <code>p</code>: the vertices, likewise<br><code>a1</code> = <code>n</code>: how many, 3–64<br><code>a2</code> = <code>c</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>47</td>
+<td><a href="reference.html#zxv_gfx_circle"><code>ZXV_API_GFX_CIRCLE</code></a></td>
+<td>A circle</td>
+<td><code>a0</code> = <code>x</code><br><code>a1</code> = <code>y</code><br><code>a2</code> = <code>r</code>: the radius<br><code>a3</code> = <code>c</code><br><code>a4</code> = <code>fill</code>: 0, just the outline</td>
+<td>–</td>
+</tr>
+<tr>
+<td>56</td>
+<td><a href="reference.html#zxv_gfx_pattern"><code>ZXV_API_GFX_PATTERN</code></a> (0.2)</td>
+<td>Fills the shapes with a pattern</td>
+<td><code>a0</code> = <code>pat</code>: 8 bytes, one per row; 0, plain colour<br><code>a1</code> = <code>paper</code>: the other colour, or −1 to leave it out</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sprites-and-maps">Sprites and maps<a class="ancla" href="#sprites-and-maps" aria-hidden="true">#</a></h3>
+<p>The structures (<code>zxv_bitmap</code>, <code>zxv_tilemap</code>) go by their address; where each field
+is, in <a href="reference.html#the-structures-in-assembly">The structures in assembly</a>.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>35</td>
+<td><a href="reference.html#zxv_gfx_blit"><code>ZXV_API_GFX_BLIT</code></a></td>
+<td>Copies a piece of a bitmap: from (<code>sx</code>, <code>sy</code>), <code>w</code> wide and <code>h</code> high, to (<code>x</code>, <code>y</code>)</td>
+<td><code>a0</code> = <code>src</code><br><code>a1</code> = <code>sx</code><br><code>a2</code> = <code>sy</code><br><code>a3</code> = <code>w</code><br><code>a4</code> = <code>h</code><br><code>a5</code> = <code>x</code><br><code>a6</code> = <code>y</code><br><code>a7</code> = <code>flags</code>: 1 and 2, mirrors; 4, without colour 8</td>
+<td>–</td>
+</tr>
+<tr>
+<td>36</td>
+<td><a href="reference.html#zxv_spr_prepare"><code>ZXV_API_SPR_PREPARE</code></a></td>
+<td>Prepares a sprite from a piece of a bitmap: from (<code>sx</code>, <code>sy</code>), <code>w</code> wide and <code>h</code> high</td>
+<td><code>a0</code> = <code>src</code><br><code>a1</code> = <code>sx</code><br><code>a2</code> = <code>sy</code><br><code>a3</code> = <code>w</code><br><code>a4</code> = <code>h</code><br><code>a5</code> = <code>buf</code>: where it goes; 0, just tells its size</td>
+<td>The bytes it takes, or 0 if it cannot</td>
+</tr>
+<tr>
+<td>37</td>
+<td><a href="reference.html#zxv_spr_draw"><code>ZXV_API_SPR_DRAW</code></a></td>
+<td>Draws a sprite</td>
+<td><code>a0</code> = <code>spr</code><br><code>a1</code> = <code>x</code><br><code>a2</code> = <code>y</code><br><code>a3</code> = <code>flags</code>: mirrors<br><code>a4</code> = <code>colors</code>: 16 bytes to change the colours, or 0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>52</td>
+<td><a href="reference.html#zxv_spr_draw_scaled"><code>ZXV_API_SPR_DRAW_SCALED</code></a></td>
+<td>Draws it in another size</td>
+<td><code>a0</code> = <code>spr</code><br><code>a1</code> = <code>x</code><br><code>a2</code> = <code>y</code><br><code>a3</code> = <code>w</code><br><code>a4</code> = <code>h</code><br><code>a5</code> = <code>flags</code><br><code>a6</code> = <code>colors</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>38</td>
+<td><a href="reference.html#zxv_spr_collide"><code>ZXV_API_SPR_COLLIDE</code></a></td>
+<td>Tells whether two sprites touch</td>
+<td><code>a0</code> = <code>a</code>: one<br><code>a1</code> = <code>ax</code><br><code>a2</code> = <code>ay</code><br><code>a3</code> = <code>b</code>: the other<br><code>a4</code> = <code>bx</code><br><code>a5</code> = <code>by</code></td>
+<td>1 if they touch, 0 if not</td>
+</tr>
+<tr>
+<td>39</td>
+<td><a href="reference.html#zxv_map_draw"><code>ZXV_API_MAP_DRAW</code></a></td>
+<td>Draws a piece of a tile map: what there is from (<code>mx</code>, <code>my</code>), in a rectangle of the screen</td>
+<td><code>a0</code> = <code>m</code><br><code>a1</code> = <code>mx</code><br><code>a2</code> = <code>my</code><br><code>a3</code> = <code>x</code><br><code>a4</code> = <code>y</code><br><code>a5</code> = <code>w</code><br><code>a6</code> = <code>h</code><br><code>a7</code> = <code>filter</code>: 0, all the cells</td>
+<td>–</td>
+</tr>
+<tr>
+<td>40</td>
+<td><a href="reference.html#zxv_map_cell"><code>ZXV_API_MAP_CELL</code></a></td>
+<td>Which cell is at a point of the map</td>
+<td><code>a0</code> = <code>m</code><br><code>a1</code> = <code>px</code><br><code>a2</code> = <code>py</code></td>
+<td>The cell</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mode-7">Mode 7<a class="ancla" href="#mode-7" aria-hidden="true">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Constant</th>
+<th>What it does</th>
+<th>Takes</th>
+<th>Returns in <code>a0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>41</td>
+<td><a href="reference.html#zxv_m7_draw"><code>ZXV_API_M7_DRAW</code></a></td>
+<td>Draws a plane with a texture</td>
+<td><code>a0</code> = <code>t</code>: the texture<br><code>a1</code> = <code>l</code>: the lines<br><code>a2</code> = <code>y</code>: the first one<br><code>a3</code> = <code>n</code>: how many</td>
+<td>–</td>
+</tr>
+<tr>
+<td>42</td>
+<td><a href="reference.html#zxv_m7_camera"><code>ZXV_API_M7_CAMERA</code></a></td>
+<td>Works out the lines for a camera</td>
+<td><code>a0</code> = <code>l</code>: where they go<br><code>a1</code> = <code>n</code><br><code>a2</code> = <code>c</code>: the camera</td>
+<td>–</td>
+</tr>
+<tr>
+<td>57</td>
+<td><a href="reference.html#zxv_m7_draw_map"><code>ZXV_API_M7_DRAW_MAP</code></a> (0.2)</td>
+<td>Draws a plane with a tile map</td>
+<td><code>a0</code> = <code>m</code><br><code>a1</code> = <code>l</code><br><code>a2</code> = <code>y</code><br><code>a3</code> = <code>n</code><br><code>a4</code> = <code>out</code>: the colour outside, or −1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>58</td>
+<td><a href="reference.html#zxv_m7_affine"><code>ZXV_API_M7_AFFINE</code></a> (0.2)</td>
+<td>Works out the lines to rotate and zoom</td>
+<td><code>a0</code> = <code>l</code>: where they go<br><code>a1</code> = <code>n</code><br><code>a2</code> = <code>a</code>: the rotation</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-needs-no-call">What needs no call<a class="ancla" href="#what-needs-no-call" aria-hidden="true">#</a></h2>
+<p>Many things have no routine because reading or writing an address is enough. The
+most useful ones:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Constant</th>
+<th>With</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x2000_0402</code></td>
+<td><code>ZXV_V_BORDER</code></td>
+<td><code>sb</code></td>
+<td>The colour of the border</td>
+</tr>
+<tr>
+<td><code>0x2000_0404</code></td>
+<td><code>ZXV_V_SCROLL_X</code></td>
+<td><code>sh</code></td>
+<td>Which column of the page is shown on the left</td>
+</tr>
+<tr>
+<td><code>0x2000_0406</code></td>
+<td><code>ZXV_V_SCROLL_Y</code></td>
+<td><code>sh</code></td>
+<td>Which line of the page is shown at the top</td>
+</tr>
+<tr>
+<td><code>0x2000_0480</code></td>
+<td><code>ZXV_PALETTES</code></td>
+<td><code>sh</code></td>
+<td>The 16 colours, 16 bits each</td>
+</tr>
+<tr>
+<td><code>0x2000_0510</code></td>
+<td><code>ZXV_I_KEYMAP</code></td>
+<td><code>lbu</code></td>
+<td>The keys that are down now, one bit each</td>
+</tr>
+<tr>
+<td><code>0x2000_0540</code></td>
+<td><code>ZXV_I_JOY0</code></td>
+<td><code>lhu</code></td>
+<td>Gamepad 1, with the bits of call 11</td>
+</tr>
+<tr>
+<td><code>0x2000_0548</code></td>
+<td><code>ZXV_I_MOUSE_X</code></td>
+<td><code>lh</code></td>
+<td>How far the mouse has moved; the y axis, at 54A</td>
+</tr>
+<tr>
+<td><code>0x2000_0700</code></td>
+<td><code>ZXV_SV_FRAMES</code></td>
+<td><code>lw</code></td>
+<td>How many frames have gone by</td>
+</tr>
+<tr>
+<td><code>0x2000_0720</code></td>
+<td><code>ZXV_SV_LANG</code></td>
+<td><code>lw</code></td>
+<td>The language of the machine</td>
+</tr>
+<tr>
+<td><code>0x2000_4000</code></td>
+<td><code>ZXV_VRAM0_BASE</code></td>
+<td><code>sw</code>, <code>sb</code></td>
+<td>Video page 0</td>
+</tr>
+<tr>
+<td><code>0x2001_C000</code></td>
+<td><code>ZXV_VRAM1_BASE</code></td>
+<td><code>sw</code>, <code>sb</code></td>
+<td>Video page 1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Video memory.</strong> Each byte is two pixels: the left one, in the 4 low bits. There
+are no attributes: every pixel has its own colour.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Mode 0</th>
+<th>Mode 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text cells</td>
+<td>32 × 24</td>
+<td>64 × 48</td>
+</tr>
+<tr>
+<td>Bytes per line of pixels</td>
+<td>128</td>
+<td>256</td>
+</tr>
+<tr>
+<td>Bytes per row of text</td>
+<td>1,024</td>
+<td>2,048</td>
+</tr>
+<tr>
+<td>End of page 0</td>
+<td><code>0x2000_A000</code></td>
+<td><code>0x2001_C000</code></td>
+</tr>
+</tbody>
+</table>
+<p>Pixel (x, y) is at <code>page + y × bytes per line + x / 2</code>. All the registers are in
+the reference: <a href="reference.html#video-registers">video</a>,
+<a href="reference.html#input-registers">input</a>, <a href="reference.html#sound-registers">sound</a> and
+<a href="reference.html#system-variables">system variables</a>.</p>
+<h2 id="recipes">Recipes<a class="ancla" href="#recipes" aria-hidden="true">#</a></h2>
+<p>These are routines to copy into your program and call with <code>call</code>. They use the
+names of <code>zxv.h</code>; without the headers, put the numbers of the tables.</p>
+<h3 id="printing-at-a-position">Printing at a position<a class="ancla" href="#printing-at-a-position" aria-hidden="true">#</a></h3>
+<pre><code class="language-asm"># Prints a text at a cell: a0 = column, a1 = row, a2 = text.
+print_at:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw s0, 8(sp)
+    mv s0, a2                       # a2 is lost in the call
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    mv a0, s0
+    ZXV_CALL(ZXV_API_PRINT_STR)
+    lw s0, 8(sp)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<h3 id="printing-a-number">Printing a number<a class="ancla" href="#printing-a-number" aria-hidden="true">#</a></h3>
+<p>There is no call for this: the digits come from dividing by 10, from the last one
+to the first.</p>
+<pre><code class="language-asm"># Prints the number in a0 in decimal, unsigned.
+print_num:
+    addi sp, sp, -32
+    sw ra, 28(sp)
+    addi t1, sp, 16                 # the digits, backwards
+    sb zero, 0(t1)
+    li t2, 10
+.Ldigit:
+    remu t3, a0, t2
+    divu a0, a0, t2
+    addi t3, t3, '0'
+    addi t1, t1, -1
+    sb t3, 0(t1)
+    bnez a0, .Ldigit
+    mv a0, t1
+    ZXV_CALL(ZXV_API_PRINT_STR)
+    lw ra, 28(sp)
+    addi sp, sp, 32
+    ret
+</code></pre>
+<h3 id="a-cursor-and-a-terminal">A cursor and a terminal<a class="ancla" href="#a-cursor-and-a-terminal" aria-hidden="true">#</a></h3>
+<p>The machine does not tell you where the next character will go. Keep the column
+and the row yourself, and place the text with call 54 before each character. That
+way you can also draw a cursor in that cell: a space with the colours swapped.</p>
+<p>This whole program is a terminal: it prints what you type in mode 1, with a
+cursor, Enter and Backspace, and moves the screen up when it gets to the bottom.
+Esc returns to BASIC.</p>
+<pre><code class="language-asm">#include &quot;zxv.h&quot;
+
+#define MODE    1
+#define COLS    64                  /* in mode 0: 32 and 24 */
+#define ROWS    48
+
+    .text
+    .globl _start
+_start:
+    li a0, MODE
+    ZXV_CALL(ZXV_API_SET_MODE)
+    li s0, 0                        # s0 = column
+    li s1, 0                        # s1 = row
+
+.Lnext:
+    li a0, 7                        # the cursor: white ink, black paper
+    li a1, 0
+    call cell
+.Lwait:
+    ZXV_CALL(ZXV_API_WAIT_VBLANK)
+    ZXV_CALL(ZXV_API_KEY_GET)
+    bltz a0, .Lwait
+    mv s2, a0                       # s2 = the key
+    li a0, 0                        # remove the cursor: black on white
+    li a1, 7
+    call cell
+
+    li t0, 27
+    beq s2, t0, .Lexit
+    li t0, 13
+    beq s2, t0, .Ldown
+    li t0, 8
+    beq s2, t0, .Lback
+    li t0, ' '
+    bltu s2, t0, .Lnext             # other keys that do not type
+    li t0, 0xF000
+    bgeu s2, t0, .Lnext             # the cursor keys, F1...
+
+    mv a0, s0
+    mv a1, s1
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    mv a0, s2
+    ZXV_CALL(ZXV_API_PRINT_CHAR)
+    addi s0, s0, 1
+    li t0, COLS
+    bne s0, t0, .Lnext              # if the row is full, on to the next
+.Ldown:
+    li s0, 0
+    addi s1, s1, 1
+    li t0, ROWS
+    bne s1, t0, .Lnext
+    addi s1, s1, -1                 # it was the last: move the screen up
+    li a0, 0
+    mv a1, s1
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    li a0, 10
+    ZXV_CALL(ZXV_API_PRINT_CHAR)
+    j .Lnext
+.Lback:
+    beqz s0, .Lnext                 # at the start of the row, nothing
+    addi s0, s0, -1                 # the cursor covers the letter
+    j .Lnext
+.Lexit:
+    li a0, 0
+    ZXV_CALL(ZXV_API_EXIT_TO_BASIC)
+
+# Fills the cell (s0, s1): a0 = ink, a1 = paper.
+cell:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    ZXV_CALL(ZXV_API_TEXT_COLORS)
+    mv a0, s0
+    mv a1, s1
+    ZXV_CALL(ZXV_API_TEXT_AT)
+    li a0, ' '
+    ZXV_CALL(ZXV_API_PRINT_CHAR)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<p><strong>The last column.</strong> When you print in it, the text does not go down yet: it waits
+for the next character, as on the Spectrum. That is why you can fill the whole
+screen, down to the last cell, without moving it up.</p>
+<blockquote>
+<p>Up to 1.3.0, printing in the last cell of the screen did move it up. On a machine
+that has not been updated, this terminal would move it up when the cursor gets
+there: if you want it to work on those too, set <code>COLS</code> to 63.</p>
+</blockquote>
+<h3 id="moving-the-screen-up">Moving the screen up<a class="ancla" href="#moving-the-screen-up" aria-hidden="true">#</a></h3>
+<p>There are three ways, from the easiest to the fastest:</p>
+<p><strong>1. Let the ROM do it.</strong> A line feed (code 10, with call 8) with the cursor on the
+last row moves the whole screen up and leaves the bottom row blank, in the paper
+colour. It is what the terminal above does.</p>
+<p><strong>2. Moving the video memory.</strong> It lets you keep some rows still, such as a status
+bar. The numbers are those of mode 0; the ones for mode 1 are in the table.</p>
+<pre><code class="language-asm"># Moves the mode 0 screen (page 0) up one row of text.
+scroll_up:
+    li t0, 0x20004000               # row 0
+    li t1, 0x20004400               # row 1
+    li t2, 0x2000A000               # the end of the screen
+.Lcopy:
+    lw t3, 0(t1)
+    lw t4, 4(t1)
+    lw t5, 8(t1)
+    lw t6, 12(t1)
+    sw t3, 0(t0)
+    sw t4, 4(t0)
+    sw t5, 8(t0)
+    sw t6, 12(t0)
+    addi t1, t1, 16
+    addi t0, t0, 16
+    bltu t1, t2, .Lcopy
+    li t3, 0x77777777               # clear the last one, to white (7)
+.Lclear:
+    sw t3, 0(t0)
+    addi t0, t0, 4
+    bltu t0, t2, .Lclear
+    ret
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Mode 0</th>
+<th>Mode 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row 0</td>
+<td><code>0x2000_4000</code></td>
+<td><code>0x2000_4000</code></td>
+</tr>
+<tr>
+<td>Row 1</td>
+<td><code>0x2000_4400</code></td>
+<td><code>0x2000_4800</code></td>
+</tr>
+<tr>
+<td>The end</td>
+<td><code>0x2000_A000</code></td>
+<td><code>0x2001_C000</code></td>
+</tr>
+<tr>
+<td>Row <em>n</em></td>
+<td><code>0x2000_4000 + n × 1024</code></td>
+<td><code>0x2000_4000 + n × 2048</code></td>
+</tr>
+</tbody>
+</table>
+<p>To move just some rows, change the three addresses: the first one, the next one and
+the end of the last.</p>
+<p><strong>3. Without copying anything.</strong> The <code>ZXV_V_SCROLL_Y</code> register says which line of
+the page is shown at the top. Add 8 to it and the picture moves up one row. It wraps
+around: the row that leaves at the top appears at the bottom, so it has to be
+cleared.</p>
+<pre><code class="language-asm"># Moves the mode 0 picture (page 0) up one row without moving memory.
+scroll_hw:
+    li t0, ZXV_V_SCROLL_Y
+    lhu t1, 0(t0)
+    slli t2, t1, 7                  # the row that leaves at the top:
+    li t3, ZXV_VRAM0_BASE           # line x 128 bytes
+    add t2, t2, t3
+    addi t1, t1, 8
+    li t3, 192
+    bltu t1, t3, .Lok
+    li t1, 0                        # after line 191, line 0
+.Lok:
+    sh t1, 0(t0)
+    li t4, 1024                     # clear it: now it is the bottom one
+    add t4, t4, t2
+    li t3, 0x77777777
+.Lrow:
+    sw t3, 0(t2)
+    addi t2, t2, 4
+    bltu t2, t4, .Lrow
+    ret
+</code></pre>
+<p>In mode 1, 384 instead of 192, 2048 instead of 1024 and an <code>slli</code> of 8. From then
+on, row <em>f</em> of the screen is row <code>(f + scroll / 8) mod 24</code> for call 54 (<code>mod 48</code> in
+mode 1). Do not mix it with the first way, which moves the whole page.</p>
+<p><strong>When to do it.</strong> Right after call 1, the system is still reading the screen (up to
+1.5 ms in mode 0 and 6 ms in mode 1). If you move it then, a half-moved frame may be
+seen; the next one is right. For a game, use
+<a href="graphics.html#pages-and-double-buffering">two pages</a>.</p>
+<h3 id="whether-a-key-is-down">Whether a key is down<a class="ancla" href="#whether-a-key-is-down" aria-hidden="true">#</a></h3>
+<p>Call 10 gives the keys as they are pressed, which is what you want for typing. To
+move something while a key is held, look at whether it is down now. Here keys go by
+their HID code, which is the low part of the codes of the cursor keys: <code>0x4F</code> →,
+<code>0x50</code> ←, <code>0x51</code> ↓, <code>0x52</code> ↑, <code>0x2C</code> space, from <code>0x04</code> (A) to <code>0x1D</code> (Z).</p>
+<pre><code class="language-asm"># a0 = HID code of a key. Returns 1 in a0 if it is down, 0 if not.
+key_down:
+    li t0, ZXV_I_KEYMAP             # 32 bytes, one bit per key
+    srli t1, a0, 3
+    add t0, t0, t1
+    lbu t0, 0(t0)
+    andi a0, a0, 7
+    srl a0, t0, a0
+    andi a0, a0, 1
+    ret
+</code></pre>
+<h3 id="saving-and-loading-a-file">Saving and loading a file<a class="ancla" href="#saving-and-loading-a-file" aria-hidden="true">#</a></h3>
+<p>To load a whole file, call 18 is enough. To write one you have to open it, write
+and close it, and check whether anything failed: there may be no card.</p>
+<pre><code class="language-asm"># Saves a2 bytes from a1 in the file a0 (creates it, or replaces it all).
+# Returns in a0 the bytes written, or a negative error.
+save_file:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw s0, 8(sp)
+    sw s1, 4(sp)
+    sw s2, 0(sp)
+    mv s0, a1                       # s0 = where from
+    mv s1, a2                       # s1 = how many
+    li a1, ZXV_O_WRITE | ZXV_O_CREATE | ZXV_O_TRUNC
+    ZXV_CALL(ZXV_API_FILE_OPEN)
+    bltz a0, .Lend                  # it could not be opened
+    mv s2, a0                       # s2 = the number of the file
+    mv a1, s0
+    mv a2, s1
+    ZXV_CALL(ZXV_API_FILE_WRITE)
+    mv s1, a0                       # what was written, or the error
+    mv a0, s2
+    ZXV_CALL(ZXV_API_FILE_CLOSE)
+    bltz a0, .Lend                  # closing can fail too
+    mv a0, s1
+.Lend:
+    lw s2, 0(sp)
+    lw s1, 4(sp)
+    lw s0, 8(sp)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
+# Loads the file a0 at a1, where a2 bytes fit.
+# Returns in a0 its size, or a negative error.
+load_file:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    ZXV_CALL(ZXV_API_FILE_LOAD)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<p>If it returns fewer bytes than you asked to save, the card is full. An open file
+stays open until you close it: there is room for 8.</p>
+<h3 id="drawing-a-sprite">Drawing a sprite<a class="ancla" href="#drawing-a-sprite" aria-hidden="true">#</a></h3>
+<p>A sprite is prepared once, at the start, and drawn as many times as needed. In the
+picture, colour 8 is the transparent one. You have to include <code>zxv_gfx.h</code>, which
+works in a <code>.S</code> since 1.4.0.</p>
+<pre><code class="language-asm">    .section .rodata
+    .balign 4
+ball:                               # 8 x 8: 4 bytes per row, the left
+    .word 0x88AAAA88                # pixel in the digit on the right;
+    .word 0x8AAAAAA8                # A = bright red, 8 = nothing
+    .word 0xAAAAFFAA
+    .word 0xAAAAFFAA
+    .word 0xAAAAAAAA
+    .word 0xAAAAAAAA
+    .word 0x8AAAAAA8
+    .word 0x88AAAA88
+bitmap:                             # a zxv_bitmap
+    .word ball
+    .half 4, 8, 8, 0                # bytes per row, width, height and a 0
+
+    .bss
+    .balign 4
+sprite:
+    .skip ZXV_SPR_SIZE(8, 8)
+
+    .text
+# Prepares the sprite. Once, at the start.
+ball_init:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    la a0, bitmap
+    li a1, 0                        # from the corner of the picture
+    li a2, 0
+    li a3, 8                        # width and height
+    li a4, 8
+    la a5, sprite
+    ZXV_CALL(ZXV_API_SPR_PREPARE)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+
+# Draws it at a0 = x, a1 = y.
+ball_draw:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    mv a2, a1
+    mv a1, a0
+    la a0, sprite
+    li a3, 0                        # no mirrors
+    li a4, 0                        # with its own colours
+    ZXV_CALL(ZXV_API_SPR_DRAW)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+</code></pre>
+<p>To move it you have to draw the background again in every frame: the
+<a href="https://github.com/cronomantic/ZX-V/blob/main/sdk/examples/asmsprite/asmsprite.S"><code>asmsprite</code></a> example does it with a map
+and double buffering, and
+<a href="index.html#sprites-and-maps-in-assembly">Sprites and maps in assembly</a> explains how
+to fill in its structures.</p>
+<nav class="pasos"><a class="anterior" href="reference.html"><small>Previous</small>← API reference</a><a class="siguiente" href="../tools/index.html"><small>Next</small>The PC
+tools →</a></nav>
+<footer>This documentation is licensed under <a href="https://github.com/cronomantic/ZX-V/blob/main/docs/LICENSE">CC BY 4.0</a>; its code examples are public domain (CC0).</footer>
+</main>
+</div>
+<script>
+var aqui = document.querySelector('aside .aqui');
+if (aqui) aqui.closest('aside').scrollTop = aqui.offsetTop - 120;
+document.querySelector('main').addEventListener('click', function () {
+    document.body.classList.remove('abierto');
+});
+</script>
+</body>
+</html>

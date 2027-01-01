@@ -47,7 +47,7 @@
 <li><a href="../basic/spectrum.html">Coming from the Spectrum</a>
 </li>
 </ul>
-<p>Programming in C</p>
+<p>Programming in C and assembly</p>
 <ul>
 <li><a href="index.html">Native programs (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="libraries.html">The SDK libraries</a>
 </li>
 <li><a href="reference.html">API reference</a>
+</li>
+<li><a href="assembly.html">System calls in assembly</a>
 </li>
 </ul>
 <p>Tools for the PC</p>
@@ -198,6 +200,7 @@ on the drawing page, but not on bitmaps.</p>
 bits if x is even, in the high 4 bits if x is odd. Seen as 32-bit words,
 each word holds 8 consecutive pixels, pixel x in bits 4·(x mod 8) to
 4·(x mod 8)+3.</p>
+<p><a href="../../images/sdk-pixels-en.svg"><img alt="The pixels in video memory: eight pixels of a line, the four bytes they are stored in, with the left one in the low bits, and the 32-bit word" src="../../images/sdk-pixels-en.svg" /></a></p>
 <pre><code class="language-c">#include &quot;zxv_api.h&quot;
 
 /* Set pixel (x, y) of page 0 in mode 0: 128 bytes per line, two pixels per
@@ -419,6 +422,7 @@ therefore exactly the tile data the map needs.</p>
   map: the way to know whether there is a wall where your character wants
   to go.</li>
 </ul>
+<p><a href="../../images/sdk-layers-en.svg"><img alt="Layers: the map behind, the sprites and the map in front, and what is seen; and the 16 bits of a map cell" src="../../images/sdk-layers-en.svg" /></a></p>
 <pre><code class="language-c">#include &quot;zxv_gfx.h&quot;
 
 #define MAP_W 64                                /* cells: 64 x 24 of 8x8 pixels */
@@ -614,6 +618,7 @@ line <em>y</em> is entry 24 + <em>y</em>) and 480 in mode 1 (48 of top border). 
 </tr>
 </tbody>
 </table>
+<p><a href="../../images/sdk-line-table-en.svg"><img alt="The line table: one 8-byte entry for each line of the picture, border included, with its fields, and three bands with a different scroll" src="../../images/sdk-line-table-en.svg" /></a></p>
 <p>The table is used while bit <code>ZXV_VFLAG_LINETAB</code> of <code>ZXV_V_FLAGS</code> is set.
 Like the visible page, it is read right after each VBLANK: change it after
 <code>ZXV_SYSF_LINK_BUSY</code> clears.</p>
@@ -764,6 +769,7 @@ step: rotated, zoomed or in perspective, like a floor seen from above.</p>
   starting at line <code>y</code>; <code>zxv_m7_draw_map(&amp;map, lines, y, n, out)</code> does the
   same with a map.</li>
 </ul>
+<p><a href="../../images/sdk-mode7-en.svg"><img alt="Mode 7: three straight runs across the plane seen from above and the three screen lines each one draws, below the horizon" src="../../images/sdk-mode7-en.svg" /></a></p>
 <pre><code class="language-c">#include &quot;zxv_gfx.h&quot;
 
 static uint8_t texels[64 * 64];                 /* a 64x64 texture, one byte per texel */

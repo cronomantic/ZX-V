@@ -49,7 +49,7 @@
 <li><a href="basic/spectrum.html">Si vienes del Spectrum</a>
 </li>
 </ul>
-<p>Programar en C</p>
+<p>Programar en C y en ensamblador</p>
 <ul>
 <li><a href="sdk/index.html">Programas nativos (SDK)</a>
 </li>
@@ -58,6 +58,8 @@
 <li><a href="sdk/libraries.html">Las bibliotecas del SDK</a>
 </li>
 <li><a href="sdk/reference.html">Referencia de la API</a>
+</li>
+<li><a href="sdk/assembly.html">Las llamadas del sistema en ensamblador</a>
 </li>
 </ul>
 <p>Herramientas para el PC</p>
@@ -934,7 +936,7 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 </tr>
 <tr>
 <td><code>--type TEXTO</code></td>
-<td>Teclea TEXTO al arrancar. <code>\n</code> o <code>{ENTER}</code> es Enter; también <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>; <code>{WAIT n}</code> espera n imágenes, <code>{RESET}</code> pulsa Ctrl+Alt+Supr, <code>{MOUSE dx,dy,botones,rueda}</code> mueve el ratón dx y dy píxeles, deja sus botones así (los de <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y gira la rueda esos pasos (hacia arriba positivo; sin ellos, ninguno) y <code>{JOY bits}</code> deja el mando 1 con esos botones (los de <a href="basic/reference.html#joy"><code>JOY</code></a>) hasta el siguiente <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> lo lleva a la derecha un segundo; <code>{JOYn bits}</code> hace lo mismo con el mando de <code>JOY n</code> (de 0 a 3): <code>{JOY2 16}</code></td>
+<td>Teclea TEXTO al arrancar. <code>\n</code> o <code>{ENTER}</code> es Enter; también <code>{ESC}</code>, <code>{TAB}</code>, <code>{BS}</code>, <code>{DEL}</code>, <code>{UP}</code>, <code>{DOWN}</code>, <code>{LEFT}</code>, <code>{RIGHT}</code>, <code>{HOME}</code>, <code>{END}</code>, <code>{PGUP}</code>, <code>{PGDN}</code>, <code>{F1}</code>...<code>{F12}</code>, <code>{CTRL+END}</code>, <code>{SHIFT+UP}</code>, <code>{CTRL+S}</code> (Ctrl o Mayúsculas con una de esas teclas, o con una letra o una cifra); <code>{WAIT n}</code> espera n imágenes, <code>{RESET}</code> pulsa Ctrl+Alt+Supr, <code>{MOUSE dx,dy,botones,rueda}</code> mueve el ratón dx y dy píxeles, deja sus botones así (los de <a href="basic/reference.html#mouse"><code>MOUSE 2</code></a>: 1 izquierdo, 2 derecho, 4 central; sin ellos, sueltos) y gira la rueda esos pasos (hacia arriba positivo; sin ellos, ninguno) y <code>{JOY bits}</code> deja el mando 1 con esos botones (los de <a href="basic/reference.html#joy"><code>JOY</code></a>) hasta el siguiente <code>{JOY}</code>: <code>{JOY 1}{WAIT 60}{JOY 0}</code> lo lleva a la derecha un segundo; <code>{JOYn bits}</code> hace lo mismo con el mando de <code>JOY n</code> (de 0 a 3): <code>{JOY2 16}</code></td>
 </tr>
 <tr>
 <td><code>--paste FICHERO</code></td>
@@ -974,7 +976,7 @@ lista todas; las de la ventana, como <code>--scale</code>, <code>--border</code>
 </tr>
 <tr>
 <td><code>--version</code></td>
-<td>Escribe la versión de ZX-V (<code>ZX-V 1.3.0</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
+<td>Escribe la versión de ZX-V (<code>ZX-V 1.4.0</code>) y termina. En Windows, <code>zxv</code> no tiene consola: su versión está en <strong>Ayuda &gt; Acerca de ZX-V</strong></td>
 </tr>
 </tbody>
 </table>
